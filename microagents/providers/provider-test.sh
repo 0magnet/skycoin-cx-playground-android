@@ -13,6 +13,7 @@ provider=$1
 memo=$2
 here=$(cd "$(dirname "$0")/.." && pwd)
 : "${CX:?set CX}" "${BACKENDSTORE:?set BACKENDSTORE}" "${FEMTOCLAW_BEFORE:?set FEMTOCLAW_BEFORE}" "${ZCLAW_BEFORE:?set ZCLAW_BEFORE}"
+[ -z "${CX_WASM:-}" ] || { echo "not run on cx.wasm: the recording starts backendstore with os.Run, which js/wasm cannot do"; exit 77; }
 work=$(mktemp -d)
 pids=
 cleanup() { [ -z "$pids" ] || kill $pids 2> /dev/null || true; rm -rf "$work"; }

@@ -143,15 +143,35 @@ SKYCOIN_CX_DIR=~/go/src/github.com/skycoin/skycoin-cx ./run-tests.sh
 ```
 
 `CX=/path/to/cx` uses a built cx, and with neither variable the script runs
-`go install github.com/skycoin/skycoin-cx/t11-cx@main`. The C harnesses need
-a C compiler and libcjson. `TESTS='zclaw/tests/pair-*'` runs a subset of the
-test folders.
+`go install github.com/skycoin/skycoin-cx/t11-cx-command-cx@main`. The C
+harnesses need a C compiler and libcjson. `TESTS='zclaw/tests/pair-*'` runs
+a subset of the test folders. A test that exits with 77 prints SKIP and its
+reason.
 
 `CX=testlib/cx-wasm.sh CX_WASM=/path/to/cx.wasm` runs every test on cx built
 for js/wasm, under Node with the Go toolchain's `wasm_exec_node.js`. The
 tests pass cx the port folder rather than its files, since js/wasm limits
-the arguments and the environment together to 12 KB. All 264 checks pass
-this way with cx.wasm of skycoin-cx v0.9.0-alpha1.
+the arguments and the environment together to 12 KB. The three
+`providers/` tests are skipped there: they record, and the recording starts
+`backendstore` with `os.Run`, which js/wasm cannot do.
+
+The ports do not run on the vm. `cx --executor=vm` stops with "opcode
+outside subset len in joinStrings", since the vm does not lower slices, so
+the default `--executor=auto` runs them on the old loop.
+
+On 2026-11-28 with skycoin-cx main 5a06258e every agent passed on the old
+loop (`--executor=old` and the default) and on cx.wasm, with the original C
+cores giving the same output and the same model requests in every test:
+
+| Agent | Tests | Old loop | cx.wasm under Node | vm |
+|---|---|---|---|---|
+| femtoclaw | 53 | 53 | 53 | does not lower |
+| mimiclaw | 40 | 40 | 40 | does not lower |
+| zclaw | 166 | 166 | 166 | does not lower |
+
+go-test, the three generated-folders checks, the three providers tests and
+codingbench/scripted-stub passed on the old loop. On cx.wasm the providers
+tests are skipped and the rest passed.
 
 | Test | What passes |
 |---|---|

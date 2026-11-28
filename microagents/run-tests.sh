@@ -5,6 +5,7 @@
 # in $SKYCOIN_CX_DIR, else installed with go install at $SKYCOIN_CX_VERSION.
 # The harnesses of the originals need a C compiler and libcjson.
 # TESTS is a glob of test folders below this directory, default */tests/*.
+# A test that exits with 77 is reported as SKIP with its last line as the reason.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 build="$here/build"
@@ -58,13 +59,14 @@ ${CC:-cc} $zclaw_flags -o "$build/zclaw-before" "$here/zclaw/before/harness.c" "
 
 if [ -z "${CX:-}" ]; then
 	if [ -n "${SKYCOIN_CX_DIR:-}" ]; then
-		(cd "$SKYCOIN_CX_DIR" && go build -o "$build/cx" ./t11-cx)
+		(cd "$SKYCOIN_CX_DIR" && go build -o "$build/cx" ./t11-cx-command-cx)
 	else
-		GOBIN="$build" go install "github.com/skycoin/skycoin-cx/t11-cx@${SKYCOIN_CX_VERSION:-main}"
-		mv "$build/t11-cx" "$build/cx"
+		GOBIN="$build" go install "github.com/skycoin/skycoin-cx/t11-cx-command-cx@${SKYCOIN_CX_VERSION:-main}"
+		mv "$build/t11-cx-command-cx" "$build/cx"
 	fi
 	CX="$build/cx"
 fi
+case $CX in /*) ;; */*) CX=$(pwd)/$CX ;; esac
 export CX
 export BACKENDSTORE="$build/backendstore"
 export PORTLAYOUT="$build/portlayout"
@@ -90,8 +92,12 @@ for agent in femtoclaw mimiclaw zclaw; do
 done
 for test in "$here"/${TESTS:-*/tests/*}/; do
 	name=$(basename "$(dirname "$(dirname "$test")")")/$(basename "$test")
-	if output=$("$test/run.sh" 2>&1); then
+	status=0
+	output=$("$test/run.sh" 2>&1) || status=$?
+	if [ "$status" -eq 0 ]; then
 		echo "PASS $name: $(echo "$output" | tail -1)"
+	elif [ "$status" -eq 77 ]; then
+		echo "SKIP $name: $(echo "$output" | tail -1)"
 	else
 		echo "FAIL $name"
 		echo "$output" | sed 's/^/    /'
