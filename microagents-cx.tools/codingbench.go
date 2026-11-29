@@ -19,7 +19,7 @@
 //
 // Replay needs no model. It replays each tape with ++apply=1, which rebuilds
 // the files the port wrote, and judges them again. It also runs the
-// unmodified original agent on the task against a store filled from the
+// reference agent on the task against a store filled from the
 // tape, and judges its files too.
 //
 // Each line of TASK.check.txt is one check, with tab separated fields:
@@ -65,13 +65,13 @@ type config struct {
 }
 
 type result struct {
-	task, agent    string
-	solved         string
-	originalSolved string
-	turns, calls   int
-	sent, received int
-	wall           time.Duration
-	note           string
+	task, agent     string
+	solved          string
+	referenceSolved string
+	turns, calls    int
+	sent, received  int
+	wall            time.Duration
+	note            string
 }
 
 func codingbenchMain() {
@@ -292,7 +292,7 @@ func replay(c *config) error {
 }
 
 func replayOne(c *config, task, agent string) (result, error) {
-	r := result{task: task, agent: agent, solved: "?", originalSolved: "?"}
+	r := result{task: task, agent: agent, solved: "?", referenceSolved: "?"}
 	tape, err := os.ReadFile(c.runFile(agent, task, "tape.txt"))
 	if err != nil {
 		return r, err
@@ -335,21 +335,21 @@ func replayOne(c *config, task, agent string) (result, error) {
 	if err != nil {
 		return r, err
 	}
-	original := filepath.Join(c.beforeDir, agent+"-before")
+	reference := filepath.Join(c.beforeDir, agent+"-before")
 	if v := os.Getenv(strings.ToUpper(agent) + "_BEFORE"); v != "" {
-		original = v
+		reference = v
 	}
-	beforeOutput, beforeErr := runIn(before, original, "../tape.txt", store.url, c.backendstore)
+	beforeOutput, beforeErr := runIn(before, reference, "../tape.txt", store.url, c.backendstore)
 	if err := store.stop(); err != nil {
-		return r, fmt.Errorf("the store missed requests of the original: %v", err)
+		return r, fmt.Errorf("the store missed requests of the reference: %v", err)
 	}
 	if beforeErr != nil {
-		return r, fmt.Errorf("original: %v: %s", beforeErr, lastLine(beforeOutput))
+		return r, fmt.Errorf("reference: %v: %s", beforeErr, lastLine(beforeOutput))
 	}
 	if !bytes.Equal(beforeOutput, output) {
-		return r, errors.New("the original printed other bytes than the port")
+		return r, errors.New("the reference printed other bytes than the port")
 	}
-	r.originalSolved, _ = judge(c, task, filepath.Join(before, "spiffs"))
+	r.referenceSolved, _ = judge(c, task, filepath.Join(before, "spiffs"))
 	return r, nil
 }
 
@@ -595,7 +595,7 @@ func renderTable(results []result, replay bool) string {
 	sort.SliceStable(results, func(i, j int) bool { return results[i].task < results[j].task })
 	var b strings.Builder
 	if replay {
-		b.WriteString("| Task | Agent | Port solved | Original solved | Model turns | Tool calls | Bytes sent | Bytes received | Replay wall time | Note |\n|---|---|---|---|---|---|---|---|---|---|\n")
+		b.WriteString("| Task | Agent | Port solved | Reference solved | Model turns | Tool calls | Bytes sent | Bytes received | Replay wall time | Note |\n|---|---|---|---|---|---|---|---|---|---|\n")
 	} else {
 		b.WriteString("| Task | Agent | Solved | Model turns | Tool calls | Bytes sent | Bytes received | Wall time | Note |\n|---|---|---|---|---|---|---|---|---|\n")
 	}
@@ -603,7 +603,7 @@ func renderTable(results []result, replay bool) string {
 	for _, r := range results {
 		wall := fmt.Sprintf("%.1f s", r.wall.Seconds())
 		if replay {
-			fmt.Fprintf(&b, "| %s | %s | %s | %s | %d | %d | %d | %d | %s | %s |\n", r.task, r.agent, r.solved, r.originalSolved, r.turns, r.calls, r.sent, r.received, wall, r.note)
+			fmt.Fprintf(&b, "| %s | %s | %s | %s | %d | %d | %d | %d | %s | %s |\n", r.task, r.agent, r.solved, r.referenceSolved, r.turns, r.calls, r.sent, r.received, wall, r.note)
 		} else {
 			fmt.Fprintf(&b, "| %s | %s | %s | %d | %d | %d | %d | %s | %s |\n", r.task, r.agent, r.solved, r.turns, r.calls, r.sent, r.received, wall, r.note)
 		}

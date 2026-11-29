@@ -80,8 +80,21 @@ var jsonLayerFiles = []string{"hex-digit.cx", "utf8-encode.cx", "json-kind-value
 	"json-hex-four-or-zero.cx", "json-parse-string.cx", "json-parse-value.cx", "json-parse.cx",
 	"json-print.cx", "json-item.cx", "json-member-string.cx", "json-member-number-int.cx"}
 
-// TestJSONLayerIsShared checks that the three ports hold the same JSON layer.
+// dateLayerFiles are the files of the date layer, which each port holds the
+// same. See docs/DateFormat.md.
+var dateLayerFiles = []string{"date-int32.cx", "date-days-from-civil.cx", "date-civil.cx", "date-two-digits.cx",
+	"date-format.cx", "date-format-timestamp.cx", "date-parse-http.cx"}
+
 func TestJSONLayerIsShared(t *testing.T) {
+	layerSharedCheck(t, "JSON", jsonLayerFiles)
+}
+
+func TestDateLayerIsShared(t *testing.T) {
+	layerSharedCheck(t, "date", dateLayerFiles)
+}
+
+// layerSharedCheck checks that the three ports hold the same files of a layer.
+func layerSharedCheck(t *testing.T, layer string, layerFiles []string) {
 	layers := map[string]map[string]string{}
 	agents := []string{"femtoclaw", "mimiclaw", "zclaw"}
 	for _, agent := range agents {
@@ -89,7 +102,7 @@ func TestJSONLayerIsShared(t *testing.T) {
 		layers[agent] = map[string]string{}
 		for _, path := range paths {
 			name := filepath.Base(path)[4:]
-			if slices.Contains(jsonLayerFiles, name) {
+			if slices.Contains(layerFiles, name) {
 				data, err := os.ReadFile(path)
 				if err != nil {
 					t.Fatal(err)
@@ -99,8 +112,8 @@ func TestJSONLayerIsShared(t *testing.T) {
 		}
 	}
 	for _, agent := range agents {
-		if len(layers[agent]) != len(jsonLayerFiles) {
-			t.Errorf("%s-cx has %d of the %d JSON layer files", agent, len(layers[agent]), len(jsonLayerFiles))
+		if len(layers[agent]) != len(layerFiles) {
+			t.Errorf("%s-cx has %d of the %d %s layer files", agent, len(layers[agent]), len(layerFiles), layer)
 		}
 	}
 	for name, text := range layers["femtoclaw"] {

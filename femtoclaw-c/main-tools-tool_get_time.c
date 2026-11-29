@@ -9,55 +9,20 @@
 #include "esp_log.h"
 #include "esp_http_client.h"
 #include "esp_crt_bundle.h"
+#include "date_format.h"
 
 static const char *TAG = "tool_time";
 
-static const char *MONTHS[] = {
-    "Jan","Feb","Mar","Apr","May","Jun",
-    "Jul","Aug","Sep","Oct","Nov","Dec"
-};
-
-/* Parse "Sat, 01 Feb 2025 10:25:00 GMT" → set system clock, return formatted string */
+/* Parse "Sat, 01 Feb 2025 10:25:00 GMT" → set system clock, return yymmdd hhmmss */
 static bool parse_and_set_time(const char *date_str, char *out, size_t out_size)
 {
-    int day, year, hour, min, sec;
-    char mon_str[4] = {0};
-
-    if (sscanf(date_str, "%*[^,], %d %3s %d %d:%d:%d",
-               &day, mon_str, &year, &hour, &min, &sec) != 6) {
-        return false;
-    }
-
-    int mon = -1;
-    for (int i = 0; i < 12; i++) {
-        if (strcmp(mon_str, MONTHS[i]) == 0) { mon = i; break; }
-    }
-    if (mon < 0) return false;
-
-    struct tm tm = {
-        .tm_sec = sec, .tm_min = min, .tm_hour = hour,
-        .tm_mday = day, .tm_mon = mon, .tm_year = year - 1900,
-    };
-
-    /* Convert UTC to epoch — mktime expects local, so temporarily set UTC */
-    setenv("TZ", "UTC0", 1);
-    tzset();
-    time_t t = mktime(&tm);
-
-    /* Restore timezone */
-    setenv("TZ", FEMTO_TIMEZONE, 1);
-    tzset();
-
-    if (t < 0) return false;
+    int32_t t;
+    if (!date_parse_http(date_str, &t)) return false;
 
     struct timeval tv = { .tv_sec = t };
     settimeofday(&tv, NULL);
 
-    /* Format in local time */
-    struct tm local;
-    localtime_r(&t, &local);
-    strftime(out, out_size, "%Y-%m-%d %H:%M:%S %Z (%A)", &local);
-
+    date_format_timestamp(t, out, out_size);
     return true;
 }
 
@@ -141,13 +106,11 @@ esp_err_t tool_get_time_execute(const char *input_json, char *output, size_t out
     ESP_LOGI(TAG, "Fetching current time...");
 
     /* If system clock is already set (by SNTP), just read it locally */
-    time_t now = time(NULL);
+    int32_t now = date_clock_now();
     if (now > 1700000000) { /* after ~Nov 2023 = clock is set */
-        struct tm local;
-        localtime_r(&now, &local);
-        char timebuf[64];
-        strftime(timebuf, sizeof(timebuf), "%Y-%m-%d %H:%M:%S %Z (%A)", &local);
-        snprintf(output, output_size, "%s | epoch=%lld", timebuf, (long long)now);
+        char timebuf[16];
+        date_format_timestamp(now, timebuf, sizeof(timebuf));
+        snprintf(output, output_size, "%s | epoch=%ld", timebuf, (long)now);
         ESP_LOGI(TAG, "Time (local clock): %s", output);
         return ESP_OK;
     }
@@ -162,9 +125,9 @@ esp_err_t tool_get_time_execute(const char *input_json, char *output, size_t out
 
     if (err == ESP_OK) {
         /* Append epoch — clock was just set by parse_and_set_time */
-        time_t fetched = time(NULL);
+        int32_t fetched = date_clock_now();
         size_t len = strlen(output);
-        snprintf(output + len, output_size - len, " | epoch=%lld", (long long)fetched);
+        snprintf(output + len, output_size - len, " | epoch=%ld", (long)fetched);
         ESP_LOGI(TAG, "Time: %s", output);
     } else {
         snprintf(output, output_size, "Error: failed to fetch time (%s)", esp_err_to_name(err));

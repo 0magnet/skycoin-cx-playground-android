@@ -3,6 +3,6 @@ femto is working...
 --- outbound channel=telegram chat_id=3003 bytes=15
 Pair test ping.
 --- outbound channel=telegram chat_id=3003 bytes=73
-Stub 0c3e941d01b3: the tools returned 1 result(s):
+Stub 87403a9f9b83: the tools returned 1 result(s):
 Shopping: milk, eggs.
 

@@ -1,4 +1,4 @@
 --- outbound channel=telegram chat_id=3003 bytes=19
 femto is working...
 --- outbound channel=telegram chat_id=3003 bytes=89
-Stub 7f70e53a33bd: you said "What came before?". I see 2 message(s) in this conversation.
+Stub 487c438487c9: you said "What came before?". I see 2 message(s) in this conversation.

@@ -3,7 +3,8 @@ package main
 import "sys/string"
 import "sys/time"
 
-// clockNow is the clock wrapper, the port of time(NULL).
+// clockNow is the clock wrapper, the port of time(NULL). The ++clock values stand in for
+// the clock when given.
 func clockNow() (epoch i64) { global gWrapperState, WrapperModeReplay, WrapperModeRecord
 	if gWrapperState.mode == WrapperModeReplay {
 		var fields []str = tapeNext("clock", 2)
@@ -11,6 +12,15 @@ func clockNow() (epoch i64) { global gWrapperState, WrapperModeReplay, WrapperMo
 		return
 	}
 	epoch = time.UnixMilli() / 1000L
+	var clockCount i32 = len(gWrapperState.clockLines)
+	if clockCount > 0 {
+		var line i32 = gWrapperState.clockPosition
+		if line >= clockCount {
+			line = clockCount - 1
+		}
+		epoch = string.ParseDecimalI64(gWrapperState.clockLines[line])
+		gWrapperState.clockPosition = gWrapperState.clockPosition + 1
+	}
 	if gWrapperState.mode == WrapperModeRecord {
 		tapeRecord([]str{"clock", i64.str(epoch)})
 	}

@@ -1,0 +1,7 @@
+package main
+
+// dateInt32 wraps seconds to int32 unix time, as the agents hold time: past
+// 2038 the clock wraps to 1901. See docs/DateFormat.md.
+func dateInt32(seconds i64) (unixTime i32) {
+	unixTime = i64.i32(seconds)
+}

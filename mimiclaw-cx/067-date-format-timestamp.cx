@@ -1,0 +1,8 @@
+package main
+
+// dateFormatTimestamp prints unixTime in UTC as yymmdd hhmmss, the one
+// timestamp format of the agents. See docs/DateFormat.md.
+func dateFormatTimestamp(unixTime i32) (timestamp str) {
+	year, month, day, hour, minute, second := dateCivil(unixTime)
+	timestamp = joinStrings([]str{dateFormat(unixTime), " ", dateTwoDigits(hour), dateTwoDigits(minute), dateTwoDigits(second)})
+}

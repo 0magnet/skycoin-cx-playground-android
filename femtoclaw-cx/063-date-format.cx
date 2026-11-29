@@ -1,0 +1,8 @@
+package main
+
+// dateFormat prints the UTC date of unixTime as yymmdd, the one date format of
+// the agents. See docs/DateFormat.md.
+func dateFormat(unixTime i32) (date str) {
+	year, month, day, hour, minute, second := dateCivil(unixTime)
+	date = joinStrings([]str{dateTwoDigits(year % 100L), dateTwoDigits(month), dateTwoDigits(day)})
+}

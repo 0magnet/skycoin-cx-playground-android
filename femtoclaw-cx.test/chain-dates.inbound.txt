@@ -1,0 +1,4 @@
+telegram	3003	Before 1970 [[tool get_current_time {}]]
+telegram	3003	At the end of int32 time
+telegram	3003	The time there [[tool get_current_time {}]]
+telegram	3003	Near zero

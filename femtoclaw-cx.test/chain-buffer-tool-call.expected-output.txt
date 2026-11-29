@@ -1,5 +1,5 @@
 --- outbound channel=telegram chat_id=3003 bytes=19
 femto is working...
 --- outbound channel=telegram chat_id=3003 bytes=104
-Stub 946f36f356ff: the tools returned 1 result(s):
+Stub 16c2861c0343: the tools returned 1 result(s):
 Error: unknown tool 'read_file_but_with_a_much_longe'

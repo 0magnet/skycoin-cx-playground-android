@@ -6,17 +6,14 @@
 #include <time.h>
 #include <sys/stat.h>
 #include "esp_log.h"
+#include "date_format.h"
 
 static const char *TAG = "memory";
 
 static void get_date_str(char *buf, size_t size, int days_ago)
 {
-    time_t now;
-    time(&now);
-    now -= days_ago * 86400;
-    struct tm tm;
-    localtime_r(&now, &tm);
-    strftime(buf, size, "%Y-%m-%d", &tm);
+    int32_t now = date_seconds_add(date_clock_now(), -(int64_t)days_ago * 86400);
+    date_format(now, buf, size);
 }
 
 esp_err_t memory_store_init(void)

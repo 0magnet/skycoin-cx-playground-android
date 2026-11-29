@@ -218,4 +218,4 @@ Unknown tool: fly_away
 --- telegram chat_id=777 bytes=73
 Stub f27eb2d8a061: the tools returned 1 result(s):
 Unknown tool: fly_away
-FATAL the original read the clock more often than the tape records
+FATAL the reference read the clock more often than the tape records

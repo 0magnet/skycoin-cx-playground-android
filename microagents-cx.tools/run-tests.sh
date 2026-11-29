@@ -6,7 +6,7 @@
 # in $SKYCOIN_CX_DIR, else installed with go install at $SKYCOIN_CX_VERSION.
 # CX=microagents-cx.tools/cx-wasm.sh with CX_WASM=/path/to/cx.wasm tests
 # cx.wasm, and the runner itself then runs on build/microagents/cx, since
-# js/wasm cannot start a process. The harnesses of the originals need a C
+# js/wasm cannot start a process. The harnesses of the references need a C
 # compiler and libcjson. TESTS runs only the tests whose name starts with
 # it, for example TESTS=zclaw/pair-.
 #
@@ -23,7 +23,7 @@ for tool in testhost testgen portlayout codingbench; do
 	cp "$build/backendstore" "$build/$tool"
 done
 for agent in femtoclaw mimiclaw zclaw; do
-	"$root/$agent-cx.tools/build-original.sh" "$build"
+	"$root/$agent-cx.tools/build-reference.sh" "$build"
 done
 
 build_cx() {

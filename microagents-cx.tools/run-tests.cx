@@ -231,9 +231,9 @@ func portReplay(agent str, output str) (ok bool, exitCode i32) { global gRun
 	exitCode = code
 }
 
-// original runs the unmodified agent of the C harness in run/before on
+// reference runs the reference agent of the C harness in run/before on
 // tape.txt, with its model requests answered by run/store.bolt in replay.
-func original(agent str, provider str) (ok bool, exitCode i32, storeCode i32, misses i32) {
+func reference(agent str, provider str) (ok bool, exitCode i32, storeCode i32, misses i32) {
 	var serve str = joinStrings([]str{"-serve \"-store ", runFile("store.bolt"), " -mode replay -provider ", provider, "\" -log ", quote(runFile("store-stderr.txt"))})
 	var command str = joinStrings([]str{tool(string.Concatenation(agent, "-before")), " ../tape.txt {url} ", tool("backendstore")})
 	runOk, code, store, missed := testhostRun(runFile("before"), runFile("before.txt"), runFile("before-stderr.txt"), serve, command)
@@ -322,9 +322,9 @@ func testReplayDeterminism(agent str, test str, expected str) (passed bool) { gl
 	passed = true
 }
 
-// testBeforeAfter: the unmodified core ("before") and the CX port ("after")
+// testBeforeAfter: the reference core ("before") and the CX port ("after")
 // print the same output for the tape, and the store, in replay, answers
-// every model request of the original (R15 and R16).
+// every model request of the reference (R15 and R16).
 func testBeforeAfter(agent str, test str, expected str) (passed bool) { global gMessage
 	passed = false
 	if !unpack(test, "tape.txt", "") {
@@ -347,16 +347,16 @@ func testBeforeAfter(agent str, test str, expected str) (passed bool) { global g
 	if !sameReport(test) {
 		return
 	}
-	beforeOk, beforeCode, storeCode, misses := original(agent, "anthropic")
+	beforeOk, beforeCode, storeCode, misses := reference(agent, "anthropic")
 	if !beforeOk {
 		return
 	}
 	if beforeCode != 0 {
-		passed = fail(joinStrings([]str{runText("before.txt"), "\noriginal exited with ", i32.str(beforeCode)}))
+		passed = fail(joinStrings([]str{runText("before.txt"), "\nreference exited with ", i32.str(beforeCode)}))
 		return
 	}
 	if storeCode != 0 {
-		passed = fail(joinStrings([]str{runText("store-stderr.txt"), "\nthe store missed requests of the original"}))
+		passed = fail(joinStrings([]str{runText("store-stderr.txt"), "\nthe store missed requests of the reference"}))
 		return
 	}
 	if !sameRunText("before.txt", "after.txt") {
@@ -365,7 +365,7 @@ func testBeforeAfter(agent str, test str, expected str) (passed bool) { global g
 	if !sameText("after.txt", expected) {
 		return
 	}
-	gMessage = joinStrings([]str{"before and after: ", byteCount("after.txt"), " identical bytes, every request of the original found in the store"})
+	gMessage = joinStrings([]str{"before and after: ", byteCount("after.txt"), " identical bytes, every request of the reference found in the store"})
 	passed = true
 }
 
@@ -391,7 +391,7 @@ func testReplayDetectsDivergence(agent str, test str, expected str) (passed bool
 	passed = true
 }
 
-// testStoreDetectsDivergence: the original runs on the before-after store
+// testStoreDetectsDivergence: the reference runs on the before-after store
 // with one byte of its input changed, so the store must report misses and
 // exit non-zero (R15).
 func testStoreDetectsDivergence(agent str, test str, expected str) (passed bool) { global gMessage
@@ -405,7 +405,7 @@ func testStoreDetectsDivergence(agent str, test str, expected str) (passed bool)
 	if !unpack(test, "spiffs", "before") {
 		return
 	}
-	beforeOk, beforeCode, storeCode, misses := original(agent, "anthropic")
+	beforeOk, beforeCode, storeCode, misses := reference(agent, "anthropic")
 	if !beforeOk {
 		return
 	}
@@ -425,12 +425,12 @@ func testStoreDetectsDivergence(agent str, test str, expected str) (passed bool)
 	if retries > 0 {
 		printed = joinStrings([]str{i32.str(retries), " retry errors"})
 	}
-	gMessage = joinStrings([]str{"the store refused ", i32.str(misses), " diverging requests and the original printed ", printed})
+	gMessage = joinStrings([]str{"the store refused ", i32.str(misses), " diverging requests and the reference printed ", printed})
 	passed = true
 }
 
 // testGenerated runs a test generated from tests.table: two replays of the
-// port print the expected output, and the original, fed the inbound
+// port print the expected output, and the reference, fed the inbound
 // messages and clock reads of the tape and started on the same files,
 // prints the same bytes while a store filled from the tape answers every
 // model request it makes.
@@ -470,23 +470,23 @@ func testGenerated(agent str, test str, expected str) (passed bool) { global gMe
 		passed = fail(joinStrings([]str{runText("import-stderr.txt"), "\nbackendstore import failed"}))
 		return
 	}
-	beforeOk, beforeCode, storeCode, misses := original(agent, "anthropic")
+	beforeOk, beforeCode, storeCode, misses := reference(agent, "anthropic")
 	if !beforeOk {
 		return
 	}
 	if beforeCode != 0 {
-		passed = fail(joinStrings([]str{runText("store-stderr.txt"), runText("before.txt"), "\noriginal exited with ", i32.str(beforeCode)}))
+		passed = fail(joinStrings([]str{runText("store-stderr.txt"), runText("before.txt"), "\nreference exited with ", i32.str(beforeCode)}))
 		return
 	}
 	if storeCode != 0 {
-		passed = fail(joinStrings([]str{runText("store-stderr.txt"), "\nthe store missed requests of the original"}))
+		passed = fail(joinStrings([]str{runText("store-stderr.txt"), "\nthe store missed requests of the reference"}))
 		return
 	}
 	if !sameRunText("before.txt", "first.txt") {
 		return
 	}
 	var requests i32 = countLines(runText("tape.txt"), "net-request\t", true)
-	gMessage = joinStrings([]str{"before and after: ", byteCount("first.txt"), " identical bytes, ", i32.str(requests), " requests of the original found in the store; two replays identical"})
+	gMessage = joinStrings([]str{"before and after: ", byteCount("first.txt"), " identical bytes, ", i32.str(requests), " requests of the reference found in the store; two replays identical"})
 	passed = true
 }
 
@@ -635,9 +635,15 @@ func recordServe(provider str, model str, upstream str, memo bool, apiKeyEnv str
 }
 
 // portRecord records the port of agent on inbound.txt and spiffs/ of the run
-// folder into tape.txt, with its output in recorded.txt.
-func portRecord(agent str, options str) (passed bool) { global gRun
-	var command str = portCommand(agent, joinStrings([]str{"++mode=record ++tape=tape.txt ++inbound=inbound.txt ++client=", tool("backendstore"), " ++backend={url}"}))
+// folder into tape.txt, with its output in recorded.txt, and on the clock
+// values of clock.txt when the test has them.
+func portRecord(agent str, options str) (passed bool) { global gRun, gRunRelative
+	var clockOption str = ""
+	clockText, clockFound := os.ReadAllText(joinStrings([]str{gRunRelative, "/clock.txt"}))
+	if clockFound {
+		clockOption = " ++clock=clock.txt"
+	}
+	var command str = portCommand(agent, joinStrings([]str{"++mode=record ++tape=tape.txt ++inbound=inbound.txt ++client=", tool("backendstore"), " ++backend={url}", clockOption}))
 	ok, code, storeCode, misses := testhostRun(gRun, runFile("recorded.txt"), runFile("record-stderr.txt"), options, command)
 	passed = ok
 	if !passed {
@@ -651,7 +657,7 @@ func portRecord(agent str, options str) (passed bool) { global gRun
 // providerAgentTest records agent on the inputs of its before-after test
 // through the stub of provider with the store on or off, replays the tape
 // twice, compares its record kinds with the committed anthropic tape, and
-// with the store on runs the original against it.
+// with the store on runs the reference against it.
 func providerAgentTest(agent str, provider str, memo bool) (passed bool) { global gRunRelative
 	var test str = joinStrings([]str{agent, "-cx.test/before-after"})
 	passed = false
@@ -701,16 +707,16 @@ func providerAgentTest(agent str, provider str, memo bool) (passed bool) { globa
 	if !unpack(test, "spiffs", "before") {
 		return
 	}
-	beforeOk, beforeCode, storeCode, misses := original(agent, provider)
+	beforeOk, beforeCode, storeCode, misses := reference(agent, provider)
 	if !beforeOk {
 		return
 	}
 	if beforeCode != 0 {
-		passed = fail(joinStrings([]str{runText("before.txt"), "\n", agent, ": the original exited with ", i32.str(beforeCode)}))
+		passed = fail(joinStrings([]str{runText("before.txt"), "\n", agent, ": the reference exited with ", i32.str(beforeCode)}))
 		return
 	}
 	if storeCode != 0 {
-		passed = fail(joinStrings([]str{runText("store-stderr.txt"), "\n", agent, ": the ", provider, " store missed requests of the original"}))
+		passed = fail(joinStrings([]str{runText("store-stderr.txt"), "\n", agent, ": the ", provider, " store missed requests of the reference"}))
 		return
 	}
 	passed = sameRunText("before.txt", "first.txt")
@@ -738,7 +744,7 @@ func providerTestsRun() { global gCxWasm, gMessage
 						}
 						var checked str = "two identical replays and the anthropic record kinds"
 						if memo {
-							checked = joinStrings([]str{checked, ", and the original answered by the ", provider, " store"})
+							checked = joinStrings([]str{checked, ", and the reference answered by the ", provider, " store"})
 						} else {
 							checked = string.Concatenation(checked, ", and no store written")
 						}
@@ -793,6 +799,9 @@ func recordTest(agent str, test str) (passed bool) { global gRoot
 		return
 	}
 	if !unpack(prefix, "inbound.txt", "") {
+		return
+	}
+	if !unpack(prefix, "clock.txt", "") {
 		return
 	}
 	if !unpack(prefix, "spiffs", "") {
