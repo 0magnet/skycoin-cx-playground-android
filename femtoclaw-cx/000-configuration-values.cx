@@ -24,3 +24,12 @@ var ToolFilesMaxFileSize i32 = 32768
 // The sizes of the channel and chat_id arrays of femto_msg_t.
 var FemtoMessageChannelLength i32 = 16
 var FemtoMessageChatIdLength i32 = 32
+
+// The C buffers the port cuts where C cuts: mem_buf and recent_buf of
+// context_builder.c, the id and name of llm_tool_call_t, the fgets line of
+// session_mgr.c and the history_json buffer, FEMTO_LLM_STREAM_BUF_SIZE.
+var FemtoMemoryBufferSize i32 = 4096
+var FemtoToolCallIdLength i32 = 64
+var FemtoToolCallNameLength i32 = 32
+var FemtoSessionLineBufferSize i32 = 2048
+var FemtoHistoryBufferSize i32 = 32768

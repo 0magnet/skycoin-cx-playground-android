@@ -1,0 +1,14 @@
+package main
+
+import "sys/string"
+
+// llmToolCallFit cuts the id or name of a tool call to a char array of
+// size bytes, as strncpy into llm_tool_call_t does. C cuts without a word;
+// the port reports it.
+func llmToolCallFit(value str, size i32, part str) (fitted str) {
+	fitted = value
+	if string.ByteLength(value) > size - 1 {
+		portReport(joinStrings([]str{"llm_proxy: a tool call ", part, " of ", i32.str(string.ByteLength(value)), " bytes cut to ", i32.str(size - 1), ", as llm_tool_call_t holds it"}))
+		fitted = string.SubstringByByteRange(value, 0, size - 1)
+	}
+}

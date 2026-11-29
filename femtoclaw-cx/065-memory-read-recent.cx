@@ -1,0 +1,37 @@
+package main
+
+import "sys/string"
+
+// Port of memory_read_recent of memory/memory_store.c into the 4096 byte
+// recent_buf of context_build_system_prompt. It stops at a full buffer,
+// before it reads the clock for the next day, and cuts a note to the room
+// left, which C does without a word and the port reports. A separator with
+// less room than it needs makes C write past the buffer, which the port
+// reports and does not follow.
+func memoryReadRecent(days i32) (notes str) { global FemtoSpiffsMemoryDirectory, FemtoMemoryBufferSize
+	notes = ""
+	var size i32 = FemtoMemoryBufferSize
+	var offset i32 = 0
+	for i := 0; i < days && offset < size - 1; i++ {
+		var date str = memoryDateString(i)
+		var path str = joinStrings([]str{FemtoSpiffsMemoryDirectory, "/", date, ".md"})
+		content, found := fileRead(path)
+		if found {
+			if offset > 0 && offset < size - 4 {
+				if size - offset <= 5 {
+					portReport(joinStrings([]str{"memory ", path, ": the separator does not fit, C writes past recent_buf here"}))
+					return
+				}
+				notes = string.Concatenation(notes, "\n---\n")
+				offset = offset + 5
+			}
+			var room i32 = size - offset - 1
+			if string.ByteLength(content) > room {
+				portReport(joinStrings([]str{"memory ", path, ": ", i32.str(string.ByteLength(content)), " bytes cut to ", i32.str(room), ", as fread into recent_buf does"}))
+				content = string.SubstringByByteRange(content, 0, room)
+			}
+			notes = string.Concatenation(notes, content)
+			offset = offset + string.ByteLength(content)
+		}
+	}
+}
