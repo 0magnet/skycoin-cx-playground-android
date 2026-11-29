@@ -1,0 +1,18 @@
+package main
+
+import "sys/string"
+
+// inboundMessageFit cuts the channel and chat id of message to the char
+// arrays of mimi_msg_t, as strncpy in message_bus_pop_inbound does. C cuts
+// without a word; the port reports it.
+func inboundMessageFit(message InboundMessage) (fitted InboundMessage) { global MimiMessageChannelLength, MimiMessageChatIdLength
+	fitted = message
+	if string.ByteLength(message.channel) > MimiMessageChannelLength - 1 {
+		portReport(joinStrings([]str{"message_bus: a channel of ", i32.str(string.ByteLength(message.channel)), " bytes cut to ", i32.str(MimiMessageChannelLength - 1), ", as mimi_msg_t holds it"}))
+		fitted.channel = string.SubstringByByteRange(message.channel, 0, MimiMessageChannelLength - 1)
+	}
+	if string.ByteLength(message.chatId) > MimiMessageChatIdLength - 1 {
+		portReport(joinStrings([]str{"message_bus: a chat id of ", i32.str(string.ByteLength(message.chatId)), " bytes cut to ", i32.str(MimiMessageChatIdLength - 1), ", as mimi_msg_t holds it"}))
+		fitted.chatId = string.SubstringByByteRange(message.chatId, 0, MimiMessageChatIdLength - 1)
+	}
+}

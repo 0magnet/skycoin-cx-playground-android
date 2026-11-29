@@ -1,0 +1,15 @@
+package main
+
+import "sys/string"
+
+// Port of memory_read_long_term of memory/memory_store.c, which reads into
+// the 4096 byte mem_buf of context_build_system_prompt. C cuts the rest
+// without a word; the port reports it.
+func memoryReadLongTerm() (content str, found bool) { global MimiMemoryFile, MimiMemoryBufferSize
+	content, found = fileRead(MimiMemoryFile)
+	var size i32 = string.ByteLength(content)
+	if size > MimiMemoryBufferSize - 1 {
+		portReport(joinStrings([]str{"memory ", MimiMemoryFile, ": ", i32.str(size), " bytes cut to ", i32.str(MimiMemoryBufferSize - 1), ", as fread into mem_buf does"}))
+		content = string.SubstringByByteRange(content, 0, MimiMemoryBufferSize - 1)
+	}
+}

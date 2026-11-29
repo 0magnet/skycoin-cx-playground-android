@@ -21,3 +21,16 @@ var MimiChannelSystem str = "system"
 
 // MAX_FILE_SIZE of tools/tool_files.c.
 var ToolFilesMaxFileSize i32 = 32768
+
+// The char arrays of mimi_msg_t in bus/message_bus.h.
+var MimiMessageChannelLength i32 = 16
+var MimiMessageChatIdLength i32 = 96
+
+// The C buffers the port cuts where C cuts: mem_buf and recent_buf of
+// context_builder.c, the id and name of llm_tool_call_t, the fgets line of
+// session_mgr.c and the history_json buffer, MIMI_LLM_STREAM_BUF_SIZE.
+var MimiMemoryBufferSize i32 = 4096
+var MimiToolCallIdLength i32 = 64
+var MimiToolCallNameLength i32 = 32
+var MimiSessionLineBufferSize i32 = 2048
+var MimiHistoryBufferSize i32 = 32768

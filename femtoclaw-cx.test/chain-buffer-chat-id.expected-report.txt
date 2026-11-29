@@ -1,0 +1,1 @@
+message_bus: a chat id of 40 bytes cut to 31, as femto_msg_t holds it

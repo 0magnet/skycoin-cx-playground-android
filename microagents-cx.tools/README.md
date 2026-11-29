@@ -7,8 +7,8 @@ tests that compare the port with the original.
 
 | Agent | C and header lines | C lines the harness compiles | Port files (CX lines) | Tests passing | License |
 |---|---|---|---|---|---|
-| [manjunathshiva/femtoclaw](../femtoclaw-cx.tools/README.md) | 8765 | 2629 | 99 (2810) | 60 of 60 | MIT |
-| [memovai/mimiclaw](../mimiclaw-cx.tools/README.md) | 9466 | 2393 | 105 (2969) | 48 of 48 | MIT |
+| [manjunathshiva/femtoclaw](../femtoclaw-cx.tools/README.md) | 8765 | 2629 | 101 (2908) | 65 of 65 | MIT |
+| [memovai/mimiclaw](../mimiclaw-cx.tools/README.md) | 9466 | 2393 | 107 (3071) | 53 of 53 | MIT |
 | [tnm/zclaw](../zclaw-cx.tools/README.md) | 10531 | 4240 | 111 (3029) | 173 of 173 | MIT |
 
 The first column counts the `.c` and `.h` files under upstream `main/`. The
@@ -272,8 +272,8 @@ model requests in every test:
 
 | Agent | Tests | Old loop | cx.wasm under Node | vm |
 |---|---|---|---|---|
-| femtoclaw | 60 | 60 | 60 | does not lower |
-| mimiclaw | 48 | 48 | 48 | does not lower |
+| femtoclaw | 65 | 65 | 65 | does not lower |
+| mimiclaw | 53 | 53 | 53 | does not lower |
 | zclaw | 173 | 173 | 173 | does not lower |
 
 go-test, the three generated-tests checks, the three providers tests and
@@ -292,21 +292,21 @@ tests are skipped and the rest passed.
 | generated-tests | every generated test matches its table and is recorded |
 | codingbench/scripted-stub | the replay of every benchmark tape rebuilds files the checks accept, and the original agent solves the same tasks |
 
-The old loop run of 2026-11-28, with the 266 generated tests summed per
+The old loop run of 2026-11-28, with the 276 generated tests summed per
 kind and the providers tests left out:
 
 ```
 PASS go-test: unit tests of backendstore, and testgen and codingbench build
-PASS femtoclaw/generated-tests: femtoclaw: 55 generated tests match tests.table
-PASS mimiclaw/generated-tests: mimiclaw: 43 generated tests match tests.table
+PASS femtoclaw/generated-tests: femtoclaw: 60 generated tests match tests.table
+PASS mimiclaw/generated-tests: mimiclaw: 48 generated tests match tests.table
 PASS zclaw/generated-tests: zclaw: 168 generated tests match tests.table
 PASS femtoclaw/before-after: before and after: 1376 identical bytes, every request of the original found in the store
-PASS femtoclaw/port-layout: 99 files, one declaration each, every name declared before use
+PASS femtoclaw/port-layout: 101 files, one declaration each, every name declared before use
 PASS femtoclaw/replay-detects-divergence: the replay stopped at the diverging request: FATAL net-request body of 8736 bytes differs from the 8736 recorded bytes
 PASS femtoclaw/replay-determinism: two replays: 1045 identical bytes, equal to expected-output.txt
 PASS femtoclaw/store-detects-divergence: the store refused 7 diverging requests and the original printed only errors
 PASS mimiclaw/before-after: before and after: 1723 identical bytes, every request of the original found in the store
-PASS mimiclaw/port-layout: 105 files, one declaration each, every name declared before use
+PASS mimiclaw/port-layout: 107 files, one declaration each, every name declared before use
 PASS mimiclaw/replay-detects-divergence: the replay stopped at the diverging request: FATAL net-request body of 7277 bytes differs from the 7277 recorded bytes
 PASS mimiclaw/replay-determinism: two replays: 802 identical bytes, equal to expected-output.txt
 PASS mimiclaw/store-detects-divergence: the store refused 9 diverging requests and the original printed only errors
@@ -317,10 +317,10 @@ PASS zclaw/replay-determinism: two replays: 1605 identical bytes, equal to expec
 PASS zclaw/store-detects-divergence: the store refused 4 diverging requests and the original printed 4 retry errors
 PASS femtoclaw/tool-*: 6 of 6 generated tests, before and after plus two identical replays
 PASS femtoclaw/pair-*: 36 of 36 generated tests, before and after plus two identical replays
-PASS femtoclaw/chain-*: 13 of 13 generated tests, before and after plus two identical replays
+PASS femtoclaw/chain-*: 18 of 18 generated tests, before and after plus two identical replays
 PASS mimiclaw/tool-*: 5 of 5 generated tests, before and after plus two identical replays
 PASS mimiclaw/pair-*: 25 of 25 generated tests, before and after plus two identical replays
-PASS mimiclaw/chain-*: 13 of 13 generated tests, before and after plus two identical replays
+PASS mimiclaw/chain-*: 18 of 18 generated tests, before and after plus two identical replays
 PASS zclaw/tool-*: 12 of 12 generated tests, before and after plus two identical replays
 PASS zclaw/pair-*: 144 of 144 generated tests, before and after plus two identical replays
 PASS zclaw/chain-*: 12 of 12 generated tests, before and after plus two identical replays
@@ -331,8 +331,9 @@ all tests passed
 The "before" side runs on the Linux host, not in QEMU. The core files
 compile unmodified against the `shim-` headers in `AGENT-cx.tools/`, and for
 zclaw against its own upstream host mocks, so no ESP-IDF toolchain is
-needed. Device behavior such as timing, the C buffer limits of femtoclaw
-and mimiclaw, and SPIFFS listing order is not covered.
+needed. Device behavior such as timing, the C buffers the ports do not cut
+(the 16 KB system prompt, the 8 KB tool output and the listing buffer) and
+SPIFFS listing order is not covered.
 
 ## Tests per tool and combinations
 

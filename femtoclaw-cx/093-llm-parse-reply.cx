@@ -1,0 +1,64 @@
+package main
+
+import "sys/string"
+
+// The anthropic branch of the response parsing in llm_chat_tools of
+// llm/llm_proxy.c: cJSON_Parse, then stop_reason, the text blocks joined,
+// and the tool_use blocks. A reply cJSON_Parse rejects fails the call. The
+// id and name are cut to the char arrays of llm_tool_call_t.
+// What C passes over without a word, a reply without content, a block
+// without a string type and a tool_use past the call limit, is reported.
+func llmParseReply(response str) (reply LlmReply) { global FemtoMaxToolCalls, FemtoToolCallIdLength, FemtoToolCallNameLength, JsonKindArray
+	reply.succeeded = false
+	reply.toolUse = false
+	reply.text = ""
+	var tree JsonTree = jsonParse(response, "model reply")
+	if !tree.parsed {
+		return
+	}
+	reply.succeeded = true
+	stopReason, stopFound := jsonMemberString(tree, tree.root, "stop_reason", true)
+	if stopFound {
+		reply.toolUse = string.EqualityByByteValue(stopReason, "tool_use")
+	}
+	var content i32 = jsonItem(tree, tree.root, "content")
+	if content < 0 || tree.nodes[content].kind != JsonKindArray {
+		jsonReport(tree.context, "no content array, the reply has no text and no tool call")
+		return
+	}
+	var block i32 = tree.nodes[content].child
+	for block >= 0 {
+		blockType, typeFound := jsonMemberString(tree, block, "type", true)
+		if typeFound && string.EqualityByByteValue(blockType, "text") {
+			text, textFound := jsonMemberString(tree, block, "text", true)
+			if textFound {
+				reply.text = string.Concatenation(reply.text, text)
+			}
+		}
+		block = tree.nodes[block].next
+	}
+	block = tree.nodes[content].child
+	for block >= 0 {
+		callType, callTypeFound := jsonMemberString(tree, block, "type", false)
+		if callTypeFound && string.EqualityByByteValue(callType, "tool_use") {
+			if len(reply.calls) >= FemtoMaxToolCalls {
+				jsonReport(tree.context, joinStrings([]str{"a tool_use past the limit of ", i32.str(FemtoMaxToolCalls), " calls is dropped"}))
+				return
+			}
+			var call ToolCall
+			id, idFound := jsonMemberString(tree, block, "id", true)
+			name, nameFound := jsonMemberString(tree, block, "name", true)
+			call.id = llmToolCallFit(id, FemtoToolCallIdLength, "id")
+			call.name = llmToolCallFit(name, FemtoToolCallNameLength, "name")
+			call.inputJson = ""
+			var input i32 = jsonItem(tree, block, "input")
+			if input >= 0 {
+				call.inputJson = jsonPrint(tree, input, false)
+			} else {
+				jsonReport(tree.context, "a tool_use without input is sent with {}")
+			}
+			reply.calls = append(reply.calls, call)
+		}
+		block = tree.nodes[block].next
+	}
+}
