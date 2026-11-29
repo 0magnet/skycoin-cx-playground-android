@@ -1,0 +1,2 @@
+output	app.cx	app ready
+output	template.cx	TEMPLATE

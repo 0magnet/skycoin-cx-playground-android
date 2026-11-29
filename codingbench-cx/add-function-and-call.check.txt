@@ -1,0 +1,2 @@
+contains	lib.cx	func square
+output	main.cx lib.cx	8\n49

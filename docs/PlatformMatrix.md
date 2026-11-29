@@ -7,13 +7,13 @@ platform. The results are those of 2026-11-25.
 
 Platforms and where their tests live:
 
-- Desktop Linux: `desktoptests/` (the release archive) and `microagents/`
-  (`run-tests.sh` with the release cx), in this repository.
+- Desktop Linux: `desktoptests/` (the release archive) and the micro agents
+  (`microagents-cx.tools/run-tests.sh` with the release cx), in this repository.
 - Desktop macOS and Windows: build only. The release archives exist, cx
   cross-compiles for darwin and windows on amd64 and arm64, and skycoin-cx
   CI runs its own tests on macos-latest and windows-latest. The tests of
   this page did not run there.
-- wasm on Node: `microagents/` with `CX=testlib/cx-wasm.sh`, cx built for
+- wasm on Node: the micro agents with `CX=microagents-cx.tools/cx-wasm.sh`, cx built for
   js/wasm.
 - Browser: `browsertest/tests/` of skycoin-cx-playground, headless Brave
   driven over the DevTools protocol, the page served with cross-origin
@@ -58,4 +58,4 @@ platform, with the reason. Open means it needs a decision first.
   request network over UDP. Skywire uses CXO over dmsg and skynet for shared
   data (D133).
 - The model provider and memo switches are flags of `backendstore serve`,
-  `codingbench` and `record.sh`, see microagents/README.md.
+  `codingbench` and the recording of `run-tests.cx`, see microagents-cx.tools/README.md.

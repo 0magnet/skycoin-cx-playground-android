@@ -1,0 +1,861 @@
+package main
+
+// run-tests.cx runs every test of the micro agent rig and prints one PASS,
+// FAIL or SKIP line per test. run-tests.sh builds the tools and starts it
+// from the repository root:
+//
+//	cx --enable=file,process microagents-cx.tools/run-tests.cx ++cx=CX
+//
+// ++cx is the cx under test, ++tests=PREFIX runs only the tests whose name,
+// such as zclaw/pair-, starts with PREFIX, and ++cx-wasm=1 says that ++cx is
+// cx.wasm. ++build names the folder of the tools, build/microagents.
+//
+// ++record=AGENT/TEST records that test instead, and ++record=AGENT runs
+// testgen and records the generated tests that have no recording. The model
+// is the stub unless ++upstream=URL is set, ++provider=openai speaks OpenAI
+// chat completions and ++model=M sends every request to model M.
+//
+// cx cannot create or list a folder, and os.Run mixes stdout with stderr and
+// waits for its command, so the runner leaves those to testhost.
+
+import "sys/string"
+import "sys/os"
+
+var gRoot str = ""
+var gBuild str = ""
+var gBuildRelative str = ""
+var gRun str = ""
+var gRunRelative str = ""
+var gCx str = ""
+var gTools str = ""
+var gCxWasm bool = false
+var gFilter str = ""
+var gFailed i32 = 0
+
+// gMessage is the last line of a PASS or SKIP, and gDetail what a FAIL prints.
+var gMessage str = ""
+var gDetail str = ""
+
+func joinStrings(parts []str) (joined str) {
+	joined = ""
+	for i := 0; i < len(parts); i++ {
+		joined = string.Concatenation(joined, parts[i])
+	}
+}
+
+// argument returns the value of ++name=value on the command line.
+func argument(name str, fallback str) (value str) { global os.Args
+	value = fallback
+	var prefix str = joinStrings([]str{"++", name, "="})
+	var prefixLength i32 = string.ByteLength(prefix)
+	for a := 0; a < len(os.Args); a++ {
+		var arg str = os.Args[a]
+		if string.ByteIndexOfFirstSubstring(arg, prefix) == 0 {
+			value = string.SubstringByByteRange(arg, prefixLength, string.ByteLength(arg))
+		}
+	}
+}
+
+func startsWith(text str, prefix str) (yes bool) {
+	yes = string.ByteIndexOfFirstSubstring(text, prefix) == 0
+}
+
+func endsWith(text str, suffix str) (yes bool) {
+	var start i32 = string.ByteLength(text) - string.ByteLength(suffix)
+	yes = false
+	if start >= 0 {
+		yes = string.EqualityByByteValue(string.SubstringByByteRange(text, start, string.ByteLength(text)), suffix)
+	}
+}
+
+// splitText splits text at separator and keeps empty parts.
+func splitText(text str, separator str) (parts []str) {
+	var rest str = text
+	var at i32 = string.ByteIndexOfFirstSubstring(rest, separator)
+	for at >= 0 {
+		parts = append(parts, string.SubstringByByteRange(rest, 0, at))
+		rest = string.SubstringByByteRange(rest, at + string.ByteLength(separator), string.ByteLength(rest))
+		at = string.ByteIndexOfFirstSubstring(rest, separator)
+	}
+	parts = append(parts, rest)
+}
+
+// splitLines splits text at newlines and drops empty lines.
+func splitLines(text str) (lines []str) {
+	var parts []str = splitText(text, "\n")
+	for i := 0; i < len(parts); i++ {
+		if string.ByteLength(parts[i]) > 0 {
+			lines = append(lines, parts[i])
+		}
+	}
+}
+
+func lastLine(text str) (line str) {
+	var lines []str = splitLines(text)
+	line = ""
+	if len(lines) > 0 {
+		line = lines[len(lines) - 1]
+	}
+}
+
+// countLines counts the lines of text that hold part, from the start of
+// the line when atStart is set.
+func countLines(text str, part str, atStart bool) (count i32) {
+	var lines []str = splitLines(text)
+	count = 0
+	for i := 0; i < len(lines); i++ {
+		var at i32 = string.ByteIndexOfFirstSubstring(lines[i], part)
+		if at == 0 {
+			count++
+		} else if at > 0 {
+			if !atStart {
+				count++
+			}
+		}
+	}
+}
+
+// indent prefixes every line of text with four spaces, as a FAIL prints it.
+func indent(text str) (indented str) {
+	var lines []str = splitLines(text)
+	indented = ""
+	for i := 0; i < len(lines); i++ {
+		if i > 0 {
+			indented = string.Concatenation(indented, "\n")
+		}
+		indented = joinStrings([]str{indented, "    ", lines[i]})
+	}
+}
+
+// repoPath is the absolute path of a path relative to the repository root.
+func repoPath(path str) (absolute str) { global gRoot
+	absolute = joinStrings([]str{gRoot, "/", path})
+}
+
+func quote(path str) (quoted str) {
+	quoted = joinStrings([]str{"'", path, "'"})
+}
+
+// run runs a command from the repository root and returns its exit code and
+// its stdout and stderr together.
+func run(command str) (exitCode i32, output str) {
+	runError, code, text := os.Run(command, 0, 0, ".")
+	exitCode = code
+	output = text
+	if runError != 0 {
+		exitCode = 0 - 1
+		output = joinStrings([]str{"cannot run ", command, "\n", text})
+	}
+}
+
+func tool(name str) (path str) { global gBuild
+	path = quote(joinStrings([]str{gBuild, "/", name}))
+}
+
+// testhostRun runs command in dir through testhost run with its stdout and
+// stderr in files, and options such as -serve before the command. It
+// returns the command's exit code, the exit code of the store and its replay
+// misses, or ok false when testhost itself failed.
+func testhostRun(dir str, stdout str, stderr str, options str, command str) (ok bool, exitCode i32, storeCode i32, misses i32) { global gDetail
+	code, output := run(joinStrings([]str{tool("testhost"), " run -dir ", quote(dir), " -stdout ", quote(stdout), " -stderr ", quote(stderr), " ", options, " -- ", command}))
+	ok = false
+	exitCode = 0
+	storeCode = 0
+	misses = 0
+	var lines []str = splitLines(output)
+	for i := 0; i < len(lines); i++ {
+		if startsWith(lines[i], "exit ") {
+			var words []str = splitText(lines[i], " ")
+			if len(words) == 6 {
+				ok = true
+				exitCode = string.ParseDecimalI32(words[1])
+				storeCode = string.ParseDecimalI32(words[3])
+				misses = string.ParseDecimalI32(words[5])
+			}
+		}
+	}
+	if code != 0 {
+		ok = false
+	}
+	if !ok {
+		gDetail = joinStrings([]str{"testhost run failed:\n", output})
+	}
+}
+
+// host runs a testhost command that only works on files.
+func host(arguments str) (ok bool) { global gDetail
+	code, output := run(joinStrings([]str{tool("testhost"), " ", arguments}))
+	ok = code == 0
+	if !ok {
+		gDetail = joinStrings([]str{"testhost ", arguments, " failed:\n", output})
+	}
+}
+
+// runClean empties the run folder.
+func runClean() (ok bool) { global gRun
+	ok = host(joinStrings([]str{"clean -dir ", quote(gRun)}))
+}
+
+// unpack copies the files of test whose part starts with part into the
+// folder below the run folder, rebuilding the folders their names encode.
+func unpack(test str, part str, below str) (ok bool) { global gRun
+	var to str = gRun
+	if string.ByteLength(below) > 0 {
+		to = joinStrings([]str{gRun, "/", below})
+	}
+	ok = host(joinStrings([]str{"unpack -from ", quote(repoPath(test)), " -to ", quote(to), " -part ", part}))
+}
+
+func runFile(name str) (path str) { global gRun
+	path = joinStrings([]str{gRun, "/", name})
+}
+
+func runText(name str) (text str) { global gRunRelative
+	content, found := os.ReadAllText(joinStrings([]str{gRunRelative, "/", name}))
+	text = content
+	if !found {
+		text = ""
+	}
+}
+
+func portCommand(agent str, arguments str) (command str) { global gCx
+	command = joinStrings([]str{quote(gCx), " --enable=file,net,process ", quote(repoPath(string.Concatenation(agent, "-cx"))), " ", arguments})
+}
+
+// portReplay replays the port of agent from tape.txt in the run folder into
+// output.txt there and returns the exit code.
+func portReplay(agent str, output str) (ok bool, exitCode i32) { global gRun
+	var stderr str = string.Concatenation(output, "-stderr")
+	runOk, code, storeCode, misses := testhostRun(gRun, runFile(output), runFile(stderr), "", portCommand(agent, "++mode=replay ++tape=tape.txt"))
+	ok = runOk
+	exitCode = code
+}
+
+// original runs the unmodified agent of the C harness in run/before on
+// tape.txt, with its model requests answered by run/store.bolt in replay.
+func original(agent str, provider str) (ok bool, exitCode i32, storeCode i32, misses i32) {
+	var serve str = joinStrings([]str{"-serve \"-store ", runFile("store.bolt"), " -mode replay -provider ", provider, "\" -log ", quote(runFile("store-stderr.txt"))})
+	var command str = joinStrings([]str{tool(string.Concatenation(agent, "-before")), " ../tape.txt {url} ", tool("backendstore")})
+	runOk, code, store, missed := testhostRun(runFile("before"), runFile("before.txt"), runFile("before-stderr.txt"), serve, command)
+	ok = runOk
+	exitCode = code
+	storeCode = store
+	misses = missed
+}
+
+func fail(reason str) (passed bool) { global gDetail
+	gDetail = reason
+	passed = false
+}
+
+// sameText reports whether the run file name holds the same bytes as the
+// file at path, relative to the repository root.
+func sameText(name str, path str) (same bool) { global gDetail
+	expected, found := os.ReadAllText(path)
+	same = found
+	if same {
+		same = string.EqualityByByteValue(runText(name), expected)
+	}
+	if !same {
+		gDetail = joinStrings([]str{name, " differs from ", path})
+	}
+}
+
+func sameRunText(first str, second str) (same bool) { global gDetail
+	same = string.EqualityByByteValue(runText(first), runText(second))
+	if !same {
+		gDetail = joinStrings([]str{first, " differs from ", second})
+	}
+}
+
+func byteCount(name str) (count str) {
+	count = i32.str(string.ByteLength(runText(name)))
+}
+
+// testReplayDeterminism: two replays of the port from the tape print byte
+// identical output, equal to the expected output (R14 and R16).
+func testReplayDeterminism(agent str, test str, expected str) (passed bool) { global gMessage
+	passed = false
+	if !unpack(test, "tape.txt", "") {
+		return
+	}
+	ok, code := portReplay(agent, "first.txt")
+	if !ok {
+		return
+	}
+	if code != 0 {
+		passed = fail(joinStrings([]str{runText("first.txt"), "\nfirst replay exited with ", i32.str(code)}))
+		return
+	}
+	ok, code = portReplay(agent, "second.txt")
+	if !ok {
+		return
+	}
+	if code != 0 {
+		passed = fail(joinStrings([]str{runText("second.txt"), "\nsecond replay exited with ", i32.str(code)}))
+		return
+	}
+	if !sameRunText("first.txt", "second.txt") {
+		return
+	}
+	if !sameText("first.txt", expected) {
+		return
+	}
+	gMessage = joinStrings([]str{"two replays: ", byteCount("first.txt"), " identical bytes, equal to expected-output.txt"})
+	passed = true
+}
+
+// testBeforeAfter: the unmodified core ("before") and the CX port ("after")
+// print the same output for the tape, and the store, in replay, answers
+// every model request of the original (R15 and R16).
+func testBeforeAfter(agent str, test str, expected str) (passed bool) { global gMessage
+	passed = false
+	if !unpack(test, "tape.txt", "") {
+		return
+	}
+	if !unpack(test, "store.bolt", "") {
+		return
+	}
+	if !unpack(test, "spiffs", "before") {
+		return
+	}
+	ok, code := portReplay(agent, "after.txt")
+	if !ok {
+		return
+	}
+	if code != 0 {
+		passed = fail(joinStrings([]str{runText("after.txt"), "\nport replay failed"}))
+		return
+	}
+	beforeOk, beforeCode, storeCode, misses := original(agent, "anthropic")
+	if !beforeOk {
+		return
+	}
+	if beforeCode != 0 {
+		passed = fail(joinStrings([]str{runText("before.txt"), "\noriginal exited with ", i32.str(beforeCode)}))
+		return
+	}
+	if storeCode != 0 {
+		passed = fail(joinStrings([]str{runText("store-stderr.txt"), "\nthe store missed requests of the original"}))
+		return
+	}
+	if !sameRunText("before.txt", "after.txt") {
+		return
+	}
+	if !sameText("after.txt", expected) {
+		return
+	}
+	gMessage = joinStrings([]str{"before and after: ", byteCount("after.txt"), " identical bytes, every request of the original found in the store"})
+	passed = true
+}
+
+// testReplayDetectsDivergence: the tape has one byte changed, so the replay
+// must stop with exit code 3 at the request it changes (R14).
+func testReplayDetectsDivergence(agent str, test str, expected str) (passed bool) { global gMessage
+	passed = false
+	if !unpack(test, "tape.txt", "") {
+		return
+	}
+	ok, code := portReplay(agent, "output.txt")
+	if !ok {
+		return
+	}
+	if code != 3 {
+		passed = fail(joinStrings([]str{runText("output.txt"), "\nwant exit code 3, got ", i32.str(code)}))
+		return
+	}
+	if !sameText("output.txt", expected) {
+		return
+	}
+	gMessage = joinStrings([]str{"the replay stopped at the diverging request: ", lastLine(runText("output.txt"))})
+	passed = true
+}
+
+// testStoreDetectsDivergence: the original runs on the before-after store
+// with one byte of its input changed, so the store must report misses and
+// exit non-zero (R15).
+func testStoreDetectsDivergence(agent str, test str, expected str) (passed bool) { global gMessage
+	passed = false
+	if !unpack(test, "tape.txt", "") {
+		return
+	}
+	if !unpack(test, "store.bolt", "") {
+		return
+	}
+	if !unpack(test, "spiffs", "before") {
+		return
+	}
+	beforeOk, beforeCode, storeCode, misses := original(agent, "anthropic")
+	if !beforeOk {
+		return
+	}
+	if storeCode == 0 {
+		passed = fail("want replay misses, the store answered every request")
+		return
+	}
+	if misses == 0 {
+		passed = fail("the store failed without a replay miss")
+		return
+	}
+	if !sameText("before.txt", expected) {
+		return
+	}
+	var retries i32 = countLines(runText("before.txt"), "after retries", false)
+	var printed str = "only errors"
+	if retries > 0 {
+		printed = joinStrings([]str{i32.str(retries), " retry errors"})
+	}
+	gMessage = joinStrings([]str{"the store refused ", i32.str(misses), " diverging requests and the original printed ", printed})
+	passed = true
+}
+
+// testGenerated runs a test generated from tests.table: two replays of the
+// port print the expected output, and the original, fed the inbound
+// messages and clock reads of the tape and started on the same files,
+// prints the same bytes while a store filled from the tape answers every
+// model request it makes.
+func testGenerated(agent str, test str, expected str) (passed bool) { global gMessage, gRun
+	passed = false
+	if !unpack(test, "tape.txt", "") {
+		return
+	}
+	if !unpack(test, "spiffs", "before") {
+		return
+	}
+	var replays []str = []str{"first.txt", "second.txt"}
+	for r := 0; r < len(replays); r++ {
+		ok, code := portReplay(agent, replays[r])
+		if !ok {
+			return
+		}
+		if code != 0 {
+			passed = fail(joinStrings([]str{runText(replays[r]), "\n", replays[r], " replay of the port failed"}))
+			return
+		}
+	}
+	if !sameRunText("first.txt", "second.txt") {
+		return
+	}
+	if !sameText("first.txt", expected) {
+		return
+	}
+	importOk, importCode, importStore, importMisses := testhostRun(gRun, runFile("import.txt"), runFile("import-stderr.txt"), "", joinStrings([]str{tool("backendstore"), " import -tape tape.txt -store store.bolt"}))
+	if !importOk {
+		return
+	}
+	if importCode != 0 {
+		passed = fail(joinStrings([]str{runText("import-stderr.txt"), "\nbackendstore import failed"}))
+		return
+	}
+	beforeOk, beforeCode, storeCode, misses := original(agent, "anthropic")
+	if !beforeOk {
+		return
+	}
+	if beforeCode != 0 {
+		passed = fail(joinStrings([]str{runText("store-stderr.txt"), runText("before.txt"), "\noriginal exited with ", i32.str(beforeCode)}))
+		return
+	}
+	if storeCode != 0 {
+		passed = fail(joinStrings([]str{runText("store-stderr.txt"), "\nthe store missed requests of the original"}))
+		return
+	}
+	if !sameRunText("before.txt", "first.txt") {
+		return
+	}
+	var requests i32 = countLines(runText("tape.txt"), "net-request\t", true)
+	gMessage = joinStrings([]str{"before and after: ", byteCount("first.txt"), " identical bytes, ", i32.str(requests), " requests of the original found in the store; two replays identical"})
+	passed = true
+}
+
+// testPortLayout: one declaration per nnn-name.cx file, numbered in import
+// order (R13).
+func testPortLayout(agent str) (passed bool) { global gMessage, gDetail
+	code, output := run(joinStrings([]str{tool("portlayout"), " ", quote(repoPath(string.Concatenation(agent, "-cx")))}))
+	passed = code == 0
+	if passed {
+		gMessage = lastLine(output)
+	} else {
+		gDetail = output
+	}
+}
+
+func selected(name str) (yes bool) { global gFilter
+	yes = startsWith(name, gFilter)
+}
+
+// report prints the line of a test and counts a failure.
+func report(name str, passed bool) { global gFailed, gMessage, gDetail
+	if passed {
+		string.PrintLine(joinStrings([]str{"PASS ", name, ": ", gMessage}))
+	} else {
+		string.PrintLine(joinStrings([]str{"FAIL ", name}))
+		string.PrintLine(indent(gDetail))
+		gFailed++
+	}
+	gMessage = ""
+	gDetail = ""
+}
+
+func reportSkip(name str, reason str) {
+	string.PrintLine(joinStrings([]str{"SKIP ", name, ": ", reason}))
+}
+
+// fileNames lists the files of a folder of the repository.
+func fileNames(folder str) (names []str) {
+	code, output := run(joinStrings([]str{tool("backendstore"), " listdir -root ", quote(repoPath(folder))}))
+	if code == 0 {
+		names = splitLines(output)
+	}
+}
+
+// testNames returns the tests of a folder, the names before the files that
+// end in suffix, in byte order.
+func testNames(folder str, suffix str) (tests []str) {
+	var names []str = fileNames(folder)
+	for i := 0; i < len(names); i++ {
+		if endsWith(names[i], suffix) {
+			tests = append(tests, string.SubstringByByteRange(names[i], 0, string.ByteLength(names[i]) - string.ByteLength(suffix)))
+		}
+	}
+}
+
+func agentTestRun(agent str, test str) (passed bool) {
+	var folder str = string.Concatenation(agent, "-cx.test")
+	var prefix str = joinStrings([]str{folder, "/", test})
+	var expected str = string.Concatenation(prefix, ".expected-output.txt")
+	passed = runClean()
+	if !passed {
+		return
+	}
+	if string.EqualityByByteValue(test, "before-after") {
+		passed = testBeforeAfter(agent, prefix, expected)
+	} else if string.EqualityByByteValue(test, "replay-determinism") {
+		passed = testReplayDeterminism(agent, prefix, expected)
+	} else if string.EqualityByByteValue(test, "replay-detects-divergence") {
+		passed = testReplayDetectsDivergence(agent, prefix, expected)
+	} else if string.EqualityByByteValue(test, "store-detects-divergence") {
+		passed = testStoreDetectsDivergence(agent, prefix, expected)
+	} else if startsWith(test, "tool-") || startsWith(test, "pair-") || startsWith(test, "chain-") {
+		passed = testGenerated(agent, prefix, expected)
+	} else {
+		passed = fail(joinStrings([]str{"no test kind is named like ", test}))
+	}
+}
+
+// agentTestsRun runs the tests of agent, with port-layout in its byte order
+// among the tests of the folder.
+func agentTestsRun(agent str) {
+	var tests []str = testNames(string.Concatenation(agent, "-cx.test"), ".tape.txt")
+	var layoutDone bool = false
+	for i := 0; i <= len(tests); i++ {
+		var test str = "~"
+		if i < len(tests) {
+			test = tests[i]
+		}
+		if !layoutDone {
+			if string.OrderingByByteValue(test, "port-layout") > 0 {
+				layoutDone = true
+				var layoutName str = string.Concatenation(agent, "/port-layout")
+				if selected(layoutName) {
+					report(layoutName, testPortLayout(agent))
+				}
+			}
+		}
+		if i < len(tests) {
+			var name str = joinStrings([]str{agent, "/", test})
+			if selected(name) {
+				report(name, agentTestRun(agent, test))
+			}
+		}
+	}
+}
+
+// recordKinds returns the first field of every line of a tape.
+func recordKinds(tape str) (kinds []str) {
+	var lines []str = splitLines(tape)
+	for i := 0; i < len(lines); i++ {
+		var fields []str = splitText(lines[i], "\t")
+		kinds = append(kinds, fields[0])
+	}
+}
+
+func sameKinds(tape str, committed str) (same bool) {
+	var a []str = recordKinds(tape)
+	var b []str = recordKinds(committed)
+	same = len(a) == len(b)
+	for i := 0; i < len(a); i++ {
+		if same {
+			same = string.EqualityByByteValue(a[i], b[i])
+		}
+	}
+}
+
+// recordServe returns the testhost run options that record through
+// backendstore serve: to upstream, or to the stub of provider when upstream
+// is empty. memo false keeps no store.
+func recordServe(provider str, model str, upstream str, memo bool, apiKeyEnv str) (options str) {
+	var stub str = ""
+	var to str = upstream
+	if string.ByteLength(upstream) == 0 {
+		stub = joinStrings([]str{"-stub \"-format ", provider, "\" "})
+		to = "{stub}/v1/messages"
+	}
+	var store str = joinStrings([]str{"-store ", runFile("store.bolt"), " -mode record"})
+	if !memo {
+		store = "-memo=false"
+	}
+	var modelFlag str = ""
+	if string.ByteLength(model) > 0 {
+		modelFlag = string.Concatenation(" -model ", model)
+	}
+	options = joinStrings([]str{stub, "-serve \"", store, " -provider ", provider, modelFlag, " -listen 127.0.0.1:18080 -upstream ", to, apiKeyEnv, "\" -log ", quote(runFile("store-stderr.txt"))})
+}
+
+// portRecord records the port of agent on inbound.txt and spiffs/ of the run
+// folder into tape.txt, with its output in recorded.txt.
+func portRecord(agent str, options str) (passed bool) { global gRun
+	var command str = portCommand(agent, joinStrings([]str{"++mode=record ++tape=tape.txt ++inbound=inbound.txt ++client=", tool("backendstore"), " ++backend={url}"}))
+	ok, code, storeCode, misses := testhostRun(gRun, runFile("recorded.txt"), runFile("record-stderr.txt"), options, command)
+	passed = ok
+	if !passed {
+		return
+	}
+	if code != 0 {
+		passed = fail(joinStrings([]str{runText("recorded.txt"), runText("record-stderr.txt"), runText("store-stderr.txt"), "\n", agent, ": the recording failed with exit code ", i32.str(code)}))
+	}
+}
+
+// providerAgentTest records agent on the inputs of its before-after test
+// through the stub of provider with the store on or off, replays the tape
+// twice, compares its record kinds with the committed anthropic tape, and
+// with the store on runs the original against it.
+func providerAgentTest(agent str, provider str, memo bool) (passed bool) { global gRunRelative
+	var test str = joinStrings([]str{agent, "-cx.test/before-after"})
+	passed = false
+	if !runClean() {
+		return
+	}
+	if !unpack(test, "inbound.txt", "") {
+		return
+	}
+	if !unpack(test, "spiffs", "") {
+		return
+	}
+	if !portRecord(agent, recordServe(provider, "", "", memo, " -api-key-env=")) {
+		return
+	}
+	var replays []str = []str{"first.txt", "second.txt"}
+	for r := 0; r < len(replays); r++ {
+		ok, code := portReplay(agent, replays[r])
+		if !ok {
+			return
+		}
+		if code != 0 {
+			passed = fail(joinStrings([]str{runText(string.Concatenation(replays[r], "-stderr")), "\n", agent, ": the ", replays[r], " replay failed"}))
+			return
+		}
+	}
+	if !sameRunText("first.txt", "second.txt") {
+		return
+	}
+	if !sameRunText("first.txt", "recorded.txt") {
+		return
+	}
+	committed, found := os.ReadAllText(string.Concatenation(test, ".tape.txt"))
+	if !sameKinds(runText("tape.txt"), committed) {
+		passed = fail(joinStrings([]str{agent, ": the tape's records differ from the anthropic tape's"}))
+		return
+	}
+	if !memo {
+		store, storeFound := os.ReadAllText(string.Concatenation(gRunRelative, "/store.bolt"))
+		if storeFound {
+			passed = fail(joinStrings([]str{agent, ": -memo=false wrote a store"}))
+			return
+		}
+		passed = true
+		return
+	}
+	if !unpack(test, "spiffs", "before") {
+		return
+	}
+	beforeOk, beforeCode, storeCode, misses := original(agent, provider)
+	if !beforeOk {
+		return
+	}
+	if beforeCode != 0 {
+		passed = fail(joinStrings([]str{runText("before.txt"), "\n", agent, ": the original exited with ", i32.str(beforeCode)}))
+		return
+	}
+	if storeCode != 0 {
+		passed = fail(joinStrings([]str{runText("store-stderr.txt"), "\n", agent, ": the ", provider, " store missed requests of the original"}))
+		return
+	}
+	passed = sameRunText("before.txt", "first.txt")
+}
+
+// providerTestsRun runs the tests of microagents-cx.test/providers.table,
+// one line each of name, provider and store on or off.
+func providerTestsRun() { global gCxWasm, gMessage
+	table, found := os.ReadAllText("microagents-cx.test/providers.table")
+	var lines []str = splitLines(table)
+	for i := 0; i < len(lines); i++ {
+		var fields []str = splitText(lines[i], "\t")
+		if len(fields) == 3 {
+			if !startsWith(lines[i], "#") {
+				var name str = string.Concatenation("providers/", fields[0])
+				var provider str = fields[1]
+				var memo bool = string.EqualityByByteValue(fields[2], "on")
+				if selected(name) {
+					if gCxWasm {
+						reportSkip(name, "not run on cx.wasm: the recording starts backendstore with os.Run, which js/wasm cannot do")
+					} else {
+						var passed bool = providerAgentTest("femtoclaw", provider, memo)
+						if passed {
+							passed = providerAgentTest("zclaw", provider, memo)
+						}
+						var checked str = "two identical replays and the anthropic record kinds"
+						if memo {
+							checked = joinStrings([]str{checked, ", and the original answered by the ", provider, " store"})
+						} else {
+							checked = string.Concatenation(checked, ", and no store written")
+						}
+						gMessage = joinStrings([]str{provider, " stub, store ", fields[2], ": femtoclaw and zclaw recorded, ", checked})
+						report(name, passed)
+					}
+				}
+			}
+		}
+	}
+}
+
+func goTestRun() { global gRoot, gMessage, gDetail
+	if selected("go-test") {
+		runError, code, output := os.Run("go test ./...", 0, 0, string.Concatenation(gRoot, "/microagents-cx.tools"))
+		gMessage = "unit tests of backendstore, and testgen and codingbench build"
+		gDetail = output
+		report("go-test", runError == 0 && code == 0)
+	}
+}
+
+func generatedTestsCheck(agent str) { global gRoot, gMessage, gDetail
+	var name str = string.Concatenation(agent, "/generated-tests")
+	if selected(name) {
+		code, output := run(joinStrings([]str{tool("testgen"), " -agent ", agent, " -check -dir ", quote(gRoot)}))
+		gMessage = lastLine(output)
+		gDetail = output
+		report(name, code == 0)
+	}
+}
+
+func codingbenchRun() { global gRoot, gCx, gMessage, gDetail
+	var runs []str = testNames("codingbench-cx.test", ".results.md")
+	for i := 0; i < len(runs); i++ {
+		var name str = string.Concatenation("codingbench/", runs[i])
+		if selected(name) {
+			code, output := run(joinStrings([]str{tool("codingbench"), " -mode replay -run ", runs[i], " -dir ", quote(gRoot), " -cx ", quote(gCx), " -backendstore ", tool("backendstore")}))
+			gMessage = string.Concatenation("replay of every tape, ", lastLine(output))
+			gDetail = output
+			report(name, code == 0)
+		}
+	}
+}
+
+// recordTest records a test: the port runs in record mode on the test's
+// inbound messages and files, and its tape and output, and for a test that
+// is not generated its store, replace the recorded files of the test.
+func recordTest(agent str, test str) (passed bool) { global gRoot
+	var prefix str = joinStrings([]str{agent, "-cx.test/", test})
+	passed = false
+	if !runClean() {
+		return
+	}
+	if !unpack(prefix, "inbound.txt", "") {
+		return
+	}
+	if !unpack(prefix, "spiffs", "") {
+		return
+	}
+	var options str = recordServe(argument("provider", "anthropic"), argument("model", ""), argument("upstream", ""), true, "")
+	if !portRecord(agent, options) {
+		return
+	}
+	var target str = joinStrings([]str{gRoot, "/", prefix})
+	if !host(joinStrings([]str{"copy -from ", quote(runFile("tape.txt")), " -to ", quote(string.Concatenation(target, ".tape.txt"))})) {
+		return
+	}
+	if !host(joinStrings([]str{"copy -from ", quote(runFile("recorded.txt")), " -to ", quote(string.Concatenation(target, ".expected-output.txt"))})) {
+		return
+	}
+	var generated bool = startsWith(test, "tool-") || startsWith(test, "pair-") || startsWith(test, "chain-")
+	if !generated {
+		if !host(joinStrings([]str{"copy -from ", quote(runFile("store.bolt")), " -to ", quote(string.Concatenation(target, ".store.bolt"))})) {
+			return
+		}
+	}
+	string.PrintLine(joinStrings([]str{"recorded ", i32.str(len(splitLines(runText("tape.txt")))), " tape records into ", prefix}))
+	passed = true
+}
+
+// recordRun records the tests ++record names, AGENT/TEST or AGENT for the
+// generated tests of AGENT that testgen writes and finds unrecorded.
+func recordRun(target str) { global gRoot, gFailed, gDetail
+	var slash i32 = string.ByteIndexOfFirstSubstring(target, "/")
+	var agent str = target
+	var tests []str
+	if slash > 0 {
+		agent = string.SubstringByByteRange(target, 0, slash)
+		tests = append(tests, string.SubstringByByteRange(target, slash + 1, string.ByteLength(target)))
+	} else {
+		code, output := run(joinStrings([]str{tool("testgen"), " -agent ", agent, " -dir ", quote(gRoot)}))
+		if code != 0 {
+			string.PrintLine(output)
+			os.Exit(1)
+		}
+		tests = splitLines(output)
+	}
+	for i := 0; i < len(tests); i++ {
+		if !recordTest(agent, tests[i]) {
+			string.PrintLine(joinStrings([]str{"record ", agent, "/", tests[i], " failed"}))
+			string.PrintLine(indent(gDetail))
+			gFailed++
+		}
+	}
+}
+
+func main() { global gRoot, gBuild, gBuildRelative, gRun, gRunRelative, gCx, gCxWasm, gFilter, gFailed
+	gRoot = os.GetWorkingDirectory()
+	gBuildRelative = argument("build", "build/microagents")
+	gBuild = joinStrings([]str{gRoot, "/", gBuildRelative})
+	gRunRelative = string.Concatenation(gBuildRelative, "/run")
+	gRun = joinStrings([]str{gRoot, "/", gRunRelative})
+	gCx = argument("cx", "")
+	gCxWasm = string.EqualityByByteValue(argument("cx-wasm", "0"), "1")
+	gFilter = argument("tests", "")
+	if string.ByteLength(gCx) == 0 {
+		string.PrintLine("run-tests.cx: set ++cx to the cx under test")
+		os.Exit(2)
+	}
+	var target str = argument("record", "")
+	if string.ByteLength(target) > 0 {
+		recordRun(target)
+	} else {
+		goTestRun()
+		var agents []str = []str{"femtoclaw", "mimiclaw", "zclaw"}
+		for a := 0; a < len(agents); a++ {
+			generatedTestsCheck(agents[a])
+		}
+		agentTestsRun("femtoclaw")
+		agentTestsRun("mimiclaw")
+		providerTestsRun()
+		agentTestsRun("zclaw")
+		codingbenchRun()
+		if gFailed == 0 {
+			string.PrintLine("all tests passed")
+		}
+	}
+	var cleaned bool = host(joinStrings([]str{"clean -dir ", quote(gRun)}))
+	if gFailed > 0 {
+		string.PrintLine(joinStrings([]str{i32.str(gFailed), " test(s) failed"}))
+		os.Exit(1)
+	}
+}

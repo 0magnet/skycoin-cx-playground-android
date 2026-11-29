@@ -1,0 +1,4 @@
+lacks	state.cx	gCount
+lacks	main.cx	gCount
+contains	state.cx	gTotal
+output	main.cx state.cx	20

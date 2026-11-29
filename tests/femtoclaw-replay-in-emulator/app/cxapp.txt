@@ -7,8 +7,8 @@ entry = 000-configuration-values.cx
 
 [args]
 ++mode=replay
-++tape=tape.txt
+++tape=replay-determinism.tape.txt
 
 [include]
-../../../microagents/femtoclaw/port
-../../../microagents/femtoclaw/tests/replay-determinism/tape.txt
+../../../femtoclaw-cx
+../../../femtoclaw-cx.test/replay-determinism.tape.txt

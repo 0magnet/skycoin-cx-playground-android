@@ -1,0 +1,3 @@
+lacks	main.cx	func greeting
+contains	util.cx	func greeting
+output	main.cx util.cx	Welcome, Ana

@@ -1,0 +1,2 @@
+output	count.cx config.cx	1\n2\n3\n4\n5
+contains	config.cx	Limit i32 = 5

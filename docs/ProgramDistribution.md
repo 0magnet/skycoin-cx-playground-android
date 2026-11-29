@@ -58,7 +58,7 @@ replaces.
   Android emulator in the `cx-android-rig` container. `netecho` and
   `cmd/net-echo-server` run in that container, which the emulator reaches
   as 10.0.2.2.
-- `microagents/backendstore` keeps records in bbolt.
+- `backendstore` in `microagents-cx.tools/` keeps records in bbolt.
 
 Nothing is signed today, and nothing fetches a program over the network.
 
@@ -257,7 +257,7 @@ printed the old JSON form, are gone.
   `programblocks.AppManifest`, and runs it with `apprun.Run` as today.
 - The benchmark suite is `suite.txt` and a results document is text too,
   see the README. `tests/no-json-in-core` fails when a Go file outside
-  `microagents/` and `vendor/` imports `encoding/json`. The micro agents'
+  `microagents-cx.tools/` and `vendor/` imports `encoding/json`. The micro agents'
   codingbench `solution.json` files stay: they are Anthropic API message
   transcripts, which that API defines as JSON, kept as test data.
 

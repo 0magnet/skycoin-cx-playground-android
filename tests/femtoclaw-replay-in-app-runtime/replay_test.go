@@ -1,6 +1,6 @@
 // Package femtoclawreplay runs the bundled "Femtoclaw replay" app the way
 // the playground app runs it, through store and cxrun, and checks its output
-// against the host replay of microagents/femtoclaw.
+// against the host replay of femtoclaw-cx.
 package femtoclawreplay
 
 import (
@@ -12,7 +12,7 @@ import (
 	"github.com/skycoin/skycoin-cx-playground-android/store"
 )
 
-const expectedOutput = "../../microagents/femtoclaw/tests/replay-determinism/expected-output.txt"
+const expectedOutput = "../../femtoclaw-cx.test/replay-determinism.expected-output.txt"
 
 func TestBundledReplayMatchesHostReplay(t *testing.T) {
 	want, err := os.ReadFile(expectedOutput)

@@ -331,7 +331,7 @@ suite at once with that many runs.
 | `femtoclaw-replay-in-emulator` | the femtoclaw CX port replays its tape in the app with output byte identical to the host replay |
 | `benchmark-hashes` (go) | expected hashes against the math and skycoin-cx, and every program run from the bundle on both executors prints them |
 | `benchmark-opcounts` (go) | the operation counts in `suite.txt` (needs `-tags cxopcount`) |
-| `no-json-in-core` (go) | no Go file outside `microagents/` and `vendor/` imports `encoding/json` (#38) |
+| `no-json-in-core` (go) | no Go file outside `microagents-cx.tools/` and `vendor/` imports `encoding/json` (#38) |
 | `results-schema-roundtrip` (go) | a document encodes and decodes unchanged, malformed ones are refused |
 | `collector-accept-reject` (go) | the collector stores a valid upload and refuses duplicates, bad and oversized ones |
 | `femtoclaw-replay-in-app-runtime` (go) | the bundled femtoclaw app run through `store` and `cxrun` on the host prints the host replay's bytes, twice |
@@ -385,6 +385,17 @@ release's `SHA256SUMS`. Each folder is one test with a `run.sh`.
 | `cx-net-tcp-echo-process`, `cx-net-udp-echo-process` | a CX client of `sys/net` and `net-echo-server` in another process, five lines and 20 datagrams |
 | `forth-cxir-fib15` | `cxforth -cx fib` prints the bytes of the CX source program |
 | `programnetwork-publish-get-subscribe` | one node publishes the fib app over UDP, a thin node gets it and a subscriber fetches it from the have, both verified, and cx runs it |
+
+## Micro agents
+
+femtoclaw, mimiclaw and zclaw are ported to CX file by file, with
+deterministic replay and tests that compare each port with its unmodified
+original. Each agent has four folders at the root, each holding only files:
+`NAME-c/` the upstream C, `NAME-cx/` the port, `NAME-cx.test/` its tests and
+`NAME-cx.tools/` the host harness. `codingbench-cx/` and
+`codingbench-cx.test/` are the coding benchmark, and `microagents-cx.tools/`
+holds the shared tools and `run-tests.cx`, the test runner in CX. See
+[microagents-cx.tools/README.md](microagents-cx.tools/README.md).
 
 ## Test programs
 

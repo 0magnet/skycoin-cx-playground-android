@@ -1,0 +1,12 @@
+# The providers tests of run-tests.cx, one per line: name, provider and
+# whether the memoizing store is on. Each records femtoclaw and zclaw on the
+# inbound messages of their before-after tests through backendstore serve
+# -provider, with the stub in that provider's format as the model. It
+# checks that two replays of the tape print the recorded output, that the
+# tape has the record kinds of the committed anthropic tape in the same
+# order, so the agent made the same calls, and with the store on that the
+# unmodified original gets every request answered by it. mimiclaw is left
+# out because its recording makes a live HEAD request for the clock.
+anthropic-stub-memo-off	anthropic	off
+openai-stub-memo-off	openai	off
+openai-stub-memo-on	openai	on

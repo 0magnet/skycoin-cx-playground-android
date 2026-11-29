@@ -1,0 +1,1 @@
+equals	NOTES.md	Build with cx main.cx
