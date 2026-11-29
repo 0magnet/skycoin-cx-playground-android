@@ -1,0 +1,102 @@
+package main
+
+// The file helpers of run-tests.cx: copy, write, empty the run folder and
+// unpack a test into it with the directory functions of the file library.
+// They are a file of their own, as cx grows its object managers only
+// between files and a single file of the runner outgrew them.
+
+import "sys/string"
+import "sys/os"
+
+// replaceAll returns text with every old replaced by replacement.
+func replaceAll(text str, old str, replacement str) (replaced str) {
+	var parts []str = splitText(text, old)
+	replaced = ""
+	for i := 0; i < len(parts); i++ {
+		if i > 0 {
+			replaced = string.Concatenation(replaced, replacement)
+		}
+		replaced = string.Concatenation(replaced, parts[i])
+	}
+}
+
+// fileWrite writes content to path, relative to the repository root, as it
+// is, and reports whether it could.
+func fileWrite(path str, content str) (written bool) {
+	written = false
+	var handle i32 = os.Create(path)
+	if handle < 0 {
+		return
+	}
+	written = true
+	if string.ByteLength(content) > 0 {
+		written = os.WriteUI8Slice(handle, string.BytesOfString(content))
+	}
+	var closed bool = os.Close(handle)
+	written = written && closed
+}
+
+// fileCopy copies the file at from to to, both relative to the repository
+// root, creating the folder of to.
+func fileCopy(from str, to str) (copied bool) { global gDetail
+	copied = false
+	content, found := os.ReadAllText(from)
+	if !found {
+		gDetail = joinStrings([]str{"cannot read ", from})
+		return
+	}
+	var slash i32 = string.ByteIndexOfLastSubstring(to, "/")
+	if slash > 0 && !os.DirectoryCreate(string.SubstringByByteRange(to, 0, slash)) {
+		gDetail = joinStrings([]str{"cannot create the folder of ", to})
+		return
+	}
+	copied = fileWrite(to, content)
+	if !copied {
+		gDetail = joinStrings([]str{"cannot write ", to})
+	}
+}
+
+// runFileWrite writes content to the file name below the run folder.
+func runFileWrite(name str, content str) (written bool) { global gRunRelative
+	written = fileWrite(joinStrings([]str{gRunRelative, "/", name}), content)
+}
+
+// runClean empties the run folder.
+func runClean() (ok bool) { global gRunRelative, gDetail
+	var removed bool = os.DirectoryRemove(gRunRelative)
+	ok = os.DirectoryCreate(gRunRelative)
+	if !ok {
+		gDetail = joinStrings([]str{"cannot create ", gRunRelative})
+	}
+}
+
+// unpack copies the files of test, FOLDER/NAME, whose part after "NAME."
+// starts with part into the folder below of the run folder, rebuilding the
+// folders that a + in their names stands for.
+func unpack(test str, part str, below str) (ok bool) { global gRunRelative, gDetail
+	var to str = gRunRelative
+	if string.ByteLength(below) > 0 {
+		to = joinStrings([]str{gRunRelative, "/", below})
+	}
+	ok = os.DirectoryCreate(to)
+	if !ok {
+		gDetail = joinStrings([]str{"cannot create ", to})
+		return
+	}
+	var slash i32 = string.ByteIndexOfLastSubstring(test, "/")
+	var folder str = string.SubstringByByteRange(test, 0, slash)
+	var prefix str = string.Concatenation(string.SubstringByByteRange(test, slash + 1, string.ByteLength(test)), ".")
+	var names []str = fileNames(folder)
+	for i := 0; i < len(names); i++ {
+		if startsWith(names[i], prefix) {
+			var rest str = string.SubstringByByteRange(names[i], string.ByteLength(prefix), string.ByteLength(names[i]))
+			if startsWith(rest, part) {
+				if !fileCopy(joinStrings([]str{folder, "/", names[i]}), joinStrings([]str{to, "/", replaceAll(rest, "+", "/")})) {
+					ok = false
+					return
+				}
+			}
+		}
+	}
+}
+

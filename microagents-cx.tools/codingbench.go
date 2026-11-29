@@ -631,3 +631,42 @@ func renderTable(results []result, replay bool) string {
 // cxEnable enables the system libraries the ports call: files, the network
 // and os.Run for the model client. skycoin-cx disables them by default.
 const cxEnable = "--enable=file,net,process"
+
+// testFilePath turns the part of a flat test file name after its test name
+// into the path it has in the run directory: "spiffs+config+SOUL.md"
+// becomes "spiffs/config/SOUL.md".
+func testFilePath(part string) string {
+	return filepath.FromSlash(strings.ReplaceAll(part, "+", "/"))
+}
+
+// testFilesUnpack copies the files of the test prefix, FOLDER/NAME, whose
+// part after "NAME." starts with only into dst, rebuilding the folders that
+// the + in their names stand for. It returns the paths it wrote below dst.
+func testFilesUnpack(prefix, dst, only string) ([]string, error) {
+	folder, name := filepath.Dir(prefix), filepath.Base(prefix)+"."
+	entries, err := os.ReadDir(folder)
+	if err != nil {
+		return nil, err
+	}
+	var written []string
+	for _, e := range entries {
+		part, found := strings.CutPrefix(e.Name(), name)
+		if !found || e.IsDir() || !strings.HasPrefix(part, only) {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(folder, e.Name()))
+		if err != nil {
+			return nil, err
+		}
+		rel := testFilePath(part)
+		target := filepath.Join(dst, rel)
+		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+			return nil, err
+		}
+		if err := os.WriteFile(target, data, 0o644); err != nil {
+			return nil, err
+		}
+		written = append(written, rel)
+	}
+	return written, os.MkdirAll(dst, 0o755)
+}

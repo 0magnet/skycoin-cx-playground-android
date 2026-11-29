@@ -1,0 +1,124 @@
+package main
+
+// The command helpers of run-tests.cx: run a command with its stdout and
+// stderr apart, beside a backendstore stub and serve started with
+// os.RunStart. A file of its own for the reason run-tests-files.cx gives.
+
+import "sys/string"
+import "sys/os"
+import "sys/time"
+
+// serverStart starts a backendstore stub or serve with flags and returns
+// its handle and URL once it listens, which it writes to a file in the run
+// folder. A server that exits first is a failure with its stderr, and one
+// that could not take its port says so, as two test runs on one host both
+// record on 127.0.0.1:18080.
+func serverStart(kind str, flags str) (handle i64, url str, ok bool) { global gDetail, gRunRelative, gServerCount
+	gServerCount++
+	var addressName str = joinStrings([]str{"server-", i32.str(gServerCount), ".url"})
+	var addressPath str = joinStrings([]str{gRunRelative, "/", addressName})
+	var stale bool = os.DirectoryRemove(addressPath)
+	ok = false
+	url = ""
+	var command str = joinStrings([]str{tool("backendstore"), " ", kind, " ", flags, " -address-file ", quote(runFile(addressName))})
+	startError, started := os.RunStart(command, 1048576, ".")
+	handle = started
+	if startError != 0 {
+		gDetail = joinStrings([]str{"cannot start ", command, ": run error ", i32.str(startError)})
+		return
+	}
+	for waited := 0; waited < 3000; waited++ {
+		text, found := os.ReadAllText(addressPath)
+		if found && string.ByteLength(string.TrimSurroundingWhitespace(text)) > 0 {
+			url = string.TrimSurroundingWhitespace(text)
+			ok = true
+			return
+		}
+		running, pollError := os.RunPoll(handle)
+		if !running {
+			waitError, exitCode, stdout, stderr := os.RunWait(handle, 5000)
+			gDetail = joinStrings([]str{"backendstore ", kind, " exited with ", i32.str(exitCode), " before it listened:\n", stderr})
+			if string.ByteIndexOfFirstSubstring(stderr, "address already in use") >= 0 {
+				gDetail = joinStrings([]str{"port 127.0.0.1:18080 is in use (another test run?)\n", gDetail})
+			}
+			return
+		}
+		time.Sleep(10)
+	}
+	var killError i32 = os.RunKill(handle)
+	waitError, exitCode, stdout, stderr := os.RunWait(handle, 5000)
+	gDetail = joinStrings([]str{"backendstore ", kind, " did not listen in 30 s:\n", stderr})
+}
+
+// serverStop asks the server at url to stop and returns its exit code and
+// stderr.
+func serverStop(handle i64, url str) (exitCode i32, stderr str) {
+	code, output := run(joinStrings([]str{tool("backendstore"), " stop -url ", url}))
+	if code != 0 {
+		var killError i32 = os.RunKill(handle)
+	}
+	waitError, serverCode, stdout, errText := os.RunWait(handle, 30000)
+	exitCode = serverCode
+	stderr = errText
+	if waitError != 0 && exitCode == 0 {
+		exitCode = 0 - 1
+	}
+}
+
+// commandRun runs command in dir with its stdout and stderr in the files
+// stdout and stderr of the run folder. A stub with stubFlags starts first,
+// then a serve with serveFlags, in which {stub} is the stub's URL, whose
+// stderr goes to the file log of the run folder; {url} in the command is
+// the serve's URL. It returns the command's exit code, the exit code of the
+// serve and its replay misses, or ok false when a server failed to start.
+func commandRun(dir str, stdout str, stderr str, stubFlags str, serveFlags str, log str, command str) (ok bool, exitCode i32, storeCode i32, misses i32) { global gDetail
+	ok = false
+	exitCode = 0
+	storeCode = 0
+	misses = 0
+	var stubHandle i64 = 0L
+	var stubUrl str = ""
+	var stubStarted bool = false
+	if string.ByteLength(stubFlags) > 0 {
+		handle, url, started := serverStart("stub", stubFlags)
+		if !started {
+			return
+		}
+		stubHandle = handle
+		stubUrl = url
+		stubStarted = true
+	}
+	var serveHandle i64 = 0L
+	var storeUrl str = ""
+	var serveStarted bool = false
+	if string.ByteLength(serveFlags) > 0 {
+		handle, url, started := serverStart("serve", replaceAll(serveFlags, "{stub}", stubUrl))
+		if !started {
+			if stubStarted {
+				stubCode, stubStderr := serverStop(stubHandle, stubUrl)
+			}
+			return
+		}
+		serveHandle = handle
+		storeUrl = url
+		serveStarted = true
+	}
+	runError, code, out, errText := os.RunOutputSplit(replaceAll(command, "{url}", storeUrl), 0, 0, dir)
+	var wroteOut bool = runFileWrite(stdout, out)
+	var wroteErr bool = runFileWrite(stderr, errText)
+	if serveStarted {
+		serveCode, serveStderr := serverStop(serveHandle, storeUrl)
+		storeCode = serveCode
+		var wroteLog bool = runFileWrite(log, serveStderr)
+		misses = countLines(serveStderr, "replay miss", false)
+	}
+	if stubStarted {
+		stubCode, stubStderr := serverStop(stubHandle, stubUrl)
+	}
+	exitCode = code
+	ok = runError == 0
+	if !ok {
+		gDetail = joinStrings([]str{"cannot run ", command, ": run error ", i32.str(runError), "\n", errText})
+	}
+}
+
