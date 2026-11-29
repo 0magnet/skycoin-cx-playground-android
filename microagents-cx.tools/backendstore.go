@@ -96,6 +96,7 @@ type memoServer struct {
 	replay      bool
 	provider    string
 	model       string
+	cache       bool
 	upstream    string
 	apiKey      string
 	apiVersion  string
@@ -105,11 +106,17 @@ type memoServer struct {
 }
 
 // forward sends a request to the provider, with the model of -model when
-// one is set.
+// one is set and a cache breakpoint on the system prompt with -cache. Only
+// this copy changes, the store and the tape keep the port's request.
 func (s *memoServer) forward(body []byte) (int, []byte, error) {
+	var err error
 	if s.model != "" {
-		var err error
 		if body, err = requestModelSet(body, s.model); err != nil {
+			return 0, nil, err
+		}
+	}
+	if s.cache && s.provider == ProviderAnthropic {
+		if body, err = requestCacheMark(body); err != nil {
 			return 0, nil, err
 		}
 	}
@@ -258,6 +265,7 @@ func runServe(args []string) error {
 	memo := flags.Bool("memo", true, "keep each reply in -store and answer from it; false forwards every request live and keeps nothing")
 	provider := flags.String("provider", ProviderAnthropic, "API of -upstream: anthropic (Messages) or openai (chat completions, also Ollama and llama.cpp)")
 	model := flags.String("model", "", "model every request goes to, instead of the one the port names")
+	cache := flags.Bool("cache", true, "anthropic provider: mark the system prompt of each forwarded request for prompt caching; the store and the tape keep the request unmarked")
 	address := flags.String("listen", "127.0.0.1:0", "listen address")
 	addressFile := flags.String("address-file", "", "file that receives the server URL once it listens")
 	upstream := flags.String("upstream", "", "URL of the provider's API that a live request goes to, e.g. "+ProviderDefaultUpstream[ProviderAnthropic]+" or "+ProviderDefaultUpstream[ProviderOpenAI])
@@ -271,6 +279,7 @@ func runServe(args []string) error {
 		memo:        *memo,
 		provider:    *provider,
 		model:       *model,
+		cache:       *cache,
 		upstream:    *upstream,
 		apiKey:      os.Getenv(*apiKeyEnv),
 		apiVersion:  *apiVersion,

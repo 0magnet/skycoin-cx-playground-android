@@ -82,11 +82,14 @@ type config struct {
 	provider      string
 	model         string
 	memo          bool
+	cache         bool
+	maxCostUSD    float64
 	scripted      bool
 	repeats       int
 	passes        int
 	status        string
 	taskNames     []string
+	tasksGiven    bool
 	tasks         []task
 	agents        []string
 	harness       string
@@ -106,6 +109,7 @@ type result struct {
 	note            string
 	metrics         []harnessRun
 	metricRows      []metricsRow
+	costUSD         float64
 }
 
 func codingbenchMain() {
@@ -122,6 +126,8 @@ func codingbenchMain() {
 	flag.StringVar(&c.provider, "provider", "anthropic", "API of -upstream, anthropic or openai, see backendstore serve; with -scripted the stub speaks it")
 	flag.StringVar(&c.model, "model", "", "model every request goes to, instead of the one the port names")
 	flag.BoolVar(&c.memo, "memo", true, "keep the replies in the backend store; false passes every request through, the tapes still record them")
+	flag.BoolVar(&c.cache, "cache", true, "record with -upstream: serve marks the system prompt for prompt caching (anthropic only); the tapes keep the request unmarked")
+	flag.Float64Var(&c.maxCostUSD, "max-cost-usd", 5, "record with -upstream: stop the run once the replies have cost more than this many US dollars, 0 for no limit")
 	flag.BoolVar(&c.scripted, "scripted", false, "record against the stub with each task's solution.json")
 	flag.IntVar(&c.repeats, "repeats", 1, "record: runs of each agent on each task")
 	flag.IntVar(&c.passes, "passes", 0, "record: runs out of -repeats that must solve a task for it to count as solved, default all of them")
@@ -133,6 +139,7 @@ func codingbenchMain() {
 	flag.Parse()
 	if *taskList != "" {
 		c.taskNames = strings.Split(*taskList, ",")
+		c.tasksGiven = true
 	}
 	c.agents = strings.Split(*agentList, ",")
 	if *metricsList != "" {
@@ -247,6 +254,9 @@ func (c *config) runFile(agent, task string, repeat int, part string) string {
 // the run again.
 func (c *config) runSettingsWrite() error {
 	text := fmt.Sprintf("scripted\t%t\nrepeats\t%d\npasses\t%d\n", c.scripted, c.repeats, c.passes)
+	if !c.scripted {
+		text += "tasks\t" + strings.Join(c.taskNames, ",") + "\n"
+	}
 	return os.WriteFile(filepath.Join(c.runs, c.run+".run.txt"), []byte(text), 0o644)
 }
 
@@ -270,6 +280,8 @@ func (c *config) runSettingsRead() error {
 			c.repeats, err = strconv.Atoi(value)
 		case "passes":
 			c.passes, err = strconv.Atoi(value)
+		case "tasks":
+			c.tasksRecordedKeep(strings.Split(value, ","))
 		default:
 			err = fmt.Errorf("unknown key %q", key)
 		}
@@ -309,11 +321,21 @@ func record(c *config) error {
 	if !c.scripted && c.apiKeyEnv != "" && os.Getenv(c.apiKeyEnv) == "" {
 		return fmt.Errorf("record against %s needs the API key in %s", c.upstream, c.apiKeyEnv)
 	}
+	if !c.scripted && c.maxCostUSD > 0 {
+		if _, found := modelPriceFind(c.model); !found {
+			return fmt.Errorf("-max-cost-usd needs a priced -model, %q has no price; -max-cost-usd 0 records with no limit", c.model)
+		}
+	}
 	if err := os.MkdirAll(c.runs, 0o755); err != nil {
 		return err
 	}
 	var results []result
+	var costUSD float64
+	var recordedTasks []string
+	stopped := ""
+tasks:
 	for _, t := range c.tasks {
+		recordedTasks = append(recordedTasks, t.name)
 		for _, agent := range c.agents {
 			if t.skip != "" {
 				results = append(results, result{task: t, agent: agent, repeat: 1, solved: "skip", note: t.skip})
@@ -325,10 +347,17 @@ func record(c *config) error {
 					return fmt.Errorf("%s %s run %d: %w", t.name, agent, repeat, err)
 				}
 				results = append(results, r)
-				fmt.Fprintf(os.Stderr, "%s %s run %d: %s\n", t.name, agent, repeat, r.solved)
+				costUSD += r.costUSD
+				fmt.Fprintf(os.Stderr, "%s %s run %d: %s, $%.4f, $%.4f in all\n", t.name, agent, repeat, r.solved, r.costUSD, costUSD)
+				if c.maxCostUSD > 0 && costUSD > c.maxCostUSD {
+					stopped = fmt.Sprintf("Stopped after %s %s run %d: the cost of $%.4f passed -max-cost-usd %g\n", t.name, agent, repeat, costUSD, c.maxCostUSD)
+					fmt.Fprint(os.Stderr, stopped)
+					break tasks
+				}
 			}
 		}
 	}
+	c.taskNames = recordedTasks
 	model := "the scripted stub (solution.json of each task) in the " + c.provider + " format"
 	if !c.scripted {
 		model = c.provider + " at " + c.upstream
@@ -347,8 +376,12 @@ func record(c *config) error {
 		return err
 	}
 	table := renderTable(results, false) + "\n" + renderSummary(results, c.passes, c.repeats)
-	text := fmt.Sprintf("# Coding benchmark run\n\nModel: %s\nRecorded: %s\nRuns per task: %d, a task counts as solved when %d of them solve it\n\n%s",
-		model, time.Now().UTC().Format("2006-01-02 15:04 UTC"), c.repeats, c.passes, table)
+	cost := ""
+	if !c.scripted {
+		cost = fmt.Sprintf("Cost: $%.4f from the usage of the replies\n%s", costUSD, stopped)
+	}
+	text := fmt.Sprintf("# Coding benchmark run\n\nModel: %s\nRecorded: %s\nRuns per task: %d, a task counts as solved when %d of them solve it\n%s\n%s",
+		model, time.Now().UTC().Format("2006-01-02 15:04 UTC"), c.repeats, c.passes, cost, table)
 	if err := os.WriteFile(filepath.Join(c.runs, c.run+".results.md"), []byte(text), 0o644); err != nil {
 		return err
 	}
@@ -384,7 +417,7 @@ func recordOne(c *config, t task, agent string, repeat int) (result, error) {
 		defer stub.stop()
 		upstream = stub.url + "/v1/messages"
 	}
-	serveArgs := []string{"serve", "-provider", c.provider, "-model", c.model, "-listen", "127.0.0.1:18080", "-upstream", upstream, "-api-key-env", c.apiKeyEnv}
+	serveArgs := []string{"serve", "-provider", c.provider, "-model", c.model, "-cache=" + strconv.FormatBool(c.cache && !c.scripted), "-listen", "127.0.0.1:18080", "-upstream", upstream, "-api-key-env", c.apiKeyEnv}
 	if c.memo {
 		serveArgs = append(serveArgs, "-store", "store.bolt", "-mode", "record")
 	} else {
@@ -415,12 +448,22 @@ func recordOne(c *config, t task, agent string, repeat int) (result, error) {
 	}
 	r.metrics = []harnessRun{run}
 	r.metricRows = metricsRows(c, t, agent, run, tape)
+	if !c.scripted {
+		r.costUSD, err = tapeCostUSD(tapeRounds(tape), c.model)
+		if err != nil && c.maxCostUSD > 0 {
+			return r, err
+		}
+	}
 	if err := os.WriteFile(c.runFile(agent, t.name, repeat, "tape.txt"), tape, 0o644); err != nil {
 		return r, err
 	}
 	total := r.metricRows[len(r.metricRows)-1]
-	summary := fmt.Sprintf("solved=%s turns=%d calls=%d sent=%d received=%d wall_ms=%d tokens=%s tokens_in=%d tokens_out=%d encode_us=%d network_us=%d decode_us=%d other_us=%d total_us=%d\n",
-		r.solved, r.turns, r.calls, r.sent, r.received, r.wall.Milliseconds(), total.tokens, total.tokensIn, total.tokensOut,
+	summaryCost := ""
+	if !c.scripted {
+		summaryCost = fmt.Sprintf(" tokens_cache_write=%d tokens_cache_read=%d cost_usd=%.6f", total.tokensCacheWrite, total.tokensCacheRead, r.costUSD)
+	}
+	summary := fmt.Sprintf("solved=%s turns=%d calls=%d sent=%d received=%d wall_ms=%d tokens=%s tokens_in=%d tokens_out=%d%s encode_us=%d network_us=%d decode_us=%d other_us=%d total_us=%d\n",
+		r.solved, r.turns, r.calls, r.sent, r.received, r.wall.Milliseconds(), total.tokens, total.tokensIn, total.tokensOut, summaryCost,
 		total.encode, total.networkTime, total.decode, total.other, total.total)
 	if err := os.WriteFile(c.runFile(agent, t.name, repeat, "summary.txt"), []byte(summary), 0o644); err != nil {
 		return r, err
@@ -1055,4 +1098,20 @@ func testFilesUnpack(prefix, dst, only string) ([]string, error) {
 		written = append(written, rel)
 	}
 	return written, os.MkdirAll(dst, 0o755)
+}
+
+// tasksRecordedKeep keeps the tasks of a run that a real model recorded,
+// so its replay has no SKIP line for each task it was not run on. A -tasks
+// list given on the command line wins.
+func (c *config) tasksRecordedKeep(names []string) {
+	if c.tasksGiven {
+		return
+	}
+	var kept []task
+	for _, t := range c.tasks {
+		if slices.Contains(names, t.name) {
+			kept = append(kept, t)
+		}
+	}
+	c.tasks = kept
 }

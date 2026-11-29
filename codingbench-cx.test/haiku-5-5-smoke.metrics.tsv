@@ -1,0 +1,7 @@
+run	model	tokens	agent	harness	phase	network_source	task	tier	category	network	solved	round	tool_calls	bytes_sent	bytes_received	tokens_in	tokens_out	tokens_cache_write	tokens_cache_read	encode_us	network_us	decode_us	other_us	non_network_us	total_us	wall_us
+haiku-5-5-smoke	claude-haiku-5-5	reply	femtoclaw	cx-old-loop	record	http	write-program-hello	easy	write-program	no	yes	1	1	8647	2061	118	228	3483	0	12561	1655000	9077	9998	31636	1686636	0
+haiku-5-5-smoke	claude-haiku-5-5	reply	femtoclaw	cx-old-loop	record	http	write-program-hello	easy	write-program	no	yes	2	0	9048	786	255	85	0	3483	8140	1057294	3750	2733	14623	1071917	0
+haiku-5-5-smoke	claude-haiku-5-5	reply	femtoclaw	cx-old-loop	record	http	write-program-hello	easy	write-program	no	yes	total	1	17695	2847	373	313	3483	3483	20701	2712294	12827	334420	367948	3080242	3250270
+haiku-5-5-smoke	claude-haiku-5-5	reply	mimiclaw	cx-old-loop	record	http	write-program-hello	easy	write-program	no	yes	1	1	7230	2401	118	312	2939	0	7468	1886883	9576	9830	26874	1913757	0
+haiku-5-5-smoke	claude-haiku-5-5	reply	mimiclaw	cx-old-loop	record	http	write-program-hello	easy	write-program	no	yes	2	0	7631	910	255	122	0	2939	7055	1078538	5074	2648	14777	1093315	0
+haiku-5-5-smoke	claude-haiku-5-5	reply	mimiclaw	cx-old-loop	record	http	write-program-hello	easy	write-program	no	yes	total	1	14861	3311	373	434	2939	2939	14523	2965421	14650	306867	336040	3301461	3472659

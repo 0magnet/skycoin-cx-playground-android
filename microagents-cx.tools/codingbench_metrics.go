@@ -47,6 +47,7 @@ type harnessRun struct {
 // tapeRound is one model round as the tape holds it.
 type tapeRound struct {
 	sent, received, calls, tokensIn, tokensOut int
+	tokensCacheWrite, tokensCacheRead          int
 	usage                                      bool
 	model                                      string
 }
@@ -76,8 +77,10 @@ func tapeRounds(tape []byte) []tapeRound {
 					Type string `json:"type"`
 				} `json:"content"`
 				Usage *struct {
-					InputTokens  int `json:"input_tokens"`
-					OutputTokens int `json:"output_tokens"`
+					InputTokens              int `json:"input_tokens"`
+					OutputTokens             int `json:"output_tokens"`
+					CacheCreationInputTokens int `json:"cache_creation_input_tokens"`
+					CacheReadInputTokens     int `json:"cache_read_input_tokens"`
 				} `json:"usage"`
 			}
 			if json.Unmarshal([]byte(body), &reply) == nil {
@@ -89,6 +92,7 @@ func tapeRounds(tape []byte) []tapeRound {
 				}
 				if reply.Usage != nil {
 					r.usage, r.tokensIn, r.tokensOut = true, reply.Usage.InputTokens, reply.Usage.OutputTokens
+					r.tokensCacheWrite, r.tokensCacheRead = reply.Usage.CacheCreationInputTokens, reply.Usage.CacheReadInputTokens
 				}
 			}
 		}
@@ -145,6 +149,7 @@ type metricsRow struct {
 	run, model, tokens, agent, harness, phase, networkSource string
 	task, tier, category, network, solved, round             string
 	calls, sent, received, tokensIn, tokensOut               int
+	tokensCacheWrite, tokensCacheRead                        int
 	encode, networkTime, decode, other, nonNetwork, total    int64
 	wall                                                     int64
 	turns                                                    int
@@ -152,18 +157,21 @@ type metricsRow struct {
 
 var metricsColumns = []string{"run", "model", "tokens", "agent", "harness", "phase", "network_source",
 	"task", "tier", "category", "network", "solved", "round", "tool_calls", "bytes_sent", "bytes_received",
-	"tokens_in", "tokens_out", "encode_us", "network_us", "decode_us", "other_us", "non_network_us", "total_us", "wall_us"}
+	"tokens_in", "tokens_out", "tokens_cache_write", "tokens_cache_read", "encode_us", "network_us", "decode_us", "other_us", "non_network_us", "total_us", "wall_us"}
 
 // metricsModel names the model of a run: the scripted stub, the model the
-// run was told to use, or the model the first reply names.
+// first reply names, or the model the run was told to use.
 func metricsModel(c *config, rounds []tapeRound) string {
-	switch {
-	case c.scripted:
+	if c.scripted {
 		return "scripted-stub"
-	case c.model != "":
+	}
+	for _, r := range rounds {
+		if r.model != "" {
+			return r.model
+		}
+	}
+	if c.model != "" {
 		return c.model
-	case len(rounds) > 0 && rounds[0].model != "":
-		return rounds[0].model
 	}
 	return "unknown"
 }
@@ -197,6 +205,7 @@ func metricsRows(c *config, t task, agent string, run harnessRun, tape []byte) [
 		if i < len(rounds) {
 			tr := rounds[i]
 			row.calls, row.sent, row.received, row.tokensIn, row.tokensOut = tr.calls, tr.sent, tr.received, tr.tokensIn, tr.tokensOut
+			row.tokensCacheWrite, row.tokensCacheRead = tr.tokensCacheWrite, tr.tokensCacheRead
 		}
 		row.encode, row.networkTime, row.decode, row.other = hr.encode.Microseconds(), hr.network.Microseconds(), hr.decode.Microseconds(), hr.before.Microseconds()
 		row.nonNetwork = row.encode + row.decode + row.other
@@ -207,6 +216,8 @@ func metricsRows(c *config, t task, agent string, run harnessRun, tape []byte) [
 		total.received += row.received
 		total.tokensIn += row.tokensIn
 		total.tokensOut += row.tokensOut
+		total.tokensCacheWrite += row.tokensCacheWrite
+		total.tokensCacheRead += row.tokensCacheRead
 		total.encode += row.encode
 		total.networkTime += row.networkTime
 		total.decode += row.decode
@@ -220,6 +231,7 @@ func metricsRows(c *config, t task, agent string, run harnessRun, tape []byte) [
 
 func (r metricsRow) fields() []string {
 	ints := []int64{int64(r.calls), int64(r.sent), int64(r.received), int64(r.tokensIn), int64(r.tokensOut),
+		int64(r.tokensCacheWrite), int64(r.tokensCacheRead),
 		r.encode, r.networkTime, r.decode, r.other, r.nonNetwork, r.total, r.wall}
 	out := []string{r.run, r.model, r.tokens, r.agent, r.harness, r.phase, r.networkSource,
 		r.task, r.tier, r.category, r.network, r.solved, r.round}
@@ -236,7 +248,7 @@ func metricsRowParse(fields []string) (metricsRow, error) {
 	r := metricsRow{run: fields[0], model: fields[1], tokens: fields[2], agent: fields[3], harness: fields[4],
 		phase: fields[5], networkSource: fields[6], task: fields[7], tier: fields[8], category: fields[9],
 		network: fields[10], solved: fields[11], round: fields[12]}
-	var ints [12]int64
+	var ints [14]int64
 	for i := range ints {
 		n, err := strconv.ParseInt(fields[13+i], 10, 64)
 		if err != nil {
@@ -245,7 +257,8 @@ func metricsRowParse(fields []string) (metricsRow, error) {
 		ints[i] = n
 	}
 	r.calls, r.sent, r.received, r.tokensIn, r.tokensOut = int(ints[0]), int(ints[1]), int(ints[2]), int(ints[3]), int(ints[4])
-	r.encode, r.networkTime, r.decode, r.other, r.nonNetwork, r.total, r.wall = ints[5], ints[6], ints[7], ints[8], ints[9], ints[10], ints[11]
+	r.tokensCacheWrite, r.tokensCacheRead = int(ints[5]), int(ints[6])
+	r.encode, r.networkTime, r.decode, r.other, r.nonNetwork, r.total, r.wall = ints[7], ints[8], ints[9], ints[10], ints[11], ints[12], ints[13]
 	return r, nil
 }
 
