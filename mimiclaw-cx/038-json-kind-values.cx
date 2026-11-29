@@ -1,0 +1,10 @@
+package main
+
+// The node kinds of a JSON tree, with the values of the cJSON type flags.
+var JsonKindFalse i32 = 1
+var JsonKindTrue i32 = 2
+var JsonKindNull i32 = 4
+var JsonKindNumber i32 = 8
+var JsonKindString i32 = 16
+var JsonKindArray i32 = 32
+var JsonKindObject i32 = 64

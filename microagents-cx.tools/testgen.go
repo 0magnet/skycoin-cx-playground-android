@@ -236,7 +236,7 @@ func (t *table) chainSetup(name string) ([]string, map[string]string) {
 	return inbound, files
 }
 
-// unescape undoes the \n, \t and \\ escapes of the table.
+// unescape undoes the \n, \t, \xHH and \\ escapes of the table.
 func unescape(s string) string {
 	var b strings.Builder
 	for i := 0; i < len(s); i++ {
@@ -247,6 +247,13 @@ func unescape(s string) string {
 				b.WriteByte('\n')
 			case 't':
 				b.WriteByte('\t')
+			case 'x':
+				if value, err := strconv.ParseUint(s[i+1:min(i+3, len(s))], 16, 8); err == nil && i+2 < len(s) {
+					b.WriteByte(byte(value))
+					i += 2
+				} else {
+					b.WriteByte('x')
+				}
 			default:
 				b.WriteByte(s[i])
 			}
@@ -296,7 +303,7 @@ func generatedName(name string) bool {
 }
 
 // recorded is what recording adds to a test.
-var recorded = map[string]bool{"tape.txt": true, "expected-output.txt": true}
+var recorded = map[string]bool{"tape.txt": true, "expected-output.txt": true, "expected-report.txt": true}
 
 // testInputs returns the input files of the test name in folder, keyed by
 // their part after "name.", without the recording.

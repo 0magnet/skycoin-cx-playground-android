@@ -1,0 +1,6 @@
+json model reply: the string at 34 has no closing quote, cJSON rejects it
+json model reply: cJSON_Parse rejects the text
+json model reply: the escape at 39 is not one JSON has, cJSON rejects it
+json model reply: cJSON_Parse rejects the text
+json model reply: the \u escape at 40 is a lone low surrogate, cJSON rejects it
+json model reply: cJSON_Parse rejects the text

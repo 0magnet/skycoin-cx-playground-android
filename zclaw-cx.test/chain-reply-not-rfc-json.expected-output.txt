@@ -1,0 +1,36 @@
+--- channel bytes=6
+marked
+--- telegram chat_id=777 bytes=6
+marked
+--- channel bytes=6
+before
+--- telegram chat_id=777 bytes=6
+before
+--- channel bytes=2
+ok
+--- telegram chat_id=777 bytes=2
+ok
+--- channel bytes=96
+Stub e29b66e02a9c: the tools returned 1 result(s):
+Error: max delay is 60000 ms (got 2147483647)
+--- telegram chat_id=777 bytes=96
+Stub e29b66e02a9c: the tools returned 1 result(s):
+Error: max delay is 60000 ms (got 2147483647)
+--- channel bytes=62
+Stub 8ed3a67cf537: the tools returned 1 result(s):
+Waited 3 ms
+--- telegram chat_id=777 bytes=62
+Stub 8ed3a67cf537: the tools returned 1 result(s):
+Waited 3 ms
+--- channel bytes=91
+Stub 172f45cd7ae5: the tools returned 1 result(s):
+Error: max delay is 60000 ms (got 60001)
+--- telegram chat_id=777 bytes=91
+Stub 172f45cd7ae5: the tools returned 1 result(s):
+Error: max delay is 60000 ms (got 60001)
+--- channel bytes=72
+Stub 6ead109a2beb: the tools returned 1 result(s):
+Persona set to witty.
+--- telegram chat_id=777 bytes=72
+Stub 6ead109a2beb: the tools returned 1 result(s):
+Persona set to witty.

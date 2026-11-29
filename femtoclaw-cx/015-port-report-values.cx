@@ -1,0 +1,5 @@
+package main
+
+// The file that portReport writes, and how many lines it wrote this run.
+var PortReportPath str = "port-report.txt"
+var gPortReportCount i32 = 0

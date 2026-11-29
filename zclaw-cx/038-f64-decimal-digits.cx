@@ -1,0 +1,77 @@
+package main
+
+import "sys/string"
+
+// f64DecimalDigits returns the exact decimal digits of value, which is
+// positive and finite, without leading or trailing zeros. value equals
+// 0.digits times 10 to the power pointPosition. The digits come from the
+// mantissa times a power of 2 or 5 in base 10^9 limbs.
+func f64DecimalDigits(value f64) (digits str, pointPosition i32) {
+	var scaled f64 = value
+	var exponent i32 = 0
+	for scaled >= 9007199254740992.0D {
+		scaled = scaled / 2.0D
+		exponent++
+	}
+	for scaled < 4503599627370496.0D {
+		scaled = scaled * 2.0D
+		exponent--
+	}
+	var mantissa i64 = f64.i64(scaled)
+	var limbs []i64
+	limbs = append(limbs, mantissa % 1000000000L)
+	limbs = append(limbs, mantissa / 1000000000L)
+	var remaining i32 = exponent
+	var chunk i64 = 1073741824L
+	var chunkPower i32 = 30
+	var base i64 = 2L
+	if exponent < 0 {
+		remaining = 0 - exponent
+		chunk = 1220703125L
+		chunkPower = 13
+		base = 5L
+	}
+	for remaining > 0 {
+		var factor i64 = chunk
+		var power i32 = chunkPower
+		if remaining < chunkPower {
+			factor = 1L
+			for p := 0; p < remaining; p++ {
+				factor = factor * base
+			}
+			power = remaining
+		}
+		var carry i64 = 0L
+		for i := 0; i < len(limbs); i++ {
+			var product i64 = limbs[i] * factor + carry
+			limbs[i] = product % 1000000000L
+			carry = product / 1000000000L
+		}
+		for carry > 0L {
+			limbs = append(limbs, carry % 1000000000L)
+			carry = carry / 1000000000L
+		}
+		remaining = remaining - power
+	}
+	var top i32 = len(limbs) - 1
+	for top > 0 && limbs[top] == 0L {
+		top--
+	}
+	digits = i64.str(limbs[top])
+	for i := top - 1; i >= 0; i-- {
+		var limb str = i64.str(limbs[i])
+		for string.ByteLength(limb) < 9 {
+			limb = string.Concatenation("0", limb)
+		}
+		digits = string.Concatenation(digits, limb)
+	}
+	pointPosition = string.ByteLength(digits)
+	if exponent < 0 {
+		pointPosition = pointPosition + exponent
+	}
+	var length i32 = string.ByteLength(digits)
+	for length > 1 && string.EqualityByByteValue(string.SubstringByByteRange(digits, length - 1, length), "0") {
+		length--
+	}
+	digits = string.SubstringByByteRange(digits, 0, length)
+}

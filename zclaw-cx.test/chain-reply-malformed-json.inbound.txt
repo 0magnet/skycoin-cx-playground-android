@@ -1,0 +1,3 @@
+telegram	777	1000	Truncated [[raw 200 {"content":[{"type":"text","text":"cut here]]
+telegram	777	2000	A bad escape [[raw 200 {"content":[{"type":"text","text":"bad \\x"}]}]]
+telegram	777	3000	A lone surrogate [[raw 200 {"content":[{"type":"text","text":"half \\udc00"}]}]]

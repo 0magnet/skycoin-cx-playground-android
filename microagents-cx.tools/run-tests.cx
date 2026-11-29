@@ -272,6 +272,20 @@ func byteCount(name str) (count str) {
 	count = i32.str(string.ByteLength(runText(name)))
 }
 
+// sameReport reports whether the port-report.txt the last replay of the
+// port wrote holds what TEST.expected-report.txt does, where a missing file
+// is empty. It lists what the port reported that C passes over.
+func sameReport(test str) (same bool) { global gDetail
+	expected, found := os.ReadAllText(string.Concatenation(test, ".expected-report.txt"))
+	if !found {
+		expected = ""
+	}
+	same = string.EqualityByByteValue(runText("port-report.txt"), expected)
+	if !same {
+		gDetail = joinStrings([]str{"port-report.txt differs from ", test, ".expected-report.txt:\n", runText("port-report.txt")})
+	}
+}
+
 // testReplayDeterminism: two replays of the port from the tape print byte
 // identical output, equal to the expected output (R14 and R16).
 func testReplayDeterminism(agent str, test str, expected str) (passed bool) { global gMessage
@@ -301,6 +315,9 @@ func testReplayDeterminism(agent str, test str, expected str) (passed bool) { gl
 	if !sameText("first.txt", expected) {
 		return
 	}
+	if !sameReport(test) {
+		return
+	}
 	gMessage = joinStrings([]str{"two replays: ", byteCount("first.txt"), " identical bytes, equal to expected-output.txt"})
 	passed = true
 }
@@ -325,6 +342,9 @@ func testBeforeAfter(agent str, test str, expected str) (passed bool) { global g
 	}
 	if code != 0 {
 		passed = fail(joinStrings([]str{runText("after.txt"), "\nport replay failed"}))
+		return
+	}
+	if !sameReport(test) {
 		return
 	}
 	beforeOk, beforeCode, storeCode, misses := original(agent, "anthropic")
@@ -437,6 +457,9 @@ func testGenerated(agent str, test str, expected str) (passed bool) { global gMe
 		return
 	}
 	if !sameText("first.txt", expected) {
+		return
+	}
+	if !sameReport(test) {
 		return
 	}
 	importOk, importCode, importStore, importMisses := testhostRun(gRun, runFile("import.txt"), runFile("import-stderr.txt"), "", joinStrings([]str{tool("backendstore"), " import -tape tape.txt -store store.bolt"}))
@@ -784,6 +807,9 @@ func recordTest(agent str, test str) (passed bool) { global gRoot
 		return
 	}
 	if !host(joinStrings([]str{"copy -from ", quote(runFile("recorded.txt")), " -to ", quote(string.Concatenation(target, ".expected-output.txt"))})) {
+		return
+	}
+	if !host(joinStrings([]str{"copy -missing-removes -from ", quote(runFile("port-report.txt")), " -to ", quote(string.Concatenation(target, ".expected-report.txt"))})) {
 		return
 	}
 	var generated bool = startsWith(test, "tool-") || startsWith(test, "pair-") || startsWith(test, "chain-")

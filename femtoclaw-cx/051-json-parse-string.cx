@@ -1,0 +1,120 @@
+package main
+
+import "sys/string"
+
+// jsonParseString is parse_string of cJSON for the quote at position: the
+// string must end, each escape must be one cJSON knows, and a \u surrogate
+// must come in a pair. value stops at the first NUL, like the C string. What
+// cJSON takes that RFC 8259 section 7 does not, a byte below 32, a \u with a
+// bad hex digit read as 0, or bytes that are not UTF-8, is reported, and so
+// is a value cut at a NUL.
+func jsonParseString(s str, bytes []ui8, position i32, context str) (value str, next i32, parsed bool) {
+	var count i32 = len(bytes)
+	value = ""
+	next = position
+	parsed = false
+	var end i32 = position + 1
+	for end < count && ui8.i32(bytes[end]) != 34 {
+		if ui8.i32(bytes[end]) == 92 {
+			if end + 1 >= count {
+				jsonReport(context, joinStrings([]str{"the string at ", i32.str(position), " ends in a backslash, cJSON rejects it"}))
+				return
+			}
+			end++
+		}
+		end++
+	}
+	if end >= count {
+		jsonReport(context, joinStrings([]str{"the string at ", i32.str(position), " has no closing quote, cJSON rejects it"}))
+		return
+	}
+	var cut bool = false
+	var i i32 = position + 1
+	var runStart i32 = i
+	for i < end {
+		var c i32 = ui8.i32(bytes[i])
+		if c != 92 {
+			if c < 32 {
+				jsonReport(context, joinStrings([]str{"byte ", i32.str(c), " at ", i32.str(i), " is raw in a string, cJSON keeps it, RFC 8259 needs an escape"}))
+				i++
+			} else if c >= 128 {
+				var length i32 = jsonUtf8Length(bytes, i)
+				if length == 0 {
+					jsonReport(context, joinStrings([]str{"byte ", i32.str(c), " at ", i32.str(i), " is not UTF-8, cJSON keeps it"}))
+					length = 1
+				}
+				i = i + length
+			} else {
+				i++
+			}
+		} else {
+			if !cut {
+				value = string.Concatenation(value, string.SubstringByByteRange(s, runStart, i))
+			}
+			var escape i32 = ui8.i32(bytes[i + 1])
+			var length i32 = 2
+			var piece str = ""
+			if escape == 98 {
+				piece = "\010"
+			} else if escape == 102 {
+				piece = "\014"
+			} else if escape == 110 {
+				piece = "\n"
+			} else if escape == 114 {
+				piece = "\r"
+			} else if escape == 116 {
+				piece = "\t"
+			} else if escape == 34 || escape == 92 || escape == 47 {
+				piece = string.SubstringByByteRange(s, i + 1, i + 2)
+			} else if escape == 117 {
+				if end - i < 6 {
+					jsonReport(context, joinStrings([]str{"the \\u escape at ", i32.str(i), " is short, cJSON rejects it"}))
+					return
+				}
+				var code i32 = jsonHexFourOrZero(bytes, i + 2)
+				if code == 0 && !string.EqualityByByteValue(string.SubstringByByteRange(s, i + 2, i + 6), "0000") {
+					jsonReport(context, joinStrings([]str{"the \\u escape at ", i32.str(i), " has a bad hex digit, cJSON reads it as 0"}))
+				}
+				if code >= 56320 && code <= 57343 {
+					jsonReport(context, joinStrings([]str{"the \\u escape at ", i32.str(i), " is a lone low surrogate, cJSON rejects it"}))
+					return
+				}
+				length = 6
+				if code >= 55296 && code <= 56319 {
+					if end - (i + 6) < 6 || ui8.i32(bytes[i + 6]) != 92 || ui8.i32(bytes[i + 7]) != 117 {
+						jsonReport(context, joinStrings([]str{"the \\u escape at ", i32.str(i), " is a high surrogate without its pair, cJSON rejects it"}))
+						return
+					}
+					var low i32 = jsonHexFourOrZero(bytes, i + 8)
+					if low < 56320 || low > 57343 {
+						jsonReport(context, joinStrings([]str{"the \\u escape at ", i32.str(i), " is a high surrogate without its pair, cJSON rejects it"}))
+						return
+					}
+					code = 65536 + (code - 55296) * 1024 + (low - 56320)
+					length = 12
+				}
+				if code == 0 {
+					if !cut {
+						jsonReport(context, joinStrings([]str{"the string at ", i32.str(position), " holds a NUL, cJSON cuts the value there"}))
+					}
+					cut = true
+				} else {
+					piece = utf8Encode(code)
+				}
+			} else {
+				jsonReport(context, joinStrings([]str{"the escape at ", i32.str(i), " is not one JSON has, cJSON rejects it"}))
+				return
+			}
+			if !cut {
+				value = string.Concatenation(value, piece)
+			}
+			i = i + length
+			runStart = i
+		}
+	}
+	if !cut {
+		value = string.Concatenation(value, string.SubstringByByteRange(s, runStart, end))
+	}
+	next = end + 1
+	parsed = true
+}

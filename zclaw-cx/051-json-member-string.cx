@@ -1,0 +1,22 @@
+package main
+
+// jsonMemberString is cJSON_GetObjectItem followed by cJSON_IsString. A
+// member of another kind is reported, and a missing one too when required,
+// since the agent answers it without saying why or not at all.
+func jsonMemberString(tree JsonTree, index i32, name str, required bool) (value str, found bool) { global JsonKindString
+	value = ""
+	found = false
+	var member i32 = jsonItem(tree, index, name)
+	if member < 0 {
+		if required {
+			jsonReport(tree.context, joinStrings([]str{"no member ", name}))
+		}
+		return
+	}
+	if tree.nodes[member].kind != JsonKindString {
+		jsonReport(tree.context, joinStrings([]str{"the member ", name, " is not a string"}))
+		return
+	}
+	value = tree.nodes[member].text
+	found = true
+}

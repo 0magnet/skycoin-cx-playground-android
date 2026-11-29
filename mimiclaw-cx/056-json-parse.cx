@@ -1,0 +1,39 @@
+package main
+
+import "sys/string"
+
+// jsonParse is cJSON_Parse of s into a tree, with context naming s in the
+// reports. s ends at its first NUL as a C string does, and a UTF-8 byte
+// order mark at its start is skipped. Text after the value is ignored, as
+// cJSON_Parse does not require the end. RFC 8259 allows neither the mark
+// (section 8.1) nor the text after the value (section 2), so both are
+// reported, and so is a text cJSON rejects.
+func jsonParse(s str, context str) (tree JsonTree) {
+	tree.root = -1
+	tree.parsed = false
+	tree.context = context
+	var text str = s
+	var nul i32 = string.ByteIndexOfFirstSubstring(text, "\000")
+	if nul >= 0 {
+		jsonReport(context, joinStrings([]str{"a NUL byte at ", i32.str(nul), " ends the text for cJSON"}))
+		text = string.SubstringByByteRange(text, 0, nul)
+	}
+	var bytes []ui8 = string.BytesOfString(text)
+	var position i32 = 0
+	if len(bytes) >= 4 && ui8.i32(bytes[0]) == 239 && ui8.i32(bytes[1]) == 187 && ui8.i32(bytes[2]) == 191 {
+		jsonReport(context, "the text starts with a byte order mark, cJSON skips it")
+		position = 3
+	}
+	grown, root, after, parsed := jsonParseValue(tree, text, bytes, jsonWhitespaceSkip(bytes, position, context), 0, "")
+	tree = grown
+	if !parsed {
+		jsonReport(context, "cJSON_Parse rejects the text")
+		return
+	}
+	tree.root = root
+	tree.parsed = true
+	var end i32 = jsonWhitespaceSkip(bytes, after, context)
+	if end < len(bytes) {
+		jsonReport(context, joinStrings([]str{i32.str(len(bytes) - end), " bytes follow the value at ", i32.str(end), ", cJSON_Parse ignores them"}))
+	}
+}

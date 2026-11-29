@@ -1,0 +1,19 @@
+package main
+
+import "sys/string"
+
+// jsonStrtod is strtod of text, a number in its syntax. infinity is 1 or
+// -1 when the value rounds to plus or minus infinity, where
+// string.ParseFloatF64 would stop the program.
+func jsonStrtod(text str) (value f64, infinity i32) {
+	value = 0.0D
+	infinity = 0
+	if jsonNumberOverflows(text) {
+		infinity = 1
+		if string.EqualityByByteValue(string.SubstringByByteRange(text, 0, 1), "-") {
+			infinity = -1
+		}
+		return
+	}
+	value = string.ParseFloatF64(text)
+}

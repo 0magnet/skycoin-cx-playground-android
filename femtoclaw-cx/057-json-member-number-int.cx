@@ -1,0 +1,19 @@
+package main
+
+// jsonMemberNumberInt is cJSON_GetObjectItem followed by cJSON_IsNumber and
+// valueint. A member that is missing or of another kind is reported.
+func jsonMemberNumberInt(tree JsonTree, index i32, name str) (value i32, found bool) { global JsonKindNumber
+	value = 0
+	found = false
+	var member i32 = jsonItem(tree, index, name)
+	if member < 0 {
+		jsonReport(tree.context, joinStrings([]str{"no member ", name}))
+		return
+	}
+	if tree.nodes[member].kind != JsonKindNumber {
+		jsonReport(tree.context, joinStrings([]str{"the member ", name, " is not a number"}))
+		return
+	}
+	value = tree.nodes[member].numberInt
+	found = true
+}

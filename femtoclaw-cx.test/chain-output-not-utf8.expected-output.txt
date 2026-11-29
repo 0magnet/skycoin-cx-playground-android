@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=3003 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=3003 bytes=69
+Stub 3cb17f0bd3c0: the tools returned 1 result(s):
+caf� in latin-1
+

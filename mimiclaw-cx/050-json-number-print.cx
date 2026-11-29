@@ -1,0 +1,44 @@
+package main
+
+// jsonNumberPrint is print_number of cJSON for a finite value: the int it
+// keeps in valueint when that equals the value, else "%1.15g", or "%1.17g"
+// when the 15 digits do not read back as the value within DBL_EPSILON.
+// 15 digits that read back as infinity pass that check in C.
+func jsonNumberPrint(value f64) (printed str) {
+	var valueInt i64 = 0L
+	if value >= 2147483647.0D {
+		valueInt = 2147483647L
+	} else if value <= -2147483648.0D {
+		valueInt = -2147483648L
+	} else {
+		valueInt = f64.i64(value)
+	}
+	if value == i64.f64(valueInt) {
+		printed = i64.str(valueInt)
+		return
+	}
+	printed = f64FormatG(value, 15)
+	test, infinity := jsonStrtod(printed)
+	if infinity != 0 {
+		return
+	}
+	var testSize f64 = test
+	if test < 0.0D {
+		testSize = 0.0D - test
+	}
+	var valueSize f64 = value
+	if value < 0.0D {
+		valueSize = 0.0D - value
+	}
+	var largest f64 = testSize
+	if valueSize > largest {
+		largest = valueSize
+	}
+	var difference f64 = test - value
+	if difference < 0.0D {
+		difference = 0.0D - difference
+	}
+	if difference > largest * (1.0D / 4503599627370496.0D) {
+		printed = f64FormatG(value, 17)
+	}
+}

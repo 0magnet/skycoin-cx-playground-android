@@ -1,0 +1,25 @@
+package main
+
+import "sys/string"
+import "sys/os"
+
+// portReport adds a line to port-report.txt in the working folder. It is
+// where the port reports what C passes over without a word, as cx cannot
+// write to stderr; stdout stays the agent's output. The first report of a
+// run starts the file again.
+func portReport(line str) { global PortReportPath, gPortReportCount
+	var existing str = ""
+	if gPortReportCount > 0 {
+		text, found := os.ReadAllText(PortReportPath)
+		if found {
+			existing = text
+		}
+	}
+	gPortReportCount++
+	var handle i32 = os.Create(PortReportPath)
+	if handle < 0 {
+		return
+	}
+	var written bool = os.WriteUI8Slice(handle, string.BytesOfString(joinStrings([]str{existing, line, "\n"})))
+	var closed bool = os.Close(handle)
+}

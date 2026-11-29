@@ -1,0 +1,4 @@
+json send_message input: no member chat_id
+json send_message input: the member chat_id is not a string
+json send_message input: no member chat_id
+json send_message input: no member message

@@ -1,0 +1,5 @@
+json model reply: the text starts with a byte order mark, cJSON skips it
+json model reply: the string at 34 holds a NUL, cJSON cuts the value there
+json model reply: 8 bytes follow the value at 42, cJSON_Parse ignores them
+json model reply: the number 1e400 at 80 is past the double range, cJSON keeps infinity and prints null
+json model reply: the string at 81 holds a NUL, cJSON cuts the value there
