@@ -31,10 +31,10 @@ platform, with the reason. Open means it needs a decision first.
 | Forth form of the CX IR | PASS `forth-cxir-fib15` | not run | PASS `forth-repl-typed-lines` | PASS `forth-cxir-fib15`, `forth-grid-text`, `forth-key-echo` |
 | Key and UI events in, text grid and image out | NP: the release has no GUI (cxfx is out); stdin lines instead | NP: no screen | PASS `cx-source-typed-run`, `ui-example-select-keyboard`, `forth-repl-typed-lines` | PASS `type-echo`, `terminal-grid-text`, `terminal-grid-scroll`, `terminal-grid-resize-on-rotation`, `ui-key-input`, `ui-text-input`, `ui-tap`, `ui-swipe`, `ui-rotation`, `ui-soft-keyboard`, `ui-enter-first-key`, `opengl-scene-reference`, through adb input, logcat lines and screencap |
 | Typed lines reach a running CX program | PASS `cx-stdin-lines` | not run | PASS `cx-stdin-typed-lines` | PASS `forth-key-echo`, `ui-text-input` (app.PollEvent, no stdin) |
-| Micro agents replay (femtoclaw, mimiclaw, zclaw) | PASS `*/tests/replay-determinism`, `before-after` | PASS, same folders | PASS `microagent-*-replay` | PASS `femtoclaw-replay-in-emulator`, output equal to the host replay |
-| 244 generated tool, pair and chain tests | PASS | PASS | not run, the desktop and Node runs cover them | NP: needs the C references on the host |
+| Micro agents replay (femtoclaw, mimiclaw, zclaw) | PASS `AGENT/replay-determinism`, `AGENT/before-after` | PASS, same folders | PASS `microagent-*-replay` | PASS `femtoclaw-replay-in-emulator`, output equal to the host replay |
+| 278 generated tool, pair and chain tests | PASS | PASS | not run, the desktop and Node runs cover them | NP: needs the C references on the host |
 | Coding benchmark, scripted stub tapes | PASS `codingbench/scripted-stub` | PASS | PASS `codingbench-<agent>-<task>`, 24 tests | not run |
-| Model provider switch and memoizing on or off | PASS `providers/tests/*`, backendstore tests | NP: backendstore is a host service | NP: replay only, decision D137 | NP: replay only, decision D137 |
+| Model provider switch and memoizing on or off | PASS `providers/*`, backendstore tests | NP: backendstore is a host service | NP: replay only, decision D137 | NP: replay only, decision D137 |
 | Live model | pending: no API key on the machine | NP | NP, D137 | NP, D137 |
 | TCP on loopback in one program | PASS `cx-net-tcp-loopback`, live and replayed | PASS by hand, skycoin-cx tests/test-net-tcp.cx, no committed folder | PASS `cx-net-tcp-loopback`, Go's in-memory network | not run, the echo tests cover TCP |
 | UDP on loopback in one program | PASS `cx-net-udp-loopback` | PASS by hand, test-net-udp.cx, no committed folder | PASS `cx-net-udp-loopback` | not run, the echo tests cover UDP |

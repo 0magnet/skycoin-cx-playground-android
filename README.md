@@ -395,7 +395,8 @@ reference. Each agent has four folders at the root, each holding only files:
 `NAME-cx.tools/` the host harness. `codingbench-cx/` and
 `codingbench-cx.test/` are the coding benchmark, and `microagents-cx.tools/`
 holds the shared tools and `run-tests.cx`, the test runner in CX. See
-[microagents-cx.tools/README.md](microagents-cx.tools/README.md).
+[microagents-cx.tools/README.md](microagents-cx.tools/README.md). `bin/` has one script per form cx runs
+the suite in, see [docs/Testing.md](docs/Testing.md).
 
 ## Test programs
 

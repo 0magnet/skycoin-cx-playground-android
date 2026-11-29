@@ -217,9 +217,14 @@ decision.
 
 ## Running the tests
 
+The scripts in `bin/` run the suite in each form of cx, see
+[docs/Testing.md](../docs/Testing.md). The old loop run is
+
 ```
-SKYCOIN_CX_DIR=~/go/src/github.com/skycoin/skycoin-cx microagents-cx.tools/run-tests.sh
+SKYCOIN_CX_DIR=~/go/src/github.com/skycoin/skycoin-cx bin/test-cx-interpreted.sh
 ```
+
+which runs `microagents-cx.tools/run-tests.sh`.
 
 `CX=/path/to/cx` uses a built cx, and with neither variable the script runs
 `go install github.com/skycoin/skycoin-cx/t11-cx-command-cx@main`. The C
@@ -482,37 +487,41 @@ that is not generated its store, back into the test. It records against the
 stub. For a real model add `++upstream=https://api.anthropic.com/v1/messages`
 and set `ANTHROPIC_API_KEY`, and `++provider` and `++model` choose the
 provider and model. Recording listens on 127.0.0.1:18080, since femtoclaw
-puts that URL in its tape records. The mimiclaw recording also needs
-network access for the HEAD request of `get_current_time`. The tests only
+puts that URL in its tape records, so only one recording can run on a
+host at a time; the providers tests record too. When the port is taken,
+`testhost` says so (`port 127.0.0.1:18080 is in use (another test run?)`)
+instead of a server that exits at once. The mimiclaw recording also needs
+network access for the HEAD request of `get_current_time`, unless the
+message gives a `[[head ...]]` directive. The tests only
 replay, so they need neither the stub nor a network.
 
 ## CX issues met
 
-- `printf` and `sprintf` expand backslash escapes inside `%s` arguments, so
-  `sprintf("%s", "\\n")` gives a newline. The port builds text with
-  `joinStrings` and prints with `string.PrintLine`.
-- String literals with `\x41`, `\u0041` or `\U00000041` fail to compile with
-  "invalid character 'x' in hexadecimal escape". Octal escapes work, so the
-  byte table uses `"\101"`.
-- There is no conversion between `str` and `[]ui8`, and `os.WriteStr` adds a
-  length prefix, so raw file writes go through a 256 entry byte table and
-  `os.WriteUI8Slice`.
-- `sys/tcp` can dial, listen and accept but not read or write, so model
-  requests go through `os.Run` of `backendstore post`.
-- `s.flag && f()`, with `flag` a bool struct field and `f` a call, is
-  false when both are true, and with `s` a slice element it stops with
-  CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE. `s.flag && true`, `f() && s.flag`
-  and `s.flag || f()` work. The zclaw port reads the field into a local
+At skycoin-cx main c673902f these are fixed, and the ports keep their
+workaround until they are moved off it:
+
+- `printf` and `sprintf` expanded backslash escapes inside `%s`
+  arguments. The port builds text with `joinStrings` and prints with
+  `string.PrintLine`.
+- String literals with `\x41`, `\u0041` or `\U00000041` did not compile, so
+  the byte table uses octal escapes such as `"\101"`.
+- There was no conversion between `str` and `[]ui8` (now
+  `string.BytesOfString` and `string.StringOfBytes`), so raw file writes of
+  the wrappers go through a 256 entry byte table and `os.WriteUI8Slice`.
+  The JSON layer and the report file use `string.BytesOfString`.
+- `sys/tcp` could not read or write (now `sys/net`), so model requests go
+  through `os.Run` of `backendstore post`.
+- `s.flag && f()`, with `flag` a bool struct field and `f` a call, was
+  false when both were true. The zclaw port reads the field into a local
   first.
-- The smallest i32 cannot be written as a literal: `var x i32 = -2147483648`
-  fails with "invalid int literal: 2147483648", since the minus applies after
-  2147483648 is read as an i32. `-2147483648L` for i64 works. The zclaw port
+- The smallest i32 could not be written as a literal. The zclaw port
   writes `-2147483647 - 1`.
-- `sys/os` cannot list a directory, so the `dir-list` wrapper runs
-  `backendstore listdir` with `os.Run`.
-- A slice literal inside a call inside another slice literal, such as
-  `f([]str{a, g([]str{b, c})})`, fails with "cannot use value of type
-  '[]str' as type 'str' in slice literal". `run-tests.cx` builds the inner
-  text in a function of its own first.
+- `sys/os` could not list a directory (now `os.DirectoryList`), so the
+  `dir-list` wrapper runs `backendstore listdir` with `os.Run`.
+- A slice literal inside a call inside another slice literal did not
+  compile.
+
+Still open:
+
 - A CX program cannot write to stderr, so the ports report what C passes
   over in `port-report.txt` in their working folder.
