@@ -61,52 +61,53 @@ Time is formatted in UTC, the harness runs with `TZ=UTC0`.
 |---|---|
 | femto_config.h, bus/message_bus.h channel names | 000-configuration-values.cx |
 | (new) text building without sprintf | 001-join-strings.cx |
-| (new) wrappers: mode, state, byte table, tape | 002 to 020 |
-| (new) file wrapper | 021-file-read.cx, 022-file-append-open.cx, 023-file-append.cx, 024-file-write.cx |
-| (new) directory wrapper, the port of opendir and readdir on SPIFFS | 025-dir-list.cx |
-| (new) clock wrapper, the port of `time(NULL)` | 026-clock-now.cx |
-| (new) network wrapper | 027-live-net-post.cx, 028-net-post.cx |
-| bus/message_bus.h : femto_msg_t | 029-inbound-message.cx |
-| bus/message_bus.c : message_bus_pop_inbound (wrapper) | 030-inbound-next.cx |
-| cJSON : print_string, parse, print unformatted, GetObjectItem | 031 to 043 |
-| memory/memory_store.c : localtime_r, strftime | 044 to 047 |
-| memory/memory_store.c : get_date_str | 048-memory-date-string.cx |
-| memory/memory_store.c : memory_read_long_term | 049-memory-read-long-term.cx |
-| memory/memory_store.c : memory_read_recent | 050-memory-read-recent.cx |
-| (new) fgets into a fixed buffer | 051-skill-read-line.cx |
-| skills/skill_loader.c : extract_title | 052-skill-extract-title.cx |
-| skills/skill_loader.c : extract_description | 053-skill-extract-description.cx |
-| skills/skill_loader.c : skill_loader_build_summary | 054-skill-build-summary.cx |
-| agent/context_builder.c : append_file | 055-context-append-file.cx |
-| agent/context_builder.c : context_build_system_prompt | 056-context-build-system-prompt.cx |
-| memory/session_mgr.c : session_path | 057-session-path.cx |
-| memory/session_mgr.c : session_append | 058-session-append.cx |
-| memory/session_mgr.c : session_get_history_json | 059-session-history-messages.cx |
-| tools/tool_registry.h : femto_tool_t | 060-tool-definition.cx |
-| tools/tool_registry.c : tool_registry_init | 061-tool-definitions.cx |
-| tools/tool_registry.c : build_tools_json | 062-tools-json.cx |
-| harness.c : message_bus_push_outbound | 063-message-bus-push-outbound.cx |
-| tools/tool_files.c : validate_path | 064-tool-validate-path.cx |
-| tools/tool_files.c : tool_read_file_execute | 065-tool-read-file.cx |
-| tools/tool_files.c : tool_write_file_execute | 066-tool-write-file.cx |
-| tools/tool_files.c : tool_edit_file_execute | 067-tool-edit-file.cx |
-| tools/tool_files.c : tool_list_dir_execute | 068-tool-list-dir.cx |
-| tools/tool_send_message.c : tool_send_message_execute | 069-tool-send-message.cx |
-| tools/tool_get_time.c : tool_get_time_execute | 070-tool-get-time.cx |
-| harness.c : tool stubs | 071-tool-unavailable.cx |
-| tools/tool_registry.c : tool_registry_execute | 072-tool-registry-execute.cx |
-| llm/llm_proxy.h : llm_tool_call_t | 073-tool-call.cx |
-| llm/llm_proxy.h : llm_response_t | 074-llm-reply.cx |
-| llm/llm_proxy.c : llm_api_url | 075-llm-api-url.cx |
-| llm/llm_proxy.c : llm_chat_tools, request body | 076-llm-request-body.cx |
-| llm/llm_proxy.c : llm_chat_tools, response parsing | 077-llm-parse-reply.cx |
-| llm/llm_proxy.c : llm_chat_tools | 078-llm-chat-tools.cx |
-| agent/agent_loop.c : build_assistant_content | 079-agent-assistant-content.cx |
-| agent/agent_loop.c : append_turn_context_prompt | 080-agent-turn-context.cx |
-| agent/agent_loop.c : build_tool_results | 081-agent-tool-results.cx |
-| agent/agent_loop.c : agent_loop_task, one message | 082-agent-process-message.cx |
-| agent/agent_loop.c : agent_loop_task, the loop | 083-agent-loop-run.cx |
-| main/femto.c : app_main, reduced to start and stop | 084-main.cx |
+| (new) wrappers: mode, state, byte table, tape | 002 to 022 |
+| (new) port-report.txt, the reports of what C passes over | 015-port-report-values.cx, 016-port-report.cx |
+| (new) file wrapper | 023-file-read.cx, 024-file-append-open.cx, 025-file-append.cx, 026-file-write.cx |
+| (new) directory wrapper, the port of opendir and readdir on SPIFFS | 027-dir-list.cx |
+| (new) clock wrapper, the port of `time(NULL)` | 028-clock-now.cx |
+| (new) network wrapper | 029-live-net-post.cx, 030-net-post.cx |
+| bus/message_bus.h : femto_msg_t | 031-inbound-message.cx |
+| bus/message_bus.c : message_bus_pop_inbound (wrapper) | 032-inbound-next.cx |
+| cJSON : parse into a tree, print unformatted, GetObjectItem, print_number, the shared JSON layer | 033 to 057 |
+| memory/memory_store.c : localtime_r, strftime | 058 to 061 |
+| memory/memory_store.c : get_date_str | 062-memory-date-string.cx |
+| memory/memory_store.c : memory_read_long_term | 063-memory-read-long-term.cx |
+| memory/memory_store.c : memory_read_recent | 064-memory-read-recent.cx |
+| (new) fgets into a fixed buffer | 065-skill-read-line.cx |
+| skills/skill_loader.c : extract_title | 066-skill-extract-title.cx |
+| skills/skill_loader.c : extract_description | 067-skill-extract-description.cx |
+| skills/skill_loader.c : skill_loader_build_summary | 068-skill-build-summary.cx |
+| agent/context_builder.c : append_file | 069-context-append-file.cx |
+| agent/context_builder.c : context_build_system_prompt | 070-context-build-system-prompt.cx |
+| memory/session_mgr.c : session_path | 071-session-path.cx |
+| memory/session_mgr.c : session_append | 072-session-append.cx |
+| memory/session_mgr.c : session_get_history_json | 073-session-history-messages.cx |
+| tools/tool_registry.h : femto_tool_t | 074-tool-definition.cx |
+| tools/tool_registry.c : tool_registry_init | 075-tool-definitions.cx |
+| tools/tool_registry.c : build_tools_json | 076-tools-json.cx |
+| harness.c : message_bus_push_outbound | 077-message-bus-push-outbound.cx |
+| tools/tool_files.c : validate_path | 078-tool-validate-path.cx |
+| tools/tool_files.c : tool_read_file_execute | 079-tool-read-file.cx |
+| tools/tool_files.c : tool_write_file_execute | 080-tool-write-file.cx |
+| tools/tool_files.c : tool_edit_file_execute | 081-tool-edit-file.cx |
+| tools/tool_files.c : tool_list_dir_execute | 082-tool-list-dir.cx |
+| tools/tool_send_message.c : tool_send_message_execute | 083-tool-send-message.cx |
+| tools/tool_get_time.c : tool_get_time_execute | 084-tool-get-time.cx |
+| harness.c : tool stubs | 085-tool-unavailable.cx |
+| tools/tool_registry.c : tool_registry_execute | 086-tool-registry-execute.cx |
+| llm/llm_proxy.h : llm_tool_call_t | 087-tool-call.cx |
+| llm/llm_proxy.h : llm_response_t | 088-llm-reply.cx |
+| llm/llm_proxy.c : llm_api_url | 089-llm-api-url.cx |
+| llm/llm_proxy.c : llm_chat_tools, request body | 090-llm-request-body.cx |
+| llm/llm_proxy.c : llm_chat_tools, response parsing | 091-llm-parse-reply.cx |
+| llm/llm_proxy.c : llm_chat_tools | 092-llm-chat-tools.cx |
+| agent/agent_loop.c : build_assistant_content | 093-agent-assistant-content.cx |
+| agent/agent_loop.c : append_turn_context_prompt | 094-agent-turn-context.cx |
+| agent/agent_loop.c : build_tool_results | 095-agent-tool-results.cx |
+| agent/agent_loop.c : agent_loop_task, one message | 096-agent-process-message.cx |
+| agent/agent_loop.c : agent_loop_task, the loop | 097-agent-loop-run.cx |
+| main/femto.c : app_main, reduced to start and stop | 098-main.cx |
 
 ## Running the port
 

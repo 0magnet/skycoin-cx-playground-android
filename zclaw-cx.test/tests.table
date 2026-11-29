@@ -118,3 +118,23 @@ chainrepeat	rate-limit-hourly	101	Message {n}
 chainrepeat	memory-full	14	Keep [[tool memory_set {"key":"u_k{n}","value":"v{n}"}]]
 chain	memory-full	The last one [[tool memory_get {"key":"u_k14"}]]
 chain	memory-full	The one before [[tool memory_get {"key":"u_k13"}]]
+
+# Replies cJSON_Parse rejects. The port answers as C and reports why.
+chain	reply-malformed-json	Truncated [[raw 200 {"content":[{"type":"text","text":"cut here]]
+chain	reply-malformed-json	A bad escape [[raw 200 {"content":[{"type":"text","text":"bad \\x"}]}]]
+chain	reply-malformed-json	A lone surrogate [[raw 200 {"content":[{"type":"text","text":"half \\udc00"}]}]]
+
+# Replies cJSON takes that RFC 8259 does not, and numbers and escapes that
+# cJSON reads its own way. The tool reads the parsed values, as in C.
+chain	reply-not-rfc-json	A byte order mark [[raw 200 ﻿{"content":[{"type":"text","text":"marked"}]}]]
+chain	reply-not-rfc-json	A NUL ends the text [[raw 200 {"content":[{"type":"text","text":"before\\u0000after"}]}]]
+chain	reply-not-rfc-json	Text after the value [[raw 200 {"content":[{"type":"text","text":"ok"}]} trailing]]
+chain	reply-not-rfc-json	A delay past the double range [[raw 200 {"content":[{"type":"tool_use","id":"t1","name":"delay","input":{"milliseconds":1e400}}]}]]
+chain	reply-not-rfc-json	A delay that rounds to 3 [[raw 200 {"content":[{"type":"tool_use","id":"t2","name":"delay","input":{"milliseconds":2.9999999999999999}}]}]]
+chain	reply-not-rfc-json	A delay that rounds past the limit [[raw 200 {"content":[{"type":"tool_use","id":"t3","name":"delay","input":{"milliseconds":60000.99999999999999}}]}]]
+chain	reply-not-rfc-json	A persona cut at a NUL [[raw 200 {"content":[{"type":"tool_use","id":"t4","name":"set_persona","input":{"persona":"witty\\u0000x"}}]}]]
+
+# A reply text cut to its 1023 byte buffer inside a character goes into the
+# next request as C copies it.
+chain	output-not-utf8	A long reply [[raw 200 {"content":[{"type":"text","text":"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"}]}]]
+chain	output-not-utf8	And again

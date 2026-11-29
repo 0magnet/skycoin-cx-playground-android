@@ -1,0 +1,64 @@
+package main
+
+import "sys/string"
+
+// Port of json_parse_response and parse_anthropic_response of json_util.c.
+// A reply cJSON_Parse rejects is not parsed. The last text block and the
+// last tool_use block win, as each overwrites the output buffers. Text,
+// name and id are cut to their C buffers. What C passes over without a
+// word, a block without a string type and an error without a message, is
+// reported.
+func jsonParseResponse(response str) (result ParsedResponse) { global ZclawMaxMessageLength, ZclawToolNameLength, ZclawToolIdLength, JsonKindArray
+	result.parsed = false
+	result.text = ""
+	result.toolName = ""
+	result.toolId = ""
+	result.toolInput = ""
+	result.toolInputNode = -1
+	var tree JsonTree = jsonParse(response, "model reply")
+	result.tree = tree
+	if !tree.parsed {
+		return
+	}
+	var errorNode i32 = jsonItem(tree, tree.root, "error")
+	if errorNode >= 0 {
+		message, messageFound := jsonMemberString(tree, errorNode, "message", true)
+		result.text = "API Error (unknown)"
+		if messageFound {
+			result.text = truncateBytes(string.Concatenation("API Error: ", message), ZclawMaxMessageLength - 1)
+		}
+		result.parsed = true
+		return
+	}
+	var content i32 = jsonItem(tree, tree.root, "content")
+	if content < 0 || tree.nodes[content].kind != JsonKindArray {
+		jsonReport(tree.context, "no content array, zclaw answers that it cannot parse the reply")
+		return
+	}
+	var block i32 = tree.nodes[content].child
+	for block >= 0 {
+		blockType, typeFound := jsonMemberString(tree, block, "type", true)
+		if typeFound && string.EqualityByByteValue(blockType, "text") {
+			text, textFound := jsonMemberString(tree, block, "text", true)
+			if textFound {
+				result.text = truncateBytes(text, ZclawMaxMessageLength - 1)
+			}
+		} else if typeFound && string.EqualityByByteValue(blockType, "tool_use") {
+			name, nameFound := jsonMemberString(tree, block, "name", true)
+			if nameFound {
+				result.toolName = truncateBytes(name, ZclawToolNameLength - 1)
+			}
+			id, idFound := jsonMemberString(tree, block, "id", true)
+			if idFound {
+				result.toolId = truncateBytes(id, ZclawToolIdLength - 1)
+			}
+			var input i32 = jsonItem(tree, block, "input")
+			if input >= 0 {
+				result.toolInput = jsonPrint(tree, input, false)
+				result.toolInputNode = input
+			}
+		}
+		block = tree.nodes[block].next
+	}
+	result.parsed = true
+}

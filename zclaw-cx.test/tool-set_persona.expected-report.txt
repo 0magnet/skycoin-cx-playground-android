@@ -1,0 +1,2 @@
+json set_persona input: no member persona
+json set_persona input: the member persona is not a string

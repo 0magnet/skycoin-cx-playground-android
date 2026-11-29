@@ -1,0 +1,8 @@
+package main
+
+// jsonReport reports a problem with the JSON text named context: a text
+// cJSON rejects, one RFC 8259 calls invalid that cJSON accepts, or a field
+// the agent asked for that is missing or of another type.
+func jsonReport(context str, message str) {
+	portReport(joinStrings([]str{"json ", context, ": ", message}))
+}

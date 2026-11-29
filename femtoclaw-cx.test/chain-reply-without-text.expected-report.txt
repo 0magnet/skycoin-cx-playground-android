@@ -1,0 +1,3 @@
+json model reply: no content array, the reply has no text and no tool call
+json model reply: no member stop_reason
+json model reply: no content array, the reply has no text and no tool call

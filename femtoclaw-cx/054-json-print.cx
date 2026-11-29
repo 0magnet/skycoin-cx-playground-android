@@ -1,0 +1,52 @@
+package main
+
+import "sys/string"
+
+// jsonPrint is cJSON_PrintUnformatted of the node index of tree. With
+// numbersAsWritten a number keeps the text strtod read.
+func jsonPrint(tree JsonTree, index i32, numbersAsWritten bool) (printed str) { global JsonKindFalse, JsonKindTrue, JsonKindNull, JsonKindNumber, JsonKindString, JsonKindObject
+	var node JsonNode = tree.nodes[index]
+	if node.kind == JsonKindNull {
+		printed = "null"
+	} else if node.kind == JsonKindFalse {
+		printed = "false"
+	} else if node.kind == JsonKindTrue {
+		printed = "true"
+	} else if node.kind == JsonKindString {
+		printed = jsonEscapeString(node.text)
+	} else if node.kind == JsonKindNumber {
+		printed = node.numberText
+		if !numbersAsWritten {
+			value, infinity := jsonStrtod(node.numberText)
+			if infinity != 0 {
+				printed = "null"
+			} else {
+				printed = jsonNumberPrint(node.number)
+			}
+		}
+	} else {
+		var object bool = node.kind == JsonKindObject
+		printed = "["
+		if object {
+			printed = "{"
+		}
+		var child i32 = node.child
+		var first bool = true
+		for child >= 0 {
+			if !first {
+				printed = string.Concatenation(printed, ",")
+			}
+			first = false
+			if object {
+				printed = joinStrings([]str{printed, jsonEscapeString(tree.nodes[child].key), ":"})
+			}
+			printed = string.Concatenation(printed, jsonPrint(tree, child, numbersAsWritten))
+			child = tree.nodes[child].next
+		}
+		if object {
+			printed = string.Concatenation(printed, "}")
+		} else {
+			printed = string.Concatenation(printed, "]")
+		}
+	}
+}

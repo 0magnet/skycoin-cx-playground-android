@@ -1,0 +1,2 @@
+json delete_user_tool input: no member name
+json delete_user_tool input: the member name is not a string

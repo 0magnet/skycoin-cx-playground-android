@@ -1,0 +1,52 @@
+package main
+
+import "sys/string"
+
+// Port of session_get_history_json of memory/session_mgr.c. It returns the
+// last maxMessages lines cJSON_Parse accepts, each as an object of its role
+// and content, which is what the agent loop gets after it parses the C
+// function's JSON array. C skips a line it cannot parse and leaves out a
+// role or content that is not a string without a word; both are reported.
+func sessionHistoryMessages(chatId str, maxMessages i32) (messages []str) {
+	var path str = sessionPath(chatId)
+	content, found := fileRead(path)
+	if !found {
+		return
+	}
+	var lines []str = splitLines(content)
+	var trees []JsonTree
+	for i := 0; i < len(lines); i++ {
+		var tree JsonTree = jsonParse(lines[i], joinStrings([]str{path, " line ", i32.str(i + 1)}))
+		if tree.parsed {
+			trees = append(trees, tree)
+		} else {
+			jsonReport(tree.context, "the line is skipped, as C skips it")
+		}
+	}
+	var first i32 = 0
+	if len(trees) > maxMessages {
+		first = len(trees) - maxMessages
+	}
+	for i := first; i < len(trees); i++ {
+		var tree JsonTree = trees[i]
+		var role i32 = jsonItem(tree, tree.root, "role")
+		var text i32 = jsonItem(tree, tree.root, "content")
+		var entry str = ""
+		if role >= 0 && text >= 0 {
+			roleValue, roleString := jsonMemberString(tree, tree.root, "role", true)
+			textValue, textString := jsonMemberString(tree, tree.root, "content", true)
+			if roleString {
+				entry = string.Concatenation("\"role\":", jsonEscapeString(roleValue))
+			}
+			if textString {
+				if roleString {
+					entry = string.Concatenation(entry, ",")
+				}
+				entry = joinStrings([]str{entry, "\"content\":", jsonEscapeString(textValue)})
+			}
+		} else {
+			jsonReport(tree.context, "no role or no content, C sends {}")
+		}
+		messages = append(messages, joinStrings([]str{"{", entry, "}"}))
+	}
+}

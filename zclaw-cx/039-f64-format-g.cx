@@ -1,0 +1,90 @@
+package main
+
+import "sys/string"
+
+// f64FormatG is printf "%1.<precision>g" of value, which is finite and not
+// zero, rounded from its exact digits half to even as glibc does.
+func f64FormatG(value f64, precision i32) (formatted str) {
+	var numerals str = "0123456789"
+	var magnitude f64 = value
+	var sign str = ""
+	if value < 0.0D {
+		magnitude = 0.0D - value
+		sign = "-"
+	}
+	digits, pointPosition := f64DecimalDigits(magnitude)
+	var count i32 = string.ByteLength(digits)
+	var kept str = digits
+	if count > precision {
+		kept = string.SubstringByByteRange(digits, 0, precision)
+		var next i32 = string.ByteIndexOfFirstSubstring(numerals, string.SubstringByByteRange(digits, precision, precision + 1))
+		var last i32 = string.ByteIndexOfFirstSubstring(numerals, string.SubstringByByteRange(kept, precision - 1, precision))
+		var roundUp bool = next > 5
+		if next == 5 {
+			roundUp = count > precision + 1 || last % 2 == 1
+		}
+		if roundUp {
+			var i i32 = precision - 1
+			var carrying bool = true
+			for carrying && i >= 0 {
+				var digit i32 = string.ByteIndexOfFirstSubstring(numerals, string.SubstringByByteRange(kept, i, i + 1))
+				var replacement str = "0"
+				carrying = digit == 9
+				if !carrying {
+					replacement = string.SubstringByByteRange(numerals, digit + 1, digit + 2)
+				}
+				kept = joinStrings([]str{string.SubstringByByteRange(kept, 0, i), replacement, string.SubstringByByteRange(kept, i + 1, precision)})
+				i--
+			}
+			if carrying {
+				kept = string.Concatenation("1", string.SubstringByByteRange(kept, 0, precision - 1))
+				pointPosition++
+			}
+		}
+	}
+	var length i32 = string.ByteLength(kept)
+	for length > 1 && string.EqualityByByteValue(string.SubstringByByteRange(kept, length - 1, length), "0") {
+		length--
+	}
+	kept = string.SubstringByByteRange(kept, 0, length)
+	var exponent i32 = pointPosition - 1
+	if exponent < -4 || exponent >= precision {
+		formatted = string.Concatenation(sign, string.SubstringByByteRange(kept, 0, 1))
+		if length > 1 {
+			formatted = joinStrings([]str{formatted, ".", string.SubstringByByteRange(kept, 1, length)})
+		}
+		var exponentSign str = "+"
+		var exponentSize i32 = exponent
+		if exponent < 0 {
+			exponentSign = "-"
+			exponentSize = 0 - exponent
+		}
+		var exponentText str = i32.str(exponentSize)
+		if exponentSize < 10 {
+			exponentText = string.Concatenation("0", exponentText)
+		}
+		formatted = joinStrings([]str{formatted, "e", exponentSign, exponentText})
+		return
+	}
+	if exponent < 0 {
+		var zeros str = ""
+		for i := 0; i < 0 - exponent - 1; i++ {
+			zeros = string.Concatenation(zeros, "0")
+		}
+		formatted = joinStrings([]str{sign, "0.", zeros, kept})
+		return
+	}
+	var integerPart str = kept
+	var fraction str = ""
+	if length > exponent + 1 {
+		integerPart = string.SubstringByByteRange(kept, 0, exponent + 1)
+		fraction = string.SubstringByByteRange(kept, exponent + 1, length)
+	}
+	for string.ByteLength(integerPart) < exponent + 1 {
+		integerPart = string.Concatenation(integerPart, "0")
+	}
+	formatted = string.Concatenation(sign, integerPart)
+	if string.ByteLength(fraction) > 0 {
+		formatted = joinStrings([]str{formatted, ".", fraction})
+	}
+}

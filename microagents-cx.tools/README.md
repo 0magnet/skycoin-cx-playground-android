@@ -7,9 +7,9 @@ tests that compare the port with the original.
 
 | Agent | C and header lines | C lines the harness compiles | Port files (CX lines) | Tests passing | License |
 |---|---|---|---|---|---|
-| [manjunathshiva/femtoclaw](../femtoclaw-cx.tools/README.md) | 8765 | 2629 | 85 (2024) | 56 of 56 | MIT |
-| [memovai/mimiclaw](../mimiclaw-cx.tools/README.md) | 9466 | 2393 | 91 (2188) | 44 of 44 | MIT |
-| [tnm/zclaw](../zclaw-cx.tools/README.md) | 10531 | 4240 | 98 (2379) | 170 of 170 | MIT |
+| [manjunathshiva/femtoclaw](../femtoclaw-cx.tools/README.md) | 8765 | 2629 | 99 (2810) | 60 of 60 | MIT |
+| [memovai/mimiclaw](../mimiclaw-cx.tools/README.md) | 9466 | 2393 | 105 (2969) | 48 of 48 | MIT |
+| [tnm/zclaw](../zclaw-cx.tools/README.md) | 10531 | 4240 | 111 (3029) | 173 of 173 | MIT |
 
 The first column counts the `.c` and `.h` files under upstream `main/`. The
 second counts the upstream `.c` files the host harness builds, which is the
@@ -77,6 +77,64 @@ file-write	/spiffs/todo.md	- buy milk\n	ok
 dir-list	/spiffs	ok	config/SOUL.md\nnotes.md\n
 inbound-end
 ```
+
+## JSON layer
+
+The three ports hold one JSON layer, the same files in each
+`AGENT-cx/` folder (`hex-digit`, `utf8-encode`, every `json-` file but the
+zclaw agent files `json-build-request` and `json-parse-response`, and the
+`f64-` files). The go test `TestJSONLayerIsShared` fails when the copies
+differ. As in C, a port parses each JSON text once into a tree of nodes,
+the kind, member name, string, number and the first child and next sibling
+of a cJSON item, and reads its fields from the tree.
+
+The parser takes and rejects what cJSON 1.7.19 `cJSON_Parse` does, and the
+printer prints what `cJSON_PrintUnformatted` does, numbers included
+(`%1.15g`, or `%1.17g` when 15 digits do not read back, from the exact
+digits of the double). A fuzz run of 3000 texts against libcjson gave the
+same output for every one. Every model reply, session line and tool input
+goes through it. The writer escapes what cJSON escapes.
+
+The tree parser is not slower than the string scanner it replaced. Parsing
+the five largest model replies of the femtoclaw and zclaw tapes 100 times
+and reading their fields, the median of 7 runs on the old loop took 4.9 ms
+a reply for femtoclaw (6.2 before) and 5.2 ms for zclaw (6.3), and the
+median of 5 runs on cx.wasm 24.0 ms (28.9) and 25.7 ms (33.6), the start
+of cx taken off. mimiclaw has the femtoclaw reply code.
+
+Nothing is passed over in silence. Where C ignores a problem, the port
+answers with the same bytes and adds a line to `port-report.txt` in its
+working folder, since cx cannot write to stderr. A test fails when that
+file differs from `TEST.expected-report.txt`, which recording writes. The
+reports are a reply cJSON rejects, a member the agent asked for that is
+missing or of another kind, a session line C skips, and every place where
+cJSON or C goes past RFC 8259:
+
+| Where | RFC 8259 says | cJSON and C do |
+|---|---|---|
+| a byte order mark before the reply | not allowed (8.1) | skip it |
+| text after the value | not allowed (2) | ignore it |
+| bytes 1 to 31 other than tab, LF and CR between tokens | not white space (2) | skip them |
+| a raw byte below 32 in a string | needs an escape (7) | keep it |
+| bytes that are not UTF-8 in a string | not allowed (8.1) | keep them |
+| `\u` with a bad hex digit | not allowed (7) | read it as `\u0000` |
+| `\u0000` | a valid character | cut the string there, as a C string ends |
+| `01`, `1.`, `-.5`, `1.e5` | not numbers (6) | read them with strtod |
+| a number past the double range | allowed, limits are the implementation's (6) | keep infinity, valueint INT_MAX, print `null` |
+| a member name twice, or twice ignoring case | names should be unique (4) | find the first, ignoring case |
+| bytes that are not UTF-8 in a string the agent writes | not allowed (8.1) | copy them into the request |
+
+The last row is output: femtoclaw and mimiclaw copy a file that is not
+UTF-8 into the next request, and zclaw cuts a reply text to its 1023 byte
+buffer inside a character. The port writes the same bytes and reports it.
+`TestTapeJSONIsStrict` checks every model request, reply and session line
+of every committed tape with a strict RFC 8259 checker written apart from
+cJSON. It lets a reply fail only where a `[[raw ...]]` directive sent it,
+and a request hold bytes that are not UTF-8 only where the port reported
+that C copied them.
+
+C crashes on a content block whose `type` is not a string (femtoclaw and
+mimiclaw call `strcmp` on its NULL valuestring), so no test sends one.
 
 ## Memoizing backend (R15)
 
@@ -214,9 +272,9 @@ model requests in every test:
 
 | Agent | Tests | Old loop | cx.wasm under Node | vm |
 |---|---|---|---|---|
-| femtoclaw | 56 | 56 | 56 | does not lower |
-| mimiclaw | 44 | 44 | 44 | does not lower |
-| zclaw | 170 | 170 | 170 | does not lower |
+| femtoclaw | 60 | 60 | 60 | does not lower |
+| mimiclaw | 48 | 48 | 48 | does not lower |
+| zclaw | 173 | 173 | 173 | does not lower |
 
 go-test, the three generated-tests checks, the three providers tests and
 codingbench/scripted-stub passed on the old loop. On cx.wasm the providers
@@ -234,38 +292,38 @@ tests are skipped and the rest passed.
 | generated-tests | every generated test matches its table and is recorded |
 | codingbench/scripted-stub | the replay of every benchmark tape rebuilds files the checks accept, and the original agent solves the same tasks |
 
-The old loop run of 2026-11-28, with the 255 generated tests summed per
+The old loop run of 2026-11-28, with the 266 generated tests summed per
 kind and the providers tests left out:
 
 ```
 PASS go-test: unit tests of backendstore, and testgen and codingbench build
-PASS femtoclaw/generated-tests: femtoclaw: 51 generated tests match tests.table
-PASS mimiclaw/generated-tests: mimiclaw: 39 generated tests match tests.table
-PASS zclaw/generated-tests: zclaw: 165 generated tests match tests.table
+PASS femtoclaw/generated-tests: femtoclaw: 55 generated tests match tests.table
+PASS mimiclaw/generated-tests: mimiclaw: 43 generated tests match tests.table
+PASS zclaw/generated-tests: zclaw: 168 generated tests match tests.table
 PASS femtoclaw/before-after: before and after: 1376 identical bytes, every request of the original found in the store
-PASS femtoclaw/port-layout: 85 files, one declaration each, every name declared before use
+PASS femtoclaw/port-layout: 99 files, one declaration each, every name declared before use
 PASS femtoclaw/replay-detects-divergence: the replay stopped at the diverging request: FATAL net-request body of 8736 bytes differs from the 8736 recorded bytes
 PASS femtoclaw/replay-determinism: two replays: 1045 identical bytes, equal to expected-output.txt
 PASS femtoclaw/store-detects-divergence: the store refused 7 diverging requests and the original printed only errors
 PASS mimiclaw/before-after: before and after: 1723 identical bytes, every request of the original found in the store
-PASS mimiclaw/port-layout: 91 files, one declaration each, every name declared before use
+PASS mimiclaw/port-layout: 105 files, one declaration each, every name declared before use
 PASS mimiclaw/replay-detects-divergence: the replay stopped at the diverging request: FATAL net-request body of 7277 bytes differs from the 7277 recorded bytes
 PASS mimiclaw/replay-determinism: two replays: 802 identical bytes, equal to expected-output.txt
 PASS mimiclaw/store-detects-divergence: the store refused 9 diverging requests and the original printed only errors
 PASS zclaw/before-after: before and after: 7323 identical bytes, every request of the original found in the store
-PASS zclaw/port-layout: 98 files, one declaration each, every name declared before use
+PASS zclaw/port-layout: 111 files, one declaration each, every name declared before use
 PASS zclaw/replay-detects-divergence: the replay stopped at the diverging request: FATAL net-request body of 6416 bytes differs from the 6416 recorded bytes
 PASS zclaw/replay-determinism: two replays: 1605 identical bytes, equal to expected-output.txt
 PASS zclaw/store-detects-divergence: the store refused 4 diverging requests and the original printed 4 retry errors
 PASS femtoclaw/tool-*: 6 of 6 generated tests, before and after plus two identical replays
 PASS femtoclaw/pair-*: 36 of 36 generated tests, before and after plus two identical replays
-PASS femtoclaw/chain-*: 9 of 9 generated tests, before and after plus two identical replays
+PASS femtoclaw/chain-*: 13 of 13 generated tests, before and after plus two identical replays
 PASS mimiclaw/tool-*: 5 of 5 generated tests, before and after plus two identical replays
 PASS mimiclaw/pair-*: 25 of 25 generated tests, before and after plus two identical replays
-PASS mimiclaw/chain-*: 9 of 9 generated tests, before and after plus two identical replays
+PASS mimiclaw/chain-*: 13 of 13 generated tests, before and after plus two identical replays
 PASS zclaw/tool-*: 12 of 12 generated tests, before and after plus two identical replays
 PASS zclaw/pair-*: 144 of 144 generated tests, before and after plus two identical replays
-PASS zclaw/chain-*: 9 of 9 generated tests, before and after plus two identical replays
+PASS zclaw/chain-*: 12 of 12 generated tests, before and after plus two identical replays
 PASS codingbench/scripted-stub: replay of every tape, femtoclaw solved 12 of 12 tasks. mimiclaw solved 12 of 12 tasks. zclaw is not run: it has no file tools.
 all tests passed
 ```
@@ -455,3 +513,5 @@ replay, so they need neither the stub nor a network.
   `f([]str{a, g([]str{b, c})})`, fails with "cannot use value of type
   '[]str' as type 'str' in slice literal". `run-tests.cx` builds the inner
   text in a function of its own first.
+- A CX program cannot write to stderr, so the ports report what C passes
+  over in `port-report.txt` in their working folder.

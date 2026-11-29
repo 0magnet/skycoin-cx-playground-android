@@ -5,7 +5,7 @@
 //
 //	testhost clean -dir D
 //	testhost unpack -from FOLDER/NAME -to D [-part P]
-//	testhost copy -from F -to G
+//	testhost copy -from F -to G [-missing-removes]
 //	testhost run [-dir D] [-stdout F] [-stderr F] [-stub FLAGS] [-serve FLAGS -log F] -- COMMAND...
 package main
 
@@ -118,8 +118,15 @@ func testhostCopy(args []string) error {
 	flags := flag.NewFlagSet("copy", flag.ExitOnError)
 	from := flags.String("from", "", "file to copy")
 	to := flags.String("to", "", "file to write")
+	missingRemoves := flags.Bool("missing-removes", false, "when -from does not exist, remove -to instead of failing")
 	flags.Parse(args)
 	data, err := os.ReadFile(*from)
+	if errors.Is(err, os.ErrNotExist) && *missingRemoves {
+		if err := os.Remove(*to); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		return nil
+	}
 	if err != nil {
 		return err
 	}

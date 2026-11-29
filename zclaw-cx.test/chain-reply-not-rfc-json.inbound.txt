@@ -1,0 +1,7 @@
+telegram	777	1000	A byte order mark [[raw 200 ﻿{"content":[{"type":"text","text":"marked"}]}]]
+telegram	777	2000	A NUL ends the text [[raw 200 {"content":[{"type":"text","text":"before\\u0000after"}]}]]
+telegram	777	3000	Text after the value [[raw 200 {"content":[{"type":"text","text":"ok"}]} trailing]]
+telegram	777	4000	A delay past the double range [[raw 200 {"content":[{"type":"tool_use","id":"t1","name":"delay","input":{"milliseconds":1e400}}]}]]
+telegram	777	5000	A delay that rounds to 3 [[raw 200 {"content":[{"type":"tool_use","id":"t2","name":"delay","input":{"milliseconds":2.9999999999999999}}]}]]
+telegram	777	6000	A delay that rounds past the limit [[raw 200 {"content":[{"type":"tool_use","id":"t3","name":"delay","input":{"milliseconds":60000.99999999999999}}]}]]
+telegram	777	7000	A persona cut at a NUL [[raw 200 {"content":[{"type":"tool_use","id":"t4","name":"set_persona","input":{"persona":"witty\\u0000x"}}]}]]
