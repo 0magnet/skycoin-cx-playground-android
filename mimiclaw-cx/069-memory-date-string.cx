@@ -1,8 +1,8 @@
 package main
 
-// Port of get_date_str of memory/memory_store.c.
+// Port of get_date_str of memory/memory_store.c: the date of the clock
+// daysAgo days back, as yymmdd in UTC, in int32 time.
 func memoryDateString(daysAgo i32) (date str) {
-	var now i64 = clockNow()
-	now = now - i32.i64(daysAgo) * 86400L
-	date = formatDate(now)
+	var now i32 = dateInt32(clockNow())
+	date = dateFormat(dateInt32(i32.i64(now) - i32.i64(daysAgo) * 86400L))
 }

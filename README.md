@@ -389,9 +389,9 @@ release's `SHA256SUMS`. Each folder is one test with a `run.sh`.
 ## Micro agents
 
 femtoclaw, mimiclaw and zclaw are ported to CX file by file, with
-deterministic replay and tests that compare each port with its unmodified
-original. Each agent has four folders at the root, each holding only files:
-`NAME-c/` the upstream C, `NAME-cx/` the port, `NAME-cx.test/` its tests and
+deterministic replay and tests that compare each port with its C
+reference. Each agent has four folders at the root, each holding only files:
+`NAME-c/` the C reference (upstream with one date patch), `NAME-cx/` the port, `NAME-cx.test/` its tests and
 `NAME-cx.tools/` the host harness. `codingbench-cx/` and
 `codingbench-cx.test/` are the coding benchmark, and `microagents-cx.tools/`
 holds the shared tools and `run-tests.cx`, the test runner in CX. See

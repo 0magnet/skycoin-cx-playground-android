@@ -3,13 +3,13 @@
 The stretch goal of the Android emulator rig spec (section 9, R13 to R16):
 three micro agents ported to CX file by file, every input of each port
 behind a wrapper that can record and replay, a memoizing model backend, and
-tests that compare the port with the original.
+tests that compare the port with the reference.
 
 | Agent | C and header lines | C lines the harness compiles | Port files (CX lines) | Tests passing | License |
 |---|---|---|---|---|---|
-| [manjunathshiva/femtoclaw](../femtoclaw-cx.tools/README.md) | 8765 | 2629 | 101 (2908) | 65 of 65 | MIT |
-| [memovai/mimiclaw](../mimiclaw-cx.tools/README.md) | 9466 | 2393 | 107 (3071) | 53 of 53 | MIT |
-| [tnm/zclaw](../zclaw-cx.tools/README.md) | 10531 | 4240 | 111 (3029) | 173 of 173 | MIT |
+| [manjunathshiva/femtoclaw](../femtoclaw-cx.tools/README.md) | 8765 | 2629 | 104 (3050) | 66 of 66 | MIT |
+| [memovai/mimiclaw](../mimiclaw-cx.tools/README.md) | 9466 | 2393 | 105 (3085) | 54 of 54 | MIT |
+| [tnm/zclaw](../zclaw-cx.tools/README.md) | 10531 | 4240 | 116 (3172) | 173 of 173 | MIT |
 
 The first column counts the `.c` and `.h` files under upstream `main/`. The
 second counts the upstream `.c` files the host harness builds, which is the
@@ -22,10 +22,10 @@ named after what it holds and its language, `NAME-LANGUAGE`, with `.test`
 for its tests and `.tools` for what builds and runs them.
 
 ```
-femtoclaw-c/            unmodified upstream files, folders in the name: main-agent-agent_loop.c
+femtoclaw-c/            upstream files with the date patch, folders in the name: main-agent-agent_loop.c
 femtoclaw-cx/           the CX port, 000-....cx to nnn-main.cx
 femtoclaw-cx.test/      the tests as flat files, and tests.table
-femtoclaw-cx.tools/     host harness, ESP-IDF shims, build-original.sh, README
+femtoclaw-cx.tools/     host harness, ESP-IDF shims, build-reference.sh, README
 mimiclaw-c/ ...         the same for mimiclaw and for zclaw
 codingbench-cx/         the coding benchmark tasks
 codingbench-cx.test/    the recorded benchmark runs
@@ -40,7 +40,7 @@ where each `+` stands for a `/` below `spiffs/`, so
 `before-after.spiffs+config+SOUL.md` is `spiffs/config/SOUL.md`. The runner
 rebuilds the folders in a run directory below `build/microagents/` with
 `testhost unpack`. An upstream file name has a `-` for each `/` instead,
-since its names have none of their own, and `build-original.sh` rebuilds
+since its names have none of their own, and `build-reference.sh` rebuilds
 the upstream tree below `build/microagents/` before it compiles.
 
 The Go tools, `backendstore`, `testgen`, `portlayout`, `codingbench` and
@@ -204,7 +204,7 @@ the chosen format. Recording a test takes `++provider` and `++model`.
 | Test | What passes |
 |---|---|
 | `backendstore` unit tests | each translation, an Anthropic request through OpenAI and back unchanged, record and replay through the stub of each format, distinct keys per provider and model, and `-memo=false` forwarding every request with `-model` |
-| `providers/openai-stub-memo-on` | femtoclaw and zclaw recorded through the OpenAI stub replay twice to the recorded bytes, their tapes have the record kinds of the Anthropic tapes in the same order, and the original agents get every request answered by the OpenAI store |
+| `providers/openai-stub-memo-on` | femtoclaw and zclaw recorded through the OpenAI stub replay twice to the recorded bytes, their tapes have the record kinds of the Anthropic tapes in the same order, and the reference agents get every request answered by the OpenAI store |
 | `providers/anthropic-stub-memo-off`, `providers/openai-stub-memo-off` | the same recordings with the store off replay the same way and leave no store |
 
 The providers tests are the lines of
@@ -242,7 +242,7 @@ places, each because cx cannot do the thing yet:
 | Where | Why it is not CX |
 |---|---|
 | `run-tests.sh` | it builds cx, which has to exist before a CX program runs, and a CX program cannot read the environment that `CC`, `CX`, `CX_WASM` and `TESTS` come in |
-| `AGENT-cx.tools/build-original.sh` | rebuilding the upstream tree needs `mkdir`, and compiling it needs `CC` and `pkg-config` from the environment |
+| `AGENT-cx.tools/build-reference.sh` | rebuilding the upstream tree needs `mkdir`, and compiling it needs `CC` and `pkg-config` from the environment |
 | `cx-wasm.sh` | it starts Node with an emptied environment, as js/wasm limits the arguments and the environment together to 12 KB, and a CX program cannot set the environment of a command |
 
 The runner also leaves some work to `testhost`, in Go: cx cannot create or
@@ -265,15 +265,15 @@ The ports do not run on the vm. `cx --executor=vm` stops with "opcode
 outside subset len in joinStrings", since the vm does not lower slices, so
 the default `--executor=auto` runs them on the old loop.
 
-On 2026-11-28 with skycoin-cx main 506d1893, run by `run-tests.cx` in this
+On 2026-11-29 with skycoin-cx main c673902f, run by `run-tests.cx` in this
 layout, every agent passed on the old loop (the default executor) and on
-cx.wasm, with the original C cores giving the same output and the same
+cx.wasm, with the reference C cores giving the same output and the same
 model requests in every test:
 
 | Agent | Tests | Old loop | cx.wasm under Node | vm |
 |---|---|---|---|---|
-| femtoclaw | 65 | 65 | 65 | does not lower |
-| mimiclaw | 53 | 53 | 53 | does not lower |
+| femtoclaw | 66 | 66 | 66 | does not lower |
+| mimiclaw | 54 | 54 | 54 | does not lower |
 | zclaw | 173 | 173 | 173 | does not lower |
 
 go-test, the three generated-tests checks, the three providers tests and
@@ -284,43 +284,43 @@ tests are skipped and the rest passed.
 |---|---|
 | port-layout | R13: every port file holds one function, type or constant group, and uses only names from files that sort before it |
 | replay-determinism | two replays of the port from the tape print byte identical output, equal to the recorded output |
-| before-after | the unmodified agent core, fed the inbound messages and clock reads of the tape (and for zclaw the uptimes), prints the same bytes as the port, and every one of its model requests is found in the store the port recorded |
+| before-after | the reference core, fed the inbound messages and clock reads of the tape (and for zclaw the uptimes), prints the same bytes as the port, and every one of its model requests is found in the store the port recorded |
 | replay-detects-divergence | a tape with one byte changed (SOUL.md for femtoclaw and mimiclaw, an inbound message for zclaw) stops the replay at the first model request it changes |
-| store-detects-divergence | the original with one byte of its input changed (USER.md, or an inbound message for zclaw) gets replay misses from the store |
+| store-detects-divergence | the reference with one byte of its input changed (USER.md, or an inbound message for zclaw) gets replay misses from the store |
 | tool-*, pair-*, chain-* | generated from `tests.table`: before-after and replay-determinism in one, see below |
 | go-test | the unit tests of backendstore, and testgen and codingbench build |
 | generated-tests | every generated test matches its table and is recorded |
-| codingbench/scripted-stub | the replay of every benchmark tape rebuilds files the checks accept, and the original agent solves the same tasks |
+| codingbench/scripted-stub | the replay of every benchmark tape rebuilds files the checks accept, and the reference agent solves the same tasks |
 
-The old loop run of 2026-11-28, with the 276 generated tests summed per
+The old loop run of 2026-11-29, with the 278 generated tests summed per
 kind and the providers tests left out:
 
 ```
 PASS go-test: unit tests of backendstore, and testgen and codingbench build
-PASS femtoclaw/generated-tests: femtoclaw: 60 generated tests match tests.table
-PASS mimiclaw/generated-tests: mimiclaw: 48 generated tests match tests.table
+PASS femtoclaw/generated-tests: femtoclaw: 61 generated tests match tests.table
+PASS mimiclaw/generated-tests: mimiclaw: 49 generated tests match tests.table
 PASS zclaw/generated-tests: zclaw: 168 generated tests match tests.table
-PASS femtoclaw/before-after: before and after: 1376 identical bytes, every request of the original found in the store
-PASS femtoclaw/port-layout: 101 files, one declaration each, every name declared before use
-PASS femtoclaw/replay-detects-divergence: the replay stopped at the diverging request: FATAL net-request body of 8736 bytes differs from the 8736 recorded bytes
-PASS femtoclaw/replay-determinism: two replays: 1045 identical bytes, equal to expected-output.txt
-PASS femtoclaw/store-detects-divergence: the store refused 7 diverging requests and the original printed only errors
-PASS mimiclaw/before-after: before and after: 1723 identical bytes, every request of the original found in the store
-PASS mimiclaw/port-layout: 107 files, one declaration each, every name declared before use
-PASS mimiclaw/replay-detects-divergence: the replay stopped at the diverging request: FATAL net-request body of 7277 bytes differs from the 7277 recorded bytes
-PASS mimiclaw/replay-determinism: two replays: 802 identical bytes, equal to expected-output.txt
-PASS mimiclaw/store-detects-divergence: the store refused 9 diverging requests and the original printed only errors
-PASS zclaw/before-after: before and after: 7323 identical bytes, every request of the original found in the store
-PASS zclaw/port-layout: 111 files, one declaration each, every name declared before use
+PASS femtoclaw/before-after: before and after: 1357 identical bytes, every request of the reference found in the store
+PASS femtoclaw/port-layout: 104 files, one declaration each, every name declared before use
+PASS femtoclaw/replay-detects-divergence: the replay stopped at the diverging request: FATAL net-request body of 8732 bytes differs from the 8732 recorded bytes
+PASS femtoclaw/replay-determinism: two replays: 1006 identical bytes, equal to expected-output.txt
+PASS femtoclaw/store-detects-divergence: the store refused 7 diverging requests and the reference printed only errors
+PASS mimiclaw/before-after: before and after: 1704 identical bytes, every request of the reference found in the store
+PASS mimiclaw/port-layout: 105 files, one declaration each, every name declared before use
+PASS mimiclaw/replay-detects-divergence: the replay stopped at the diverging request: FATAL net-request body of 7273 bytes differs from the 7273 recorded bytes
+PASS mimiclaw/replay-determinism: two replays: 782 identical bytes, equal to expected-output.txt
+PASS mimiclaw/store-detects-divergence: the store refused 9 diverging requests and the reference printed only errors
+PASS zclaw/before-after: before and after: 7323 identical bytes, every request of the reference found in the store
+PASS zclaw/port-layout: 116 files, one declaration each, every name declared before use
 PASS zclaw/replay-detects-divergence: the replay stopped at the diverging request: FATAL net-request body of 6416 bytes differs from the 6416 recorded bytes
 PASS zclaw/replay-determinism: two replays: 1605 identical bytes, equal to expected-output.txt
-PASS zclaw/store-detects-divergence: the store refused 4 diverging requests and the original printed 4 retry errors
+PASS zclaw/store-detects-divergence: the store refused 4 diverging requests and the reference printed 4 retry errors
 PASS femtoclaw/tool-*: 6 of 6 generated tests, before and after plus two identical replays
 PASS femtoclaw/pair-*: 36 of 36 generated tests, before and after plus two identical replays
-PASS femtoclaw/chain-*: 18 of 18 generated tests, before and after plus two identical replays
+PASS femtoclaw/chain-*: 19 of 19 generated tests, before and after plus two identical replays
 PASS mimiclaw/tool-*: 5 of 5 generated tests, before and after plus two identical replays
 PASS mimiclaw/pair-*: 25 of 25 generated tests, before and after plus two identical replays
-PASS mimiclaw/chain-*: 18 of 18 generated tests, before and after plus two identical replays
+PASS mimiclaw/chain-*: 19 of 19 generated tests, before and after plus two identical replays
 PASS zclaw/tool-*: 12 of 12 generated tests, before and after plus two identical replays
 PASS zclaw/pair-*: 144 of 144 generated tests, before and after plus two identical replays
 PASS zclaw/chain-*: 12 of 12 generated tests, before and after plus two identical replays
@@ -329,7 +329,7 @@ all tests passed
 ```
 
 The "before" side runs on the Linux host, not in QEMU. The core files
-compile unmodified against the `shim-` headers in `AGENT-cx.tools/`, and for
+compile against the `shim-` headers in `AGENT-cx.tools/`, and for
 zclaw against its own upstream host mocks, so no ESP-IDF toolchain is
 needed. Device behavior such as timing, the C buffers the ports do not cut
 (the 16 KB system prompt, the 8 KB tool output and the listing buffer) and
@@ -370,7 +370,7 @@ the stub:
 
 A generated test is a before and after and a replay determinism test in
 one: two replays of the port print identical bytes equal to
-`TEST.expected-output.txt`, and the unmodified original, fed the tape's
+`TEST.expected-output.txt`, and the reference, fed the tape's
 inbound messages and clock reads and started on the same files, prints the
 same bytes while every model request it makes is found in a store filled
 from the tape. The store is built from the tape at run time (`backendstore
@@ -423,7 +423,7 @@ A run is the files `NAME.AGENT.TASK.tape.txt`, `.output.txt` and
 to a real model, with the key from `ANTHROPIC_API_KEY` (`-api-key-env` names
 another variable), and keeps each tape in the run. Replay needs no model
 or network: it replays each tape with `++apply=1`, judges the rebuilt files
-again, and runs the unmodified original agent on the task against a store
+again, and runs the reference agent on the task against a store
 filled from the tape, judging its files too. zclaw has no file tools and is
 not run.
 
@@ -434,40 +434,40 @@ the harness, the tools and the checks end to end. It says nothing about how
 well a model codes, which needs a run with `-upstream` and a key.
 
 The scripted baseline, recorded as the run `scripted-stub` with cx at
-skycoin-cx main 74aab390:
+skycoin-cx main 506d1893:
 
 | Task | Agent | Solved | Model turns | Tool calls | Bytes sent | Bytes received | Wall time | Note |
 |---|---|---|---|---|---|---|---|---|
-| add-function-and-call | femtoclaw | yes | 3 | 4 | 29703 | 1336 | 9.8 s |  |
-| add-function-and-call | mimiclaw | yes | 3 | 4 | 25452 | 1336 | 7.4 s |  |
-| copy-template-and-adapt | femtoclaw | yes | 4 | 3 | 38037 | 1226 | 9.7 s |  |
-| copy-template-and-adapt | mimiclaw | yes | 4 | 3 | 32369 | 1226 | 7.4 s |  |
-| create-fizzbuzz | femtoclaw | yes | 2 | 1 | 18976 | 877 | 3.5 s |  |
-| create-fizzbuzz | mimiclaw | yes | 2 | 1 | 16142 | 877 | 2.9 s |  |
-| create-hello | femtoclaw | yes | 2 | 1 | 18070 | 620 | 4.1 s |  |
-| create-hello | mimiclaw | yes | 2 | 1 | 15236 | 620 | 3.7 s |  |
-| find-and-fix-compile-error | femtoclaw | yes | 4 | 5 | 39109 | 1324 | 9.0 s |  |
-| find-and-fix-compile-error | mimiclaw | yes | 4 | 5 | 33441 | 1324 | 15.9 s |  |
-| fix-greeting-typo | femtoclaw | yes | 2 | 1 | 17822 | 578 | 2.6 s |  |
-| fix-greeting-typo | mimiclaw | yes | 2 | 1 | 14988 | 578 | 1.4 s |  |
-| fix-sum-bug | femtoclaw | yes | 3 | 2 | 27660 | 852 | 2.5 s |  |
-| fix-sum-bug | mimiclaw | yes | 3 | 2 | 23409 | 852 | 3.9 s |  |
-| move-function-to-new-file | femtoclaw | yes | 5 | 4 | 50533 | 1562 | 6.8 s |  |
-| move-function-to-new-file | mimiclaw | yes | 5 | 4 | 43448 | 1562 | 3.9 s |  |
-| raise-the-limit | femtoclaw | yes | 2 | 1 | 17989 | 599 | 2.2 s |  |
-| raise-the-limit | mimiclaw | yes | 2 | 1 | 15155 | 599 | 1.6 s |  |
-| remove-debug-print | femtoclaw | yes | 2 | 1 | 17932 | 608 | 2.0 s |  |
-| remove-debug-print | mimiclaw | yes | 2 | 1 | 15098 | 608 | 1.4 s |  |
-| rename-across-files | femtoclaw | yes | 3 | 3 | 29122 | 1086 | 3.3 s |  |
-| rename-across-files | mimiclaw | yes | 3 | 3 | 24871 | 1086 | 2.4 s |  |
-| write-notes-file | femtoclaw | yes | 2 | 1 | 17749 | 553 | 1.6 s |  |
-| write-notes-file | mimiclaw | yes | 2 | 1 | 14915 | 553 | 1.7 s |  |
+| add-function-and-call | femtoclaw | yes | 3 | 4 | 29691 | 1336 | 1.4 s |  |
+| add-function-and-call | mimiclaw | yes | 3 | 4 | 25440 | 1336 | 1.4 s |  |
+| copy-template-and-adapt | femtoclaw | yes | 4 | 3 | 38021 | 1226 | 1.8 s |  |
+| copy-template-and-adapt | mimiclaw | yes | 4 | 3 | 32353 | 1226 | 1.6 s |  |
+| create-fizzbuzz | femtoclaw | yes | 2 | 1 | 18968 | 877 | 1.0 s |  |
+| create-fizzbuzz | mimiclaw | yes | 2 | 1 | 16134 | 877 | 1.0 s |  |
+| create-hello | femtoclaw | yes | 2 | 1 | 18062 | 620 | 0.9 s |  |
+| create-hello | mimiclaw | yes | 2 | 1 | 15228 | 620 | 0.9 s |  |
+| find-and-fix-compile-error | femtoclaw | yes | 4 | 5 | 39093 | 1324 | 2.0 s |  |
+| find-and-fix-compile-error | mimiclaw | yes | 4 | 5 | 33425 | 1324 | 2.1 s |  |
+| fix-greeting-typo | femtoclaw | yes | 2 | 1 | 17814 | 578 | 1.1 s |  |
+| fix-greeting-typo | mimiclaw | yes | 2 | 1 | 14980 | 578 | 1.0 s |  |
+| fix-sum-bug | femtoclaw | yes | 3 | 2 | 27648 | 852 | 1.7 s |  |
+| fix-sum-bug | mimiclaw | yes | 3 | 2 | 23397 | 852 | 2.6 s |  |
+| move-function-to-new-file | femtoclaw | yes | 5 | 4 | 50513 | 1562 | 2.9 s |  |
+| move-function-to-new-file | mimiclaw | yes | 5 | 4 | 43428 | 1562 | 2.5 s |  |
+| raise-the-limit | femtoclaw | yes | 2 | 1 | 17981 | 599 | 1.1 s |  |
+| raise-the-limit | mimiclaw | yes | 2 | 1 | 15147 | 599 | 1.3 s |  |
+| remove-debug-print | femtoclaw | yes | 2 | 1 | 17924 | 608 | 2.2 s |  |
+| remove-debug-print | mimiclaw | yes | 2 | 1 | 15090 | 608 | 0.9 s |  |
+| rename-across-files | femtoclaw | yes | 3 | 3 | 29194 | 1100 | 1.7 s |  |
+| rename-across-files | mimiclaw | yes | 3 | 3 | 24943 | 1100 | 1.6 s |  |
+| write-notes-file | femtoclaw | yes | 2 | 1 | 17741 | 553 | 1.5 s |  |
+| write-notes-file | mimiclaw | yes | 2 | 1 | 14907 | 553 | 1.3 s |  |
 
 femtoclaw solved 12 of 12 tasks. mimiclaw solved 12 of 12 tasks. zclaw is not run: it has no file tools.
 
 
 Its replay, which `run-tests.sh` runs, finds every file the port wrote
-again and the original agent solving every task as well. Wall time is the
+again and the reference agent solving every task as well. Wall time is the
 recording, with the stub and the backend store on the same host.
 
 ## Recording

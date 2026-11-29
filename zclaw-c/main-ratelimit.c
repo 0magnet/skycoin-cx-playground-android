@@ -4,6 +4,7 @@
 #include "nvs_keys.h"
 #include "esp_log.h"
 #include "esp_err.h"
+#include "date_format.h"
 #include <string.h>
 #include <stdio.h>
 #include <time.h>
@@ -71,10 +72,8 @@ void ratelimit_init(void)
 
 static void update_time_window(void)
 {
-    time_t now;
     struct tm timeinfo;
-    time(&now);
-    localtime_r(&now, &timeinfo);
+    date_civil(date_clock_now(), &timeinfo);
 
     int current_hour = timeinfo.tm_hour;
     int current_day = timeinfo.tm_yday;

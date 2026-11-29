@@ -1,8 +1,8 @@
-/* Host harness for the unmodified zclaw agent ("before").
+/* Host harness for the zclaw reference agent ("before").
  *
  *   zclaw-before TAPE BACKEND_URL CLIENT_COMMAND
  *
- * It builds on the upstream host test mocks in original/test/host (queues,
+ * It builds on the upstream host test mocks in reference/test/host (queues,
  * memory, logging) and drives agent.c through its TEST_BUILD hooks, as
  * test_agent.c does. Inbound messages, their uptime and the clock reads of
  * the rate limiter come from the tape the CX port recorded. llm_request
@@ -116,7 +116,7 @@ static int tape_find(const char *kind, int from)
 time_t host_time(time_t *out)
 {
     int i = tape_find("clock", s_next_clock);
-    if (i < 0) harness_fail("the original read the clock more often than the tape records");
+    if (i < 0) harness_fail("the reference read the clock more often than the tape records");
     s_next_clock = i + 1;
     time_t t = (time_t)strtoll(s_records[i].fields[1], NULL, 10);
     if (out) *out = t;
@@ -271,7 +271,7 @@ int main(int argc, char **argv)
         print_responses(channel_queue, telegram_queue);
     }
     if (tape_find("clock", s_next_clock) >= 0) {
-        harness_fail("the original left clock records of the tape unread");
+        harness_fail("the reference left clock records of the tape unread");
     }
     fflush(s_out);
     return 0;

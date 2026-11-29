@@ -12,4 +12,6 @@ type WrapperState struct {
 	clientCommand str
 	backendUrl str
 	applyWrites bool
+	clockLines []str
+	clockPosition i32
 }

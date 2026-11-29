@@ -9,11 +9,13 @@ covers the upstream files and the port, which is a derivative work.
 mimiclaw is the codebase femtoclaw was forked from, so this port starts from
 the [femtoclaw port](../femtoclaw-cx.tools/README.md). The wrappers, the tape, the JSON
 helpers and the session and memory code are the same. What differs is the
-context text, the tool list, the working status, the fixed Anthropic URL, the
-timezone handling and `get_current_time`.
+context text, the tool list, the working status, the fixed Anthropic URL and
+`get_current_time`.
 
-- [`mimiclaw-c/`](../mimiclaw-c) holds the unmodified upstream files the host
-  harness compiles. Their upstream folders are part of the file name, with
+- [`mimiclaw-c/`](../mimiclaw-c) holds the C reference the host harness compiles: the
+  upstream files of that commit, and on top of them the date patch, a new
+  `main-date_format.h` and the calls to it, see
+  [docs/DateFormat.md](../docs/DateFormat.md). Their upstream folders are part of the file name, with
   a `-` for each `/`, so `main/agent/agent_loop.c` is
   `main-agent-agent_loop.c`.
 - [`mimiclaw-cx/`](../mimiclaw-cx) is the CX port, one declaration per
@@ -23,7 +25,7 @@ timezone handling and `get_current_time`.
   generated from `tests.table`, see the
   [main README](../microagents-cx.tools/README.md).
 - `mimiclaw-cx.tools/`, this folder, has the host harness and
-  `build-original.sh`, which rebuilds the upstream tree in `build/` and
+  `build-reference.sh`, which rebuilds the upstream tree in `build/` and
   compiles the harness against it.
   The harness is adapted from the femtoclaw one, and the `shim-` headers
   stand in for ESP-IDF and FreeRTOS.
@@ -37,16 +39,16 @@ for, loop until a final answer, save the session and send the reply, with
 the skill summary of `skills/` in the system prompt. Five tools are ported:
 `get_current_time`, `read_file`, `write_file`, `edit_file` and `list_dir`.
 The other seven stay registered, so the tool list sent to the model is the
-original one. `web_search`, the cron tools and the GPIO tools return
+reference one. `web_search`, the cron tools and the GPIO tools return
 `Error: tool '<name>' is not available in the host build` in both the port
 and the harness.
 
 `get_current_time` in mimiclaw has no local clock branch. It sends a HEAD
-request to `https://api.telegram.org/` and formats its Date header. Before it
-formats, it sets `TZ` to `PST8PDT,M3.2.0,M11.1.0`, and that stays set, so
-every later daily note date is a Pacific date. The port does the same: the
-HEAD request goes through a `net-head` wrapper, `gLocalTimezone` starts as UTC
-and switches to Pacific, and local time is computed for those two zones.
+request to `https://api.telegram.org/`, reads its Date header strictly as an
+IMF-fixdate and prints the time as `yymmdd hhmmss`. The HEAD request goes
+through a `net-head` wrapper. Upstream switched `TZ` to Pacific time here;
+the date patch keeps every date in UTC, see
+[docs/DateFormat.md](../docs/DateFormat.md).
 
 Left out: Wi-Fi, Telegram, Feishu, WebSocket, GPIO, OTA, the serial CLI, the
 OpenAI provider path, the HTTP CONNECT proxy (and its chunked decoder), NVS,
@@ -90,7 +92,7 @@ same path.
 
 ## File mapping
 
-| Original file : function | Port file |
+| Reference file : function | Port file |
 |---|---|
 | mimi_config.h, bus/message_bus.h channel names | 000-configuration-values.cx |
 | (new) text building without sprintf | 001-join-strings.cx |
@@ -105,7 +107,7 @@ same path.
 | bus/message_bus.c : message_bus_pop_inbound (wrapper) | 035-inbound-next.cx |
 | bus/message_bus.c : message_bus_pop_inbound, the strncpy into the message | 036-inbound-message-fit.cx |
 | cJSON : parse into a tree, print unformatted, GetObjectItem, print_number, the shared JSON layer | 037 to 061 |
-| libc : localtime_r, mktime, strftime for UTC0 and PST8PDT | 062 to 068 |
+| date_format.h : the shared date layer, yymmdd and yymmdd hhmmss on int32 time, date_parse_http | 062 to 068 |
 | memory/memory_store.c : get_date_str | 069-memory-date-string.cx |
 | memory/memory_store.c : memory_read_long_term | 070-memory-read-long-term.cx |
 | memory/memory_store.c : memory_read_recent | 071-memory-read-recent.cx |
@@ -126,23 +128,22 @@ same path.
 | tools/tool_files.c : tool_write_file_execute | 086-tool-write-file.cx |
 | tools/tool_files.c : tool_edit_file_execute | 087-tool-edit-file.cx |
 | tools/tool_files.c : tool_list_dir_execute | 088-tool-list-dir.cx |
-| tools/tool_get_time.c : parse_and_set_time | 089-http-date-words.cx, 090-time-parse-http-date.cx |
-| tools/tool_get_time.c : tool_get_time_execute, fetch_time_direct | 091-tool-get-time.cx |
-| harness.c : tool stubs | 092-tool-unavailable.cx |
-| tools/tool_registry.c : tool_registry_execute | 093-tool-registry-execute.cx |
-| llm/llm_proxy.h : llm_tool_call_t | 094-tool-call.cx |
-| llm/llm_proxy.h : llm_response_t | 095-llm-reply.cx |
-| llm/llm_proxy.c : llm_chat_tools, the strncpy into llm_tool_call_t | 096-llm-tool-call-fit.cx |
-| llm/llm_proxy.c : llm_chat_tools, request body | 097-llm-request-body.cx |
-| llm/llm_proxy.c : llm_chat_tools, response parsing | 098-llm-parse-reply.cx |
-| llm/llm_proxy.c : llm_chat_tools | 099-llm-chat-tools.cx |
-| agent/agent_loop.c : build_assistant_content | 100-agent-assistant-content.cx |
-| agent/agent_loop.c : append_turn_context_prompt | 101-agent-turn-context.cx |
-| agent/agent_loop.c : build_tool_results | 102-agent-tool-results.cx |
-| harness.c : message_bus_push_outbound | 103-message-bus-push-outbound.cx |
-| agent/agent_loop.c : agent_loop_task, one message | 104-agent-process-message.cx |
-| agent/agent_loop.c : agent_loop_task, the loop | 105-agent-loop-run.cx |
-| main/mimi.c : app_main, reduced to start and stop | 106-main.cx |
+| tools/tool_get_time.c : tool_get_time_execute, fetch_time_direct | 089-tool-get-time.cx |
+| harness.c : tool stubs | 090-tool-unavailable.cx |
+| tools/tool_registry.c : tool_registry_execute | 091-tool-registry-execute.cx |
+| llm/llm_proxy.h : llm_tool_call_t | 092-tool-call.cx |
+| llm/llm_proxy.h : llm_response_t | 093-llm-reply.cx |
+| llm/llm_proxy.c : llm_chat_tools, the strncpy into llm_tool_call_t | 094-llm-tool-call-fit.cx |
+| llm/llm_proxy.c : llm_chat_tools, request body | 095-llm-request-body.cx |
+| llm/llm_proxy.c : llm_chat_tools, response parsing | 096-llm-parse-reply.cx |
+| llm/llm_proxy.c : llm_chat_tools | 097-llm-chat-tools.cx |
+| agent/agent_loop.c : build_assistant_content | 098-agent-assistant-content.cx |
+| agent/agent_loop.c : append_turn_context_prompt | 099-agent-turn-context.cx |
+| agent/agent_loop.c : build_tool_results | 100-agent-tool-results.cx |
+| harness.c : message_bus_push_outbound | 101-message-bus-push-outbound.cx |
+| agent/agent_loop.c : agent_loop_task, one message | 102-agent-process-message.cx |
+| agent/agent_loop.c : agent_loop_task, the loop | 103-agent-loop-run.cx |
+| main/mimi.c : app_main, reduced to start and stop | 104-main.cx |
 
 ## Running the port
 
@@ -154,4 +155,4 @@ cx mimiclaw-cx ++mode=record ++tape=tape.txt ++inbound=inbound.txt ++client=back
 Run it in the directory that holds `spiffs/`. `inbound.txt` has the format of
 the femtoclaw port. Recording needs network access for the HEAD request;
 when it fails the tape records `error` and the tool reports
-`Error: failed to fetch time (ESP_FAIL)`, as the original does.
+`Error: failed to fetch time (ESP_FAIL)`, as the reference does.

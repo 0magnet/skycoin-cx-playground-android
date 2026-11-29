@@ -20,4 +20,4 @@ femto is working...
 Sorry, I encountered an error.
 --- outbound channel=system chat_id=heartbeat bytes=30
 Sorry, I encountered an error.
-FATAL the original left clock records of the tape unread
+FATAL the reference left clock records of the tape unread

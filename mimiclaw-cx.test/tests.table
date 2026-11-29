@@ -130,3 +130,22 @@ chainfile	buffer-history	sessions/tg_3003.jsonl	24	{"role":"user","content":"yyy
 chain	buffer-history	Too much history
 chainfile	buffer-memory	memory/MEMORY.md	5000	m
 chain	buffer-memory	What do you remember?
+
+# The one date format, yymmdd and yymmdd hhmmss in UTC, on int32 time: the
+# clock before 1970, at the end of int32 time and past it, where it wraps to
+# 1901, going back and forth and repeating between reads, and a young clock
+# a few hours from 1970. The daily notes are named for those dates. The
+# HEAD request gives Dates before 1970, at the int32 limits, and texts that
+# are not an IMF-fixdate, which are reported. See docs/DateFormat.md.
+chainfile	dates	memory/691231.md	1	Note of the last day of 1969.\n
+chainfile	dates	memory/380119.md	1	Note of the last day of int32 time.\n
+chainfile	dates	memory/011213.md	1	Note of the day the clock wraps to.\n
+chain	dates	Before 1970 [[head ok Wed, 31 Dec 1969 23:59:59 GMT]] [[tool get_current_time {}]]
+chain	dates	The last second of int32 time [[head ok Tue, 19 Jan 2038 03:14:07 GMT]] [[tool get_current_time {}]]
+chain	dates	One second past it [[head ok Tue, 19 Jan 2038 03:14:08 GMT]] [[tool get_current_time {}]]
+chain	dates	The first second of int32 time [[head ok Fri, 13 Dec 1901 20:45:52 GMT]] [[tool get_current_time {}]]
+chain	dates	A young clock [[head ok Thu, 01 Jan 1970 03:00:00 GMT]] [[tool get_current_time {}]]
+chain	dates	No zone [[head ok Sun, 23 Nov 2026 02:09:49]] [[tool get_current_time {}]]
+chain	dates	A fraction of a second [[head ok Sun, 23 Nov 2026 02:09:49.5 GMT]] [[tool get_current_time {}]]
+chain	dates	Not a day of the month [[head ok Sun, 30 Feb 2026 02:09:49 GMT]] [[tool get_current_time {}]]
+chainclock	dates	-1	-1	-86401	-2	5	2147483647	2147483647	2147483648	2147483646	2147483649	-2147483648	-2147483648	0	2147483647	1700000001	10800	0	-3600	86399	86399	3600	7200	-7200	0	0	100	200	300	400	500	600	700	800	900	1000	1100	1200	1300	1400	1500	1600

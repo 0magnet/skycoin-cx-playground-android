@@ -11,4 +11,6 @@ type WrapperState struct {
 	inboundPosition i32
 	clientCommand str
 	backendUrl str
+	clockLines []str
+	clockPosition i32
 }

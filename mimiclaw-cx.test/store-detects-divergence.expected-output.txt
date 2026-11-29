@@ -28,4 +28,4 @@ Sorry, I encountered an error.
 🐱mimi is working...
 --- outbound channel=telegram chat_id=3003 bytes=30
 Sorry, I encountered an error.
-FATAL the original left clock records of the tape unread
+FATAL the reference left clock records of the tape unread

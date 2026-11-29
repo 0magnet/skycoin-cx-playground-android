@@ -1,4 +1,4 @@
 --- outbound channel=telegram chat_id=3003 bytes=19
 femto is working...
 --- outbound channel=telegram chat_id=3003 bytes=88
-Stub 92e41199479b: you said "Too much history". I see 1 message(s) in this conversation.
+Stub 420ee95a6651: you said "Too much history". I see 1 message(s) in this conversation.

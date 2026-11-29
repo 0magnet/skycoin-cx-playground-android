@@ -1,0 +1,13 @@
+package main
+
+// Port of tool_get_time_execute of tools/tool_get_time.c, the branch for a
+// clock that is already set, with the time as yymmdd hhmmss. The HTTP Date
+// header fallback is not ported.
+func toolGetTime(inputJson str) (output str) {
+	var now i32 = dateInt32(clockNow())
+	if now > 1700000000 {
+		output = joinStrings([]str{dateFormatTimestamp(now), " | epoch=", i32.str(now)})
+		return
+	}
+	output = "Error: failed to fetch time (clock not set, HTTP fallback not ported)"
+}

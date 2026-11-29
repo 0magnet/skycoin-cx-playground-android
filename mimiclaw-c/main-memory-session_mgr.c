@@ -7,6 +7,7 @@
 #include <dirent.h>
 #include <time.h>
 #include "esp_log.h"
+#include "date_format.h"
 #include "cJSON.h"
 
 static const char *TAG = "session";
@@ -36,7 +37,7 @@ esp_err_t session_append(const char *chat_id, const char *role, const char *cont
     cJSON *obj = cJSON_CreateObject();
     cJSON_AddStringToObject(obj, "role", role);
     cJSON_AddStringToObject(obj, "content", content);
-    cJSON_AddNumberToObject(obj, "ts", (double)time(NULL));
+    cJSON_AddNumberToObject(obj, "ts", (double)date_clock_now());
 
     char *line = cJSON_PrintUnformatted(obj);
     cJSON_Delete(obj);

@@ -23,6 +23,7 @@
 //	chaininbound	long-id	telegram	ID   the inbound fields of one chain
 //	chainfile	big	MEMORY.md	3	text  a fixture file of one chain, text 3 times
 //	chainnofile	none	*               drops a table file, or all of them, from a chain
+//	chainclock	dates	0	-1 ...    the clock values a chain is recorded on, see ++clock
 //
 // Several chainfile lines for one file append to it. "{uptime}" in an
 // inbound field becomes 1000 times the message number.
@@ -51,6 +52,7 @@ type table struct {
 	chainInbound map[string][]string
 	chainFiles   map[string]map[string]string
 	chainDropped map[string][]string
+	chainClock   map[string][]string
 }
 
 type pairCall struct {
@@ -102,6 +104,11 @@ func generate(dir, agent, testsDir string) ([]string, error) {
 		if err := writeTest(testsDir, name, inbound, files, messages); err != nil {
 			return err
 		}
+		if clock := t.chainClock[strings.TrimPrefix(name, "chain-")]; strings.HasPrefix(name, "chain-") && len(clock) > 0 {
+			if err := os.WriteFile(filepath.Join(testsDir, name+".clock.txt"), []byte(strings.Join(clock, "\n")+"\n"), 0o644); err != nil {
+				return err
+			}
+		}
 		written = append(written, name)
 		return nil
 	}
@@ -133,7 +140,7 @@ func readTable(path string) (*table, error) {
 	}
 	defer f.Close()
 	t := &table{files: map[string]string{}, cases: map[string][]string{}, chains: map[string][]string{},
-		chainInbound: map[string][]string{}, chainFiles: map[string]map[string]string{}, chainDropped: map[string][]string{}}
+		chainInbound: map[string][]string{}, chainFiles: map[string]map[string]string{}, chainDropped: map[string][]string{}, chainClock: map[string][]string{}}
 	chain := func(name string) {
 		if _, seen := t.chains[name]; !seen {
 			t.order = append(t.order, name)
@@ -188,6 +195,8 @@ func readTable(path string) (*table, error) {
 			t.chainFiles[fields[1]][fields[2]] += strings.Repeat(unescape(fields[4]), count)
 		case fields[0] == "chainnofile" && len(fields) == 3:
 			t.chainDropped[fields[1]] = append(t.chainDropped[fields[1]], fields[2])
+		case fields[0] == "chainclock" && len(fields) >= 3:
+			t.chainClock[fields[1]] = append(t.chainClock[fields[1]], fields[2:]...)
 		default:
 			return nil, bad
 		}
@@ -203,6 +212,11 @@ func readTable(path string) (*table, error) {
 	for name := range t.chainFiles {
 		if _, known := t.chains[name]; !known {
 			return nil, fmt.Errorf("%s: chainfile of %s, which has no chain line", path, name)
+		}
+	}
+	for name := range t.chainClock {
+		if _, known := t.chains[name]; !known {
+			return nil, fmt.Errorf("%s: chainclock of %s, which has no chain line", path, name)
 		}
 	}
 	for name := range t.chainDropped {

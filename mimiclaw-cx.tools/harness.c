@@ -1,4 +1,4 @@
-/* Host harness for the unmodified mimiclaw core ("before").
+/* Host harness for the mimiclaw reference core ("before").
  *
  *   mimiclaw-before TAPE BACKEND_URL CLIENT_COMMAND
  *
@@ -10,7 +10,7 @@
  * net-head records of the tape. Outbound messages are printed in the format
  * the port prints. */
 
-#include "../original/main/agent/agent_loop.c"
+#include "../reference/main/agent/agent_loop.c"
 
 #include "bus/message_bus.h"
 #include "llm/llm_proxy.h"
@@ -122,7 +122,7 @@ FILE *host_fopen(const char *path, const char *mode)
 time_t host_time(time_t *out)
 {
     int i = tape_find("clock", s_next_clock);
-    if (i < 0) harness_fail("the original read the clock more often than the tape records");
+    if (i < 0) harness_fail("the reference read the clock more often than the tape records");
     s_next_clock = i + 1;
     time_t t = (time_t)strtoll(s_records[i].fields[1], NULL, 10);
     if (out) *out = t;
@@ -181,7 +181,7 @@ esp_err_t message_bus_pop_inbound(mimi_msg_t *msg, uint32_t timeout_ms)
     int i = tape_find("inbound", s_next_inbound);
     if (i < 0) {
         if (tape_find("clock", s_next_clock) >= 0) {
-            harness_fail("the original left clock records of the tape unread");
+            harness_fail("the reference left clock records of the tape unread");
         }
         fflush(stdout);
         exit(0);
@@ -272,7 +272,7 @@ static const char *url_path(const char *url)
 static esp_err_t http_head_from_tape(esp_http_client_handle_t c)
 {
     int i = tape_find("net-head", s_next_head);
-    if (i < 0) harness_fail("the original sent a HEAD request the tape does not record");
+    if (i < 0) harness_fail("the reference sent a HEAD request the tape does not record");
     s_next_head = i + 1;
     if (strcmp(s_records[i].fields[1], c->url) != 0) {
         harness_fail("HEAD %s, the tape has %s", c->url, s_records[i].fields[1]);

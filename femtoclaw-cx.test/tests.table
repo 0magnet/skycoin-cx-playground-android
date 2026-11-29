@@ -137,3 +137,16 @@ chainfile	buffer-history	sessions/tg_3003.jsonl	24	{"role":"user","content":"yyy
 chain	buffer-history	Too much history
 chainfile	buffer-memory	memory/MEMORY.md	5000	m
 chain	buffer-memory	What do you remember?
+
+# The one date format, yymmdd and yymmdd hhmmss in UTC, on int32 time: the
+# clock before 1970, at the end of int32 time and past it, where it wraps to
+# 1901, going back and forth and repeating between reads. The daily notes
+# are named for those dates. See docs/DateFormat.md.
+chainfile	dates	memory/691231.md	1	Note of the last day of 1969.\n
+chainfile	dates	memory/380119.md	1	Note of the last day of int32 time.\n
+chainfile	dates	memory/011213.md	1	Note of the day the clock wraps to.\n
+chain	dates	Before 1970 [[tool get_current_time {}]]
+chain	dates	At the end of int32 time
+chain	dates	The time there [[tool get_current_time {}]]
+chain	dates	Near zero
+chainclock	dates	-1	-1	-86401	1800000000	-2	5	2147483647	2147483647	2147483648	2147483646	2147483649	2147483647	-2147483648	0	2147483647	1700000001	1700000000	3600	0	-3600	86399	86399
