@@ -1,26 +1,34 @@
 // codingbench runs the micro agents on small coding tasks that they solve
 // with their file tools, through the memoizing model backend.
 //
-//	codingbench -mode record -run NAME [-scripted | -upstream URL] [-provider anthropic|openai] [-model M] [-memo=false]
-//	codingbench -mode replay -run NAME
+//	codingbench -mode record -run NAME [-scripted | -upstream URL] [-provider anthropic|openai] [-model M] [-memo=false] [-repeats R] [-passes N]
+//	codingbench -mode replay -run NAME [-status FILE]
 //
 // A task is the flat files codingbench-cx/TASK.*: TASK.prompt.txt,
-// TASK.solution.json, TASK.check.txt and one TASK.spiffs+DIR+FILE per
-// starting file below /spiffs.
+// TASK.meta.txt, TASK.solution.json, TASK.check.txt and one
+// TASK.spiffs+DIR+FILE per starting file below /spiffs.
 //
-// Record runs the CX port of each agent in record mode on each task: the
-// task's spiffs files become /spiffs, the prompt is the inbound message,
-// and model requests go through backendstore serve -mode record, which
-// forwards to -upstream (a real model of -provider, key in -api-key-env)
-// or, with -scripted, to the stub with the task's solution as tool
-// directives. The checks of TASK.check.txt then judge the files the agent
-// left. -runs receives NAME.AGENT.TASK.tape.txt, .output.txt and
-// .summary.txt for each run and NAME.results.md with the table.
+// TASK.meta.txt holds tab separated lines: "tier" with easy, medium or hard,
+// "category" with one of the categories below, and an optional "skip" with
+// the reason the task is not run.
+//
+// Record runs the CX port of each agent in record mode on each task, R times
+// (-repeats): the task's spiffs files become /spiffs, the prompt is the
+// inbound message, and model requests go through backendstore serve -mode
+// record, which forwards to -upstream (a real model of -provider, key in
+// -api-key-env) or, with -scripted, to the stub with the task's solution as
+// tool directives. The checks of TASK.check.txt then judge the files the
+// agent left. A task counts as solved by an agent when at least N (-passes,
+// default R) of its R runs solve it. -runs receives
+// NAME.AGENT.TASK.tape.txt, .output.txt and .summary.txt for each run (run K
+// above 1 adds .repeat-K before the part), NAME.run.txt with the settings and
+// NAME.results.md with the tables.
 //
 // Replay needs no model. It replays each tape with ++apply=1, which rebuilds
 // the files the port wrote, and judges them again. It also runs the
-// reference agent on the task against a store filled from the
-// tape, and judges its files too.
+// reference agent on the task against a store filled from the tape, and
+// judges its files too. -status writes one line per agent and task, with
+// tab separated agent, task, PASS, FAIL or SKIP, and a message.
 //
 // Each line of TASK.check.txt is one check, with tab separated fields:
 //
@@ -28,6 +36,8 @@
 //	contains	FILE	TEXT	FILE holds TEXT
 //	lacks	FILE	TEXT	FILE does not hold TEXT
 //	equals	FILE	TEXT	FILE is TEXT (trailing newlines ignored)
+//	unchanged	FILE		FILE is still the task's starting file
+//	files	DIR	TEXT	DIR holds exactly the files of TEXT, one per line, sorted
 package main
 
 import (
@@ -36,16 +46,29 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 )
 
 // agents are the agents with file tools. zclaw has none and is reported so.
 var agents = []string{"femtoclaw", "mimiclaw"}
+
+// taskTiers and taskCategories are the values TASK.meta.txt may hold, in
+// the order the summaries list them.
+var taskTiers = []string{"easy", "medium", "hard"}
+
+var taskCategories = []string{"write-program", "fix-bug", "run-and-debug", "organize-files", "follow-instructions"}
+
+type task struct {
+	name, tier, category, skip string
+}
 
 type config struct {
 	root         string
@@ -60,12 +83,18 @@ type config struct {
 	model        string
 	memo         bool
 	scripted     bool
-	tasks        []string
+	repeats      int
+	passes       int
+	status       string
+	taskNames    []string
+	tasks        []task
 	agents       []string
 }
 
 type result struct {
-	task, agent     string
+	task            task
+	agent           string
+	repeat          int
 	solved          string
 	referenceSolved string
 	turns, calls    int
@@ -89,11 +118,14 @@ func codingbenchMain() {
 	flag.StringVar(&c.model, "model", "", "model every request goes to, instead of the one the port names")
 	flag.BoolVar(&c.memo, "memo", true, "keep the replies in the backend store; false passes every request through, the tapes still record them")
 	flag.BoolVar(&c.scripted, "scripted", false, "record against the stub with each task's solution.json")
+	flag.IntVar(&c.repeats, "repeats", 1, "record: runs of each agent on each task")
+	flag.IntVar(&c.passes, "passes", 0, "record: runs out of -repeats that must solve a task for it to count as solved, default all of them")
+	flag.StringVar(&c.status, "status", "", "replay: file that receives one PASS, FAIL or SKIP line per agent and task")
 	taskList := flag.String("tasks", "", "comma separated tasks, default all")
 	agentList := flag.String("agents", strings.Join(agents, ","), "comma separated agents")
 	flag.Parse()
 	if *taskList != "" {
-		c.tasks = strings.Split(*taskList, ",")
+		c.taskNames = strings.Split(*taskList, ",")
 	}
 	c.agents = strings.Split(*agentList, ",")
 	var err error
@@ -128,18 +160,56 @@ func (c *config) check() error {
 	if c.beforeDir == "" {
 		c.beforeDir = filepath.Join(c.root, "build", "microagents")
 	}
-	if c.tasks == nil {
+	if c.taskNames == nil {
 		entries, err := os.ReadDir(filepath.Join(c.root, "codingbench-cx"))
 		if err != nil {
 			return err
 		}
 		for _, e := range entries {
-			if task, found := strings.CutSuffix(e.Name(), ".prompt.txt"); found {
-				c.tasks = append(c.tasks, task)
+			if name, found := strings.CutSuffix(e.Name(), ".prompt.txt"); found {
+				c.taskNames = append(c.taskNames, name)
 			}
 		}
 	}
+	for _, name := range c.taskNames {
+		t, err := c.taskMetaRead(name)
+		if err != nil {
+			return err
+		}
+		c.tasks = append(c.tasks, t)
+	}
 	return nil
+}
+
+// taskMetaRead reads TASK.meta.txt and checks its tier and category.
+func (c *config) taskMetaRead(name string) (task, error) {
+	t := task{name: name}
+	data, err := os.ReadFile(c.taskFile(name, "meta.txt"))
+	if err != nil {
+		return t, err
+	}
+	for _, line := range strings.Split(strings.TrimRight(string(data), "\n"), "\n") {
+		key, value, found := strings.Cut(line, "\t")
+		switch {
+		case !found:
+			return t, fmt.Errorf("%s.meta.txt: cannot read %q", name, line)
+		case key == "tier":
+			t.tier = value
+		case key == "category":
+			t.category = value
+		case key == "skip":
+			t.skip = value
+		default:
+			return t, fmt.Errorf("%s.meta.txt: unknown key %q", name, key)
+		}
+	}
+	if !slices.Contains(taskTiers, t.tier) {
+		return t, fmt.Errorf("%s.meta.txt: tier %q is not one of %s", name, t.tier, strings.Join(taskTiers, ", "))
+	}
+	if !slices.Contains(taskCategories, t.category) {
+		return t, fmt.Errorf("%s.meta.txt: category %q is not one of %s", name, t.category, strings.Join(taskCategories, ", "))
+	}
+	return t, nil
 }
 
 // taskFile is the file of task whose name ends in part.
@@ -147,9 +217,59 @@ func (c *config) taskFile(task, part string) string {
 	return filepath.Join(c.root, "codingbench-cx", task+"."+part)
 }
 
-// runFile is the file of the run of agent on task whose name ends in part.
-func (c *config) runFile(agent, task, part string) string {
+// runFile is the file of run repeat of agent on task whose name ends in part.
+func (c *config) runFile(agent, task string, repeat int, part string) string {
+	if repeat > 1 {
+		part = fmt.Sprintf("repeat-%d.%s", repeat, part)
+	}
 	return filepath.Join(c.runs, c.run+"."+agent+"."+task+"."+part)
+}
+
+// runSettingsWrite writes NAME.run.txt, the settings replay needs to judge
+// the run again.
+func (c *config) runSettingsWrite() error {
+	text := fmt.Sprintf("scripted\t%t\nrepeats\t%d\npasses\t%d\n", c.scripted, c.repeats, c.passes)
+	return os.WriteFile(filepath.Join(c.runs, c.run+".run.txt"), []byte(text), 0o644)
+}
+
+// runSettingsRead reads NAME.run.txt. A run without one was recorded once
+// per task.
+func (c *config) runSettingsRead() error {
+	c.repeats, c.passes = 1, 1
+	data, err := os.ReadFile(filepath.Join(c.runs, c.run+".run.txt"))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	for _, line := range strings.Split(strings.TrimRight(string(data), "\n"), "\n") {
+		key, value, _ := strings.Cut(line, "\t")
+		switch key {
+		case "scripted":
+			c.scripted = value == "true"
+		case "repeats":
+			c.repeats, err = strconv.Atoi(value)
+		case "passes":
+			c.passes, err = strconv.Atoi(value)
+		default:
+			err = fmt.Errorf("unknown key %q", key)
+		}
+		if err != nil {
+			return fmt.Errorf("%s.run.txt: %w", c.run, err)
+		}
+	}
+	return c.repeatsCheck()
+}
+
+func (c *config) repeatsCheck() error {
+	if c.passes == 0 {
+		c.passes = c.repeats
+	}
+	if c.repeats < 1 || c.passes < 1 || c.passes > c.repeats {
+		return fmt.Errorf("-repeats %d and -passes %d: need 1 <= passes <= repeats", c.repeats, c.passes)
+	}
+	return nil
 }
 
 // portFolder is the folder of an agent's CX port. cx takes the folder rather
@@ -162,21 +282,33 @@ func record(c *config) error {
 	if err := c.check(); err != nil {
 		return err
 	}
+	if err := c.repeatsCheck(); err != nil {
+		return err
+	}
 	if !c.scripted && c.upstream == "" {
 		return errors.New("record needs -upstream URL for a real model, or -scripted")
 	}
 	if !c.scripted && c.apiKeyEnv != "" && os.Getenv(c.apiKeyEnv) == "" {
 		return fmt.Errorf("record against %s needs the API key in %s", c.upstream, c.apiKeyEnv)
 	}
+	if err := os.MkdirAll(c.runs, 0o755); err != nil {
+		return err
+	}
 	var results []result
-	for _, task := range c.tasks {
+	for _, t := range c.tasks {
 		for _, agent := range c.agents {
-			r, err := recordOne(c, task, agent)
-			if err != nil {
-				return fmt.Errorf("%s %s: %w", task, agent, err)
+			if t.skip != "" {
+				results = append(results, result{task: t, agent: agent, repeat: 1, solved: "skip", note: t.skip})
+				continue
 			}
-			results = append(results, r)
-			fmt.Fprintf(os.Stderr, "%s %s: %s\n", task, agent, r.solved)
+			for repeat := 1; repeat <= c.repeats; repeat++ {
+				r, err := recordOne(c, t, agent, repeat)
+				if err != nil {
+					return fmt.Errorf("%s %s run %d: %w", t.name, agent, repeat, err)
+				}
+				results = append(results, r)
+				fmt.Fprintf(os.Stderr, "%s %s run %d: %s\n", t.name, agent, repeat, r.solved)
+			}
 		}
 	}
 	model := "the scripted stub (solution.json of each task) in the " + c.provider + " format"
@@ -186,8 +318,12 @@ func record(c *config) error {
 			model += ", model " + c.model
 		}
 	}
-	table := renderTable(results, false)
-	text := fmt.Sprintf("# Coding benchmark run\n\nModel: %s\nRecorded: %s\n\n%s", model, time.Now().UTC().Format("2006-01-02 15:04 UTC"), table)
+	if err := c.runSettingsWrite(); err != nil {
+		return err
+	}
+	table := renderTable(results, false) + "\n" + renderSummary(results, c.passes, c.repeats)
+	text := fmt.Sprintf("# Coding benchmark run\n\nModel: %s\nRecorded: %s\nRuns per task: %d, a task counts as solved when %d of them solve it\n\n%s",
+		model, time.Now().UTC().Format("2006-01-02 15:04 UTC"), c.repeats, c.passes, table)
 	if err := os.WriteFile(filepath.Join(c.runs, c.run+".results.md"), []byte(text), 0o644); err != nil {
 		return err
 	}
@@ -195,17 +331,17 @@ func record(c *config) error {
 	return nil
 }
 
-func recordOne(c *config, task, agent string) (result, error) {
-	r := result{task: task, agent: agent}
+func recordOne(c *config, t task, agent string, repeat int) (result, error) {
+	r := result{task: t, agent: agent, repeat: repeat}
 	work, err := os.MkdirTemp("", "codingbench-")
 	if err != nil {
 		return r, err
 	}
 	defer os.RemoveAll(work)
-	if err := setupFiles(c, task, work); err != nil {
+	if err := setupFiles(c, t.name, work); err != nil {
 		return r, err
 	}
-	message, err := taskMessage(c, task)
+	message, err := taskMessage(c, t.name)
 	if err != nil {
 		return r, err
 	}
@@ -247,53 +383,128 @@ func recordOne(c *config, task, agent string) (result, error) {
 		return r, err
 	}
 	r.turns, r.calls, r.sent, r.received = tapeMetrics(tape)
-	r.solved, r.note = judge(c, task, filepath.Join(work, "spiffs"))
-	if err := os.MkdirAll(c.runs, 0o755); err != nil {
-		return r, err
-	}
-	if err := os.WriteFile(c.runFile(agent, task, "tape.txt"), tape, 0o644); err != nil {
+	r.solved, r.note = judge(c, t.name, filepath.Join(work, "spiffs"))
+	if err := os.WriteFile(c.runFile(agent, t.name, repeat, "tape.txt"), tape, 0o644); err != nil {
 		return r, err
 	}
 	summary := fmt.Sprintf("solved=%s turns=%d calls=%d sent=%d received=%d wall_ms=%d\n",
 		r.solved, r.turns, r.calls, r.sent, r.received, r.wall.Milliseconds())
-	if err := os.WriteFile(c.runFile(agent, task, "summary.txt"), []byte(summary), 0o644); err != nil {
+	if err := os.WriteFile(c.runFile(agent, t.name, repeat, "summary.txt"), []byte(summary), 0o644); err != nil {
 		return r, err
 	}
-	return r, os.WriteFile(c.runFile(agent, task, "output.txt"), output, 0o644)
+	return r, os.WriteFile(c.runFile(agent, t.name, repeat, "output.txt"), output, 0o644)
+}
+
+// taskStatus is the verdict of replay on one agent and task.
+type taskStatus struct {
+	agent, task, kind, message string
 }
 
 func replay(c *config) error {
 	if err := c.check(); err != nil {
 		return err
 	}
+	if err := c.runSettingsRead(); err != nil {
+		return err
+	}
 	var results []result
+	var statuses []taskStatus
 	failed := 0
-	for _, task := range c.tasks {
+	for _, t := range c.tasks {
+		if t.skip != "" {
+			for _, agent := range c.agents {
+				statuses = append(statuses, taskStatus{agent, t.name, "SKIP", t.skip})
+				results = append(results, result{task: t, agent: agent, repeat: 1, solved: "skip", note: t.skip})
+			}
+			continue
+		}
+		recorded := 0
 		for _, agent := range c.agents {
-			if _, err := os.Stat(c.runFile(agent, task, "tape.txt")); err != nil {
-				continue
+			if _, err := os.Stat(c.runFile(agent, t.name, 1, "tape.txt")); err == nil {
+				recorded++
 			}
-			r, err := replayOne(c, task, agent)
-			if err != nil {
+		}
+		if recorded == 0 {
+			for _, agent := range c.agents {
+				statuses = append(statuses, taskStatus{agent, t.name, "SKIP", "not recorded in the run " + c.run})
+			}
+			continue
+		}
+		startProblem := startingFilesCheck(c, t.name)
+		for _, agent := range c.agents {
+			s := taskStatus{agent: agent, task: t.name}
+			var problems []string
+			if startProblem != "" {
+				problems = append(problems, startProblem)
+			}
+			solvedRuns := 0
+			for repeat := 1; repeat <= c.repeats; repeat++ {
+				r, err := replayOne(c, t, agent, repeat)
+				if err != nil {
+					r.note = err.Error()
+					problems = append(problems, fmt.Sprintf("run %d: %v", repeat, err))
+				} else if c.scripted && r.solved != "yes" {
+					problems = append(problems, fmt.Sprintf("run %d: the scripted solution does not solve the task: %s", repeat, r.note))
+				}
+				if r.solved == "yes" {
+					solvedRuns++
+				}
+				results = append(results, r)
+			}
+			verdict := "solved"
+			if solvedRuns < c.passes {
+				verdict = "not solved"
+			}
+			if c.repeats > 1 {
+				verdict += fmt.Sprintf(", %d of %d runs solved it, %d needed", solvedRuns, c.repeats, c.passes)
+			}
+			s.kind, s.message = "PASS", fmt.Sprintf("%s %s, %s, port and reference replays agree with the recording", t.tier, t.category, verdict)
+			if len(problems) > 0 {
 				failed++
-				r.note = err.Error()
+				s.kind, s.message = "FAIL", strings.Join(problems, "; ")
 			}
-			results = append(results, r)
+			statuses = append(statuses, s)
 		}
 	}
 	if len(results) == 0 {
 		return fmt.Errorf("%s holds no run named %s", c.runs, c.run)
 	}
-	fmt.Print(renderTable(results, true))
+	if c.status != "" {
+		var b strings.Builder
+		for _, s := range statuses {
+			fmt.Fprintf(&b, "%s\t%s\t%s\t%s\n", s.agent, s.task, s.kind, strings.ReplaceAll(s.message, "\n", " "))
+		}
+		if err := os.WriteFile(c.status, []byte(b.String()), 0o644); err != nil {
+			return err
+		}
+	}
+	fmt.Print(renderTable(results, true) + "\n" + renderSummary(results, c.passes, c.repeats))
 	if failed > 0 {
-		return fmt.Errorf("%d replay(s) diverged from the recording", failed)
+		return fmt.Errorf("%d agent and task pair(s) failed the replay", failed)
 	}
 	return nil
 }
 
-func replayOne(c *config, task, agent string) (result, error) {
-	r := result{task: task, agent: agent, solved: "?", referenceSolved: "?"}
-	tape, err := os.ReadFile(c.runFile(agent, task, "tape.txt"))
+// startingFilesCheck judges the starting files of a task, which must not
+// pass its checks already. It returns the problem, or "".
+func startingFilesCheck(c *config, task string) string {
+	work, err := os.MkdirTemp("", "codingbench-")
+	if err != nil {
+		return err.Error()
+	}
+	defer os.RemoveAll(work)
+	if err := setupFiles(c, task, work); err != nil {
+		return err.Error()
+	}
+	if solved, _ := judge(c, task, filepath.Join(work, "spiffs")); solved == "yes" {
+		return "the starting files already pass the checks"
+	}
+	return ""
+}
+
+func replayOne(c *config, t task, agent string, repeat int) (result, error) {
+	r := result{task: t, agent: agent, repeat: repeat, solved: "?", referenceSolved: "?"}
+	tape, err := os.ReadFile(c.runFile(agent, t.name, repeat, "tape.txt"))
 	if err != nil {
 		return r, err
 	}
@@ -306,7 +517,7 @@ func replayOne(c *config, task, agent string) (result, error) {
 	if err := os.WriteFile(filepath.Join(work, "tape.txt"), tape, 0o644); err != nil {
 		return r, err
 	}
-	if err := setupFiles(c, task, work); err != nil {
+	if err := setupFiles(c, t.name, work); err != nil {
 		return r, err
 	}
 	start := time.Now()
@@ -315,17 +526,24 @@ func replayOne(c *config, task, agent string) (result, error) {
 	if err != nil {
 		return r, fmt.Errorf("port replay: %v: %s", err, lastLine(output))
 	}
-	recorded, err := os.ReadFile(c.runFile(agent, task, "output.txt"))
+	recorded, err := os.ReadFile(c.runFile(agent, t.name, repeat, "output.txt"))
 	if err != nil {
 		return r, err
 	}
 	if !bytes.Equal(output, recorded) {
 		return r, errors.New("the port's replay output differs from the recorded output")
 	}
-	r.solved, r.note = judge(c, task, filepath.Join(work, "spiffs"))
+	r.solved, r.note = judge(c, t.name, filepath.Join(work, "spiffs"))
+	summary, err := os.ReadFile(c.runFile(agent, t.name, repeat, "summary.txt"))
+	if err != nil {
+		return r, err
+	}
+	if want := summarySolved(string(summary)); want != r.solved {
+		return r, fmt.Errorf("the replay judged solved=%s, the recording solved=%s %s", r.solved, want, r.note)
+	}
 
 	before := filepath.Join(work, "before")
-	if err := setupFiles(c, task, before); err != nil {
+	if err := setupFiles(c, t.name, before); err != nil {
 		return r, err
 	}
 	if _, err := runIn(work, c.backendstore, "import", "-tape", "tape.txt", "-store", "store.bolt"); err != nil {
@@ -349,8 +567,21 @@ func replayOne(c *config, task, agent string) (result, error) {
 	if !bytes.Equal(beforeOutput, output) {
 		return r, errors.New("the reference printed other bytes than the port")
 	}
-	r.referenceSolved, _ = judge(c, task, filepath.Join(before, "spiffs"))
+	r.referenceSolved, _ = judge(c, t.name, filepath.Join(before, "spiffs"))
+	if r.referenceSolved != r.solved {
+		return r, fmt.Errorf("the reference left files judged solved=%s, the port solved=%s", r.referenceSolved, r.solved)
+	}
 	return r, nil
+}
+
+// summarySolved is the solved field of a summary.txt.
+func summarySolved(summary string) string {
+	for _, field := range strings.Fields(summary) {
+		if value, found := strings.CutPrefix(field, "solved="); found {
+			return value
+		}
+	}
+	return ""
 }
 
 // setupFiles writes the starting files of the task to dir/spiffs, plus the
@@ -483,11 +714,14 @@ func checksRun(c *config, task, tree string) error {
 		if len(fields) != 3 {
 			return fmt.Errorf("check.txt: cannot read %q", line)
 		}
-		kind, files, want := fields[0], strings.Fields(fields[1]), unescapeField(fields[2])
+		kind, files, want := fields[0], strings.Fields(fields[1]), strings.TrimRight(unescapeField(fields[2]), "\n")
 		for _, f := range files {
 			if _, err := os.Stat(filepath.Join(tree, f)); err != nil && kind != "lacks" {
 				return fmt.Errorf("%s is missing", f)
 			}
+		}
+		if kind != "output" && len(files) != 1 {
+			return fmt.Errorf("check.txt: %s takes one file in %q", kind, line)
 		}
 		switch kind {
 		case "output":
@@ -502,13 +736,19 @@ func checksRun(c *config, task, tree string) error {
 			if got := strings.TrimRight(stdout.String(), "\n"); got != want {
 				return fmt.Errorf("cx %s printed '%s', want '%s'", fields[1], got, want)
 			}
-		case "contains", "lacks", "equals":
-			if len(files) != 1 {
-				return fmt.Errorf("check.txt: %s takes one file in %q", kind, line)
-			}
+		case "contains", "lacks", "equals", "unchanged":
 			have, err := os.ReadFile(filepath.Join(tree, files[0]))
 			if err != nil && kind != "lacks" {
 				return err
+			}
+			if kind == "unchanged" {
+				start, err := os.ReadFile(filepath.Join(c.root, "codingbench-cx", task+".spiffs+"+strings.ReplaceAll(files[0], "/", "+")))
+				if err != nil {
+					return fmt.Errorf("check.txt: %s is not a starting file", files[0])
+				}
+				if !bytes.Equal(have, start) {
+					return fmt.Errorf("%s was changed", files[0])
+				}
 			}
 			switch {
 			case kind == "contains" && !strings.Contains(string(have), want):
@@ -518,11 +758,35 @@ func checksRun(c *config, task, tree string) error {
 			case kind == "equals" && strings.TrimRight(string(have), "\n") != want:
 				return fmt.Errorf("%s holds '%s'", files[0], strings.TrimRight(string(have), "\n"))
 			}
+		case "files":
+			have, err := filesBelow(filepath.Join(tree, files[0]))
+			if err != nil {
+				return err
+			}
+			if strings.Join(have, "\n") != want {
+				return fmt.Errorf("%s holds %s, want %s", files[0], strings.Join(have, " "), strings.ReplaceAll(want, "\n", " "))
+			}
 		default:
 			return fmt.Errorf("check.txt: unknown check %q", kind)
 		}
 	}
 	return nil
+}
+
+// filesBelow lists the files below dir, as slash separated paths relative to
+// it, sorted.
+func filesBelow(dir string) ([]string, error) {
+	var names []string
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		rel, err := filepath.Rel(dir, path)
+		names = append(names, filepath.ToSlash(rel))
+		return err
+	})
+	sort.Strings(names)
+	return names, err
 }
 
 // firstErrorLines returns the first n lines of a cx stderr that are not
@@ -591,41 +855,94 @@ func (s *server) stop() error {
 	return s.cmd.Wait()
 }
 
+// renderTable is the table of every run, one row per agent, task and run.
 func renderTable(results []result, replay bool) string {
-	sort.SliceStable(results, func(i, j int) bool { return results[i].task < results[j].task })
+	sort.SliceStable(results, func(i, j int) bool { return results[i].task.name < results[j].task.name })
 	var b strings.Builder
 	if replay {
-		b.WriteString("| Task | Agent | Port solved | Reference solved | Model turns | Tool calls | Bytes sent | Bytes received | Replay wall time | Note |\n|---|---|---|---|---|---|---|---|---|---|\n")
+		b.WriteString("| Task | Tier | Category | Agent | Run | Port solved | Reference solved | Model turns | Tool calls | Bytes sent | Bytes received | Replay wall time | Note |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
 	} else {
-		b.WriteString("| Task | Agent | Solved | Model turns | Tool calls | Bytes sent | Bytes received | Wall time | Note |\n|---|---|---|---|---|---|---|---|---|\n")
+		b.WriteString("| Task | Tier | Category | Agent | Run | Solved | Model turns | Tool calls | Bytes sent | Bytes received | Wall time | Note |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n")
 	}
-	solved := map[string]int{}
 	for _, r := range results {
 		wall := fmt.Sprintf("%.1f s", r.wall.Seconds())
+		fmt.Fprintf(&b, "| %s | %s | %s | %s | %d | %s | ", r.task.name, r.task.tier, r.task.category, r.agent, r.repeat, r.solved)
 		if replay {
-			fmt.Fprintf(&b, "| %s | %s | %s | %s | %d | %d | %d | %d | %s | %s |\n", r.task, r.agent, r.solved, r.referenceSolved, r.turns, r.calls, r.sent, r.received, wall, r.note)
-		} else {
-			fmt.Fprintf(&b, "| %s | %s | %s | %d | %d | %d | %d | %s | %s |\n", r.task, r.agent, r.solved, r.turns, r.calls, r.sent, r.received, wall, r.note)
+			fmt.Fprintf(&b, "%s | ", r.referenceSolved)
 		}
-		if r.solved == "yes" {
-			solved[r.agent]++
-		}
+		fmt.Fprintf(&b, "%d | %d | %d | %d | %s | %s |\n", r.turns, r.calls, r.sent, r.received, wall, r.note)
 	}
-	tasks := map[string]bool{}
+	return b.String()
+}
+
+// renderSummary is the table of tasks solved per agent, in all, per tier
+// and per category, followed by one "summary AGENT:" line per agent. A task
+// counts as solved when at least passes of its runs solved it. Skipped tasks
+// are left out of every count.
+func renderSummary(results []result, passes, repeats int) string {
+	type key struct{ agent, task string }
+	solvedRuns := map[key]int{}
+	tasks := map[string]task{}
+	agentSet := map[string]bool{}
+	skipped := map[string]bool{}
 	for _, r := range results {
-		tasks[r.task] = true
+		agentSet[r.agent] = true
+		if r.solved == "skip" {
+			skipped[r.task.name] = true
+			continue
+		}
+		tasks[r.task.name] = r.task
+		if r.solved == "yes" {
+			solvedRuns[key{r.agent, r.task.name}]++
+		}
 	}
-	var names []string
-	for agent := range solved {
+	names := make([]string, 0, len(agentSet))
+	for agent := range agentSet {
 		names = append(names, agent)
 	}
 	sort.Strings(names)
-	b.WriteString("\n")
+	groups := append(append([]string{"all"}, taskTiers...), taskCategories...)
+	var b strings.Builder
+	b.WriteString("| Agent | " + strings.Join(groups, " | ") + " |\n|---|" + strings.Repeat("---|", len(groups)) + "\n")
+	var lines strings.Builder
 	for _, agent := range names {
-		fmt.Fprintf(&b, "%s solved %d of %d tasks. ", agent, solved[agent], len(tasks))
+		var cells []string
+		for _, group := range groups {
+			solved, total := 0, 0
+			for _, t := range tasks {
+				if group != "all" && group != t.tier && group != t.category {
+					continue
+				}
+				total++
+				if solvedRuns[key{agent, t.name}] >= passes {
+					solved++
+				}
+			}
+			cells = append(cells, fmt.Sprintf("%d of %d", solved, total))
+		}
+		fmt.Fprintf(&b, "| %s | %s |\n", agent, strings.Join(cells, " | "))
+		fmt.Fprintf(&lines, "summary %s: solved %s tasks; %s; %s\n", agent, cells[0],
+			summaryGroups(groups[1:1+len(taskTiers)], cells[1:1+len(taskTiers)]),
+			summaryGroups(groups[1+len(taskTiers):], cells[1+len(taskTiers):]))
 	}
-	b.WriteString("zclaw is not run: it has no file tools.\n")
+	b.WriteString("\n")
+	if repeats > 1 {
+		fmt.Fprintf(&b, "Each task ran %d times per agent and counts as solved when %d of the runs solved it.\n", repeats, passes)
+	}
+	if len(skipped) > 0 {
+		fmt.Fprintf(&b, "%d task(s) skipped, see their meta.txt.\n", len(skipped))
+	}
+	b.WriteString("zclaw is not run: it has no file tools.\n\n")
+	b.WriteString(lines.String())
 	return b.String()
+}
+
+func summaryGroups(groups, cells []string) string {
+	parts := make([]string, len(groups))
+	for i := range groups {
+		parts[i] = groups[i] + " " + cells[i]
+	}
+	return strings.Join(parts, ", ")
 }
 
 // cxEnable enables the system libraries the ports call: files, the network

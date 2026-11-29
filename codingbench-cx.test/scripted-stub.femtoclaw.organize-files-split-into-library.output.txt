@@ -1,0 +1,7 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=91
+Stub a003f28cf20d: the tools returned 1 result(s):
+/spiffs/lib/math.cx
+/spiffs/lib/text.cx
+

@@ -1,0 +1,1 @@
+Create /spiffs/table.cx, a CX program that prints one line for each n from 1 to 10. Each line is n right aligned in 2 characters, then " | ", then n*n right aligned in 3 characters, so the first line is " 1 |   1" and the last is "10 | 100". Print nothing else, use a loop, and do not write the number 100 in the source.

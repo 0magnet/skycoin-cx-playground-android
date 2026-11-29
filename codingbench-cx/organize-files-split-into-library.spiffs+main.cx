@@ -1,0 +1,21 @@
+package main
+
+import "sys/string"
+
+func area(width i32, height i32) (r i32) {
+	r = width * height
+}
+
+func perimeter(width i32, height i32) (r i32) {
+	r = 2 * (width + height)
+}
+
+func label(name str, value i32) (text str) {
+	text = string.Concatenation(string.Concatenation(name, ": "), i32.str(value))
+}
+
+func main() {
+	string.PrintLine(label("square", square(4)))
+	string.PrintLine(label("area", area(3, 5)))
+	string.PrintLine(label("perimeter", perimeter(3, 5)))
+}

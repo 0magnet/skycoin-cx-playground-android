@@ -1,0 +1,2 @@
+tier	easy
+category	run-and-debug

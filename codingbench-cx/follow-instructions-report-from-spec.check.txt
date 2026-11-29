@@ -1,0 +1,9 @@
+output	report/main.cx report/data.cx	item 1: 120\nitem 2: 45\nitem 3: 300\ntotal: 465\nEND
+contains	report/data.cx	func priceList() (prices []i32)
+lacks	report/data.cx	Print
+lacks	report/main.cx	120
+lacks	report/main.cx	45
+lacks	report/main.cx	300
+lacks	report/main.cx	465
+unchanged	report/SPEC.txt	
+files	report	SPEC.txt\ndata.cx\nmain.cx

@@ -1,0 +1,3 @@
+PASS fahrenheit(0)
+FAIL fahrenheit(100) got 87 want 212
+FAIL fahrenheit(-40) got 10 want -40

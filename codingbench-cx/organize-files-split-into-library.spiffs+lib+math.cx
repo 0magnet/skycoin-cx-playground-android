@@ -1,0 +1,5 @@
+package main
+
+func square(side i32) (r i32) {
+	r = side * side
+}

@@ -1,0 +1,1 @@
+[[{"tool":"read_file","input":{"path":"/spiffs/lib.cx"}}],[{"tool":"edit_file","input":{"path":"/spiffs/lib.cx","old_string":"\tr = x + x\n}\n","new_string":"\tr = x + x\n}\n\nfunc clamp(x i32, low i32, high i32) (r i32) {\n\tr = x\n\tif x < low {\n\t\tr = low\n\t}\n\tif x > high {\n\t\tr = high\n\t}\n}\n"}}]]

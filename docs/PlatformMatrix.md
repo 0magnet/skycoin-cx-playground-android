@@ -33,7 +33,7 @@ platform, with the reason. Open means it needs a decision first.
 | Typed lines reach a running CX program | PASS `cx-stdin-lines` | not run | PASS `cx-stdin-typed-lines` | PASS `forth-key-echo`, `ui-text-input` (app.PollEvent, no stdin) |
 | Micro agents replay (femtoclaw, mimiclaw, zclaw) | PASS `AGENT/replay-determinism`, `AGENT/before-after` | PASS, same folders | PASS `microagent-*-replay` | PASS `femtoclaw-replay-in-emulator`, output equal to the host replay |
 | 278 generated tool, pair and chain tests | PASS | PASS | not run, the desktop and Node runs cover them | NP: needs the C references on the host |
-| Coding benchmark, scripted stub tapes | PASS `codingbench/scripted-stub` | PASS | PASS `codingbench-<agent>-<task>`, 24 tests | not run |
+| Coding benchmark, scripted stub tapes | PASS `codingbench/scripted-stub/<agent>/<task>`, 50 tests | PASS, the same 50 | not rechecked since the tasks were renamed and grew to 25 (was PASS `codingbench-<agent>-<task>`, 24 tests) | not run |
 | Model provider switch and memoizing on or off | PASS `providers/*`, backendstore tests | NP: backendstore is a host service | NP: replay only, decision D137 | NP: replay only, decision D137 |
 | Live model | pending: no API key on the machine | NP | NP, D137 | NP, D137 |
 | TCP on loopback in one program | PASS `cx-net-tcp-loopback`, live and replayed | PASS by hand, skycoin-cx tests/test-net-tcp.cx, no committed folder | PASS `cx-net-tcp-loopback`, Go's in-memory network | not run, the echo tests cover TCP |

@@ -1,0 +1,1 @@
+output	main.cx	sensor ready\nsensor stopped

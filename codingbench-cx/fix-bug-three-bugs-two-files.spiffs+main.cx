@@ -1,0 +1,10 @@
+package main
+
+import "sys/string"
+
+func main() {
+	var scores []i32 = []i32{50, 90, 60, 80, 70}
+	string.PrintLine(string.Concatenation("passed ", i32.str(countAtLeast(scores, 60))))
+	string.PrintLine(string.Concatenation("average ", i32.str(average(scores))))
+	string.PrintLine(string.Concatenation("best ", i32.str(scores[2])))
+}

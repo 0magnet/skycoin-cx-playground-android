@@ -1,0 +1,2 @@
+output	max.cx	11\n-2
+contains	max.cx	-8, -2, -5

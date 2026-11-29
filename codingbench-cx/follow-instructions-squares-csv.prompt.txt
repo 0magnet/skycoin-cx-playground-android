@@ -1,0 +1,1 @@
+Create /spiffs/squares.cx, a CX program that prints the squares of 1 to 5 on one line, separated by commas, with no spaces and no trailing comma, exactly 1,4,9,16,25. Compute the squares in a for loop and do not write the numbers 16 or 25 in the source.

@@ -1,0 +1,1 @@
+Create /spiffs/sort.cx with a function sortInts(values []i32) (sorted []i32) that sorts the values in increasing order without any library sort, and a main that sorts 5, 3, 9, 1, 7, 3. main prints the sorted values on one line separated by single spaces, then a second line "min M max X" with the smallest and largest value taken from the sorted slice.

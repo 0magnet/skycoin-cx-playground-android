@@ -1,0 +1,11 @@
+output	main.cx lib/math.cx lib/text.cx	square: 16\narea: 15\nperimeter: 16
+lacks	main.cx	func area
+lacks	main.cx	func perimeter
+lacks	main.cx	func label
+lacks	main.cx	label(
+contains	main.cx	shapeLabel("area", area(3, 5))
+contains	lib/math.cx	func square(
+contains	lib/math.cx	func area(
+contains	lib/math.cx	func perimeter(
+contains	lib/text.cx	func shapeLabel(name str, value i32) (text str)
+files	lib	math.cx\ntext.cx

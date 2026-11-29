@@ -1,0 +1,1 @@
+Read /spiffs/report/SPEC.txt and write the program it specifies, following every rule in it exactly.

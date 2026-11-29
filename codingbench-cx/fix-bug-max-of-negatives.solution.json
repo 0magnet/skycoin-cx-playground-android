@@ -1,0 +1,1 @@
+[[{"tool":"read_file","input":{"path":"/spiffs/max.cx"}}],[{"tool":"edit_file","input":{"path":"/spiffs/max.cx","old_string":"\tmax = 0\n","new_string":"\tmax = values[0]\n"}}]]

@@ -1,0 +1,1 @@
+The program /spiffs/main.cx was run with cx main.cx, and everything it printed is in /spiffs/run.log. Read the log, find the cause and fix main.cx so that it prints "sensor ready" and then "sensor stopped".

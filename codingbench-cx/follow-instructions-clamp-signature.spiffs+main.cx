@@ -1,0 +1,9 @@
+package main
+
+import "sys/string"
+
+func main() {
+	string.PrintLine(i32.str(clamp(-5, 0, 10)))
+	string.PrintLine(i32.str(clamp(5, 0, 10)))
+	string.PrintLine(i32.str(clamp(50, 0, 10)))
+}
