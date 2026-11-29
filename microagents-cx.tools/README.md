@@ -7,9 +7,9 @@ tests that compare the port with the original.
 
 | Agent | C and header lines | C lines the harness compiles | Port files (CX lines) | Tests passing | License |
 |---|---|---|---|---|---|
-| [manjunathshiva/femtoclaw](../femtoclaw-cx.tools/README.md) | 8765 | 2629 | 84 (1998) | 53 of 53 | MIT |
-| [memovai/mimiclaw](../mimiclaw-cx.tools/README.md) | 9466 | 2393 | 90 (2162) | 40 of 40 | MIT |
-| [tnm/zclaw](../zclaw-cx.tools/README.md) | 10531 | 4240 | 98 (2379) | 166 of 166 | MIT |
+| [manjunathshiva/femtoclaw](../femtoclaw-cx.tools/README.md) | 8765 | 2629 | 85 (2024) | 56 of 56 | MIT |
+| [memovai/mimiclaw](../mimiclaw-cx.tools/README.md) | 9466 | 2393 | 91 (2188) | 44 of 44 | MIT |
+| [tnm/zclaw](../zclaw-cx.tools/README.md) | 10531 | 4240 | 98 (2379) | 170 of 170 | MIT |
 
 The first column counts the `.c` and `.h` files under upstream `main/`. The
 second counts the upstream `.c` files the host harness builds, which is the
@@ -91,7 +91,14 @@ deterministic stand in for the model whose reply depends only on the request
 bytes. It asks for `get_current_time` when the message mentions the time and
 for `read_file` when it names a `/spiffs/` path. A test can also steer it:
 `[[tool NAME JSON]]` in the last message makes it call that tool, and
-`[[status N]]` makes it answer with HTTP status N. `[[then]]` splits the
+`[[status N]]` makes it answer with HTTP status N and an error body.
+`[[raw N BODY]]` makes it answer with status N and BODY as it is, up to the
+last `]]`, so a test can send a reply that is not valid JSON or that holds
+escapes and numbers the stub would never print. `[[head ok DATE]]` and
+`[[head error]]` choose what the HEAD request of the mimiclaw clock gets:
+the stub writes the answer to `head-reply.txt` in the run folder, and
+`backendstore head` prints that file instead of sending the request when
+it exists. `[[then]]` splits the
 directives into steps: the stub answers the message with the tools of the
 first step, the tool results with the tools of the next step, and so on,
 and `{{result N}}` in a step becomes result N of the step before it, so a
@@ -203,14 +210,13 @@ the default `--executor=auto` runs them on the old loop.
 On 2026-11-28 with skycoin-cx main 506d1893, run by `run-tests.cx` in this
 layout, every agent passed on the old loop (the default executor) and on
 cx.wasm, with the original C cores giving the same output and the same
-model requests in every test. Every PASS line was byte for byte the line of
-the shell runner before the layout changed:
+model requests in every test:
 
 | Agent | Tests | Old loop | cx.wasm under Node | vm |
 |---|---|---|---|---|
-| femtoclaw | 53 | 53 | 53 | does not lower |
-| mimiclaw | 40 | 40 | 40 | does not lower |
-| zclaw | 166 | 166 | 166 | does not lower |
+| femtoclaw | 56 | 56 | 56 | does not lower |
+| mimiclaw | 44 | 44 | 44 | does not lower |
+| zclaw | 170 | 170 | 170 | does not lower |
 
 go-test, the three generated-tests checks, the three providers tests and
 codingbench/scripted-stub passed on the old loop. On cx.wasm the providers
@@ -228,21 +234,21 @@ tests are skipped and the rest passed.
 | generated-tests | every generated test matches its table and is recorded |
 | codingbench/scripted-stub | the replay of every benchmark tape rebuilds files the checks accept, and the original agent solves the same tasks |
 
-The old loop run of 2026-11-28, with the 244 generated tests summed per
+The old loop run of 2026-11-28, with the 255 generated tests summed per
 kind and the providers tests left out:
 
 ```
 PASS go-test: unit tests of backendstore, and testgen and codingbench build
-PASS femtoclaw/generated-tests: femtoclaw: 48 generated tests match tests.table
-PASS mimiclaw/generated-tests: mimiclaw: 35 generated tests match tests.table
-PASS zclaw/generated-tests: zclaw: 161 generated tests match tests.table
+PASS femtoclaw/generated-tests: femtoclaw: 51 generated tests match tests.table
+PASS mimiclaw/generated-tests: mimiclaw: 39 generated tests match tests.table
+PASS zclaw/generated-tests: zclaw: 165 generated tests match tests.table
 PASS femtoclaw/before-after: before and after: 1376 identical bytes, every request of the original found in the store
-PASS femtoclaw/port-layout: 84 files, one declaration each, every name declared before use
+PASS femtoclaw/port-layout: 85 files, one declaration each, every name declared before use
 PASS femtoclaw/replay-detects-divergence: the replay stopped at the diverging request: FATAL net-request body of 8736 bytes differs from the 8736 recorded bytes
 PASS femtoclaw/replay-determinism: two replays: 1045 identical bytes, equal to expected-output.txt
 PASS femtoclaw/store-detects-divergence: the store refused 7 diverging requests and the original printed only errors
 PASS mimiclaw/before-after: before and after: 1723 identical bytes, every request of the original found in the store
-PASS mimiclaw/port-layout: 90 files, one declaration each, every name declared before use
+PASS mimiclaw/port-layout: 91 files, one declaration each, every name declared before use
 PASS mimiclaw/replay-detects-divergence: the replay stopped at the diverging request: FATAL net-request body of 7277 bytes differs from the 7277 recorded bytes
 PASS mimiclaw/replay-determinism: two replays: 802 identical bytes, equal to expected-output.txt
 PASS mimiclaw/store-detects-divergence: the store refused 9 diverging requests and the original printed only errors
@@ -253,13 +259,13 @@ PASS zclaw/replay-determinism: two replays: 1605 identical bytes, equal to expec
 PASS zclaw/store-detects-divergence: the store refused 4 diverging requests and the original printed 4 retry errors
 PASS femtoclaw/tool-*: 6 of 6 generated tests, before and after plus two identical replays
 PASS femtoclaw/pair-*: 36 of 36 generated tests, before and after plus two identical replays
-PASS femtoclaw/chain-*: 6 of 6 generated tests, before and after plus two identical replays
+PASS femtoclaw/chain-*: 9 of 9 generated tests, before and after plus two identical replays
 PASS mimiclaw/tool-*: 5 of 5 generated tests, before and after plus two identical replays
 PASS mimiclaw/pair-*: 25 of 25 generated tests, before and after plus two identical replays
-PASS mimiclaw/chain-*: 5 of 5 generated tests, before and after plus two identical replays
+PASS mimiclaw/chain-*: 9 of 9 generated tests, before and after plus two identical replays
 PASS zclaw/tool-*: 12 of 12 generated tests, before and after plus two identical replays
 PASS zclaw/pair-*: 144 of 144 generated tests, before and after plus two identical replays
-PASS zclaw/chain-*: 5 of 5 generated tests, before and after plus two identical replays
+PASS zclaw/chain-*: 9 of 9 generated tests, before and after plus two identical replays
 PASS codingbench/scripted-stub: replay of every tape, femtoclaw solved 12 of 12 tasks. mimiclaw solved 12 of 12 tasks. zclaw is not run: it has no file tools.
 all tests passed
 ```
@@ -296,7 +302,12 @@ the stub:
 - `chain-NAME` is a longer turn: write, read, edit and list, a copy whose
   write carries the read result (`{{result 1}}`), a skill written in one
   turn and listed in the next system prompt, two tools per step, and a
-  chain one step past the agent's tool round limit.
+  chain one step past the agent's tool round limit. Chains also cover the
+  model replies other than a clean 200, made with `[[status N]]` and
+  `[[raw N BODY]]`, and the errors of the HEAD request and of the listing.
+  A chain can have inbound fields and fixture files of its own
+  (`chaininbound`, `chainfile`, `chainnofile`) and many messages
+  (`chainrepeat`), see the comment at the top of `testgen.go`.
 
 A generated test is a before and after and a replay determinism test in
 one: two replays of the port print identical bytes equal to

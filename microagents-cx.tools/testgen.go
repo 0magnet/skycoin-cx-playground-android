@@ -19,8 +19,13 @@
 //	pair	read_file	{"path":...}    the call a pair test makes of a tool
 //	case	read_file	message         a message of the test of a tool
 //	chain	copy-file	message         a message of a chain test
+//	chainrepeat	rate	101	message   101 messages, {n} becomes 1 to 101
+//	chaininbound	long-id	telegram	ID   the inbound fields of one chain
+//	chainfile	big	MEMORY.md	3	text  a fixture file of one chain, text 3 times
+//	chainnofile	none	*               drops a table file, or all of them, from a chain
 //
-// "{uptime}" in an inbound field becomes 1000 times the message number.
+// Several chainfile lines for one file append to it. "{uptime}" in an
+// inbound field becomes 1000 times the message number.
 package main
 
 import (
@@ -36,13 +41,16 @@ import (
 )
 
 type table struct {
-	inbound []string
-	files   map[string]string
-	pairs   []pairCall
-	cases   map[string][]string
-	chains  map[string][]string
-	tools   []string
-	order   []string
+	inbound      []string
+	files        map[string]string
+	pairs        []pairCall
+	cases        map[string][]string
+	chains       map[string][]string
+	tools        []string
+	order        []string
+	chainInbound map[string][]string
+	chainFiles   map[string]map[string]string
+	chainDropped map[string][]string
 }
 
 type pairCall struct {
@@ -87,7 +95,11 @@ func generate(dir, agent, testsDir string) ([]string, error) {
 		if strings.ContainsAny(name, ".+/") {
 			return fmt.Errorf("test name %q has a dot, a plus or a slash", name)
 		}
-		if err := writeTest(testsDir, name, t, messages); err != nil {
+		inbound, files := t.inbound, t.files
+		if chain, isChain := strings.CutPrefix(name, "chain-"); isChain {
+			inbound, files = t.chainSetup(chain)
+		}
+		if err := writeTest(testsDir, name, inbound, files, messages); err != nil {
 			return err
 		}
 		written = append(written, name)
@@ -120,7 +132,14 @@ func readTable(path string) (*table, error) {
 		return nil, err
 	}
 	defer f.Close()
-	t := &table{files: map[string]string{}, cases: map[string][]string{}, chains: map[string][]string{}}
+	t := &table{files: map[string]string{}, cases: map[string][]string{}, chains: map[string][]string{},
+		chainInbound: map[string][]string{}, chainFiles: map[string]map[string]string{}, chainDropped: map[string][]string{}}
+	chain := func(name string) {
+		if _, seen := t.chains[name]; !seen {
+			t.order = append(t.order, name)
+			t.chains[name] = nil
+		}
+	}
 	scanner := bufio.NewScanner(f)
 	scanner.Buffer(make([]byte, 1<<20), 1<<20)
 	line := 0
@@ -145,15 +164,76 @@ func readTable(path string) (*table, error) {
 			}
 			t.cases[fields[1]] = append(t.cases[fields[1]], fields[2])
 		case fields[0] == "chain" && len(fields) == 3:
-			if _, seen := t.chains[fields[1]]; !seen {
-				t.order = append(t.order, fields[1])
-			}
+			chain(fields[1])
 			t.chains[fields[1]] = append(t.chains[fields[1]], fields[2])
+		case fields[0] == "chainrepeat" && len(fields) == 4:
+			count, err := strconv.Atoi(fields[2])
+			if err != nil || count < 1 {
+				return nil, bad
+			}
+			chain(fields[1])
+			for n := 1; n <= count; n++ {
+				t.chains[fields[1]] = append(t.chains[fields[1]], strings.ReplaceAll(fields[3], "{n}", strconv.Itoa(n)))
+			}
+		case fields[0] == "chaininbound" && len(fields) >= 3:
+			t.chainInbound[fields[1]] = fields[2:]
+		case fields[0] == "chainfile" && len(fields) == 5:
+			count, err := strconv.Atoi(fields[3])
+			if err != nil || count < 1 {
+				return nil, bad
+			}
+			if t.chainFiles[fields[1]] == nil {
+				t.chainFiles[fields[1]] = map[string]string{}
+			}
+			t.chainFiles[fields[1]][fields[2]] += strings.Repeat(unescape(fields[4]), count)
+		case fields[0] == "chainnofile" && len(fields) == 3:
+			t.chainDropped[fields[1]] = append(t.chainDropped[fields[1]], fields[2])
 		default:
 			return nil, bad
 		}
 	}
-	return t, scanner.Err()
+	if err := scanner.Err(); err != nil {
+		return nil, err
+	}
+	for name := range t.chainInbound {
+		if _, known := t.chains[name]; !known {
+			return nil, fmt.Errorf("%s: chaininbound of %s, which has no chain line", path, name)
+		}
+	}
+	for name := range t.chainFiles {
+		if _, known := t.chains[name]; !known {
+			return nil, fmt.Errorf("%s: chainfile of %s, which has no chain line", path, name)
+		}
+	}
+	for name := range t.chainDropped {
+		if _, known := t.chains[name]; !known {
+			return nil, fmt.Errorf("%s: chainnofile of %s, which has no chain line", path, name)
+		}
+	}
+	return t, nil
+}
+
+// chainSetup returns the inbound fields and the fixture of the chain name:
+// the table's, with its chaininbound, chainnofile and chainfile lines applied.
+func (t *table) chainSetup(name string) ([]string, map[string]string) {
+	inbound := t.inbound
+	if fields, found := t.chainInbound[name]; found {
+		inbound = fields
+	}
+	files := map[string]string{}
+	for file, text := range t.files {
+		files[file] = text
+	}
+	for _, file := range t.chainDropped[name] {
+		if file == "*" {
+			files = map[string]string{}
+		}
+		delete(files, file)
+	}
+	for file, text := range t.chainFiles[name] {
+		files[file] = text
+	}
+	return inbound, files
 }
 
 // unescape undoes the \n, \t and \\ escapes of the table.
@@ -178,13 +258,13 @@ func unescape(s string) string {
 }
 
 // writeTest writes the input files of the test name into folder.
-func writeTest(folder, name string, t *table, messages []string) error {
+func writeTest(folder, name string, inboundFields []string, files map[string]string, messages []string) error {
 	if len(messages) == 0 {
 		return fmt.Errorf("%s has no messages", name)
 	}
 	var inbound strings.Builder
 	for i, message := range messages {
-		for _, field := range t.inbound {
+		for _, field := range inboundFields {
 			inbound.WriteString(strings.ReplaceAll(field, "{uptime}", strconv.Itoa(1000*(i+1))))
 			inbound.WriteByte('\t')
 		}
@@ -194,8 +274,8 @@ func writeTest(folder, name string, t *table, messages []string) error {
 	if err := os.WriteFile(filepath.Join(folder, name+".inbound.txt"), []byte(inbound.String()), 0o644); err != nil {
 		return err
 	}
-	names := make([]string, 0, len(t.files))
-	for file := range t.files {
+	names := make([]string, 0, len(files))
+	for file := range files {
 		names = append(names, file)
 	}
 	sort.Strings(names)
@@ -204,7 +284,7 @@ func writeTest(folder, name string, t *table, messages []string) error {
 			return fmt.Errorf("fixture %q has a plus, which stands for a slash in a test file name", file)
 		}
 		path := filepath.Join(folder, name+".spiffs+"+strings.ReplaceAll(file, "/", "+"))
-		if err := os.WriteFile(path, []byte(t.files[file]), 0o644); err != nil {
+		if err := os.WriteFile(path, []byte(files[file]), 0o644); err != nil {
 			return err
 		}
 	}

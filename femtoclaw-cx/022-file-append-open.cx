@@ -1,0 +1,20 @@
+package main
+
+import "sys/string"
+import "sys/os"
+
+// fileAppendOpen is the file system wrapper for fopen(path, "a"), which
+// creates a missing file. It records nothing of its own: the caller makes
+// the record nextKind only when the open worked, so a replay reads the
+// outcome from the kind of the next record.
+func fileAppendOpen(path str, nextKind str) (opened bool) { global gWrapperState, WrapperModeReplay
+	if gWrapperState.mode == WrapperModeReplay {
+		opened = string.EqualityByByteValue(tapePeekKind(), nextKind)
+		return
+	}
+	existing, found := os.ReadAllText(liveFilePath(path))
+	opened = found
+	if !opened {
+		opened = liveFileWrite(liveFilePath(path), "")
+	}
+}

@@ -1,0 +1,12 @@
+--- channel bytes=46
+Error: Failed to contact LLM API after retries
+--- telegram chat_id=777 bytes=46
+Error: Failed to contact LLM API after retries
+--- channel bytes=15
+API Error: busy
+--- telegram chat_id=777 bytes=15
+API Error: busy
+--- channel bytes=19
+API Error (unknown)
+--- telegram chat_id=777 bytes=19
+API Error (unknown)

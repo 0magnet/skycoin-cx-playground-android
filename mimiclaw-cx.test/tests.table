@@ -71,3 +71,21 @@ chain	create-skill-then-use	Make a skill [[tool write_file {"path":"/spiffs/skil
 chain	create-skill-then-use	Use the tea skill [[tool read_file {"path":"/spiffs/skills/tea.md"}]]
 chain	two-tools-per-step	Both at once [[tool read_file {"path":"/spiffs/notes.md"}]] [[tool list_dir {"prefix":"/spiffs/n"}]] [[then]] [[tool edit_file {"path":"/spiffs/notes.md","old_string":"eggs","new_string":"figs"}]] [[tool read_file {"path":"/spiffs/notes.md"}]]
 chain	over-the-iteration-limit	Eleven steps [[tool list_dir {"prefix":"/spiffs/n"}]] [[then]] [[tool list_dir {"prefix":"/spiffs/n"}]] [[then]] [[tool list_dir {"prefix":"/spiffs/n"}]] [[then]] [[tool list_dir {"prefix":"/spiffs/n"}]] [[then]] [[tool list_dir {"prefix":"/spiffs/n"}]] [[then]] [[tool list_dir {"prefix":"/spiffs/n"}]] [[then]] [[tool list_dir {"prefix":"/spiffs/n"}]] [[then]] [[tool list_dir {"prefix":"/spiffs/n"}]] [[then]] [[tool list_dir {"prefix":"/spiffs/n"}]] [[then]] [[tool list_dir {"prefix":"/spiffs/n"}]] [[then]] [[tool list_dir {"prefix":"/spiffs/n"}]]
+
+# Model replies other than a clean 200, from [[status N]] and [[raw N BODY]].
+chain	reply-error-status	Overloaded [[status 529]]
+chain	reply-error-status	A server error with a text body [[raw 500 Internal error]]
+chain	reply-error-status	A failure after a tool call [[tool read_file {"path":"/spiffs/notes.md"}]] [[then]] [[raw 400 {"type":"error","error":{"type":"invalid_request_error","message":"bad"}}]]
+chain	reply-without-text	A 200 with no content [[raw 200 {"id":"m","type":"message","stop_reason":"end_turn"}]]
+chain	reply-without-text	A 200 that is an array [[raw 200 [1,2]]]
+chain	reply-without-text	An empty text [[raw 200 {"content":[{"type":"text","text":""}],"stop_reason":"end_turn"}]]
+
+# No spiffs folder at all, so the listing fails.
+chainnofile	list-without-spiffs	*
+chain	list-without-spiffs	List with no SPIFFS folder [[tool list_dir {}]]
+
+# The Date header of the HEAD request of get_current_time, from [[head ...]].
+chain	time-from-the-date-header	Summer time [[head ok Mon, 01 Jun 2026 12:00:00 GMT]] [[tool get_current_time {}]]
+chain	time-from-the-date-header	The HEAD request fails [[head error]] [[tool get_current_time {}]]
+chain	time-from-the-date-header	No Date header [[head ok ]] [[tool get_current_time {}]]
+chain	time-from-the-date-header	A Date that is not one [[head ok garbage]] [[tool get_current_time {}]]

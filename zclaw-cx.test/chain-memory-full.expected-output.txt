@@ -1,0 +1,96 @@
+--- channel bytes=67
+Stub a500b0bdc0a3: the tools returned 1 result(s):
+Saved: u_k1 = v1
+--- telegram chat_id=777 bytes=67
+Stub a500b0bdc0a3: the tools returned 1 result(s):
+Saved: u_k1 = v1
+--- channel bytes=67
+Stub 34b40403fe88: the tools returned 1 result(s):
+Saved: u_k2 = v2
+--- telegram chat_id=777 bytes=67
+Stub 34b40403fe88: the tools returned 1 result(s):
+Saved: u_k2 = v2
+--- channel bytes=67
+Stub 0d5f7c775e7c: the tools returned 1 result(s):
+Saved: u_k3 = v3
+--- telegram chat_id=777 bytes=67
+Stub 0d5f7c775e7c: the tools returned 1 result(s):
+Saved: u_k3 = v3
+--- channel bytes=67
+Stub 709025612ba7: the tools returned 1 result(s):
+Saved: u_k4 = v4
+--- telegram chat_id=777 bytes=67
+Stub 709025612ba7: the tools returned 1 result(s):
+Saved: u_k4 = v4
+--- channel bytes=67
+Stub 362945597c67: the tools returned 1 result(s):
+Saved: u_k5 = v5
+--- telegram chat_id=777 bytes=67
+Stub 362945597c67: the tools returned 1 result(s):
+Saved: u_k5 = v5
+--- channel bytes=67
+Stub 09fc2f5621dc: the tools returned 1 result(s):
+Saved: u_k6 = v6
+--- telegram chat_id=777 bytes=67
+Stub 09fc2f5621dc: the tools returned 1 result(s):
+Saved: u_k6 = v6
+--- channel bytes=67
+Stub 8b0ca99dddb4: the tools returned 1 result(s):
+Saved: u_k7 = v7
+--- telegram chat_id=777 bytes=67
+Stub 8b0ca99dddb4: the tools returned 1 result(s):
+Saved: u_k7 = v7
+--- channel bytes=67
+Stub 3dc01f792eb7: the tools returned 1 result(s):
+Saved: u_k8 = v8
+--- telegram chat_id=777 bytes=67
+Stub 3dc01f792eb7: the tools returned 1 result(s):
+Saved: u_k8 = v8
+--- channel bytes=67
+Stub 4f86177a6750: the tools returned 1 result(s):
+Saved: u_k9 = v9
+--- telegram chat_id=777 bytes=67
+Stub 4f86177a6750: the tools returned 1 result(s):
+Saved: u_k9 = v9
+--- channel bytes=69
+Stub 900b498368c7: the tools returned 1 result(s):
+Saved: u_k10 = v10
+--- telegram chat_id=777 bytes=69
+Stub 900b498368c7: the tools returned 1 result(s):
+Saved: u_k10 = v10
+--- channel bytes=69
+Stub b004685eb8d3: the tools returned 1 result(s):
+Saved: u_k11 = v11
+--- telegram chat_id=777 bytes=69
+Stub b004685eb8d3: the tools returned 1 result(s):
+Saved: u_k11 = v11
+--- channel bytes=69
+Stub b1f3f3c4a1e9: the tools returned 1 result(s):
+Saved: u_k12 = v12
+--- telegram chat_id=777 bytes=69
+Stub b1f3f3c4a1e9: the tools returned 1 result(s):
+Saved: u_k12 = v12
+--- channel bytes=69
+Stub 145344634f45: the tools returned 1 result(s):
+Saved: u_k13 = v13
+--- telegram chat_id=777 bytes=69
+Stub 145344634f45: the tools returned 1 result(s):
+Saved: u_k13 = v13
+--- channel bytes=69
+Stub a19a06f8549c: the tools returned 1 result(s):
+Saved: u_k14 = v14
+--- telegram chat_id=777 bytes=69
+Stub a19a06f8549c: the tools returned 1 result(s):
+Saved: u_k14 = v14
+--- channel bytes=72
+Stub c5fd2107992a: the tools returned 1 result(s):
+Key 'u_k14' not found
+--- telegram chat_id=777 bytes=72
+Stub c5fd2107992a: the tools returned 1 result(s):
+Key 'u_k14' not found
+--- channel bytes=62
+Stub db925f6fc98d: the tools returned 1 result(s):
+u_k13 = v13
+--- telegram chat_id=777 bytes=62
+Stub db925f6fc98d: the tools returned 1 result(s):
+u_k13 = v13

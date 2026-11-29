@@ -1,0 +1,5 @@
+--- outbound channel=telegram chat_id=3003 bytes=22
+🐱mimi is working...
+--- outbound channel=telegram chat_id=3003 bytes=87
+Stub 997e4e70a46b: the tools returned 1 result(s):
+Error: cannot open /spiffs directory

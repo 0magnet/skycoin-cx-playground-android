@@ -597,7 +597,7 @@ func recordServe(provider str, model str, upstream str, memo bool, apiKeyEnv str
 	var stub str = ""
 	var to str = upstream
 	if string.ByteLength(upstream) == 0 {
-		stub = joinStrings([]str{"-stub \"-format ", provider, "\" "})
+		stub = joinStrings([]str{"-stub \"-format ", provider, " -head-file ", runFile("head-reply.txt"), "\" "})
 		to = "{stub}/v1/messages"
 	}
 	var store str = joinStrings([]str{"-store ", runFile("store.bolt"), " -mode record"})
