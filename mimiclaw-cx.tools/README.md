@@ -136,6 +136,7 @@ same path.
 | llm/llm_proxy.c : llm_chat_tools, the strncpy into llm_tool_call_t | 094-llm-tool-call-fit.cx |
 | llm/llm_proxy.c : llm_chat_tools, request body | 095-llm-request-body.cx |
 | llm/llm_proxy.c : llm_chat_tools, response parsing | 096-llm-parse-reply.cx |
+| llm/llm_proxy.c : llm_api_url, the fixed Anthropic URL in MimiLlmApiUrl | 000-configuration-values.cx |
 | llm/llm_proxy.c : llm_chat_tools | 097-llm-chat-tools.cx |
 | agent/agent_loop.c : build_assistant_content | 098-agent-assistant-content.cx |
 | agent/agent_loop.c : append_turn_context_prompt | 099-agent-turn-context.cx |

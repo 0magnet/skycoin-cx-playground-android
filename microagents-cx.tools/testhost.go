@@ -13,6 +13,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -142,6 +143,9 @@ type testhostServer struct {
 }
 
 func testhostServerStart(args []string, stderrPath string) (*testhostServer, error) {
+	if err := listenAddressFree(args); err != nil {
+		return nil, err
+	}
 	self, err := os.Executable()
 	if err != nil {
 		return nil, err
@@ -172,7 +176,7 @@ func testhostServerStart(args []string, stderrPath string) (*testhostServer, err
 	for deadline := time.Now().Add(30 * time.Second); time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
 		select {
 		case err := <-exited:
-			return nil, fmt.Errorf("backendstore %s exited before it listened: %v", args[0], err)
+			return nil, fmt.Errorf("backendstore %s exited before it listened: %v%s", args[0], err, logTail(stderrPath))
 		default:
 		}
 		if data, err := os.ReadFile(addressFile); err == nil && len(data) > 0 {
@@ -182,6 +186,35 @@ func testhostServerStart(args []string, stderrPath string) (*testhostServer, err
 	cmd.Process.Kill()
 	<-exited
 	return nil, fmt.Errorf("backendstore %s did not listen in 30 s", args[0])
+}
+
+// listenAddressFree fails when the -listen address of a server is taken, so
+// that two test runs on one host, which both record on 127.0.0.1:18080, say
+// so instead of a server that exits at once.
+func listenAddressFree(args []string) error {
+	for i := 0; i+1 < len(args); i++ {
+		if args[i] != "-listen" || strings.HasSuffix(args[i+1], ":0") {
+			continue
+		}
+		ln, err := net.Listen("tcp", args[i+1])
+		if err != nil {
+			return fmt.Errorf("port %s is in use (another test run?): %v", args[i+1], err)
+		}
+		ln.Close()
+	}
+	return nil
+}
+
+// logTail returns the stderr a server wrote to path, for an error message.
+func logTail(path string) string {
+	if path == "" {
+		return ""
+	}
+	data, err := os.ReadFile(path)
+	if err != nil || len(data) == 0 {
+		return ""
+	}
+	return "\n" + strings.TrimSpace(string(data))
 }
 
 // stop asks the server to stop and returns its exit code.

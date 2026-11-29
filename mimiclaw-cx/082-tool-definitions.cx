@@ -1,7 +1,9 @@
 package main
 
 // The tools registered by tool_registry_init of tools/tool_registry.c, in
-// registration order. get_current_time and read_file are ported.
+// registration order. get_current_time, read_file, write_file, edit_file and
+// list_dir are ported; the others answer that they are not available in the
+// host build.
 func toolDefinitions() (definitions []ToolDefinition) {
 	definitions = append(definitions, ToolDefinition{name: "web_search", description: "Search the web for current information via Tavily (preferred) or Brave when configured.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"query\":{\"type\":\"string\",\"description\":\"The search query\"}},\"required\":[\"query\"]}"})
 	definitions = append(definitions, ToolDefinition{name: "get_current_time", description: "Get the current date and time. Also sets the system clock. Call this when you need to know what time or date it is.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{},\"required\":[]}"})
