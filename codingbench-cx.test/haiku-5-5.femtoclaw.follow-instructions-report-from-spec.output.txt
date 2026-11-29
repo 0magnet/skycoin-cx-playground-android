@@ -1,0 +1,9 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=677
+I wrote the two files to `/spiffs/report/`:
+
+- **data.cx** defines `func priceList() (prices []i32)`, which returns `{120, 45, 300}`. It prints nothing.
+- **main.cx** calls `priceList()`, prints `item N: PRICE` for each price with N counted from 1, computes the total, prints `total: SUM`, then prints `END`. It contains none of the literal numbers 120, 45, 300 or 465.
+
+I could not run the program. The device has no `cx` language reference and I have no tool to execute code, so I wrote the syntax by guessing from the Go-style signature in the spec. The `fmt.Printf`, `range`, and `:=` usage may need adjusting if `cx` uses different syntax. I also did not touch `SPEC.txt`.

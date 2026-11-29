@@ -1,0 +1,9 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=645
+I haven't created `/spiffs/primes.cx` because I don't know the CX language's syntax, and I couldn't find a reference to check.
+
+- Web search is unavailable on this device.
+- The SPIFFS storage is empty, including `/spiffs/skills/`, so there are no local docs or examples.
+
+I could guess at the syntax, but the file would likely fail to compile or run. If you send me a CX reference, a link to its docs, or a short example program (for instance, one that prints a line), I'll write the file. The program will loop from 2 to 29, test each number for divisibility by smaller numbers, and print the ones with no divisors, separated by single spaces.

@@ -1,0 +1,19 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=503
+I added `square` to `/spiffs/lib.cx` and updated `/spiffs/main.cx` to print `square(7)` after the existing `double(4)` output. I could not run `cx main.cx lib.cx` because I have no tool that executes programs. You'll need to run it yourself.
+
+**`/spiffs/lib.cx`** now contains:
+```
+func square(x i32) (r i32) {
+	r = x * x
+}
+```
+
+**`/spiffs/main.cx`** `main` now contains:
+```
+string.PrintLine(i32.str(double(4)))
+string.PrintLine(i32.str(square(7)))
+```
+
+When it runs, it should print `8` and then `49`.

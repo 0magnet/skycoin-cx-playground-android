@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=432
+I fixed `/spiffs/main.cx`. I haven't re-run it, so the output is unconfirmed.
+
+The log showed `identifier 'nmae' does not exist` at line 8. The variable `name` was misspelled as `nmae` in the second `Concatenation` call. The second error, about an `ident` being passed where a `str` was expected, was a side effect of the same typo.
+
+I changed `nmae` to `name`. The program should now print "sensor ready" and then "sensor stopped".

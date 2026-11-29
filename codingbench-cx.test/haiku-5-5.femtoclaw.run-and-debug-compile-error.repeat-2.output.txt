@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=535
+I fixed the typo in `/spiffs/main.cx`. Line 8 referred to `nmae`, which doesn't exist. The variable is `name`, so I changed it to:
+
+```
+string.PrintLine(string.Concatenation(name, " stopped"))
+```
+
+The second error in the log, about `string.Concatenation` receiving an `ident`, came from the same bad name. An undefined identifier was passed to the function, so it wasn't a separate problem.
+
+I can't run `cx` from here, so I haven't confirmed the output. Running `cx main.cx` should now print "sensor ready" and then "sensor stopped".

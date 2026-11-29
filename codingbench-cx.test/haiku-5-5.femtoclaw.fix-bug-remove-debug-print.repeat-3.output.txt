@@ -1,0 +1,4 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=114
+I removed the `string.PrintLine("DEBUG name set")` line from `/spiffs/main.cx`. The rest of the file is unchanged.

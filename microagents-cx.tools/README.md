@@ -295,8 +295,8 @@ model requests in every test:
 | zclaw | 173 | 173 | 173 | does not lower |
 
 go-test, the three generated-tests checks, the three providers tests, the
-50 codingbench/scripted-stub tests and the 4 tests of the two haiku smoke
-runs passed on the old loop. On cx.wasm the providers tests are skipped
+50 codingbench/scripted-stub tests, the 4 tests of the two haiku smoke
+runs and the 100 tests of the two full model runs passed on the old loop. On cx.wasm the providers tests are skipped
 and the rest passed.
 
 | Test | What passes |
@@ -552,6 +552,41 @@ the next request, and the API accepts that.
 build/microagents/codingbench -mode record -upstream https://api.anthropic.com/v1/messages -model claude-haiku-5-5 -run haiku-5-5-smoke -tasks write-program-hello -max-cost-usd 0.5 -cx CX -backendstore BACKENDSTORE
 ```
 
+The full runs `haiku-5-5` and `sonnet-5-5` were recorded on 2026-11-29
+with all 25 tasks, both agents, `-repeats 3 -passes 2`, cx at skycoin-cx
+main da0e6cd7, and `-max-cost-usd 3` and `12`. Every reply was HTTP 200,
+the Sonnet ones too after the agents dropped the empty thinking blocks, and
+no run took more than 6 rounds.
+
+| Model | Agent | Solved | easy | medium | hard | Cost | Median round |
+|---|---|---|---|---|---|---|---|
+| claude-haiku-5-5 | femtoclaw | 19 of 25 | 8 of 10 | 8 of 10 | 3 of 5 | $0.0538 | 1.60 s |
+| claude-haiku-5-5 | mimiclaw | 19 of 25 | 8 of 10 | 8 of 10 | 3 of 5 | $0.0536 | 1.74 s |
+| claude-sonnet-5-5 | femtoclaw | 20 of 25 | 8 of 10 | 8 of 10 | 4 of 5 | $0.9616 | 2.14 s |
+| claude-sonnet-5-5 | mimiclaw | 22 of 25 | 9 of 10 | 9 of 10 | 4 of 5 | $0.9268 | 2.10 s |
+
+Every unsolved task asks for a new CX program. Most answers are Go,
+with no `package main` or with `import "fmt"`, and the agents have no tool
+that runs cx, so they never see the error. In 5 Haiku runs of
+`write-program-primes-below-30` the model tried `web_search` for CX
+syntax, found no answer and stopped without writing the file. A median round is the network
+time of the recording, through `backendstore post` and the local serve.
+
+```
+build/microagents/codingbench -mode compare -run models-5-5 -compare haiku-5-5,sonnet-5-5
+```
+
+puts recorded model runs side by side in `NAME.compare.md` and
+`NAME.compare.html`, after `-mode report` has merged the replay metrics
+of each. The page has one chart per section, 1068 pixels wide with text
+of 14 pixels or more, each shown alone with `#ID` like the run charts:
+tasks solved per tier, pass rate per category, model time per round
+(median and 90th percentile), prompt and output tokens per task, cost,
+and the local work per round of each harness (encode, decode and other,
+no network or model time). A scripted run is refused there, as its
+answers are scripted. See
+[models-5-5.compare.md](../codingbench-cx.test/models-5-5.compare.md).
+
 The scripted baseline, recorded as the run `scripted-stub` with cx at
 skycoin-cx main da0e6cd7, solves every task with both agents. Its full
 table is [scripted-stub.results.md](../codingbench-cx.test/scripted-stub.results.md):
@@ -646,8 +681,8 @@ brave --headless=new --disable-gpu --hide-scrollbars --screenshot=OUT.png --wind
 `NAME.metrics.tsv` has one row per round and one `total` row per harness,
 agent and task: run, model, tokens, agent, harness, phase (record or
 replay), network_source, task, tier, category, network, solved, round,
-tool_calls, bytes_sent, bytes_received, tokens_in, tokens_out,
-tokens_cache_write, tokens_cache_read, then
+repeat (run K of the task), tool_calls, bytes_sent, bytes_received,
+tokens_in, tokens_out, tokens_cache_write, tokens_cache_read, then
 encode, network, decode, other, non-network and total time and wall time
 in microseconds. Non-network time is encode, decode and other together.
 

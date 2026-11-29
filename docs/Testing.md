@@ -37,8 +37,8 @@ program that reads no environment, so `run-tests.sh` hands it `CX`,
 
 | Form | femtoclaw | mimiclaw | zclaw | Other | All |
 |---|---|---|---|---|---|
-| interpreted | 66 | 54 | 173 | go-test, 3 generated-tests checks, 3 providers tests, 54 codingbench tests, one per run, agent and task | 354 PASS |
-| wasm | 66 | 54 | 173 | the same, the 3 providers tests skipped | 351 PASS, 3 SKIP |
+| interpreted | 66 | 54 | 173 | go-test, 3 generated-tests checks, 3 providers tests, 154 codingbench tests, one per run, agent and task | 454 PASS |
+| wasm | 66 | 54 | 173 | the same, the 3 providers tests skipped | 451 PASS, 3 SKIP |
 | ir | vm and image SKIP | vm and image SKIP | vm and image SKIP | | 6 SKIP |
 | llvm | SKIP | SKIP | SKIP | | 3 SKIP |
 | android | `femtoclaw-replay-in-emulator` | not on the phone | not on the phone | the other 37 emulator tests of `tests/` | 38 PASS |
@@ -57,6 +57,16 @@ tape holds, fails its test. `codingbench -mode report` merges the files into
 `codingbench-cx.test/scripted-stub.metrics.tsv`, the metrics section of
 `scripted-stub.results.md` and `scripted-stub.chart.html`, see
 [microagents-cx.tools/README.md](../microagents-cx.tools/README.md).
+
+The same runner replays the recorded model runs. The replay of a run writes
+`build/microagents/codingbench-RUN-HARNESS-metrics.tsv`, and
+`codingbench -mode report -run RUN` merges it. On 2026-11-29 the runs
+`haiku-5-5` and `sonnet-5-5`, 150 recordings each, replayed in both forms
+with the port and the C reference agreeing on every one. `codingbench -mode
+compare -run models-5-5 -compare haiku-5-5,sonnet-5-5` then writes
+`codingbench-cx.test/models-5-5.compare.md` and `.compare.html`, with the
+local work per round of each harness on real model traffic. The scripted
+stub run is a harness check with scripted answers and stays out of it.
 
 ## Which test groups need the network
 

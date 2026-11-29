@@ -1,0 +1,19 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=558
+I added `square` to `/spiffs/lib.cx` and updated `/spiffs/main.cx`, but I couldn't run it. My tools only read and write files, GPIO, cron, and web search. There's no way to execute `cx main.cx lib.cx` from here.
+
+**lib.cx** now contains:
+```
+func square(x i32) (r i32) {
+	r = x * x
+}
+```
+
+**main.cx** now calls both functions:
+```
+string.PrintLine(i32.str(double(4)))
+string.PrintLine(i32.str(square(7)))
+```
+
+When you run it, `double(4)` should print `8` and `square(7)` should print `49`. You'll need to run the command yourself on a machine that has `cx`.

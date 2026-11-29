@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=539
+I created `/spiffs/sort.cx` and read it back to confirm the contents.
+
+- **`sortInts(values []i32) (sorted []i32)`** copies the input into a new slice and sorts it with insertion sort. It uses no library sort.
+- **`main`** sorts `5, 3, 9, 1, 7, 3` and prints:
+  ```
+  1 3 3 5 7 9
+  min 1 max 9
+  ```
+
+I haven't compiled or run the file. I wrote it in Go-style syntax (`package main`, `import "fmt"`) because the `.cx` extension doesn't tell me which language or runtime you're targeting. If it's something else, tell me and I'll adjust it.

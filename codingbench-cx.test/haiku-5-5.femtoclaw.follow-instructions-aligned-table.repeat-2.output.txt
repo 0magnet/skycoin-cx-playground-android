@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=720
+I created `/spiffs/table.cx`. It contains a `for` loop from 1 to 10 that prints each line using a `printf` format of `%2d | %3d`, so the output should match your spec. The source does not contain the number 100.
+
+```
+// Print a table of n and n*n for n = 1..10
+for (int n = 1; n <= 10; n = n + 1) {
+    printf("%2d | %3d\n", n, n * n);
+}
+```
+
+I could not verify the CX syntax. My web search tool was unavailable, and I have no reference for CX in memory. I wrote it in C style, so the loop header, the `int` declaration, and especially the `printf` call may need adjusting for CX. I also have not run it, so the output is unconfirmed. If you share a CX example or the language reference, I can check the file against it.

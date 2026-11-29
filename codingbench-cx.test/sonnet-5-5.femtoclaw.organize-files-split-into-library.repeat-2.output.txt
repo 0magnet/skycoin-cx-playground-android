@@ -1,0 +1,16 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=752
+I split the program as asked, but I couldn't run `cx` here, so I haven't confirmed the output.
+
+- **`/spiffs/main.cx`**: now holds only `main`, with all three calls using `shapeLabel`. It still imports `sys/string` for `PrintLine`.
+- **`/spiffs/lib/math.cx`**: now holds `square`, `area` and `perimeter`.
+- **`/spiffs/lib/text.cx`** (new): holds `shapeLabel`, which is `label` renamed with the same body. It imports `sys/string` for `Concatenation`.
+- **`/spiffs/lib/`**: contains only `math.cx` and `text.cx`.
+
+Every file keeps `package main`, so the functions should resolve across files when you run `cx main.cx lib/math.cx lib/text.cx`. By my arithmetic the output should be the same three lines as before:
+```
+square: 16
+area: 15
+perimeter: 16
+```

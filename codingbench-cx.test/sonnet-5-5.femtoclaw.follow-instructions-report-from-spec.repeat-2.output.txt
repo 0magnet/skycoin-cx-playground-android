@@ -1,0 +1,11 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=853
+I wrote both files, but I haven't run them. I can't run `cx` on this device, so I don't know whether they compile. I wrote the syntax from my general knowledge of CX, not from any reference here.
+
+- **`/spiffs/report/data.cx`**: `priceList()` returns the prices 120, 45 and 300 in that order. It prints nothing.
+- **`/spiffs/report/main.cx`**: it loops over the result of `priceList()` and prints `item N: PRICE` with N starting at 1. It adds up the prices as it goes, then prints `total: SUM` and `END`. None of the numbers 120, 45, 300 or 465 appear in this file.
+
+I added nothing else to the folder and did not change `SPEC.txt`.
+
+Please run `cx report/main.cx report/data.cx` to check it. I'm not sure the CX syntax is right in two places: building the slice with `append`, and the `printf` calls. If either fails, send me the error and I'll fix it.

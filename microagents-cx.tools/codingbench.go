@@ -95,6 +95,7 @@ type config struct {
 	harness       string
 	metricsOut    string
 	metricsInputs []string
+	compareRuns   []string
 }
 
 type result struct {
@@ -114,7 +115,7 @@ type result struct {
 
 func codingbenchMain() {
 	var c config
-	mode := flag.String("mode", "replay", "record or replay")
+	mode := flag.String("mode", "replay", "record, replay, report or compare")
 	flag.StringVar(&c.run, "run", "", "name of the run, the prefix of its files in -runs")
 	flag.StringVar(&c.runs, "runs", "", "folder of the runs, default codingbench-cx.test in -dir")
 	flag.StringVar(&c.root, "dir", ".", "the repository root")
@@ -134,6 +135,7 @@ func codingbenchMain() {
 	flag.StringVar(&c.status, "status", "", "replay: file that receives one PASS, FAIL or SKIP line per agent and task")
 	flag.StringVar(&c.harness, "harness", harnessCXOldLoop, "name of the harness -cx is, cx-old-loop or cx-wasm, for the metrics")
 	metricsList := flag.String("metrics", "", "replay: TSV file that receives the metrics of every harness; report: comma separated TSV files of replays to merge")
+	compareList := flag.String("compare", "", "compare: comma separated recorded model runs to put side by side")
 	taskList := flag.String("tasks", "", "comma separated tasks, default all")
 	agentList := flag.String("agents", strings.Join(agents, ","), "comma separated agents")
 	flag.Parse()
@@ -142,6 +144,9 @@ func codingbenchMain() {
 		c.tasksGiven = true
 	}
 	c.agents = strings.Split(*agentList, ",")
+	if *compareList != "" {
+		c.compareRuns = strings.Split(*compareList, ",")
+	}
 	if *metricsList != "" {
 		c.metricsOut = *metricsList
 		c.metricsInputs = strings.Split(*metricsList, ",")
@@ -154,6 +159,8 @@ func codingbenchMain() {
 		err = replay(&c)
 	case "report":
 		err = report(&c)
+	case "compare":
+		err = compareModelRuns(&c)
 	default:
 		err = fmt.Errorf("unknown mode %q", *mode)
 	}
@@ -447,7 +454,7 @@ func recordOne(c *config, t task, agent string, repeat int) (result, error) {
 		return r, err
 	}
 	r.metrics = []harnessRun{run}
-	r.metricRows = metricsRows(c, t, agent, run, tape)
+	r.metricRows = metricsRows(c, t, agent, repeat, run, tape)
 	if !c.scripted {
 		r.costUSD, err = tapeCostUSD(tapeRounds(tape), c.model)
 		if err != nil && c.maxCostUSD > 0 {
@@ -664,7 +671,7 @@ func replayOne(c *config, t task, agent string, repeat int) (result, error) {
 	}
 	port.solved, referenceRun.solved = r.solved, r.referenceSolved
 	r.metrics = []harnessRun{referenceRun, port}
-	r.metricRows = append(metricsRows(c, t, agent, referenceRun, tape), metricsRows(c, t, agent, port, tape)...)
+	r.metricRows = append(metricsRows(c, t, agent, repeat, referenceRun, tape), metricsRows(c, t, agent, repeat, port, tape)...)
 	if r.referenceSolved != r.solved {
 		return r, fmt.Errorf("the reference left files judged solved=%s, the port solved=%s", r.referenceSolved, r.solved)
 	}

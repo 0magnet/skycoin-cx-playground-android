@@ -1,0 +1,17 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=293
+I removed the `string.PrintLine("DEBUG name set")` line from `/spiffs/main.cx`. The rest of the file is unchanged:
+
+```
+package main
+
+import "sys/string"
+
+func main() {
+	var name str = "Ana"
+	string.PrintLine(string.Concatenation("Hi ", name))
+}
+```
+
+I didn't compile or run it after the edit.

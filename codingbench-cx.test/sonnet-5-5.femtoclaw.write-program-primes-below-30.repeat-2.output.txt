@@ -1,0 +1,21 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=1179
+I wrote `/spiffs/primes.cx` (387 bytes), but I haven't run it and I'm not sure it's valid CX.
+
+The device had no CX skill files or examples, and web search isn't available in this build. I wrote the program from memory of the Skycoin CX language, so some syntax or function names may be wrong.
+
+**What it does:**
+- It loops `n` from 2 to 29.
+- For each `n`, it checks every divisor `d` where `d*d <= n`, and marks `n` as not prime if any divisor goes into it evenly.
+- It adds each prime to a string, with a single space before every prime after the first, so there's no trailing space.
+- It prints the string once, followed by a newline.
+
+**Expected output:** `2 3 5 7 11 13 17 19 23 29`
+
+**Parts that may be wrong:**
+- `i32.str`, `str.concat` and `str.print` are the functions I'm least sure of.
+- Declaring variables with `:=` and `var x type = value` may not be accepted in every CX version.
+- The newline `str.print("\n")` may need to be a different call, or may not be needed.
+
+If you have a CX interpreter, run the file and send me any errors, and I'll fix it. If you can give me a CX reference or a sample program, I can check it against that and save it as a skill file.

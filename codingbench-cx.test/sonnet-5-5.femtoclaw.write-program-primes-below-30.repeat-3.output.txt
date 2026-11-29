@@ -1,0 +1,19 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=1130
+I wrote `/spiffs/primes.cx`, but I haven't run it and I couldn't check the syntax. The device has no CX interpreter or sample files, and web search isn't available in this build. I wrote it from memory of CX, which is Go-like, so some details may be wrong.
+
+The program uses trial division. For each `n` from 2 to 29, it checks whether any `d` with `d*d <= n` divides it evenly. Primes are printed with a space before every one except the first, and a newline at the end. No primes are hard-coded.
+
+It should print:
+```
+2 3 5 7 11 13 17 19 23 29
+```
+
+These are the parts most likely to need changes:
+- **Printing:** I used `printf`. Real CX may want `str.print`, `printf` with different formatting, or `fmt`-style calls.
+- **Declarations and loops:** I used `:=` and C-style `for` loops. CX may need `var n i32 = 2` and a different loop form.
+- **Types:** I used `bool`. CX may use `i32` or `bool` with different literals.
+- **Package line:** `package main` may not be needed, or may be required in a different form.
+
+If you can show me a working CX snippet or tell me which CX version you're using, I'll adjust the file to match.

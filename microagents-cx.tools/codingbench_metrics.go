@@ -153,10 +153,11 @@ type metricsRow struct {
 	encode, networkTime, decode, other, nonNetwork, total    int64
 	wall                                                     int64
 	turns                                                    int
+	repeat                                                   int
 }
 
 var metricsColumns = []string{"run", "model", "tokens", "agent", "harness", "phase", "network_source",
-	"task", "tier", "category", "network", "solved", "round", "tool_calls", "bytes_sent", "bytes_received",
+	"task", "tier", "category", "network", "solved", "round", "repeat", "tool_calls", "bytes_sent", "bytes_received",
 	"tokens_in", "tokens_out", "tokens_cache_write", "tokens_cache_read", "encode_us", "network_us", "decode_us", "other_us", "non_network_us", "total_us", "wall_us"}
 
 // metricsModel names the model of a run: the scripted stub, the model the
@@ -191,9 +192,9 @@ func metricsTokenSource(c *config, rounds []tapeRound) string {
 }
 
 // metricsRows turns a harness run into its round rows and its total row.
-func metricsRows(c *config, t task, agent string, run harnessRun, tape []byte) []metricsRow {
+func metricsRows(c *config, t task, agent string, repeat int, run harnessRun, tape []byte) []metricsRow {
 	rounds := tapeRounds(tape)
-	base := metricsRow{run: c.run, model: metricsModel(c, rounds), tokens: metricsTokenSource(c, rounds),
+	base := metricsRow{run: c.run, repeat: repeat, model: metricsModel(c, rounds), tokens: metricsTokenSource(c, rounds),
 		agent: agent, harness: run.harness, phase: run.phase, networkSource: run.networkSource,
 		task: t.name, tier: t.tier, category: t.category, network: t.network, solved: run.solved}
 	total := base
@@ -234,7 +235,7 @@ func (r metricsRow) fields() []string {
 		int64(r.tokensCacheWrite), int64(r.tokensCacheRead),
 		r.encode, r.networkTime, r.decode, r.other, r.nonNetwork, r.total, r.wall}
 	out := []string{r.run, r.model, r.tokens, r.agent, r.harness, r.phase, r.networkSource,
-		r.task, r.tier, r.category, r.network, r.solved, r.round}
+		r.task, r.tier, r.category, r.network, r.solved, r.round, strconv.Itoa(r.repeat)}
 	for _, n := range ints {
 		out = append(out, strconv.FormatInt(n, 10))
 	}
@@ -248,11 +249,16 @@ func metricsRowParse(fields []string) (metricsRow, error) {
 	r := metricsRow{run: fields[0], model: fields[1], tokens: fields[2], agent: fields[3], harness: fields[4],
 		phase: fields[5], networkSource: fields[6], task: fields[7], tier: fields[8], category: fields[9],
 		network: fields[10], solved: fields[11], round: fields[12]}
+	repeat, err := strconv.Atoi(fields[13])
+	if err != nil {
+		return r, fmt.Errorf("repeat: %w", err)
+	}
+	r.repeat = repeat
 	var ints [14]int64
 	for i := range ints {
-		n, err := strconv.ParseInt(fields[13+i], 10, 64)
+		n, err := strconv.ParseInt(fields[14+i], 10, 64)
 		if err != nil {
-			return r, fmt.Errorf("%s: %w", metricsColumns[13+i], err)
+			return r, fmt.Errorf("%s: %w", metricsColumns[14+i], err)
 		}
 		ints[i] = n
 	}
@@ -319,6 +325,9 @@ func report(c *config) error {
 	if c.runs == "" {
 		c.runs = filepath.Join(c.root, "codingbench-cx.test")
 	}
+	if err := c.runSettingsRead(); err != nil {
+		return err
+	}
 	tsv := filepath.Join(c.runs, c.run+".metrics.tsv")
 	existing, err := metricsRead(tsv)
 	if err != nil {
@@ -330,7 +339,10 @@ func report(c *config) error {
 			rows = append(rows, r)
 		}
 	}
-	type key struct{ harness, agent, task, round string }
+	type key struct {
+		harness, agent, task, round string
+		repeat                      int
+	}
 	seen := map[key]bool{}
 	for _, path := range c.metricsInputs {
 		added, err := metricsRead(path)
@@ -338,7 +350,7 @@ func report(c *config) error {
 			return err
 		}
 		for _, r := range added {
-			k := key{harnessLabel(r), r.agent, r.task, r.round}
+			k := key{harnessLabel(r), r.agent, r.task, r.round, r.repeat}
 			if r.phase == "record" || seen[k] {
 				continue
 			}
@@ -354,6 +366,9 @@ func report(c *config) error {
 		if a.agent != b.agent {
 			return a.agent < b.agent
 		}
+		if a.repeat != b.repeat {
+			return a.repeat < b.repeat
+		}
 		return harnessLabelRank(harnessLabel(a)) < harnessLabelRank(harnessLabel(b))
 	})
 	if err := metricsWrite(tsv, rows); err != nil {
@@ -365,11 +380,11 @@ func report(c *config) error {
 		return err
 	}
 	text, _, _ := strings.Cut(string(results), metricsSectionMarker)
-	text = strings.TrimRight(text, "\n") + "\n\n" + metricsSection(c.run, rows)
+	text = strings.TrimRight(text, "\n") + "\n\n" + metricsSection(c.run, rows, c.passes)
 	if err := os.WriteFile(resultsPath, []byte(text), 0o644); err != nil {
 		return err
 	}
-	page, sections := chartPage(c.run, rows)
+	page, sections := chartPage(c.run, rows, c.passes)
 	chartPath := filepath.Join(c.runs, c.run+".chart.html")
 	if err := os.WriteFile(chartPath, []byte(page), 0o644); err != nil {
 		return err
@@ -437,7 +452,7 @@ func tokenHeader(rows []metricsRow, name string) string {
 }
 
 // metricsSection is the part of NAME.results.md made from the metrics.
-func metricsSection(run string, rows []metricsRow) string {
+func metricsSection(run string, rows []metricsRow, passes int) string {
 	totals := totalRows(rows)
 	var b strings.Builder
 	b.WriteString(metricsSectionMarker + "\n\n")
@@ -461,7 +476,7 @@ func metricsSection(run string, rows []metricsRow) string {
 
 	b.WriteString("### Pass rate per model, agent and harness\n\n")
 	b.WriteString("| Model | Agent | Harness | Solved | Rate | easy | medium | hard |\n|---|---|---|---|---|---|---|---|\n")
-	for _, p := range passRates(totals) {
+	for _, p := range passRates(totals, passes) {
 		fmt.Fprintf(&b, "| %s | %s | %s | %d of %d | %.0f%% |", p.model, p.agent, p.harness, p.solved, p.total, p.rate())
 		for _, tier := range taskTiers {
 			fmt.Fprintf(&b, " %d of %d |", p.tierSolved[tier], p.tierTotal[tier])
@@ -471,7 +486,7 @@ func metricsSection(run string, rows []metricsRow) string {
 
 	in, out := tokenHeader(rows, "Tokens in"), tokenHeader(rows, "Tokens out")
 	b.WriteString("\n### Totals per agent, harness and network tag\n\n")
-	fmt.Fprintf(&b, "| Agent | Harness | Network tag | Tasks | Rounds | %s | %s | Encode ms | Decode ms | Network ms | Non-network ms | Other ms | Total ms |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n", in, out)
+	fmt.Fprintf(&b, "| Agent | Harness | Network tag | Runs | Rounds | %s | %s | Encode ms | Decode ms | Network ms | Non-network ms | Other ms | Total ms |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n", in, out)
 	for _, agent := range agents {
 		for _, h := range harnessLabels(totals) {
 			for _, tag := range []string{"yes", "no"} {
@@ -503,10 +518,10 @@ func metricsSection(run string, rows []metricsRow) string {
 		}
 	}
 
-	b.WriteString("\n### Per task, agent and harness\n\n")
-	fmt.Fprintf(&b, "| Task | Network tag | Agent | Harness | Solved | Rounds | %s | %s | Encode ms | Decode ms | Network ms | Non-network ms | Other ms | Total ms |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n", in, out)
+	b.WriteString("\n### Per task, agent, run and harness\n\n")
+	fmt.Fprintf(&b, "| Task | Network tag | Agent | Run | Harness | Solved | Rounds | %s | %s | Encode ms | Decode ms | Network ms | Non-network ms | Other ms | Total ms |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n", in, out)
 	for _, r := range totals {
-		fmt.Fprintf(&b, "| %s | %s | %s | %s | %s | %d | %d | %d | %s | %s | %s | %s | %s | %s |\n", r.task, r.network, r.agent, harnessLabel(r), r.solved,
+		fmt.Fprintf(&b, "| %s | %s | %s | %d | %s | %s | %d | %d | %d | %s | %s | %s | %s | %s | %s |\n", r.task, r.network, r.agent, r.repeat, harnessLabel(r), r.solved,
 			roundCount(rows, r), r.tokensIn, r.tokensOut, milliseconds(r.encode), milliseconds(r.decode), milliseconds(r.networkTime),
 			milliseconds(r.nonNetwork), milliseconds(r.other), milliseconds(r.total))
 	}
@@ -517,7 +532,7 @@ func metricsSection(run string, rows []metricsRow) string {
 func roundCount(rows []metricsRow, total metricsRow) int {
 	n := 0
 	for _, r := range rows {
-		if r.round != "total" && r.task == total.task && r.agent == total.agent && harnessLabel(r) == harnessLabel(total) {
+		if r.round != "total" && r.task == total.task && r.agent == total.agent && r.repeat == total.repeat && harnessLabel(r) == harnessLabel(total) {
 			n++
 		}
 	}
@@ -537,10 +552,16 @@ func (p passRate) rate() float64 {
 	return 100 * float64(p.solved) / float64(p.total)
 }
 
-// passRates counts the tasks solved per model, agent and harness.
-func passRates(totals []metricsRow) []passRate {
+// passRates counts the tasks solved per model, agent and harness. A task
+// counts as solved when at least passes of its runs solved it.
+func passRates(totals []metricsRow, passes int) []passRate {
 	type key struct{ model, agent, harness string }
+	type taskKey struct {
+		key
+		task string
+	}
 	index := map[key]int{}
+	solvedRuns := map[taskKey]int{}
 	var out []passRate
 	for _, r := range totals {
 		k := key{r.model, r.agent, harnessLabel(r)}
@@ -550,9 +571,17 @@ func passRates(totals []metricsRow) []passRate {
 			index[k] = i
 			out = append(out, passRate{model: k.model, agent: k.agent, harness: k.harness, tierSolved: map[string]int{}, tierTotal: map[string]int{}})
 		}
-		out[i].total++
-		out[i].tierTotal[r.tier]++
-		if r.solved == "yes" {
+		tk := taskKey{k, r.task}
+		if _, seen := solvedRuns[tk]; !seen {
+			solvedRuns[tk] = 0
+			out[i].total++
+			out[i].tierTotal[r.tier]++
+		}
+		if r.solved != "yes" {
+			continue
+		}
+		solvedRuns[tk]++
+		if solvedRuns[tk] == max(passes, 1) {
 			out[i].solved++
 			out[i].tierSolved[r.tier]++
 		}

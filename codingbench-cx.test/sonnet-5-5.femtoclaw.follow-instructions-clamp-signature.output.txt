@@ -1,0 +1,20 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=679
+I added `clamp` to `/spiffs/lib.cx`, but I haven't run it. I can't run `cx` from here, so the `0`, `5`, `10` output is unconfirmed.
+
+```
+func clamp(x i32, low i32, high i32) (r i32) {
+	r = x
+	if x < low {
+		r = low
+	}
+	if x > high {
+		r = high
+	}
+}
+```
+
+`double` is unchanged and `/spiffs/main.cx` wasn't touched. I wrote the function in the same style as `double`, assigning to the named result `r`. I haven't checked it against a compiler, so the `if` syntax is a guess from that style.
+
+Going by `main.cx`, the three calls are `clamp(-5, 0, 10)`, `clamp(5, 0, 10)` and `clamp(50, 0, 10)`. By the logic they should return 0, 5 and 10. Please run `cx main.cx lib.cx` to confirm.

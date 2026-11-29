@@ -1,0 +1,21 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=650
+I created `/spiffs/squares.cx`:
+
+```
+// Print the squares of 1 to 5, comma-separated, on one line.
+
+for (i = 1; i <= 5; i++) {
+    if (i > 1) {
+        print(",");
+    }
+    print(i * i);
+}
+print("\n");
+</parameter>
+```
+
+The loop computes each square with `i * i`, and a comma is printed before every value except the first, so there's no trailing comma. The source doesn't contain the literals 16 or 25.
+
+I couldn't run the program: the device has no CX interpreter available, and I wasn't able to confirm the CX syntax (`print`, `for`, `i++`) because web search is unavailable. If your CX dialect uses different names, the file will need adjusting.

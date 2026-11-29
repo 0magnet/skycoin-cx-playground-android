@@ -1,0 +1,11 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=793
+I split the program as requested, but I couldn't run `cx` here, so I haven't confirmed it prints the three lines.
+
+- **`/spiffs/main.cx`**: it now has only `main`, which calls `shapeLabel` in place of `label`. It still imports `sys/string` for `PrintLine`.
+- **`/spiffs/lib/math.cx`**: it holds `square`, plus `area` and `perimeter`, which I moved over unchanged.
+- **`/spiffs/lib/text.cx`**: this is new and holds `label`, renamed `shapeLabel`. It imports `sys/string`, since it uses `string.Concatenation`. `label` no longer appears anywhere.
+- **`/spiffs/lib/`**: it contains only `math.cx` and `text.cx`.
+
+All three files use `package main`, matching the existing `math.cx`. Run it as `cx main.cx lib/math.cx lib/text.cx`. The output should be `square: 16`, `area: 15` and `perimeter: 16`.

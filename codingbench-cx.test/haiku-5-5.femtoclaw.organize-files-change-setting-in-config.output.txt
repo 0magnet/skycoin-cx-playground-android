@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=432
+I changed `Limit` from 3 to 5 in `/spiffs/config.cx`, but I couldn't run `cx count.cx config.cx`. I have no tool that executes programs. My tools can only read, write, and search files, control GPIO pins, schedule jobs, and send messages.
+
+To run it, execute `cx count.cx config.cx` on the device or host where the `cx` toolchain is available. It should print 1 through 5, one per line. If you paste the output here, I can check it.

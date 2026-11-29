@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=497
+I fixed `/spiffs/src/c.cx`, but I haven't compiled it. I have no tool here to run `cx`, so I don't know yet that it prints 6.
+
+The line `r = 3 +` in `three()` ended with a dangling `+`, which is a syntax error. I changed it to `r = 3`.
+
+The other two files looked fine when I read them. `a.cx` adds `one() + two() + three()` and prints the result. `b.cx` defines `one()` as 1 and `two()` as 2. With `three()` returning 3, the sum is 6.
+
+You can check it by running `cx src/a.cx src/b.cx src/c.cx`.

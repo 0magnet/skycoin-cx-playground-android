@@ -1,0 +1,15 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=774
+I wrote `/spiffs/sort.cx`, but I haven't run or compiled it. There was no Cx reference on the device and web search wasn't available. I assumed Go-like syntax, so the `import "fmt"`, `make`, `len` and `fmt.Print`/`fmt.Println` calls may need adjusting for real Cx.
+
+- **`sortInts`**: It copies `values` into a new slice, `sorted`, and sorts the copy with insertion sort. It doesn't use a library sort, and the input slice stays unchanged.
+- **`main`**: It sorts `5, 3, 9, 1, 7, 3` and prints the values on one line separated by single spaces. The second line takes the min and max from `sorted[0]` and `sorted[len(sorted)-1]`.
+
+Expected output:
+```
+1 3 3 5 7 9
+min 1 max 9
+```
+
+If you tell me the correct Cx syntax for printing, imports or slice creation, I'll fix the file.

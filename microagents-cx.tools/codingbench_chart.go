@@ -124,9 +124,9 @@ func chartFind(totals []metricsRow, task, agent, harness string) (metricsRow, bo
 }
 
 // chartPassRate is the pass rate per model, agent and harness, with tiers.
-func chartPassRate(totals []metricsRow) chartSection {
+func chartPassRate(totals []metricsRow, passes int) chartSection {
 	var b strings.Builder
-	rates := passRates(totals)
+	rates := passRates(totals, passes)
 	y := 20.0
 	columns := []string{"model", "agent", "harness", "solved", "rate"}
 	xs := []float64{0, 180, 300, 500, 600}
@@ -428,13 +428,15 @@ func tokenNote(rows []metricsRow) string {
 }
 
 // chartPage is the HTML page with every section, and the sections.
-func chartPage(run string, rows []metricsRow) (string, []chartSection) {
+func chartPage(run string, rows []metricsRow, passes int) (string, []chartSection) {
+	allTotals := totalRows(rows)
+	rows = chartFirstRuns(rows)
 	totals := totalRows(rows)
 	timeHarness := harnessCXOldLoop
 	if len(harnessLabels(totals)) > 0 && !strings.Contains(strings.Join(harnessLabels(totals), ","), harnessCXOldLoop) {
 		timeHarness = harnessLabels(totals)[0]
 	}
-	sections := []chartSection{chartPassRate(totals)}
+	sections := []chartSection{chartPassRate(allTotals, passes)}
 	for _, agent := range agents {
 		sections = append(sections, chartHarness(rows, totals, agent))
 	}
@@ -485,3 +487,15 @@ if (shown) { document.body.classList.add("solo"); shown.classList.add("shown"); 
 </script>
 </body></html>
 `
+
+// chartFirstRuns keeps the rows of the first run of each task. The charts
+// per task show that run, and the pass rate counts every run.
+func chartFirstRuns(rows []metricsRow) []metricsRow {
+	var out []metricsRow
+	for _, r := range rows {
+		if r.repeat <= 1 {
+			out = append(out, r)
+		}
+	}
+	return out
+}

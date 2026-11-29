@@ -1,0 +1,18 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=282
+I created `/spiffs/app.cx` from `/spiffs/template.cx` and changed the message from "TEMPLATE" to "app ready". I didn't touch `template.cx`.
+
+The new file reads:
+
+```
+package main
+
+import "sys/string"
+
+func main() {
+	string.PrintLine("app ready")
+}
+```
+
+I haven't compiled or run it.

@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=526
+I fixed the bug in `/spiffs/main.cx`. Line 8 used `nmae`, a misspelling of `name`, which was never declared. That caused the `identifier 'nmae' does not exist` error. The second error in the log, about `'ident' was provided`, was a side effect of the same undefined name.
+
+The fixed line is now:
+
+```
+string.PrintLine(string.Concatenation(name, " stopped"))
+```
+
+The program should print "sensor ready" and then "sensor stopped". I can't run `cx main.cx` from here, so this is untested. You'll need to run it again to confirm.

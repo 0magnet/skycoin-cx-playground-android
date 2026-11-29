@@ -1,0 +1,16 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=1114
+I wrote `/spiffs/primes.cx`, but I couldn't check it against real CX syntax, so it may not run as written.
+
+The device had no skill files, examples, or CX documentation, and web search isn't available in this build. I wrote the file from a guess at what CX looks like, and I haven't run it. The parts most likely to be wrong are:
+- the `package main` / `func main()` structure
+- the `var x type = ...` declarations
+- the C-style `for` loop with `var` in the initializer
+- the helper calls `str.concat`, `sprintf` and `str.print`
+
+**What the program does:** it tests each `n` from 2 to 29 by trial division. A number is prime if no `d` with `d*d <= n` divides it evenly. It adds each prime to one string, with a single space before every prime except the first, and prints that string once at the end. The primes are computed in the program, not written out. The output should be:
+
+`2 3 5 7 11 13 17 19 23 29`
+
+If you send me the CX syntax, a sample program, or the name of the interpreter or compiler, I'll fix the file to match. I can also save the syntax notes as a skill file so I don't have to guess next time.

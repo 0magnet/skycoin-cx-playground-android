@@ -1,0 +1,27 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=808
+I wrote `/spiffs/fizzbuzz.cx` (336 bytes). I couldn't find any documentation or example files for the `.cx` format. I assumed C-style syntax, so I haven't run it and can't say whether your `.cx` interpreter accepts it.
+
+```c
+#include <stdio.h>
+
+int main() {
+    for (int i = 1; i <= 15; i++) {
+        if (i % 15 == 0) {
+            printf("FizzBuzz\n");
+        } else if (i % 3 == 0) {
+            printf("Fizz\n");
+        } else if (i % 5 == 0) {
+            printf("Buzz\n");
+        } else {
+            printf("%d\n", i);
+        }
+    }
+    return 0;
+}
+```
+
+The program prints 1 to 15, one per line. It prints Fizz for multiples of 3, Buzz for multiples of 5, and FizzBuzz for multiples of both.
+
+If `.cx` is a different language or has its own syntax, tell me or send an example and I'll rewrite it.

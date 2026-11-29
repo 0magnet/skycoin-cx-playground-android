@@ -1,0 +1,32 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=1151
+I wrote `/spiffs/squares.cx`, but I haven't run it and I'm not sure it compiles.
+
+Web search wasn't available and the device had no CX reference files. I wrote the syntax from memory, in the style of CX (the Go-like language from skycoin). These parts may be wrong:
+- **Function names:** `str.concat`, `i32.str` and `str.print` may not exist in your CX version.
+- **Loop syntax:** the `for` loop may need different syntax in your version.
+- **Newline:** I don't know whether `str.print` adds a trailing newline.
+
+This is the program:
+
+```
+package main
+
+func main() {
+	var out string
+	for i := 1; i <= 5; i++ {
+		if i > 1 {
+			out = str.concat(out, ",")
+		}
+		out = str.concat(out, i32.str(i * i))
+	}
+	str.print(out)
+}
+```
+
+- **Squares:** the loop computes each one as `i * i`, so 16 and 25 never appear in the source.
+- **Commas:** a comma is added only before the second and later numbers, so there is no trailing comma.
+- **Expected output:** `1,4,9,16,25`
+
+Run it with your CX compiler to check. If it reports an error, send me the message and I'll fix the file. If you can point me to a CX example or the docs, I can check the syntax against them.

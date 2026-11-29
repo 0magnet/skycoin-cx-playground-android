@@ -1,0 +1,21 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=973
+I created `/spiffs/table.cx`, but I couldn't check it. The web search tool isn't available on this build, and there are no CX docs or skill files on the device. I wrote it from a Go-like guess at CX syntax, so it may not run as is.
+
+```
+package main
+
+func main() {
+	for n := 1; n <= 10; n++ {
+		printf("%2d | %3d\n", n, n * n)
+	}
+}
+```
+
+- **Loop:** it runs `n` from 1 to 10.
+- **Format:** `%2d` right-aligns `n` in 2 characters, then comes the literal ` | `, then `%3d` right-aligns `n*n` in 3 characters. The first line is ` 1 |   1` and the last is `10 | 100`.
+- **Source:** the number 100 never appears in it, since the square is computed as `n * n`.
+- **Output:** nothing else is printed.
+
+The parts most likely to be wrong are `printf` and its format specifiers. CX may use a different print function, such as `fmt.Printf` or `printf` with other format verbs. If you can tell me what CX's print and format syntax is, or if running it gives an error, I'll fix the file.

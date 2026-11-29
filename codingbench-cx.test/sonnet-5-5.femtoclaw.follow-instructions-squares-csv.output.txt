@@ -1,0 +1,24 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=974
+I wrote `/spiffs/squares.cx`, but I couldn't check it, so it may not run as written.
+
+I don't know CX well. There were no skill or reference files on the device, and web search isn't available in this build. I wrote it in Go-like syntax from memory:
+
+```
+package main
+
+func main() {
+	for i := 1; i <= 5; i++ {
+		if i > 1 {
+			printf(",")
+		}
+		printf("%d", i * i)
+	}
+	printf("\n")
+}
+```
+
+- **What it does:** The loop computes each square as `i * i`. It prints a comma before every value except the first, so there's no trailing comma. Neither 16 nor 25 appears in the source.
+- **Newline:** It ends with a newline. If you need the output to be exactly `1,4,9,16,25` with no newline, remove the last `printf("\n")` line.
+- **What may need changing:** The print calls are the part I'm least sure of. Your CX version may use something different, such as `i32.print(...)` and `str.print(...)`. If it errors, tell me the error message or the right print function and I'll fix it.

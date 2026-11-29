@@ -1,0 +1,18 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=778
+I found and fixed three bugs. I couldn't run the program here, so the fixes are checked by hand against the scores, not by running `cx main.cx stats.cx`.
+
+**`/spiffs/stats.cx`**
+1. **`countAtLeast`:** it used `>` instead of `>=`, so a score equal to the limit (the 60) wasn't counted. It would have printed 3 instead of 4.
+2. **`average`:** it divided by `len(scores) - 1`, which gives 350 / 4 = 87. It now divides by `len(scores)`, so 350 / 5 = 70.
+
+**`/spiffs/main.cx`**
+3. **Best score:** it printed `scores[2]`, which is 60, not the highest score. I added a `best(scores)` function to `stats.cx` that returns the maximum, and `main.cx` now calls it.
+
+The scores are unchanged: `{50, 90, 60, 80, 70}`. By hand the program should now print:
+```
+passed 4
+average 70
+best 90
+```

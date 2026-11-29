@@ -1,0 +1,4 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=135
+I copied `/spiffs/template.cx` to `/spiffs/app.cx` and changed the message to `"app ready"`. `template.cx` still contains `"TEMPLATE"`.

@@ -1,0 +1,15 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=768
+I fixed calendar.cx. I can't run `cx` from here, so I checked the fix by hand against each test case rather than by running the suite.
+
+**Bugs fixed:**
+1. **`leapYear` missed the 400-year rule.** It returned false for years divisible by 400, so 2000 was not a leap year. The fix adds `|| year % 400 == 0`.
+2. **The 30-day month list had `10` instead of `11`.** October came out as 30 days and November as 31. The fix changes the list to `4, 6, 9, 11`.
+
+**Hand check against tests.cx:**
+- 2023 Jan → 31, Sep → 30, Oct → 31, Nov → 30: pass
+- 2023 Feb → 28, 1900 Feb → 28 (divisible by 100, not 400): pass
+- 2024 Feb → 29, 2000 Feb → 29: pass
+
+tests.cx is unchanged. To confirm, run `cx tests.cx calendar.cx` again and check that the output is "0 failed".

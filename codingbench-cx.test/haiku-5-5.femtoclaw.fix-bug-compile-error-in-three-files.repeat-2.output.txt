@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=373
+I fixed `/spiffs/src/c.cx`. The file was the broken one: `three()` ended in a dangling `+` (`r = 3 +`). I changed it to `r = 3`.
+
+The three files now sum to 1 + 2 + 3 = 6, which is what `cx src/a.cx src/b.cx src/c.cx` should print. I can't run the compiler from here, so this is unverified. I also didn't change `a.cx` or `b.cx`, since they looked syntactically fine to me.

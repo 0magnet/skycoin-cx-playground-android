@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=677
+I split the program into a library. `/spiffs/lib/` now holds only `math.cx` and `text.cx`, and `main.cx` contains only `main`.
+
+- **`/spiffs/lib/math.cx`**: `square`, `area`, and `perimeter`.
+- **`/spiffs/lib/text.cx`**: `shapeLabel`, the renamed `label`. It keeps the `sys/string` import it needs.
+- **`/spiffs/main.cx`**: `main` only, calling `shapeLabel` everywhere.
+
+I checked the arithmetic: `square(4)` is 16, `area(3, 5)` is 15, and `perimeter(3, 5)` is 2·(3+5) = 16, so the output should be `square: 16`, `area: 15`, `perimeter: 16`.
+
+I have no tool to run `cx`, so I haven't executed the program. Please run `cx main.cx lib/math.cx lib/text.cx` to confirm the output.

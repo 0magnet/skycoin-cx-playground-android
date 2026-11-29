@@ -1,0 +1,25 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=1044
+I wrote `/spiffs/squares.cx`, but I haven't run it and can't confirm it compiles. I have no CX reference here: `/spiffs/skills/` is empty and web search isn't available on this build. I wrote the syntax from memory of the language, and I'm not certain of it.
+
+```
+package main
+
+func main() {
+	var out str
+	for i := 1; i <= 5; i++ {
+		if i > 1 {
+			out = str.concat(out, ",")
+		}
+		out = str.concat(out, i32.str(i * i))
+	}
+	printf("%s\n", out)
+}
+```
+
+- **Logic:** The `for` loop runs i from 1 to 5 and appends `i * i` to a string. It adds a comma before every item except the first, so there is no trailing comma and no spaces. The intended output is `1,4,9,16,25`.
+- **Constraint:** The numbers 16 and 25 don't appear in the source.
+- **Unverified calls:** `str.concat`, `i32.str` and `printf` are the likeliest to be wrong. CX's string and formatting functions may have different names.
+
+If you have a CX reference or a working example, send it and I'll fix the file to match. If you can run it, send me any compiler error and I'll correct it.

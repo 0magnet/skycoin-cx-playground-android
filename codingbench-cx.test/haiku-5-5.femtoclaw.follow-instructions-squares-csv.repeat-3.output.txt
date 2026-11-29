@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=533
+I wrote `/spiffs/squares.cx`. It loops from 1 to 5, computes each square with `i * i`, and prints a comma before every value except the first, so the output is `1,4,9,16,25` with no spaces and no trailing comma.
+
+I couldn't check the syntax against a CX reference: the web search tool is unavailable on this device and `/spiffs/` has no existing files to copy from. I wrote it in a C-like style, using `print` and `main`, and I haven't run it. If your CX dialect uses different function names or syntax, the file will need adjusting.

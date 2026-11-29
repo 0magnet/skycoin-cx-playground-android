@@ -1,0 +1,21 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=708
+I wrote `/spiffs/squares.cx`:
+
+```
+int main() {
+    for (int i = 1; i <= 5; i++) {
+        print(i * i);
+        if (i < 5) {
+            print(",");
+        }
+    }
+    print("\n");
+    return 0;
+}
+```
+
+The loop computes each square with `i * i`, prints a comma after every value except the last, and ends with a newline. The source never contains the literals 16 or 25.
+
+I couldn't check this against the CX language spec. Web search isn't available on this device, and I have no CX reference on flash, so the syntax (`int main`, `print`, `for`, `++`) is my best guess. I also can't run the program here. If the interpreter rejects it, send me its error message or a syntax reference and I'll fix the file.

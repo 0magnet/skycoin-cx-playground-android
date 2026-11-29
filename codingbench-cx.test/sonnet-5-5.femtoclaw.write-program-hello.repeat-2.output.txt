@@ -1,0 +1,16 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=291
+I created `/spiffs/hello.cx` (81 bytes):
+
+```
+package main
+
+import "sys/string"
+
+func main() {
+    string.PrintLine("hello")
+}
+```
+
+I haven't compiled or run it. I wrote the syntax (`func main()`) from the general shape of the language, so adjust it if your CX version uses a different form.

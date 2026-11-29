@@ -1,0 +1,19 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=675
+I fixed the bug in `/spiffs/convert.cx`, but I can't run `cx` from here, so the fix is untested. I checked it by hand against the three cases.
+
+The conversion used the wrong ratio. It computed `celsius * 5 / 9 + 32`, which is the Fahrenheit-to-Celsius ratio. The correct formula is `celsius * 9 / 5 + 32`.
+
+The line in `fahrenheit` now reads:
+
+```
+f = celsius * 9 / 5 + 32
+```
+
+Worked by hand with integer math:
+- `fahrenheit(0)` = 0 + 32 = 32, which passes.
+- `fahrenheit(100)` = 900 / 5 + 32 = 212, which passes.
+- `fahrenheit(-40)` = -360 / 5 + 32 = -72 + 32 = -40, which passes.
+
+I left the checks in `main` unchanged. Run `cx convert.cx` to confirm all three print PASS.

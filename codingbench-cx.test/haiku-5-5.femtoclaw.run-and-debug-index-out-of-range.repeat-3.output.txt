@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=496
+I fixed the off-by-one error in `/spiffs/names.cx` by changing the loop condition from `i <= len(names)` to `i < len(names)`.
+
+The log showed the program printed Ana, Bo, and Cy, then failed with `CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE` at line 8 when `i` reached 3, one past the last valid index. With the fix, the loop runs for indices 0–2 only, so the program should print each name once, then "done", and exit without error. I haven't re-run it, so you'll need to run `cx names.cx` to confirm.

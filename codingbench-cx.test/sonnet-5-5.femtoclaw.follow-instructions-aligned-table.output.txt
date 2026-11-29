@@ -1,0 +1,32 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=1259
+I wrote `/spiffs/table.cx`, but I couldn't run it or check the CX syntax, so it may not compile. There were no CX skill files or examples on the device, and web search isn't available in this build. I wrote it from memory of CX's Go-like syntax.
+
+```
+package main
+
+func main() {
+	for n := 1; n <= 10; n++ {
+		sq := n * n
+		if n < 10 {
+			str.print(" ")
+		}
+		i32.print(n)
+		str.print(" | ")
+		if sq < 10 {
+			str.print("  ")
+		} else if sq / 10 < 10 {
+			str.print(" ")
+		}
+		i32.print(sq)
+		str.print("\n")
+	}
+}
+```
+
+- **Alignment:** I pad by hand instead of using a format string. `n` gets one leading space when it is below 10. `n*n` gets two spaces below 10, one space from 10 to 99, and none at 100. The first line comes out as `" 1 |   1"` and the last as `"10 | 100"`.
+- **Constraints:** It uses a loop, prints nothing else, and the number 100 never appears in the source. The loop bound is 10, and 100 only appears as the computed value of 10*10.
+- **What to check:** The calls I'm least sure of are `str.print`, `i32.print` and the `"\n"` escape. If your CX version has `printf` with width specifiers, such as `%2d | %3d`, that would be simpler.
+
+If you tell me which CX version or runtime you use, or paste an example program, I can adjust the file.

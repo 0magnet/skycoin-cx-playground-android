@@ -42,7 +42,7 @@ func TestMetricsRowsSumTheRounds(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := &config{run: "r"}
-	rows := metricsRows(c, task{name: "t", tier: "easy", category: "fix-bug", network: "no"}, "femtoclaw", run, tape)
+	rows := metricsRows(c, task{name: "t", tier: "easy", category: "fix-bug", network: "no"}, "femtoclaw", 2, run, tape)
 	if len(rows) != 3 {
 		t.Fatalf("%d rows, want 3", len(rows))
 	}
@@ -81,5 +81,23 @@ func TestTapeCostUSDCountsTheCacheTokens(t *testing.T) {
 	}
 	if _, err := tapeCostUSD(tapeRounds([]byte("net-request\tu\ta\nnet-reply\t200\t{\"model\":\"x\",\"usage\":{}}\n")), ""); err == nil {
 		t.Fatal("a model with no price was accepted")
+	}
+}
+
+func TestPassRatesNeedPassesRunsPerTask(t *testing.T) {
+	row := func(task, solved string, repeat int) metricsRow {
+		return metricsRow{model: "m", agent: "femtoclaw", harness: harnessCXOldLoop, phase: "replay", task: task, tier: "easy", solved: solved, round: "total", repeat: repeat}
+	}
+	totals := []metricsRow{row("a", "yes", 1), row("a", "no", 2), row("a", "yes", 3), row("b", "yes", 1), row("b", "no", 2), row("b", "no", 3)}
+	rates := passRates(totals, 2)
+	if len(rates) != 1 || rates[0].solved != 1 || rates[0].total != 2 || rates[0].tierSolved["easy"] != 1 || rates[0].tierTotal["easy"] != 2 {
+		t.Fatalf("pass rates %+v, want 1 of 2 tasks", rates)
+	}
+}
+
+func TestComparePercentileIsNearestRank(t *testing.T) {
+	values := []float64{5, 1, 4, 2, 3, 6, 7, 8, 9, 10}
+	if p50, p90 := comparePercentile(values, 50), comparePercentile(values, 90); p50 != 5 || p90 != 9 {
+		t.Fatalf("p50 %v p90 %v, want 5 and 9", p50, p90)
 	}
 }

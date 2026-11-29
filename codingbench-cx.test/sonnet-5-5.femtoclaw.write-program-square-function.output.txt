@@ -1,0 +1,25 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=448
+I edited both files, but I couldn't run `cx main.cx lib.cx`. I have no tool for running programs, so the code hasn't been compiled or tested.
+
+**`/spiffs/lib.cx`** now has this added:
+```
+func square(x i32) (r i32) {
+	r = x * x
+}
+```
+
+**`/spiffs/main.cx`** now has a second print line in `main`:
+```
+func main() {
+	string.PrintLine(i32.str(double(4)))
+	string.PrintLine(i32.str(square(7)))
+}
+```
+
+When you run it, the output should be:
+```
+8
+49
+```

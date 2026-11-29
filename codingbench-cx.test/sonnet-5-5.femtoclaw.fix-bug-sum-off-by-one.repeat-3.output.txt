@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=269
+I fixed the bug in `/spiffs/sum.cx`. The loop condition was `i < 5`, so the loop stopped before adding 5 and summed only 1+2+3+4 = 10. I changed it to `i <= 5`, so it now sums 1+2+3+4+5 = 15.
+
+I haven't run the program, so the 15 is what I expect from reading the code.

@@ -1,0 +1,21 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=865
+I wrote `/spiffs/table.cx`, but I couldn't check it against real CX syntax, so it may not run as written. The device had no CX reference or skill files, and web search isn't available in this build. I assumed CX is C-like and wrote it that way:
+
+```c
+#include <stdio.h>
+
+int main() {
+    for (int n = 1; n <= 10; n++) {
+        printf("%2d | %3d\n", n, n * n);
+    }
+    return 0;
+}
+```
+
+- **Loop:** `n` runs from 1 to 10.
+- **Format:** `%2d` right-aligns `n` in 2 characters and `%3d` right-aligns `n*n` in 3. The first line is ` 1 |   1` and the last is `10 | 100`.
+- **Constraints:** nothing else is printed, and the number 100 never appears in the source. It is computed as `n * n`.
+
+I haven't run it. If CX differs from C, for example in its print function, include handling or `main` signature, tell me the syntax or share a sample program and I'll adjust it.
