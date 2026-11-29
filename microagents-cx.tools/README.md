@@ -407,8 +407,9 @@ task are named after it:
 
 - `TASK.prompt.txt`, the message the agent gets;
 - `TASK.meta.txt`, tab separated lines `tier` (easy, medium or hard),
-  `category` (one of the five below) and, for a task that cannot run,
-  `skip` with the reason, which makes it a SKIP line;
+  `category` (one of the five below), `network` (yes when the task needs a
+  network tool such as web_search, which none of the 25 does) and, for a
+  task that cannot run, `skip` with the reason, which makes it a SKIP line;
 - one `TASK.spiffs+DIR+FILE` per starting file, which becomes `/spiffs`;
 - `TASK.check.txt`, the checks that judge the files the agent leaves;
 - `TASK.solution.json`, the scripted solution, steps of tool calls.
@@ -466,8 +467,10 @@ A task name starts with its category. The categories are:
 | follow-instructions-report-from-spec | hard | read a spec file and meet every rule in it |
 
 The runner runs the CX port of each agent on each task through the
-memoizing backend and writes a table of task, tier, category, agent, run,
-solved, model turns, tool calls, bytes sent and received, and wall time,
+memoizing backend and writes a table of task, tier, category, network
+tag, agent, run, solved, model turns, tool calls, bytes sent and received,
+tokens, the encode, decode, network and other time of the port, and wall
+time,
 then a table of the tasks solved per agent, in all, per tier and per
 category, and one `summary AGENT:` line per agent:
 
@@ -475,6 +478,7 @@ category, and one `summary AGENT:` line per agent:
 build/microagents/codingbench -mode record -scripted -run scripted-stub -cx $PWD/build/microagents/cx -backendstore $PWD/build/microagents/backendstore
 build/microagents/codingbench -mode record -upstream https://api.anthropic.com/v1/messages -run NAME -repeats 5 -passes 3 -cx CX -backendstore BACKENDSTORE
 build/microagents/codingbench -mode replay -run scripted-stub -status STATUS -cx CX -backendstore BACKENDSTORE
+build/microagents/codingbench -mode report -run scripted-stub -metrics OLD_LOOP_TSV,WASM_TSV
 ```
 
 The paths to cx and backendstore must be absolute, as each run happens in
@@ -508,7 +512,7 @@ the harness, the tools and the checks end to end. It says nothing about how
 well a model codes, which needs a run with `-upstream` and a key.
 
 The scripted baseline, recorded as the run `scripted-stub` with cx at
-skycoin-cx main c673902f, solves every task with both agents. Its full
+skycoin-cx main da0e6cd7, solves every task with both agents. Its full
 table is [scripted-stub.results.md](../codingbench-cx.test/scripted-stub.results.md):
 
 | Agent | all | easy | medium | hard | write-program | fix-bug | run-and-debug | organize-files | follow-instructions |
@@ -519,6 +523,89 @@ table is [scripted-stub.results.md](../codingbench-cx.test/scripted-stub.results
 Its replay, which `run-tests.sh` runs, finds every file the port wrote
 again and the reference agent solving every task as well. Wall time is the
 recording, with the stub and the backend store on the same host.
+
+### Metrics per round and harness
+
+The metrics show where the time of each model round goes, per task, agent
+and harness, with network and non-network work apart. The harnesses are
+the C reference (`c-reference`), the CX port on the old loop
+(`cx-old-loop`) and the CX port on cx.wasm (`cx-wasm`).
+
+Each harness measures its own rounds. The CX ports take `++metrics=FILE`
+and read `time.UnixNano` in `llmChatTools` and the wrapper. The C
+harnesses take a fourth argument, `METRICS_FILE`, and read clock_gettime
+around `llm_chat_tools` of the core, which the harness renames and wraps,
+and around `esp_http_client_perform`. A file holds one line per round and
+a total:
+
+```
+round	N	ENCODE_NS	NETWORK_NS	DECODE_NS	BEFORE_NS
+total	TOTAL_NS	TAIL_NS
+```
+
+| Measure | CX ports | C references |
+|---|---|---|
+| encode | `llmRequestBody`, the request body built and printed | from the start of `llm_chat_tools` to the HTTP call: the cJSON tree built and printed |
+| network | `netPost`: in a recording `backendstore post`, in a replay the reply taken from the tape | `esp_http_client_perform`, `backendstore post` to the replay store |
+| decode | `llmParseReply` | from the end of the HTTP call to the end of `llm_chat_tools`: cJSON_Parse and the reply fields |
+| other | the total less encode, network and decode: tools, files and agent logic | the same |
+
+The two do not encode the same way. The C core copies the message tree
+with `cJSON_Duplicate`, parses the tools JSON and prints the whole tree.
+The port keeps each message as printed JSON text and joins the texts, so
+its encode escapes only the system prompt. In a replay the CX ports send
+nothing, so their network time is the tape lookup and the TSV says
+`tape` in `network_source`. The C references and the recording send a
+real HTTP request to a server on the same host, `http`. The total starts
+when the harness starts its agent, so it leaves out the start of cx;
+`wall_us` is the whole process. On cx.wasm the times have a
+resolution of 1 ms: `time.UnixNano` reads the wall clock, which Go on
+js/wasm takes from `Date`, so a round shorter than that can show 0 or 1
+ms.
+
+Tokens come from the `usage` field of each reply on the tape. The
+scripted stub has no model, so it puts an estimate there:
+`input_tokens` is ceil(request body bytes / 4) and `output_tokens` is
+ceil(bytes of the reply's content array as JSON / 4). A run with
+`-scripted` marks its tokens `estimated` in the TSV and `(estimated)` in
+every table and chart. With a real model the TSV says `reply`, or
+`missing` when a reply has no usage. The model column is `scripted-stub`
+for a scripted run, else `-model`, else the model the first reply names.
+A real model run has not been made, since there is no key on this
+machine.
+
+Times differ from run to run, so they never go into the files replay
+compares. A recording writes them to `NAME.AGENT.TASK.summary.txt`, of
+which replay reads only `solved=`, and to `NAME.metrics.tsv`. A replay
+with `-metrics FILE` writes the rows of its two harnesses there, and
+`run-tests.cx` passes `build/microagents/codingbench-RUN-HARNESS-metrics.tsv`.
+After the old loop and the cx.wasm runs,
+
+```
+build/microagents/codingbench -mode report -run scripted-stub -metrics build/microagents/codingbench-scripted-stub-cx-old-loop-metrics.tsv,build/microagents/codingbench-scripted-stub-cx-wasm-metrics.tsv
+```
+
+merges them into `NAME.metrics.tsv`, keeping the recording rows, rewrites
+the metrics section of `NAME.results.md` (pass rate per model, agent and
+harness, totals per agent, harness and network tag, and one row per task,
+agent and harness) and writes the charts to `NAME.chart.html`. The chart
+page has a section per view: pass rate, harness against harness for each
+agent (rounds and stacked encode, decode, network and other time, network
+and non-network tasks apart), tokens per task, one grid per agent of
+every metric per task, and femtoclaw against mimiclaw on each metric.
+Opening it with `#ID` shows one section, and the report prints the size
+of each, so each renders to its own PNG:
+
+```
+brave --headless=new --disable-gpu --hide-scrollbars --screenshot=OUT.png --window-size=W,H file://$PWD/codingbench-cx.test/scripted-stub.chart.html#harness-femtoclaw
+```
+
+`NAME.metrics.tsv` has one row per round and one `total` row per harness,
+agent and task: run, model, tokens, agent, harness, phase (record or
+replay), network_source, task, tier, category, network, solved, round,
+tool_calls, bytes_sent, bytes_received, tokens_in, tokens_out, then
+encode, network, decode, other, non-network and total time and wall time
+in microseconds. Non-network time is encode, decode and other together.
 
 ## Recording
 

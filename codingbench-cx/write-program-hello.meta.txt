@@ -1,2 +1,3 @@
 tier	easy
 category	write-program
+network	no

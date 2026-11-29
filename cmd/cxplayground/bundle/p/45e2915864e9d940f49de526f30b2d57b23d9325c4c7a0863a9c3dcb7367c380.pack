@@ -69,6 +69,11 @@ type WrapperState struct {
 	applyWrites bool
 	clockLines []str
 	clockPosition i32
+	metricsPath str
+	metricsText str
+	metricsStartNano i64
+	metricsLastNano i64
+	metricsRound i32
 }
 package main
 
@@ -593,6 +598,7 @@ package main
 
 import "sys/string"
 import "sys/os"
+import "sys/time"
 
 // wrapperInit chooses the wrapper implementation from the command line:
 // ++mode=live|record|replay, ++tape=FILE, ++inbound=FILE, ++client=COMMAND
@@ -600,7 +606,12 @@ import "sys/os"
 // values, one per line, read in turn and the last one again when used up,
 // so a test can set the clock. ++apply=1 makes a replay also apply the recorded file
 // writes, so the final files of a recording can be rebuilt from its tape.
+// ++metrics=FILE makes wrapperFinish write the time of each model round to FILE.
 func wrapperInit() { global gWrapperState, WrapperModeReplay, WrapperModeRecord, WrapperModeLive
+	gWrapperState.metricsStartNano = time.UnixNano()
+	gWrapperState.metricsLastNano = gWrapperState.metricsStartNano
+	gWrapperState.metricsPath = wrapperArgument("metrics", "")
+	gWrapperState.metricsText = ""
 	gWrapperState.byteStrings = byteTable()
 	var mode str = wrapperArgument("mode", "replay")
 	gWrapperState.tapePath = wrapperArgument("tape", "tape.txt")
@@ -641,7 +652,11 @@ func wrapperInit() { global gWrapperState, WrapperModeReplay, WrapperModeRecord,
 }
 package main
 
-// wrapperFinish writes the recorded tape, or checks that a replay read all of it.
+import "sys/string"
+import "sys/time"
+
+// wrapperFinish writes the recorded tape, or checks that a replay read all of
+// it, and writes the round times when ++metrics names a file.
 func wrapperFinish() { global gWrapperState, WrapperModeRecord, WrapperModeReplay
 	if gWrapperState.mode == WrapperModeRecord {
 		if !liveFileWrite(gWrapperState.tapePath, gWrapperState.recordedTape) {
@@ -651,6 +666,13 @@ func wrapperFinish() { global gWrapperState, WrapperModeRecord, WrapperModeRepla
 	if gWrapperState.mode == WrapperModeReplay {
 		if gWrapperState.tapePosition != len(gWrapperState.tapeLines) {
 			fatalStop(joinStrings([]str{"replay read ", i32.str(gWrapperState.tapePosition), " of ", i32.str(len(gWrapperState.tapeLines)), " tape records"}))
+		}
+	}
+	if string.ByteLength(gWrapperState.metricsPath) > 0 {
+		var now i64 = time.UnixNano()
+		var metrics str = joinStrings([]str{gWrapperState.metricsText, "total\t", i64.str(now - gWrapperState.metricsStartNano), "\t", i64.str(now - gWrapperState.metricsLastNano), "\n"})
+		if !liveFileWrite(gWrapperState.metricsPath, metrics) {
+			fatalStop(joinStrings([]str{"cannot write metrics ", gWrapperState.metricsPath}))
 		}
 	}
 }
@@ -2918,15 +2940,25 @@ func llmParseReply(response str) (reply LlmReply) { global FemtoMaxToolCalls, Fe
 }
 package main
 
-// Port of llm_chat_tools of llm/llm_proxy.c for the anthropic provider.
-func llmChatTools(systemPrompt str, messages []str, toolsJsonText str) (reply LlmReply) {
+import "sys/time"
+
+// Port of llm_chat_tools of llm/llm_proxy.c for the anthropic provider. It
+// adds a metrics line per round: encode, network, decode and the time before.
+func llmChatTools(systemPrompt str, messages []str, toolsJsonText str) (reply LlmReply) { global gWrapperState
+	var encodeStart i64 = time.UnixNano()
 	var body str = llmRequestBody(systemPrompt, messages, toolsJsonText)
+	var networkStart i64 = time.UnixNano()
 	status, response := netPost(llmApiUrl(), body)
+	var decodeStart i64 = time.UnixNano()
+	var decodeEnd i64 = decodeStart
 	reply.succeeded = false
-	if status != 200 {
-		return
+	if status == 200 {
+		reply = llmParseReply(response)
+		decodeEnd = time.UnixNano()
 	}
-	reply = llmParseReply(response)
+	gWrapperState.metricsRound = gWrapperState.metricsRound + 1
+	gWrapperState.metricsText = joinStrings([]str{gWrapperState.metricsText, "round\t", i32.str(gWrapperState.metricsRound), "\t", i64.str(networkStart - encodeStart), "\t", i64.str(decodeStart - networkStart), "\t", i64.str(decodeEnd - decodeStart), "\t", i64.str(encodeStart - gWrapperState.metricsLastNano), "\n"})
+	gWrapperState.metricsLastNano = decodeEnd
 }
 package main
 

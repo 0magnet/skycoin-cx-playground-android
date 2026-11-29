@@ -1,6 +1,10 @@
 package main
 
-// wrapperFinish writes the recorded tape, or checks that a replay read all of it.
+import "sys/string"
+import "sys/time"
+
+// wrapperFinish writes the recorded tape, or checks that a replay read all of
+// it, and writes the round times when ++metrics names a file.
 func wrapperFinish() { global gWrapperState, WrapperModeRecord, WrapperModeReplay
 	if gWrapperState.mode == WrapperModeRecord {
 		if !liveFileWrite(gWrapperState.tapePath, gWrapperState.recordedTape) {
@@ -10,6 +14,13 @@ func wrapperFinish() { global gWrapperState, WrapperModeRecord, WrapperModeRepla
 	if gWrapperState.mode == WrapperModeReplay {
 		if gWrapperState.tapePosition != len(gWrapperState.tapeLines) {
 			fatalStop(joinStrings([]str{"replay read ", i32.str(gWrapperState.tapePosition), " of ", i32.str(len(gWrapperState.tapeLines)), " tape records"}))
+		}
+	}
+	if string.ByteLength(gWrapperState.metricsPath) > 0 {
+		var now i64 = time.UnixNano()
+		var metrics str = joinStrings([]str{gWrapperState.metricsText, "total\t", i64.str(now - gWrapperState.metricsStartNano), "\t", i64.str(now - gWrapperState.metricsLastNano), "\n"})
+		if !liveFileWrite(gWrapperState.metricsPath, metrics) {
+			fatalStop(joinStrings([]str{"cannot write metrics ", gWrapperState.metricsPath}))
 		}
 	}
 }

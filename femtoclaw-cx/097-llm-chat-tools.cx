@@ -1,12 +1,22 @@
 package main
 
-// Port of llm_chat_tools of llm/llm_proxy.c for the anthropic provider.
-func llmChatTools(systemPrompt str, messages []str, toolsJsonText str) (reply LlmReply) {
+import "sys/time"
+
+// Port of llm_chat_tools of llm/llm_proxy.c for the anthropic provider. It
+// adds a metrics line per round: encode, network, decode and the time before.
+func llmChatTools(systemPrompt str, messages []str, toolsJsonText str) (reply LlmReply) { global gWrapperState
+	var encodeStart i64 = time.UnixNano()
 	var body str = llmRequestBody(systemPrompt, messages, toolsJsonText)
+	var networkStart i64 = time.UnixNano()
 	status, response := netPost(llmApiUrl(), body)
+	var decodeStart i64 = time.UnixNano()
+	var decodeEnd i64 = decodeStart
 	reply.succeeded = false
-	if status != 200 {
-		return
+	if status == 200 {
+		reply = llmParseReply(response)
+		decodeEnd = time.UnixNano()
 	}
-	reply = llmParseReply(response)
+	gWrapperState.metricsRound = gWrapperState.metricsRound + 1
+	gWrapperState.metricsText = joinStrings([]str{gWrapperState.metricsText, "round\t", i32.str(gWrapperState.metricsRound), "\t", i64.str(networkStart - encodeStart), "\t", i64.str(decodeStart - networkStart), "\t", i64.str(decodeEnd - decodeStart), "\t", i64.str(encodeStart - gWrapperState.metricsLastNano), "\n"})
+	gWrapperState.metricsLastNano = decodeEnd
 }

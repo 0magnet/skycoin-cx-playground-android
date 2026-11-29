@@ -14,4 +14,9 @@ type WrapperState struct {
 	applyWrites bool
 	clockLines []str
 	clockPosition i32
+	metricsPath str
+	metricsText str
+	metricsStartNano i64
+	metricsLastNano i64
+	metricsRound i32
 }

@@ -393,7 +393,9 @@ deterministic replay and tests that compare each port with its C
 reference. Each agent has four folders at the root, each holding only files:
 `NAME-c/` the C reference (upstream with one date patch), `NAME-cx/` the port, `NAME-cx.test/` its tests and
 `NAME-cx.tools/` the host harness. `codingbench-cx/` and
-`codingbench-cx.test/` are the coding benchmark, and `microagents-cx.tools/`
+`codingbench-cx.test/` are the coding benchmark, with its metrics per
+round and harness in `scripted-stub.metrics.tsv` and its charts in
+`scripted-stub.chart.html`, and `microagents-cx.tools/`
 holds the shared tools and `run-tests.cx`, the test runner in CX. See
 [microagents-cx.tools/README.md](microagents-cx.tools/README.md). `bin/` has one script per form cx runs
 the suite in, see [docs/Testing.md](docs/Testing.md).

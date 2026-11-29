@@ -67,28 +67,31 @@ var taskTiers = []string{"easy", "medium", "hard"}
 var taskCategories = []string{"write-program", "fix-bug", "run-and-debug", "organize-files", "follow-instructions"}
 
 type task struct {
-	name, tier, category, skip string
+	name, tier, category, skip, network string
 }
 
 type config struct {
-	root         string
-	runs         string
-	run          string
-	beforeDir    string
-	cx           string
-	backendstore string
-	upstream     string
-	apiKeyEnv    string
-	provider     string
-	model        string
-	memo         bool
-	scripted     bool
-	repeats      int
-	passes       int
-	status       string
-	taskNames    []string
-	tasks        []task
-	agents       []string
+	root          string
+	runs          string
+	run           string
+	beforeDir     string
+	cx            string
+	backendstore  string
+	upstream      string
+	apiKeyEnv     string
+	provider      string
+	model         string
+	memo          bool
+	scripted      bool
+	repeats       int
+	passes        int
+	status        string
+	taskNames     []string
+	tasks         []task
+	agents        []string
+	harness       string
+	metricsOut    string
+	metricsInputs []string
 }
 
 type result struct {
@@ -101,6 +104,8 @@ type result struct {
 	sent, received  int
 	wall            time.Duration
 	note            string
+	metrics         []harnessRun
+	metricRows      []metricsRow
 }
 
 func codingbenchMain() {
@@ -121,6 +126,8 @@ func codingbenchMain() {
 	flag.IntVar(&c.repeats, "repeats", 1, "record: runs of each agent on each task")
 	flag.IntVar(&c.passes, "passes", 0, "record: runs out of -repeats that must solve a task for it to count as solved, default all of them")
 	flag.StringVar(&c.status, "status", "", "replay: file that receives one PASS, FAIL or SKIP line per agent and task")
+	flag.StringVar(&c.harness, "harness", harnessCXOldLoop, "name of the harness -cx is, cx-old-loop or cx-wasm, for the metrics")
+	metricsList := flag.String("metrics", "", "replay: TSV file that receives the metrics of every harness; report: comma separated TSV files of replays to merge")
 	taskList := flag.String("tasks", "", "comma separated tasks, default all")
 	agentList := flag.String("agents", strings.Join(agents, ","), "comma separated agents")
 	flag.Parse()
@@ -128,12 +135,18 @@ func codingbenchMain() {
 		c.taskNames = strings.Split(*taskList, ",")
 	}
 	c.agents = strings.Split(*agentList, ",")
+	if *metricsList != "" {
+		c.metricsOut = *metricsList
+		c.metricsInputs = strings.Split(*metricsList, ",")
+	}
 	var err error
 	switch *mode {
 	case "record":
 		err = record(&c)
 	case "replay":
 		err = replay(&c)
+	case "report":
+		err = report(&c)
 	default:
 		err = fmt.Errorf("unknown mode %q", *mode)
 	}
@@ -199,6 +212,8 @@ func (c *config) taskMetaRead(name string) (task, error) {
 			t.category = value
 		case key == "skip":
 			t.skip = value
+		case key == "network":
+			t.network = value
 		default:
 			return t, fmt.Errorf("%s.meta.txt: unknown key %q", name, key)
 		}
@@ -208,6 +223,9 @@ func (c *config) taskMetaRead(name string) (task, error) {
 	}
 	if !slices.Contains(taskCategories, t.category) {
 		return t, fmt.Errorf("%s.meta.txt: category %q is not one of %s", name, t.category, strings.Join(taskCategories, ", "))
+	}
+	if t.network != "yes" && t.network != "no" {
+		return t, fmt.Errorf("%s.meta.txt: network %q is not yes or no", name, t.network)
 	}
 	return t, nil
 }
@@ -321,6 +339,13 @@ func record(c *config) error {
 	if err := c.runSettingsWrite(); err != nil {
 		return err
 	}
+	var rows []metricsRow
+	for _, r := range results {
+		rows = append(rows, r.metricRows...)
+	}
+	if err := metricsWrite(filepath.Join(c.runs, c.run+".metrics.tsv"), rows); err != nil {
+		return err
+	}
 	table := renderTable(results, false) + "\n" + renderSummary(results, c.passes, c.repeats)
 	text := fmt.Sprintf("# Coding benchmark run\n\nModel: %s\nRecorded: %s\nRuns per task: %d, a task counts as solved when %d of them solve it\n\n%s",
 		model, time.Now().UTC().Format("2006-01-02 15:04 UTC"), c.repeats, c.passes, table)
@@ -370,7 +395,7 @@ func recordOne(c *config, t task, agent string, repeat int) (result, error) {
 		return r, err
 	}
 	args := []string{cxEnable, c.portFolder(agent), "++mode=record", "++tape=tape.txt", "++inbound=inbound.txt",
-		"++client=" + c.backendstore, "++backend=" + store.url}
+		"++client=" + c.backendstore, "++backend=" + store.url, "++metrics=metrics.txt"}
 	start := time.Now()
 	output, runErr := runIn(work, c.cx, args...)
 	r.wall = time.Since(start)
@@ -384,11 +409,19 @@ func recordOne(c *config, t task, agent string, repeat int) (result, error) {
 	}
 	r.turns, r.calls, r.sent, r.received = tapeMetrics(tape)
 	r.solved, r.note = judge(c, t.name, filepath.Join(work, "spiffs"))
+	run := harnessRun{harness: c.harness, phase: "record", networkSource: "http", solved: r.solved, wall: r.wall}
+	if err := harnessRunRead(&run, filepath.Join(work, "metrics.txt"), tape); err != nil {
+		return r, err
+	}
+	r.metrics = []harnessRun{run}
+	r.metricRows = metricsRows(c, t, agent, run, tape)
 	if err := os.WriteFile(c.runFile(agent, t.name, repeat, "tape.txt"), tape, 0o644); err != nil {
 		return r, err
 	}
-	summary := fmt.Sprintf("solved=%s turns=%d calls=%d sent=%d received=%d wall_ms=%d\n",
-		r.solved, r.turns, r.calls, r.sent, r.received, r.wall.Milliseconds())
+	total := r.metricRows[len(r.metricRows)-1]
+	summary := fmt.Sprintf("solved=%s turns=%d calls=%d sent=%d received=%d wall_ms=%d tokens=%s tokens_in=%d tokens_out=%d encode_us=%d network_us=%d decode_us=%d other_us=%d total_us=%d\n",
+		r.solved, r.turns, r.calls, r.sent, r.received, r.wall.Milliseconds(), total.tokens, total.tokensIn, total.tokensOut,
+		total.encode, total.networkTime, total.decode, total.other, total.total)
 	if err := os.WriteFile(c.runFile(agent, t.name, repeat, "summary.txt"), []byte(summary), 0o644); err != nil {
 		return r, err
 	}
@@ -478,6 +511,15 @@ func replay(c *config) error {
 			return err
 		}
 	}
+	if c.metricsOut != "" {
+		var rows []metricsRow
+		for _, r := range results {
+			rows = append(rows, r.metricRows...)
+		}
+		if err := metricsWrite(c.metricsOut, rows); err != nil {
+			return err
+		}
+	}
 	fmt.Print(renderTable(results, true) + "\n" + renderSummary(results, c.passes, c.repeats))
 	if failed > 0 {
 		return fmt.Errorf("%d agent and task pair(s) failed the replay", failed)
@@ -521,10 +563,14 @@ func replayOne(c *config, t task, agent string, repeat int) (result, error) {
 		return r, err
 	}
 	start := time.Now()
-	output, err := runIn(work, c.cx, cxEnable, c.portFolder(agent), "++mode=replay", "++tape=tape.txt", "++apply=1")
+	output, err := runIn(work, c.cx, cxEnable, c.portFolder(agent), "++mode=replay", "++tape=tape.txt", "++apply=1", "++metrics=port-metrics.txt")
 	r.wall = time.Since(start)
 	if err != nil {
 		return r, fmt.Errorf("port replay: %v: %s", err, lastLine(output))
+	}
+	port := harnessRun{harness: c.harness, phase: "replay", networkSource: "tape", wall: r.wall}
+	if err := harnessRunRead(&port, filepath.Join(work, "port-metrics.txt"), tape); err != nil {
+		return r, err
 	}
 	recorded, err := os.ReadFile(c.runFile(agent, t.name, repeat, "output.txt"))
 	if err != nil {
@@ -557,7 +603,9 @@ func replayOne(c *config, t task, agent string, repeat int) (result, error) {
 	if v := os.Getenv(strings.ToUpper(agent) + "_BEFORE"); v != "" {
 		reference = v
 	}
-	beforeOutput, beforeErr := runIn(before, reference, "../tape.txt", store.url, c.backendstore)
+	referenceStart := time.Now()
+	beforeOutput, beforeErr := runIn(before, reference, "../tape.txt", store.url, c.backendstore, "../reference-metrics.txt")
+	referenceRun := harnessRun{harness: harnessCReference, phase: "replay", networkSource: "http", wall: time.Since(referenceStart)}
 	if err := store.stop(); err != nil {
 		return r, fmt.Errorf("the store missed requests of the reference: %v", err)
 	}
@@ -568,6 +616,12 @@ func replayOne(c *config, t task, agent string, repeat int) (result, error) {
 		return r, errors.New("the reference printed other bytes than the port")
 	}
 	r.referenceSolved, _ = judge(c, t.name, filepath.Join(before, "spiffs"))
+	if err := harnessRunRead(&referenceRun, filepath.Join(work, "reference-metrics.txt"), tape); err != nil {
+		return r, err
+	}
+	port.solved, referenceRun.solved = r.solved, r.referenceSolved
+	r.metrics = []harnessRun{referenceRun, port}
+	r.metricRows = append(metricsRows(c, t, agent, referenceRun, tape), metricsRows(c, t, agent, port, tape)...)
 	if r.referenceSolved != r.solved {
 		return r, fmt.Errorf("the reference left files judged solved=%s, the port solved=%s", r.referenceSolved, r.solved)
 	}
@@ -855,22 +909,37 @@ func (s *server) stop() error {
 	return s.cmd.Wait()
 }
 
-// renderTable is the table of every run, one row per agent, task and run.
+// renderTable is the table of every run, one row per agent, task and run. A
+// recording adds the tokens and the round times the port measured.
 func renderTable(results []result, replay bool) string {
 	sort.SliceStable(results, func(i, j int) bool { return results[i].task.name < results[j].task.name })
+	var all []metricsRow
+	for _, r := range results {
+		all = append(all, r.metricRows...)
+	}
 	var b strings.Builder
 	if replay {
-		b.WriteString("| Task | Tier | Category | Agent | Run | Port solved | Reference solved | Model turns | Tool calls | Bytes sent | Bytes received | Replay wall time | Note |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+		b.WriteString("| Task | Tier | Category | Network tag | Agent | Run | Port solved | Reference solved | Model turns | Tool calls | Bytes sent | Bytes received | Replay wall time | Note |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
 	} else {
-		b.WriteString("| Task | Tier | Category | Agent | Run | Solved | Model turns | Tool calls | Bytes sent | Bytes received | Wall time | Note |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+		fmt.Fprintf(&b, "| Task | Tier | Category | Network tag | Agent | Run | Solved | Model turns | Tool calls | Bytes sent | Bytes received | %s | %s | Encode ms | Decode ms | Network ms | Other ms | Wall time | Note |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
+			tokenHeader(all, "Tokens in"), tokenHeader(all, "Tokens out"))
 	}
 	for _, r := range results {
 		wall := fmt.Sprintf("%.1f s", r.wall.Seconds())
-		fmt.Fprintf(&b, "| %s | %s | %s | %s | %d | %s | ", r.task.name, r.task.tier, r.task.category, r.agent, r.repeat, r.solved)
+		fmt.Fprintf(&b, "| %s | %s | %s | %s | %s | %d | %s | ", r.task.name, r.task.tier, r.task.category, r.task.network, r.agent, r.repeat, r.solved)
 		if replay {
 			fmt.Fprintf(&b, "%s | ", r.referenceSolved)
 		}
-		fmt.Fprintf(&b, "%d | %d | %d | %d | %s | %s |\n", r.turns, r.calls, r.sent, r.received, wall, r.note)
+		fmt.Fprintf(&b, "%d | %d | %d | %d | ", r.turns, r.calls, r.sent, r.received)
+		if !replay {
+			if len(r.metricRows) > 0 {
+				m := r.metricRows[len(r.metricRows)-1]
+				fmt.Fprintf(&b, "%d | %d | %s | %s | %s | %s | ", m.tokensIn, m.tokensOut, milliseconds(m.encode), milliseconds(m.decode), milliseconds(m.networkTime), milliseconds(m.other))
+			} else {
+				b.WriteString("| | | | | | ")
+			}
+		}
+		fmt.Fprintf(&b, "%s | %s |\n", wall, r.note)
 	}
 	return b.String()
 }
