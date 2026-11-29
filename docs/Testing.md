@@ -27,8 +27,8 @@ bin/test-android.sh
 
 `TESTS=zclaw/pair-` runs only the tests whose name starts with it, in the
 interpreted and wasm forms. The runner of those two forms is
-`microagents-cx.tools/run-tests.cx`, a CX program, with Go tools beside it
-(`testhost`, `backendstore`, `testgen`), see
+`microagents-cx.tools/run-tests.cx` (and its two helper files), a CX
+program, with Go tools beside it (`backendstore`, `testgen`), see
 [microagents-cx.tools/README.md](../microagents-cx.tools/README.md).
 
 ## Expected counts

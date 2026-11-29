@@ -15,8 +15,10 @@ package main
 // is the stub unless ++upstream=URL is set, ++provider=openai speaks OpenAI
 // chat completions and ++model=M sends every request to model M.
 //
-// cx cannot create or list a folder, and os.Run mixes stdout with stderr and
-// waits for its command, so the runner leaves those to testhost.
+// The runner builds the C references with AGENT-cx.tools/build-reference.sh,
+// which reads CC, and starts the backendstore stub and serve beside the
+// command under test with os.RunStart. Without ++cx, ++cx-wasm and ++tests
+// it reads CX, CX_WASM and TESTS from the environment.
 
 import "sys/string"
 import "sys/os"
@@ -31,6 +33,7 @@ var gTools str = ""
 var gCxWasm bool = false
 var gFilter str = ""
 var gFailed i32 = 0
+var gServerCount i32 = 0
 
 // gMessage is the last line of a PASS or SKIP, and gDetail what a FAIL prints.
 var gMessage str = ""
@@ -152,60 +155,6 @@ func tool(name str) (path str) { global gBuild
 	path = quote(joinStrings([]str{gBuild, "/", name}))
 }
 
-// testhostRun runs command in dir through testhost run with its stdout and
-// stderr in files, and options such as -serve before the command. It
-// returns the command's exit code, the exit code of the store and its replay
-// misses, or ok false when testhost itself failed.
-func testhostRun(dir str, stdout str, stderr str, options str, command str) (ok bool, exitCode i32, storeCode i32, misses i32) { global gDetail
-	code, output := run(joinStrings([]str{tool("testhost"), " run -dir ", quote(dir), " -stdout ", quote(stdout), " -stderr ", quote(stderr), " ", options, " -- ", command}))
-	ok = false
-	exitCode = 0
-	storeCode = 0
-	misses = 0
-	var lines []str = splitLines(output)
-	for i := 0; i < len(lines); i++ {
-		if startsWith(lines[i], "exit ") {
-			var words []str = splitText(lines[i], " ")
-			if len(words) == 6 {
-				ok = true
-				exitCode = string.ParseDecimalI32(words[1])
-				storeCode = string.ParseDecimalI32(words[3])
-				misses = string.ParseDecimalI32(words[5])
-			}
-		}
-	}
-	if code != 0 {
-		ok = false
-	}
-	if !ok {
-		gDetail = joinStrings([]str{"testhost run failed:\n", output})
-	}
-}
-
-// host runs a testhost command that only works on files.
-func host(arguments str) (ok bool) { global gDetail
-	code, output := run(joinStrings([]str{tool("testhost"), " ", arguments}))
-	ok = code == 0
-	if !ok {
-		gDetail = joinStrings([]str{"testhost ", arguments, " failed:\n", output})
-	}
-}
-
-// runClean empties the run folder.
-func runClean() (ok bool) { global gRun
-	ok = host(joinStrings([]str{"clean -dir ", quote(gRun)}))
-}
-
-// unpack copies the files of test whose part starts with part into the
-// folder below the run folder, rebuilding the folders their names encode.
-func unpack(test str, part str, below str) (ok bool) { global gRun
-	var to str = gRun
-	if string.ByteLength(below) > 0 {
-		to = joinStrings([]str{gRun, "/", below})
-	}
-	ok = host(joinStrings([]str{"unpack -from ", quote(repoPath(test)), " -to ", quote(to), " -part ", part}))
-}
-
 func runFile(name str) (path str) { global gRun
 	path = joinStrings([]str{gRun, "/", name})
 }
@@ -226,7 +175,7 @@ func portCommand(agent str, arguments str) (command str) { global gCx
 // output.txt there and returns the exit code.
 func portReplay(agent str, output str) (ok bool, exitCode i32) { global gRun
 	var stderr str = string.Concatenation(output, "-stderr")
-	runOk, code, storeCode, misses := testhostRun(gRun, runFile(output), runFile(stderr), "", portCommand(agent, "++mode=replay ++tape=tape.txt"))
+	runOk, code, storeCode, misses := commandRun(gRun, output, stderr, "", "", "", portCommand(agent, "++mode=replay ++tape=tape.txt"))
 	ok = runOk
 	exitCode = code
 }
@@ -234,9 +183,9 @@ func portReplay(agent str, output str) (ok bool, exitCode i32) { global gRun
 // reference runs the reference agent of the C harness in run/before on
 // tape.txt, with its model requests answered by run/store.bolt in replay.
 func reference(agent str, provider str) (ok bool, exitCode i32, storeCode i32, misses i32) {
-	var serve str = joinStrings([]str{"-serve \"-store ", runFile("store.bolt"), " -mode replay -provider ", provider, "\" -log ", quote(runFile("store-stderr.txt"))})
+	var serve str = joinStrings([]str{"-store ", runFile("store.bolt"), " -mode replay -provider ", provider})
 	var command str = joinStrings([]str{tool(string.Concatenation(agent, "-before")), " ../tape.txt {url} ", tool("backendstore")})
-	runOk, code, store, missed := testhostRun(runFile("before"), runFile("before.txt"), runFile("before-stderr.txt"), serve, command)
+	runOk, code, store, missed := commandRun(runFile("before"), "before.txt", "before-stderr.txt", "", serve, "store-stderr.txt", command)
 	ok = runOk
 	exitCode = code
 	storeCode = store
@@ -462,7 +411,7 @@ func testGenerated(agent str, test str, expected str) (passed bool) { global gMe
 	if !sameReport(test) {
 		return
 	}
-	importOk, importCode, importStore, importMisses := testhostRun(gRun, runFile("import.txt"), runFile("import-stderr.txt"), "", joinStrings([]str{tool("backendstore"), " import -tape tape.txt -store store.bolt"}))
+	importOk, importCode, importStore, importMisses := commandRun(gRun, "import.txt", "import-stderr.txt", "", "", "", joinStrings([]str{tool("backendstore"), " import -tape tape.txt -store store.bolt"}))
 	if !importOk {
 		return
 	}
@@ -523,11 +472,15 @@ func reportSkip(name str, reason str) {
 	string.PrintLine(joinStrings([]str{"SKIP ", name, ": ", reason}))
 }
 
-// fileNames lists the files of a folder of the repository.
+// fileNames lists the files of a folder of the repository, without its
+// folders.
 func fileNames(folder str) (names []str) {
-	code, output := run(joinStrings([]str{tool("backendstore"), " listdir -root ", quote(repoPath(folder))}))
-	if code == 0 {
-		names = splitLines(output)
+	listing, listed := os.DirectoryList(folder)
+	var lines []str = splitLines(listing)
+	for i := 0; i < len(lines); i++ {
+		if !endsWith(lines[i], "/") {
+			names = append(names, lines[i])
+		}
 	}
 }
 
@@ -613,14 +566,14 @@ func sameKinds(tape str, committed str) (same bool) {
 	}
 }
 
-// recordServe returns the testhost run options that record through
+// recordServe returns the flags of the stub and the serve that record through
 // backendstore serve: to upstream, or to the stub of provider when upstream
 // is empty. memo false keeps no store.
-func recordServe(provider str, model str, upstream str, memo bool, apiKeyEnv str) (options str) {
-	var stub str = ""
+func recordServe(provider str, model str, upstream str, memo bool, apiKeyEnv str) (stubFlags str, serveFlags str) {
+	stubFlags = ""
 	var to str = upstream
 	if string.ByteLength(upstream) == 0 {
-		stub = joinStrings([]str{"-stub \"-format ", provider, " -head-file ", runFile("head-reply.txt"), "\" "})
+		stubFlags = joinStrings([]str{"-format ", provider, " -head-file ", runFile("head-reply.txt")})
 		to = "{stub}/v1/messages"
 	}
 	var store str = joinStrings([]str{"-store ", runFile("store.bolt"), " -mode record"})
@@ -631,20 +584,20 @@ func recordServe(provider str, model str, upstream str, memo bool, apiKeyEnv str
 	if string.ByteLength(model) > 0 {
 		modelFlag = string.Concatenation(" -model ", model)
 	}
-	options = joinStrings([]str{stub, "-serve \"", store, " -provider ", provider, modelFlag, " -listen 127.0.0.1:18080 -upstream ", to, apiKeyEnv, "\" -log ", quote(runFile("store-stderr.txt"))})
+	serveFlags = joinStrings([]str{store, " -provider ", provider, modelFlag, " -listen 127.0.0.1:18080 -upstream ", to, apiKeyEnv})
 }
 
 // portRecord records the port of agent on inbound.txt and spiffs/ of the run
 // folder into tape.txt, with its output in recorded.txt, and on the clock
 // values of clock.txt when the test has them.
-func portRecord(agent str, options str) (passed bool) { global gRun, gRunRelative
+func portRecord(agent str, stubFlags str, serveFlags str) (passed bool) { global gRun, gRunRelative
 	var clockOption str = ""
 	clockText, clockFound := os.ReadAllText(joinStrings([]str{gRunRelative, "/clock.txt"}))
 	if clockFound {
 		clockOption = " ++clock=clock.txt"
 	}
 	var command str = portCommand(agent, joinStrings([]str{"++mode=record ++tape=tape.txt ++inbound=inbound.txt ++client=", tool("backendstore"), " ++backend={url}", clockOption}))
-	ok, code, storeCode, misses := testhostRun(gRun, runFile("recorded.txt"), runFile("record-stderr.txt"), options, command)
+	ok, code, storeCode, misses := commandRun(gRun, "recorded.txt", "record-stderr.txt", stubFlags, serveFlags, "store-stderr.txt", command)
 	passed = ok
 	if !passed {
 		return
@@ -670,7 +623,8 @@ func providerAgentTest(agent str, provider str, memo bool) (passed bool) { globa
 	if !unpack(test, "spiffs", "") {
 		return
 	}
-	if !portRecord(agent, recordServe(provider, "", "", memo, " -api-key-env=")) {
+	providerStub, providerServe := recordServe(provider, "", "", memo, " -api-key-env=")
+	if !portRecord(agent, providerStub, providerServe) {
 		return
 	}
 	var replays []str = []str{"first.txt", "second.txt"}
@@ -792,7 +746,7 @@ func codingbenchRun() { global gRoot, gCx, gMessage, gDetail
 // recordTest records a test: the port runs in record mode on the test's
 // inbound messages and files, and its tape and output, and for a test that
 // is not generated its store, replace the recorded files of the test.
-func recordTest(agent str, test str) (passed bool) { global gRoot
+func recordTest(agent str, test str) (passed bool) { global gRunRelative
 	var prefix str = joinStrings([]str{agent, "-cx.test/", test})
 	passed = false
 	if !runClean() {
@@ -807,23 +761,28 @@ func recordTest(agent str, test str) (passed bool) { global gRoot
 	if !unpack(prefix, "spiffs", "") {
 		return
 	}
-	var options str = recordServe(argument("provider", "anthropic"), argument("model", ""), argument("upstream", ""), true, "")
-	if !portRecord(agent, options) {
+	recordStub, recordServeFlags := recordServe(argument("provider", "anthropic"), argument("model", ""), argument("upstream", ""), true, "")
+	if !portRecord(agent, recordStub, recordServeFlags) {
 		return
 	}
-	var target str = joinStrings([]str{gRoot, "/", prefix})
-	if !host(joinStrings([]str{"copy -from ", quote(runFile("tape.txt")), " -to ", quote(string.Concatenation(target, ".tape.txt"))})) {
+	if !fileCopy(joinStrings([]str{gRunRelative, "/tape.txt"}), string.Concatenation(prefix, ".tape.txt")) {
 		return
 	}
-	if !host(joinStrings([]str{"copy -from ", quote(runFile("recorded.txt")), " -to ", quote(string.Concatenation(target, ".expected-output.txt"))})) {
+	if !fileCopy(joinStrings([]str{gRunRelative, "/recorded.txt"}), string.Concatenation(prefix, ".expected-output.txt")) {
 		return
 	}
-	if !host(joinStrings([]str{"copy -missing-removes -from ", quote(runFile("port-report.txt")), " -to ", quote(string.Concatenation(target, ".expected-report.txt"))})) {
+	reportText, reportFound := os.ReadAllText(joinStrings([]str{gRunRelative, "/port-report.txt"}))
+	if reportFound {
+		if !fileCopy(joinStrings([]str{gRunRelative, "/port-report.txt"}), string.Concatenation(prefix, ".expected-report.txt")) {
+			return
+		}
+	} else if !os.DirectoryRemove(string.Concatenation(prefix, ".expected-report.txt")) {
+		passed = fail(joinStrings([]str{"cannot remove ", prefix, ".expected-report.txt"}))
 		return
 	}
 	var generated bool = startsWith(test, "tool-") || startsWith(test, "pair-") || startsWith(test, "chain-")
 	if !generated {
-		if !host(joinStrings([]str{"copy -from ", quote(runFile("store.bolt")), " -to ", quote(string.Concatenation(target, ".store.bolt"))})) {
+		if !fileCopy(joinStrings([]str{gRunRelative, "/store.bolt"}), string.Concatenation(prefix, ".store.bolt")) {
 			return
 		}
 	}
@@ -857,18 +816,52 @@ func recordRun(target str) { global gRoot, gFailed, gDetail
 	}
 }
 
+// environmentArgument returns the ++name argument, or else the environment
+// variable variable, or "".
+func environmentArgument(name str, variable str) (value str) {
+	value = ""
+	if string.ByteLength(name) > 0 {
+		value = argument(name, "")
+	}
+	if string.ByteLength(value) == 0 {
+		found, ok := os.EnvironmentVariableRead(variable)
+		if ok {
+			value = found
+		}
+	}
+}
+
+// referencesBuild builds the C reference of each agent with its
+// build-reference.sh, which reads CC from the environment.
+func referencesBuild() (built bool) { global gBuild
+	var agents []str = []str{"femtoclaw", "mimiclaw", "zclaw"}
+	built = true
+	for a := 0; a < len(agents); a++ {
+		code, output := run(joinStrings([]str{"sh ", agents[a], "-cx.tools/build-reference.sh ", quote(gBuild)}))
+		if code != 0 {
+			string.PrintLine(joinStrings([]str{"building the ", agents[a], " reference failed:\n", output}))
+			built = false
+		}
+	}
+}
+
 func main() { global gRoot, gBuild, gBuildRelative, gRun, gRunRelative, gCx, gCxWasm, gFilter, gFailed
 	gRoot = os.GetWorkingDirectory()
 	gBuildRelative = argument("build", "build/microagents")
 	gBuild = joinStrings([]str{gRoot, "/", gBuildRelative})
 	gRunRelative = string.Concatenation(gBuildRelative, "/run")
 	gRun = joinStrings([]str{gRoot, "/", gRunRelative})
-	gCx = argument("cx", "")
-	gCxWasm = string.EqualityByByteValue(argument("cx-wasm", "0"), "1")
-	gFilter = argument("tests", "")
+	gCx = environmentArgument("cx", "CX")
 	if string.ByteLength(gCx) == 0 {
-		string.PrintLine("run-tests.cx: set ++cx to the cx under test")
-		os.Exit(2)
+		gCx = joinStrings([]str{gBuild, "/cx"})
+	}
+	if !startsWith(gCx, "/") {
+		gCx = joinStrings([]str{gRoot, "/", gCx})
+	}
+	gCxWasm = string.EqualityByByteValue(argument("cx-wasm", "0"), "1") || string.ByteLength(environmentArgument("", "CX_WASM")) > 0
+	gFilter = environmentArgument("tests", "TESTS")
+	if !referencesBuild() {
+		os.Exit(1)
 	}
 	var target str = argument("record", "")
 	if string.ByteLength(target) > 0 {
@@ -888,7 +881,7 @@ func main() { global gRoot, gBuild, gBuildRelative, gRun, gRunRelative, gCx, gCx
 			string.PrintLine("all tests passed")
 		}
 	}
-	var cleaned bool = host(joinStrings([]str{"clean -dir ", quote(gRun)}))
+	var cleaned bool = os.DirectoryRemove(gRunRelative)
 	if gFailed > 0 {
 		string.PrintLine(joinStrings([]str{i32.str(gFailed), " test(s) failed"}))
 		os.Exit(1)

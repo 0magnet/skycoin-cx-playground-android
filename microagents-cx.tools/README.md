@@ -7,8 +7,8 @@ tests that compare the port with the reference.
 
 | Agent | C and header lines | C lines the harness compiles | Port files (CX lines) | Tests passing | License |
 |---|---|---|---|---|---|
-| [manjunathshiva/femtoclaw](../femtoclaw-cx.tools/README.md) | 8765 | 2629 | 104 (3050) | 66 of 66 | MIT |
-| [memovai/mimiclaw](../mimiclaw-cx.tools/README.md) | 9466 | 2393 | 105 (3085) | 54 of 54 | MIT |
+| [manjunathshiva/femtoclaw](../femtoclaw-cx.tools/README.md) | 8765 | 2629 | 104 (3052) | 66 of 66 | MIT |
+| [memovai/mimiclaw](../mimiclaw-cx.tools/README.md) | 9466 | 2393 | 105 (3087) | 54 of 54 | MIT |
 | [tnm/zclaw](../zclaw-cx.tools/README.md) | 10531 | 4240 | 116 (3172) | 173 of 173 | MIT |
 
 The first column counts the `.c` and `.h` files under upstream `main/`. The
@@ -39,12 +39,12 @@ A file of a test is named `TEST.PART`: `before-after.tape.txt`,
 where each `+` stands for a `/` below `spiffs/`, so
 `before-after.spiffs+config+SOUL.md` is `spiffs/config/SOUL.md`. The runner
 rebuilds the folders in a run directory below `build/microagents/` with
-`testhost unpack`. An upstream file name has a `-` for each `/` instead,
+the directory functions of the cx file library. An upstream file name has a `-` for each `/` instead,
 since its names have none of their own, and `build-reference.sh` rebuilds
 the upstream tree below `build/microagents/` before it compiles.
 
-The Go tools, `backendstore`, `testgen`, `portlayout`, `codingbench` and
-`testhost`, are one program in `microagents-cx.tools`, which runs the tool it
+The Go tools, `backendstore`, `testgen`, `portlayout` and `codingbench`,
+are one program in `microagents-cx.tools`, which runs the tool it
 is named after or the one its first argument names. `run-tests.sh` builds it
 once and copies it to each name. The folder is its own Go module, so its
 bbolt dependency stays out of the app's vendor tree.
@@ -231,31 +231,40 @@ which runs `microagents-cx.tools/run-tests.sh`.
 harnesses need a C compiler and libcjson. `TESTS=zclaw/pair-` runs the
 tests whose name starts with it.
 
-`run-tests.sh` builds the tools into `build/microagents/` and then runs
-`run-tests.cx`, the test runner, which is a CX program:
+`run-tests.sh` builds cx and the Go tools into `build/microagents/` and
+then runs the test runner, a CX program in three files:
 
 ```
-cx --enable=file,process microagents-cx.tools/run-tests.cx ++cx=/abs/path/to/cx [++tests=PREFIX] [++cx-wasm=1]
+cx --enable=file,process microagents-cx.tools/run-tests.cx microagents-cx.tools/run-tests-files.cx microagents-cx.tools/run-tests-commands.cx
 ```
 
 It runs from the repository root, since cx confines file access to the
-working directory. It finds the tests by their `TEST.tape.txt` files, runs
-each with `os.Run`, reads the outputs with `os.ReadAllText` and compares
-them, and prints a PASS, FAIL or SKIP line per test. Shell remains in these
-places, each because cx cannot do the thing yet:
+working directory, and reads `CX`, `CX_WASM` and `TESTS` with
+`os.EnvironmentVariableRead` (`++cx`, `++cx-wasm=1` and `++tests` override
+them). It builds the C references with `AGENT-cx.tools/build-reference.sh`,
+which reads `CC`. It finds the tests with `os.DirectoryList`, empties and
+fills the run folder with `os.DirectoryRemove`, `os.DirectoryCreate` and
+file copies, runs each command with `os.RunOutputSplit`, which keeps its
+stdout and stderr apart, and starts the backendstore stub and serve beside
+it with `os.RunStart`, waits for them to listen, and stops them with
+`os.RunWait`, which gives their exit code and stderr. A serve that cannot
+take 127.0.0.1:18080, as when another run records, fails with "port
+127.0.0.1:18080 is in use (another test run?)" and its stderr. It compares
+the outputs and prints a PASS, FAIL or SKIP line per test. The runner is in
+three files because cx grows its object managers only between source files,
+and one file of this size outgrew them.
+
+Shell remains in these places:
 
 | Where | Why it is not CX |
 |---|---|
-| `run-tests.sh` | it builds cx, which has to exist before a CX program runs, and a CX program cannot read the environment that `CC`, `CX`, `CX_WASM` and `TESTS` come in |
-| `AGENT-cx.tools/build-reference.sh` | rebuilding the upstream tree needs `mkdir`, and compiling it needs `CC` and `pkg-config` from the environment |
+| `run-tests.sh` | it builds cx, which has to exist before a CX program runs |
+| `AGENT-cx.tools/build-reference.sh` | it unflattens the upstream tree and compiles it with `CC` and `pkg-config`; the runner starts it |
 | `cx-wasm.sh` | it starts Node with an emptied environment, as js/wasm limits the arguments and the environment together to 12 KB, and a CX program cannot set the environment of a command |
 
-The runner also leaves some work to `testhost`, in Go: cx cannot create or
-list a folder (`testhost clean`, `testhost unpack`, `backendstore
-listdir`), `os.Run` returns stdout and stderr mixed (`testhost run` writes
-them to separate files), and `os.Run` waits for its command, so it cannot
-keep a store or stub serving beside the command (`testhost run -serve` and
-`-stub` start them, run the command, stop them and print their exit codes).
+The Go tools stay where the work is a server or Go is plainer:
+`backendstore` (the model stub, the memoizing store and its HTTP client),
+`testgen`, `portlayout` and `codingbench`.
 
 `CX=microagents-cx.tools/cx-wasm.sh CX_WASM=/path/to/cx.wasm` runs every
 test on cx built for js/wasm, under Node with the Go toolchain's
@@ -263,7 +272,7 @@ test on cx built for js/wasm, under Node with the Go toolchain's
 `build/microagents/cx`, since js/wasm cannot start a process. The tests pass
 cx the port folder rather than its files, since js/wasm limits the
 arguments and the environment together to 12 KB. The three providers tests
-are skipped there: they record, and the recording starts `backendstore`
+are skipped there: they record, and a recording port runs `backendstore`
 with `os.Run`, which js/wasm cannot do.
 
 The ports do not run on the vm. `cx --executor=vm` stops with "opcode
@@ -489,7 +498,7 @@ and set `ANTHROPIC_API_KEY`, and `++provider` and `++model` choose the
 provider and model. Recording listens on 127.0.0.1:18080, since femtoclaw
 puts that URL in its tape records, so only one recording can run on a
 host at a time; the providers tests record too. When the port is taken,
-`testhost` says so (`port 127.0.0.1:18080 is in use (another test run?)`)
+the runner says so (`port 127.0.0.1:18080 is in use (another test run?)`)
 instead of a server that exits at once. The mimiclaw recording also needs
 network access for the HEAD request of `get_current_time`, unless the
 message gives a `[[head ...]]` directive. The tests only
