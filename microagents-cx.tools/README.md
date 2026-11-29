@@ -183,6 +183,7 @@ do not change with it.
 | `-model M` | sends every request to model M instead of the one the port names |
 | `-api-key-env NAME` | the variable that holds the key, `ANTHROPIC_API_KEY` by default, `""` for a local server with none |
 | `-memo=false` | turns the store off: every request goes to the provider and nothing is kept. It takes no `-store` and no `-mode` |
+| `-cache=false` | stops marking the system prompt of a request forwarded to the anthropic provider for prompt caching, which is on by default. The store and the tape keep the unmarked request either way |
 
 In the translation the system prompt becomes the first message, a
 `tool_use` block a tool call, a `tool_result` block a message of role
@@ -293,9 +294,10 @@ model requests in every test:
 | mimiclaw | 54 | 54 | 54 | does not lower |
 | zclaw | 173 | 173 | 173 | does not lower |
 
-go-test, the three generated-tests checks, the three providers tests and
-the 50 codingbench/scripted-stub tests passed on the old loop. On cx.wasm the providers
-tests are skipped and the rest passed.
+go-test, the three generated-tests checks, the three providers tests, the
+50 codingbench/scripted-stub tests and the 4 tests of the two haiku smoke
+runs passed on the old loop. On cx.wasm the providers tests are skipped
+and the rest passed.
 
 | Test | What passes |
 |---|---|
@@ -493,6 +495,32 @@ A run is the files `NAME.AGENT.TASK.tape.txt`, `.output.txt` and
 in `NAME.results.md`. Record mode with `-upstream` forwards every model
 request to a real model, with the key from `ANTHROPIC_API_KEY`
 (`-api-key-env` names another variable), and keeps each tape in the run.
+`-model M` is the model every request goes to, whatever the port names.
+The run's `NAME.run.txt` lists the tasks it recorded, and replay runs only
+those.
+
+Two flags keep a real run cheap. `-cache` (on by default) has serve mark
+the system prompt of each request it forwards to the anthropic provider
+with `cache_control`, so the tools and the system prompt are written to
+the prompt cache once and read from it after. A system string becomes one
+text block, and the last block of a block array gets the mark. Only the
+copy sent upstream changes, so the tape, the store and replay keep the
+port's request byte for byte. The prefix is about 3500 tokens for
+femtoclaw and 2900 for mimiclaw, above the 512 token minimum of the
+current models. `-max-cost-usd D` (default 5) prices the usage of every
+reply and stops the run cleanly after the run of an agent on a task that
+takes the total past D. A run that is cut off is shorter than asked, and
+its results say so. The prices are dollars per million tokens, cache
+reads at 10 percent of input and cache writes at 125 percent:
+
+| Model | Input | Output |
+|---|---|---|
+| claude-haiku-5-5 | 0.10 | 0.50 |
+| claude-sonnet-5-5 | 2 | 10 |
+| claude-opus-5-5 | 4 | 20 |
+
+A model with no price needs `-max-cost-usd 0`, which records with no
+limit.
 
 Replay needs no model or network. For each agent and task it replays every
 tape with `++apply=1`, judges the rebuilt files again and compares the
@@ -505,11 +533,24 @@ the tests `codingbench/RUN/AGENT/TASK` and prints the summary lines after
 them. In a scripted run an unsolved task is a FAIL, since the scripted
 solution must solve it. zclaw has no file tools and is not run.
 
-There is no model key on the machine that made this, so the only run is a
-scripted baseline: `-scripted` records against the stub, with the steps of
-each task's `solution.json` as tool directives after the prompt. It proves
-the harness, the tools and the checks end to end. It says nothing about how
-well a model codes, which needs a run with `-upstream` and a key.
+The scripted baseline records against the stub with `-scripted`, with the
+steps of each task's `solution.json` as tool directives after the prompt.
+It proves the harness, the tools and the checks end to end. It says
+nothing about how well a model codes, which needs a run with `-upstream`
+and a key.
+
+The first real model runs are two smoke runs of claude-haiku-5-5 on
+`write-program-hello`, `haiku-5-5-smoke` and `haiku-5-5-smoke-repeat`,
+recorded one after the other on 2026-11-29. Both agents solved the task in
+both runs, and the four runs cost $0.0021 in all. The first request of
+`haiku-5-5-smoke` wrote the system prompt and tools to the cache and every
+later request read them from it. The replies hold a `thinking` block with
+empty text before the tool call, which the agents skip and leave out of
+the next request, and the API accepts that.
+
+```
+build/microagents/codingbench -mode record -upstream https://api.anthropic.com/v1/messages -model claude-haiku-5-5 -run haiku-5-5-smoke -tasks write-program-hello -max-cost-usd 0.5 -cx CX -backendstore BACKENDSTORE
+```
 
 The scripted baseline, recorded as the run `scripted-stub` with cx at
 skycoin-cx main da0e6cd7, solves every task with both agents. Its full
@@ -570,9 +611,11 @@ ceil(bytes of the reply's content array as JSON / 4). A run with
 `-scripted` marks its tokens `estimated` in the TSV and `(estimated)` in
 every table and chart. With a real model the TSV says `reply`, or
 `missing` when a reply has no usage. The model column is `scripted-stub`
-for a scripted run, else `-model`, else the model the first reply names.
-A real model run has not been made, since there is no key on this
-machine.
+for a scripted run, else the model the first reply names, else `-model`.
+`tokens_cache_write` and `tokens_cache_read` are the
+`cache_creation_input_tokens` and `cache_read_input_tokens` of the usage,
+which `tokens_in` does not include. A recording with `-upstream` also
+writes them and the cost in dollars to each summary.txt.
 
 Times differ from run to run, so they never go into the files replay
 compares. A recording writes them to `NAME.AGENT.TASK.summary.txt`, of
@@ -603,7 +646,8 @@ brave --headless=new --disable-gpu --hide-scrollbars --screenshot=OUT.png --wind
 `NAME.metrics.tsv` has one row per round and one `total` row per harness,
 agent and task: run, model, tokens, agent, harness, phase (record or
 replay), network_source, task, tier, category, network, solved, round,
-tool_calls, bytes_sent, bytes_received, tokens_in, tokens_out, then
+tool_calls, bytes_sent, bytes_received, tokens_in, tokens_out,
+tokens_cache_write, tokens_cache_read, then
 encode, network, decode, other, non-network and total time and wall time
 in microseconds. Non-network time is encode, decode and other together.
 

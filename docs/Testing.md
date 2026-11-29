@@ -37,8 +37,8 @@ program that reads no environment, so `run-tests.sh` hands it `CX`,
 
 | Form | femtoclaw | mimiclaw | zclaw | Other | All |
 |---|---|---|---|---|---|
-| interpreted | 66 | 54 | 173 | go-test, 3 generated-tests checks, 3 providers tests, 50 codingbench tests, one per agent and task | 350 PASS |
-| wasm | 66 | 54 | 173 | the same, the 3 providers tests skipped | 347 PASS, 3 SKIP |
+| interpreted | 66 | 54 | 173 | go-test, 3 generated-tests checks, 3 providers tests, 54 codingbench tests, one per run, agent and task | 354 PASS |
+| wasm | 66 | 54 | 173 | the same, the 3 providers tests skipped | 351 PASS, 3 SKIP |
 | ir | vm and image SKIP | vm and image SKIP | vm and image SKIP | | 6 SKIP |
 | llvm | SKIP | SKIP | SKIP | | 3 SKIP |
 | android | `femtoclaw-replay-in-emulator` | not on the phone | not on the phone | the other 37 emulator tests of `tests/` | 38 PASS |

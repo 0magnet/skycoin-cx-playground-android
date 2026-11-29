@@ -59,6 +59,52 @@ func requestModelSet(body []byte, model string) ([]byte, error) {
 	return json.Marshal(fields)
 }
 
+// requestCacheMark returns the request with a cache breakpoint on its system
+// prompt, so the tools and the system prompt are cached as one prefix
+// (https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
+// A system string becomes one text block, and a block array gets the mark
+// on its last block. A request with no system prompt is returned as it is.
+func requestCacheMark(body []byte) ([]byte, error) {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(body, &fields); err != nil {
+		return nil, err
+	}
+	system, found := fields["system"]
+	if !found {
+		return body, nil
+	}
+	mark := json.RawMessage(`{"type":"ephemeral"}`)
+	var text string
+	if json.Unmarshal(system, &text) == nil {
+		if text == "" {
+			return body, nil
+		}
+		blocks, err := json.Marshal([]map[string]any{{"type": "text", "text": text, "cache_control": mark}})
+		if err != nil {
+			return nil, err
+		}
+		fields["system"] = blocks
+		return json.Marshal(fields)
+	}
+	var blocks []map[string]json.RawMessage
+	if err := json.Unmarshal(system, &blocks); err != nil {
+		return nil, fmt.Errorf("system is neither a string nor a block array: %w", err)
+	}
+	if len(blocks) == 0 {
+		return body, nil
+	}
+	if _, marked := blocks[len(blocks)-1]["cache_control"]; marked {
+		return body, nil
+	}
+	blocks[len(blocks)-1]["cache_control"] = mark
+	encoded, err := json.Marshal(blocks)
+	if err != nil {
+		return nil, err
+	}
+	fields["system"] = encoded
+	return json.Marshal(fields)
+}
+
 // providerForward sends an Anthropic request body to the provider at
 // upstream and returns the reply as an Anthropic reply.
 func providerForward(provider, upstream, apiKey, apiVersion string, body []byte) (int, []byte, error) {

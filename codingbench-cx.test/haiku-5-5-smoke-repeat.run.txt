@@ -1,0 +1,4 @@
+scripted	false
+repeats	1
+passes	1
+tasks	write-program-hello

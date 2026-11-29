@@ -182,3 +182,70 @@ func TestServeMemoOffForwardsEveryRequest(t *testing.T) {
 		t.Fatalf("upstream got model %q, want the -model one", RequestModel(seen))
 	}
 }
+
+func TestRequestCacheMark(t *testing.T) {
+	cases := []struct{ name, request, wantSystem string }{
+		{"string", `{"model":"m","system":"You are terse.","messages":[]}`,
+			`[{"cache_control":{"type":"ephemeral"},"text":"You are terse.","type":"text"}]`},
+		{"blocks", `{"model":"m","system":[{"type":"text","text":"a"},{"type":"text","text":"b"}],"messages":[]}`,
+			`[{"text":"a","type":"text"},{"cache_control":{"type":"ephemeral"},"text":"b","type":"text"}]`},
+		{"marked", `{"model":"m","system":[{"type":"text","text":"a","cache_control":{"type":"ephemeral","ttl":"1h"}}],"messages":[]}`,
+			`[{"type":"text","text":"a","cache_control":{"type":"ephemeral","ttl":"1h"}}]`},
+		{"empty", `{"model":"m","system":"","messages":[]}`, `""`},
+		{"none", `{"model":"m","messages":[]}`, ``},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got, err := requestCacheMark([]byte(c.request))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var fields map[string]json.RawMessage
+			if err := json.Unmarshal(got, &fields); err != nil {
+				t.Fatal(err)
+			}
+			if string(fields["system"]) != c.wantSystem {
+				t.Fatalf("system %s, want %s", fields["system"], c.wantSystem)
+			}
+			if string(fields["model"]) != `"m"` || string(fields["messages"]) != `[]` {
+				t.Fatalf("other fields changed: %s", got)
+			}
+		})
+	}
+}
+
+// TestServeCacheMarksOnlyTheUpstreamCopy checks that -cache marks the
+// request the provider gets and stores the port's request unchanged.
+func TestServeCacheMarksOnlyTheUpstreamCopy(t *testing.T) {
+	var count int64
+	var seen []byte
+	upstream := upstreamCounting(t, ProviderAnthropic, &count, &seen)
+	db, err := bolt.Open(filepath.Join(t.TempDir(), "store.bolt"), 0o644, &bolt.Options{Timeout: time.Second})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	s := &memoServer{db: db, memo: true, provider: ProviderAnthropic, model: "claude-haiku-5-5", cache: true, upstream: upstream.URL}
+	if status, _ := memoServerPost(t, s, providerTestRequest); status != 200 {
+		t.Fatalf("status %d", status)
+	}
+	var sent struct {
+		Model  string `json:"model"`
+		System []struct {
+			Text         string          `json:"text"`
+			CacheControl json.RawMessage `json:"cache_control"`
+		} `json:"system"`
+	}
+	if err := json.Unmarshal(seen, &sent); err != nil || sent.Model != "claude-haiku-5-5" || len(sent.System) != 1 ||
+		sent.System[0].Text != "You are terse." || string(sent.System[0].CacheControl) != `{"type":"ephemeral"}` {
+		t.Fatalf("upstream got %s (%v)", seen, err)
+	}
+	var stored []byte
+	db.View(func(tx *bolt.Tx) error {
+		stored = append(stored, tx.Bucket(requestsBucket).Get([]byte(s.keyOf([]byte(providerTestRequest))))...)
+		return nil
+	})
+	if string(stored) != providerTestRequest {
+		t.Fatalf("the store holds %s, want the port's request", stored)
+	}
+}

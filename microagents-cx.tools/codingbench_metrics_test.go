@@ -65,3 +65,21 @@ func TestMetricsRowsSumTheRounds(t *testing.T) {
 		t.Error("two rounds against a tape of one were accepted")
 	}
 }
+
+func TestTapeCostUSDCountsTheCacheTokens(t *testing.T) {
+	first := `{"model":"claude-haiku-5-5","content":[],"usage":{"input_tokens":1000000,"output_tokens":1000000,"cache_creation_input_tokens":1000000}}`
+	second := `{"model":"claude-haiku-5-5-20261101","content":[],"usage":{"input_tokens":0,"output_tokens":0,"cache_read_input_tokens":1000000}}`
+	tape := []byte("net-request\tu\ta\nnet-reply\t200\t" + first + "\nnet-request\tu\tb\nnet-reply\t200\t" + second + "\nnet-request\tu\tc\nnet-reply\t529\t{}\n")
+	rounds := tapeRounds(tape)
+	if rounds[0].tokensCacheWrite != 1000000 || rounds[1].tokensCacheRead != 1000000 {
+		t.Fatalf("cache tokens %+v", rounds)
+	}
+	cost, err := tapeCostUSD(rounds, "")
+	// 0.10 in, 0.50 out, 0.125 cache write, 0.01 cache read
+	if want := 0.735; err != nil || cost < want-1e-9 || cost > want+1e-9 {
+		t.Fatalf("cost %v %v, want %v", cost, err, want)
+	}
+	if _, err := tapeCostUSD(tapeRounds([]byte("net-request\tu\ta\nnet-reply\t200\t{\"model\":\"x\",\"usage\":{}}\n")), ""); err == nil {
+		t.Fatal("a model with no price was accepted")
+	}
+}

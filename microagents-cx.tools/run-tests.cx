@@ -574,9 +574,11 @@ func sameKinds(tape str, committed str) (same bool) {
 func recordServe(provider str, model str, upstream str, memo bool, apiKeyEnv str) (stubFlags str, serveFlags str) {
 	stubFlags = ""
 	var to str = upstream
+	var cacheFlag str = ""
 	if string.ByteLength(upstream) == 0 {
 		stubFlags = joinStrings([]str{"-format ", provider, " -head-file ", runFile("head-reply.txt")})
 		to = "{stub}/v1/messages"
+		cacheFlag = " -cache=false"
 	}
 	var store str = joinStrings([]str{"-store ", runFile("store.bolt"), " -mode record"})
 	if !memo {
@@ -586,7 +588,7 @@ func recordServe(provider str, model str, upstream str, memo bool, apiKeyEnv str
 	if string.ByteLength(model) > 0 {
 		modelFlag = string.Concatenation(" -model ", model)
 	}
-	serveFlags = joinStrings([]str{store, " -provider ", provider, modelFlag, " -listen 127.0.0.1:18080 -upstream ", to, apiKeyEnv})
+	serveFlags = joinStrings([]str{store, " -provider ", provider, modelFlag, cacheFlag, " -listen 127.0.0.1:18080 -upstream ", to, apiKeyEnv})
 }
 
 // portRecord records the port of agent on inbound.txt and spiffs/ of the run
