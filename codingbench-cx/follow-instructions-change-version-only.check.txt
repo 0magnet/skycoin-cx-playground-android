@@ -1,0 +1,2 @@
+equals	app.cx	package main\n\nimport "sys/string"\n\nvar Version str = "1.1"\nvar Name str = "meter"\n\n// The version is printed first, then the name.\nfunc main() { global Version, Name\n\tstring.PrintLine(string.Concatenation("version ", Version))\n\tstring.PrintLine(Name)\n}\n
+output	app.cx	version 1.1\nmeter

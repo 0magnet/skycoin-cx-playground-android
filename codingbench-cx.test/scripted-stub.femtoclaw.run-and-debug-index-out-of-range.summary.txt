@@ -1,0 +1,1 @@
+solved=yes turns=4 calls=3 sent=39271 received=1145 wall_ms=1633

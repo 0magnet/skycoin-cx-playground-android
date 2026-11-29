@@ -730,15 +730,57 @@ func generatedTestsCheck(agent str) { global gRoot, gMessage, gDetail
 	}
 }
 
-func codingbenchRun() { global gRoot, gCx, gMessage, gDetail
+// codingbenchRun replays each recorded run of the coding benchmark and
+// reports one test per agent and task, codingbench/RUN/AGENT/TASK, from the
+// status file codingbench writes. The summary lines follow them.
+func codingbenchRun() { global gRoot, gCx, gBuildRelative, gFilter, gMessage, gDetail
 	var runs []str = testNames("codingbench-cx.test", ".results.md")
+	var status str = string.Concatenation(gBuildRelative, "/codingbench-status.txt")
 	for i := 0; i < len(runs); i++ {
-		var name str = string.Concatenation("codingbench/", runs[i])
-		if selected(name) {
-			code, output := run(joinStrings([]str{tool("codingbench"), " -mode replay -run ", runs[i], " -dir ", quote(gRoot), " -cx ", quote(gCx), " -backendstore ", tool("backendstore")}))
-			gMessage = string.Concatenation("replay of every tape, ", lastLine(output))
-			gDetail = output
-			report(name, code == 0)
+		var prefix str = string.Concatenation("codingbench/", runs[i])
+		if selected(prefix) || startsWith(gFilter, string.Concatenation(prefix, "/")) {
+			var cleared bool = fileWrite(status, "")
+			code, output := run(joinStrings([]str{tool("codingbench"), " -mode replay -run ", runs[i], " -dir ", quote(gRoot), " -cx ", quote(gCx), " -backendstore ", tool("backendstore"), " -status ", quote(repoPath(status))}))
+			content, found := os.ReadAllText(status)
+			var lines []str = splitLines(content)
+			if !found || len(lines) == 0 {
+				gDetail = output
+				report(prefix, false)
+			}
+			var failures i32 = 0
+			for j := 0; j < len(lines); j++ {
+				var fields []str = splitText(lines[j], "\t")
+				var name str = prefix
+				if len(fields) == 4 {
+					name = joinStrings([]str{prefix, "/", fields[0], "/", fields[1]})
+				} else {
+					fields = []str{"", "", "FAIL", string.Concatenation("cannot read the status line ", lines[j])}
+				}
+				if selected(name) {
+					if string.EqualityByByteValue(fields[2], "SKIP") {
+						reportSkip(name, fields[3])
+					} else {
+						gMessage = fields[3]
+						gDetail = fields[3]
+						if !string.EqualityByByteValue(fields[2], "PASS") {
+							failures++
+						}
+						report(name, string.EqualityByByteValue(fields[2], "PASS"))
+					}
+				}
+			}
+			if code != 0 && failures == 0 && len(lines) > 0 && selected(prefix) {
+				gDetail = output
+				report(prefix, false)
+			}
+			if selected(prefix) {
+				var outputLines []str = splitLines(output)
+				for j := 0; j < len(outputLines); j++ {
+					if startsWith(outputLines[j], "summary ") {
+						string.PrintLine(joinStrings([]str{prefix, " ", outputLines[j]}))
+					}
+				}
+			}
 		}
 	}
 }

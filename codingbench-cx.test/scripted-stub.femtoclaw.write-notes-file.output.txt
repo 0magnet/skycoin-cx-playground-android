@@ -1,5 +1,0 @@
---- outbound channel=telegram chat_id=1 bytes=19
-femto is working...
---- outbound channel=telegram chat_id=1 bytes=89
-Stub 997b2c0399fb: the tools returned 1 result(s):
-OK: wrote 22 bytes to /spiffs/NOTES.md

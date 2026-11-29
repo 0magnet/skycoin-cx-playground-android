@@ -1,0 +1,4 @@
+FAIL daysInMonth(2000, 2) got 28 want 29
+FAIL daysInMonth(2023, 10) got 30 want 31
+FAIL daysInMonth(2023, 11) got 31 want 30
+3 failed

@@ -1,0 +1,3 @@
+output	convert.cx	PASS fahrenheit(0)\nPASS fahrenheit(100)\nPASS fahrenheit(-40)
+contains	convert.cx	check("fahrenheit(100)", fahrenheit(100), 212)
+contains	convert.cx	check("fahrenheit(-40)", fahrenheit(-40), -40)

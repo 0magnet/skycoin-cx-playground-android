@@ -1,0 +1,2 @@
+error: main.cx:8:40 identifier 'nmae' does not exist
+error: main.cx:8:40 function 'string.Concatenation' expected input argument of type 'str'; 'ident' was provided

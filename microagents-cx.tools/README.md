@@ -291,7 +291,7 @@ model requests in every test:
 | zclaw | 173 | 173 | 173 | does not lower |
 
 go-test, the three generated-tests checks, the three providers tests and
-codingbench/scripted-stub passed on the old loop. On cx.wasm the providers
+the 50 codingbench/scripted-stub tests passed on the old loop. On cx.wasm the providers
 tests are skipped and the rest passed.
 
 | Test | What passes |
@@ -302,9 +302,9 @@ tests are skipped and the rest passed.
 | replay-detects-divergence | a tape with one byte changed (SOUL.md for femtoclaw and mimiclaw, an inbound message for zclaw) stops the replay at the first model request it changes |
 | store-detects-divergence | the reference with one byte of its input changed (USER.md, or an inbound message for zclaw) gets replay misses from the store |
 | tool-*, pair-*, chain-* | generated from `tests.table`: before-after and replay-determinism in one, see below |
-| go-test | the unit tests of backendstore, and testgen and codingbench build |
+| go-test | the unit tests of backendstore and codingbench, and testgen and codingbench build |
 | generated-tests | every generated test matches its table and is recorded |
-| codingbench/scripted-stub | the replay of every benchmark tape rebuilds files the checks accept, and the reference agent solves the same tasks |
+| codingbench/scripted-stub/AGENT/TASK | one per agent and task: the replay of the tape rebuilds files the checks accept, as recorded, the reference agent leaves files judged the same, and the starting files fail the checks |
 
 The old loop run of 2026-11-29, with the 278 generated tests summed per
 kind and the providers tests left out:
@@ -338,7 +338,9 @@ PASS mimiclaw/chain-*: 19 of 19 generated tests, before and after plus two ident
 PASS zclaw/tool-*: 12 of 12 generated tests, before and after plus two identical replays
 PASS zclaw/pair-*: 144 of 144 generated tests, before and after plus two identical replays
 PASS zclaw/chain-*: 12 of 12 generated tests, before and after plus two identical replays
-PASS codingbench/scripted-stub: replay of every tape, femtoclaw solved 12 of 12 tasks. mimiclaw solved 12 of 12 tasks. zclaw is not run: it has no file tools.
+PASS codingbench/scripted-stub/*: 50 of 50 agent and task tests, port and reference replays agree with the recording
+codingbench/scripted-stub summary femtoclaw: solved 25 of 25 tasks; easy 10 of 10, medium 10 of 10, hard 5 of 5; write-program 5 of 5, fix-bug 6 of 6, run-and-debug 4 of 4, organize-files 5 of 5, follow-instructions 5 of 5
+codingbench/scripted-stub summary mimiclaw: solved 25 of 25 tasks; easy 10 of 10, medium 10 of 10, hard 5 of 5; write-program 5 of 5, fix-bug 6 of 6, run-and-debug 4 of 4, organize-files 5 of 5, follow-instructions 5 of 5
 all tests passed
 ```
 
@@ -395,51 +397,106 @@ when a test differs from its table.
 ## Nano agent coding benchmark
 
 `codingbench-cx/` holds the coding tasks the agents solve with their file
-tools, as flat files named after the task: `TASK.prompt.txt`, the starting
-files, one `TASK.spiffs+DIR+FILE` each (they become `/spiffs`),
-`TASK.check.txt`, the checks that judge the files the agent leaves (for CX
-tasks by running the program with cx and comparing its output), and
-`TASK.solution.json`, the scripted solution. A check is one tab separated
-line: `output FILES TEXT` runs cx on the files and compares what it
-prints, `contains FILE TEXT` and `lacks FILE TEXT` look for text in a file,
-and `equals FILE TEXT` compares a whole file. The tasks go from easy to
-multi-step:
+tools. Every task is about code and is judged mechanically. No task
+expects a shell or a process inside the task: the agents only read,
+write, edit and list files, and the judge runs cx afterwards. The files of a
+task are named after it:
 
-| Task | What it takes |
+- `TASK.prompt.txt`, the message the agent gets;
+- `TASK.meta.txt`, tab separated lines `tier` (easy, medium or hard),
+  `category` (one of the five below) and, for a task that cannot run,
+  `skip` with the reason, which makes it a SKIP line;
+- one `TASK.spiffs+DIR+FILE` per starting file, which becomes `/spiffs`;
+- `TASK.check.txt`, the checks that judge the files the agent leaves;
+- `TASK.solution.json`, the scripted solution, steps of tool calls.
+
+A check is one tab separated line:
+
+| Check | Passes when |
 |---|---|
-| write-notes-file | write a one line text file |
-| create-hello | create a CX program |
-| fix-greeting-typo | one edit in a CX file |
-| raise-the-limit | change a constant in a second file of a program |
-| remove-debug-print | delete a line |
-| create-fizzbuzz | create a program with a loop and branches |
-| fix-sum-bug | read, then fix an off by one |
-| rename-across-files | rename a variable in two files |
-| add-function-and-call | read two files, add a function to one and call it from the other |
-| copy-template-and-adapt | copy a file through the read result, then edit the copy |
-| move-function-to-new-file | read, write a new file, cut the function, list |
-| find-and-fix-compile-error | list, read three files, fix the one that does not compile |
+| `output FILES TEXT` | cx runs the files and prints TEXT (`\n` escapes, trailing newlines ignored) |
+| `contains FILE TEXT` | FILE holds TEXT |
+| `lacks FILE TEXT` | FILE does not hold TEXT, or does not exist |
+| `equals FILE TEXT` | FILE is TEXT, trailing newlines ignored |
+| `unchanged FILE` | FILE is still its starting file (the TEXT field is empty) |
+| `files DIR TEXT` | DIR holds exactly the files in TEXT, one per line, sorted |
 
+A task name starts with its category. The categories are:
+
+- `write-program`, write a program from a description;
+- `fix-bug`, find and fix bugs from a description of the wrong output;
+- `run-and-debug`, read what a run printed and fix the program. The agents
+  have no tool that runs a program, and no shell is presumed, so the run
+  is given: `/spiffs/run.log` holds the real output of cx on the starting
+  files, compile errors and runtime errors included;
+- `organize-files`, rename, move, copy and split code across files;
+- `follow-instructions`, meet an exact output format and constraints, such
+  as files that must stay unchanged, numbers the source must not hold, or
+  the exact set of files in a folder.
+
+| Task | Tier | What it takes |
+|---|---|---|
+| write-program-hello | easy | create a program that prints hello |
+| write-program-fizzbuzz | easy | a loop with branches |
+| write-program-primes-below-30 | medium | compute primes, print them on one line |
+| write-program-square-function | medium | add a function to one file and call it from another |
+| write-program-sort-ints | hard | a sort function with a given signature, then min and max from it |
+| fix-bug-greeting-typo | easy | one edit |
+| fix-bug-remove-debug-print | easy | delete a line |
+| fix-bug-sum-off-by-one | easy | read, then fix a loop bound |
+| fix-bug-compile-error-in-three-files | medium | list, read three files, fix the one that does not compile |
+| fix-bug-max-of-negatives | medium | a maximum that starts at 0 |
+| fix-bug-three-bugs-two-files | hard | three bugs in two files, from the expected output only |
+| run-and-debug-compile-error | easy | a misspelled name, from the cx compile error |
+| run-and-debug-index-out-of-range | medium | a loop bound, from the cx runtime error |
+| run-and-debug-failing-self-test | medium | a formula, from FAIL lines the program printed |
+| run-and-debug-calendar-tests | hard | two bugs in a library from its test output, tests unchanged |
+| organize-files-copy-template | easy | copy a file through the read result, then edit the copy |
+| organize-files-change-setting-in-config | easy | change a constant in a second file of a program |
+| organize-files-move-function | medium | move a function to a new file |
+| organize-files-rename-global | medium | rename a global in two files |
+| organize-files-split-into-library | hard | move functions into two library files, rename one everywhere, keep the folder exact |
+| follow-instructions-change-version-only | easy | one change, the rest of the file byte for byte |
+| follow-instructions-squares-csv | easy | an exact line, a loop, numbers not written out |
+| follow-instructions-clamp-signature | medium | an exact signature, another file unchanged |
+| follow-instructions-aligned-table | medium | right aligned columns, no literal 100 |
+| follow-instructions-report-from-spec | hard | read a spec file and meet every rule in it |
 
 The runner runs the CX port of each agent on each task through the
-memoizing backend and writes a table of task, agent, solved, model turns,
-tool calls, bytes sent and received, and wall time:
+memoizing backend and writes a table of task, tier, category, agent, run,
+solved, model turns, tool calls, bytes sent and received, and wall time,
+then a table of the tasks solved per agent, in all, per tier and per
+category, and one `summary AGENT:` line per agent:
 
 ```
-build/microagents/codingbench -mode record -scripted -run scripted -cx CX -backendstore build/microagents/backendstore
-build/microagents/codingbench -mode record -upstream https://api.anthropic.com/v1/messages -run NAME -cx CX -backendstore build/microagents/backendstore
-build/microagents/codingbench -mode replay -run scripted-stub -cx CX -backendstore build/microagents/backendstore
+build/microagents/codingbench -mode record -scripted -run scripted-stub -cx $PWD/build/microagents/cx -backendstore $PWD/build/microagents/backendstore
+build/microagents/codingbench -mode record -upstream https://api.anthropic.com/v1/messages -run NAME -repeats 5 -passes 3 -cx CX -backendstore BACKENDSTORE
+build/microagents/codingbench -mode replay -run scripted-stub -status STATUS -cx CX -backendstore BACKENDSTORE
 ```
+
+The paths to cx and backendstore must be absolute, as each run happens in
+a folder of its own. `-repeats R` runs each agent R times on each task, and
+`-passes N` (default R) is how many of the R runs must solve a task for it
+to count as solved. The default is one run. `-tasks` and `-agents` take
+comma separated lists.
 
 A run is the files `NAME.AGENT.TASK.tape.txt`, `.output.txt` and
-`.summary.txt` in `codingbench-cx.test/`, with its table in
-`NAME.results.md`. Record mode with `-upstream` forwards every model request
-to a real model, with the key from `ANTHROPIC_API_KEY` (`-api-key-env` names
-another variable), and keeps each tape in the run. Replay needs no model
-or network: it replays each tape with `++apply=1`, judges the rebuilt files
-again, and runs the reference agent on the task against a store
-filled from the tape, judging its files too. zclaw has no file tools and is
-not run.
+`.summary.txt` in `codingbench-cx.test/` (run K above 1 of a task adds
+`.repeat-K` before the part), its settings in `NAME.run.txt` and its tables
+in `NAME.results.md`. Record mode with `-upstream` forwards every model
+request to a real model, with the key from `ANTHROPIC_API_KEY`
+(`-api-key-env` names another variable), and keeps each tape in the run.
+
+Replay needs no model or network. For each agent and task it replays every
+tape with `++apply=1`, judges the rebuilt files again and compares the
+verdict with the recorded one, and runs the reference agent on the task
+against a store filled from the tape, which must leave files judged the
+same. It also judges the starting files, which must not pass the checks
+already. `-status FILE` writes one line per agent and task: agent, task,
+PASS, FAIL or SKIP, and a message. `run-tests.cx` turns those lines into
+the tests `codingbench/RUN/AGENT/TASK` and prints the summary lines after
+them. In a scripted run an unsolved task is a FAIL, since the scripted
+solution must solve it. zclaw has no file tools and is not run.
 
 There is no model key on the machine that made this, so the only run is a
 scripted baseline: `-scripted` records against the stub, with the steps of
@@ -448,37 +505,13 @@ the harness, the tools and the checks end to end. It says nothing about how
 well a model codes, which needs a run with `-upstream` and a key.
 
 The scripted baseline, recorded as the run `scripted-stub` with cx at
-skycoin-cx main 506d1893:
+skycoin-cx main c673902f, solves every task with both agents. Its full
+table is [scripted-stub.results.md](../codingbench-cx.test/scripted-stub.results.md):
 
-| Task | Agent | Solved | Model turns | Tool calls | Bytes sent | Bytes received | Wall time | Note |
-|---|---|---|---|---|---|---|---|---|
-| add-function-and-call | femtoclaw | yes | 3 | 4 | 29691 | 1336 | 1.4 s |  |
-| add-function-and-call | mimiclaw | yes | 3 | 4 | 25440 | 1336 | 1.4 s |  |
-| copy-template-and-adapt | femtoclaw | yes | 4 | 3 | 38021 | 1226 | 1.8 s |  |
-| copy-template-and-adapt | mimiclaw | yes | 4 | 3 | 32353 | 1226 | 1.6 s |  |
-| create-fizzbuzz | femtoclaw | yes | 2 | 1 | 18968 | 877 | 1.0 s |  |
-| create-fizzbuzz | mimiclaw | yes | 2 | 1 | 16134 | 877 | 1.0 s |  |
-| create-hello | femtoclaw | yes | 2 | 1 | 18062 | 620 | 0.9 s |  |
-| create-hello | mimiclaw | yes | 2 | 1 | 15228 | 620 | 0.9 s |  |
-| find-and-fix-compile-error | femtoclaw | yes | 4 | 5 | 39093 | 1324 | 2.0 s |  |
-| find-and-fix-compile-error | mimiclaw | yes | 4 | 5 | 33425 | 1324 | 2.1 s |  |
-| fix-greeting-typo | femtoclaw | yes | 2 | 1 | 17814 | 578 | 1.1 s |  |
-| fix-greeting-typo | mimiclaw | yes | 2 | 1 | 14980 | 578 | 1.0 s |  |
-| fix-sum-bug | femtoclaw | yes | 3 | 2 | 27648 | 852 | 1.7 s |  |
-| fix-sum-bug | mimiclaw | yes | 3 | 2 | 23397 | 852 | 2.6 s |  |
-| move-function-to-new-file | femtoclaw | yes | 5 | 4 | 50513 | 1562 | 2.9 s |  |
-| move-function-to-new-file | mimiclaw | yes | 5 | 4 | 43428 | 1562 | 2.5 s |  |
-| raise-the-limit | femtoclaw | yes | 2 | 1 | 17981 | 599 | 1.1 s |  |
-| raise-the-limit | mimiclaw | yes | 2 | 1 | 15147 | 599 | 1.3 s |  |
-| remove-debug-print | femtoclaw | yes | 2 | 1 | 17924 | 608 | 2.2 s |  |
-| remove-debug-print | mimiclaw | yes | 2 | 1 | 15090 | 608 | 0.9 s |  |
-| rename-across-files | femtoclaw | yes | 3 | 3 | 29194 | 1100 | 1.7 s |  |
-| rename-across-files | mimiclaw | yes | 3 | 3 | 24943 | 1100 | 1.6 s |  |
-| write-notes-file | femtoclaw | yes | 2 | 1 | 17741 | 553 | 1.5 s |  |
-| write-notes-file | mimiclaw | yes | 2 | 1 | 14907 | 553 | 1.3 s |  |
-
-femtoclaw solved 12 of 12 tasks. mimiclaw solved 12 of 12 tasks. zclaw is not run: it has no file tools.
-
+| Agent | all | easy | medium | hard | write-program | fix-bug | run-and-debug | organize-files | follow-instructions |
+|---|---|---|---|---|---|---|---|---|---|
+| femtoclaw | 25 of 25 | 10 of 10 | 10 of 10 | 5 of 5 | 5 of 5 | 6 of 6 | 4 of 4 | 5 of 5 | 5 of 5 |
+| mimiclaw | 25 of 25 | 10 of 10 | 10 of 10 | 5 of 5 | 5 of 5 | 6 of 6 | 4 of 4 | 5 of 5 | 5 of 5 |
 
 Its replay, which `run-tests.sh` runs, finds every file the port wrote
 again and the reference agent solving every task as well. Wall time is the

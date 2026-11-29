@@ -1,0 +1,14 @@
+Ana
+Bo
+Cy
+error: names.cx:8, CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE, 9
+===Callstack===
+>>> main()
+Expressions
+ 	names.cx:6 : append() : [Ana, Bo, Cy]
+	names.cx:6 : identity() : [Ana, Bo, Cy]
+	names.cx:7 : identity() : 3
+	names.cx:7 : len() : [Ana, Bo, Cy]
+	names.cx:7 : len() : 3
+	:-1 : i32.lteq() : true
+

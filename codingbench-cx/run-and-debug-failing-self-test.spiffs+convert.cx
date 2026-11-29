@@ -1,0 +1,21 @@
+package main
+
+import "sys/string"
+
+func fahrenheit(celsius i32) (f i32) {
+	f = celsius * 5 / 9 + 32
+}
+
+func check(name str, got i32, want i32) {
+	if got == want {
+		string.PrintLine(string.Concatenation("PASS ", name))
+	} else {
+		string.PrintLine(string.Concatenation(string.Concatenation("FAIL ", name), string.Concatenation(string.Concatenation(" got ", i32.str(got)), string.Concatenation(" want ", i32.str(want)))))
+	}
+}
+
+func main() {
+	check("fahrenheit(0)", fahrenheit(0), 32)
+	check("fahrenheit(100)", fahrenheit(100), 212)
+	check("fahrenheit(-40)", fahrenheit(-40), -40)
+}

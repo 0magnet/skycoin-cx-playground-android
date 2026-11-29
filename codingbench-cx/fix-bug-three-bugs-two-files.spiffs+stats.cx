@@ -1,0 +1,18 @@
+package main
+
+func countAtLeast(scores []i32, limit i32) (count i32) {
+	count = 0
+	for i := 0; i < len(scores); i++ {
+		if scores[i] > limit {
+			count = count + 1
+		}
+	}
+}
+
+func average(scores []i32) (mean i32) {
+	var total i32 = 0
+	for i := 0; i < len(scores); i++ {
+		total = total + scores[i]
+	}
+	mean = total / (len(scores) - 1)
+}

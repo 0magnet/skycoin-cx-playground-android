@@ -1,0 +1,1 @@
+[[{"tool":"write_file","input":{"path":"/spiffs/squares.cx","content":"package main\n\nimport \"sys/string\"\n\nfunc main() {\n\tvar line str = \"\"\n\tfor n := 1; n <= 5; n++ {\n\t\tif n > 1 {\n\t\t\tline = string.Concatenation(line, \",\")\n\t\t}\n\t\tline = string.Concatenation(line, i32.str(n * n))\n\t}\n\tstring.PrintLine(line)\n}\n"}}]]

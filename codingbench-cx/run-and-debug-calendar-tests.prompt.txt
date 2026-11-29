@@ -1,0 +1,1 @@
+The tests in /spiffs/tests.cx check the functions in /spiffs/calendar.cx. They were run with cx tests.cx calendar.cx and the output is in /spiffs/run.log. Read the log, find every bug in calendar.cx and fix them, so that the run prints only "0 failed". Do not change tests.cx.

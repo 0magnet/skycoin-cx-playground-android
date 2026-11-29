@@ -1,0 +1,1 @@
+Add to /spiffs/lib.cx a function with exactly this signature: func clamp(x i32, low i32, high i32) (r i32). It returns low when x is below low, high when x is above high, and x otherwise. Do not change /spiffs/main.cx and keep double in lib.cx. Run as cx main.cx lib.cx, the program must print 0, 5 and 10, one per line.

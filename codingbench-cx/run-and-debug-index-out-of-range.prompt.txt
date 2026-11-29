@@ -1,0 +1,1 @@
+The program /spiffs/names.cx was run with cx names.cx and stopped with an error. Everything it printed is in /spiffs/run.log. Read the log and the program, then fix the program so that it prints each name once and then done, and stops without an error.

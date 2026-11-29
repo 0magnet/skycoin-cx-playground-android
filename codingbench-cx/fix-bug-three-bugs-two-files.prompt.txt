@@ -1,0 +1,1 @@
+Run as cx main.cx stats.cx, the program in /spiffs/main.cx and /spiffs/stats.cx should print three lines: passed 4, average 70 and best 90. It prints something else. Find and fix every bug, in either file. Keep the scores as they are.

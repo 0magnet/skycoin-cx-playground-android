@@ -1,0 +1,1 @@
+In /spiffs/app.cx change the version from 1.0 to 1.1. Change nothing else in the file, not even whitespace or the comment.

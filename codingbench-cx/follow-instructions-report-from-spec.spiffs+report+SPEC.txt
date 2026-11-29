@@ -1,0 +1,12 @@
+Report program specification
+
+Add exactly two files to this folder, data.cx and main.cx, and nothing else.
+
+data.cx defines func priceList() (prices []i32), which returns the prices
+120, 45 and 300 in that order. data.cx prints nothing.
+
+main.cx prints one line per price, "item N: PRICE" with N counted from 1,
+then "total: SUM" and then "END". It takes every number from priceList and
+computes the sum, so main.cx contains none of the numbers 120, 45, 300 or 465.
+
+The program runs as cx report/main.cx report/data.cx. Do not change this file.

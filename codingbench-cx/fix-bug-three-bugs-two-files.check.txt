@@ -1,0 +1,2 @@
+output	main.cx stats.cx	passed 4\naverage 70\nbest 90
+contains	main.cx	50, 90, 60, 80, 70

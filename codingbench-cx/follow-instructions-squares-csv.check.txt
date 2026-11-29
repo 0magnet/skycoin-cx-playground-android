@@ -1,0 +1,4 @@
+output	squares.cx	1,4,9,16,25
+contains	squares.cx	for 
+lacks	squares.cx	16
+lacks	squares.cx	25

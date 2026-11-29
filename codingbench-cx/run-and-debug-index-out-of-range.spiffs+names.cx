@@ -1,0 +1,11 @@
+package main
+
+import "sys/string"
+
+func main() {
+	var names []str = []str{"Ana", "Bo", "Cy"}
+	for i := 0; i <= len(names); i++ {
+		string.PrintLine(names[i])
+	}
+	string.PrintLine("done")
+}

@@ -1,0 +1,9 @@
+package main
+
+import "sys/string"
+
+func main() {
+	var name str = "sensor"
+	string.PrintLine(string.Concatenation(name, " ready"))
+	string.PrintLine(string.Concatenation(nmae, " stopped"))
+}

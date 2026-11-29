@@ -1,0 +1,24 @@
+package main
+
+import "sys/string"
+
+var gFailed i32 = 0
+
+func expect(name str, got i32, want i32) { global gFailed
+	if got != want {
+		gFailed = gFailed + 1
+		string.PrintLine(string.Concatenation(string.Concatenation("FAIL ", name), string.Concatenation(string.Concatenation(" got ", i32.str(got)), string.Concatenation(" want ", i32.str(want)))))
+	}
+}
+
+func main() { global gFailed
+	expect("daysInMonth(2023, 1)", daysInMonth(2023, 1), 31)
+	expect("daysInMonth(2023, 2)", daysInMonth(2023, 2), 28)
+	expect("daysInMonth(2024, 2)", daysInMonth(2024, 2), 29)
+	expect("daysInMonth(1900, 2)", daysInMonth(1900, 2), 28)
+	expect("daysInMonth(2000, 2)", daysInMonth(2000, 2), 29)
+	expect("daysInMonth(2023, 9)", daysInMonth(2023, 9), 30)
+	expect("daysInMonth(2023, 10)", daysInMonth(2023, 10), 31)
+	expect("daysInMonth(2023, 11)", daysInMonth(2023, 11), 30)
+	string.PrintLine(string.Concatenation(i32.str(gFailed), " failed"))
+}

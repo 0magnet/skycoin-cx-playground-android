@@ -1,0 +1,1 @@
+Create /spiffs/primes.cx, a CX program that prints every prime number below 30 on one line, in increasing order, separated by single spaces. Compute the primes in the program rather than writing them out.

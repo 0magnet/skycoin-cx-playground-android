@@ -1,0 +1,1 @@
+/spiffs/max.cx prints the largest value of each list, but for the list -8, -2, -5 it prints 0 instead of -2. Fix the function largest so that it works for any non-empty list.

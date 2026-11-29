@@ -1,0 +1,17 @@
+package main
+
+import "sys/string"
+
+func largest(values []i32) (max i32) {
+	max = 0
+	for i := 0; i < len(values); i++ {
+		if values[i] > max {
+			max = values[i]
+		}
+	}
+}
+
+func main() {
+	string.PrintLine(i32.str(largest([]i32{4, 11, 7})))
+	string.PrintLine(i32.str(largest([]i32{-8, -2, -5})))
+}
