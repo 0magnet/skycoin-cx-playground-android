@@ -46,6 +46,35 @@ program that reads no environment, so `run-tests.sh` hands it `CX`,
 An agent's count holds its port-layout check and its tests in
 `AGENT-cx.test/`, the generated tests included.
 
+## Coding benchmark metrics
+
+The codingbench tests also measure each harness, so the interpreted and
+wasm runs together give the metrics of all three harnesses. Each form
+writes `build/microagents/codingbench-scripted-stub-HARNESS-metrics.tsv`
+with the rows of the C reference and of its CX form (`cx-old-loop` or
+`cx-wasm`). A harness that writes no metrics, or other rounds than the
+tape holds, fails its test. `codingbench -mode report` merges the files into
+`codingbench-cx.test/scripted-stub.metrics.tsv`, the metrics section of
+`scripted-stub.results.md` and `scripted-stub.chart.html`, see
+[microagents-cx.tools/README.md](../microagents-cx.tools/README.md).
+
+## Which test groups need the network
+
+Every test replays, so no test needs a network to run. A model request is
+answered from the tape or from a store filled from it, and the C
+reference reaches that store on 127.0.0.1. The table says which groups
+exercise a network tool of the agent, which matters when they are
+recorded again.
+
+| Group | Network tool in the tests | Needs a network to record |
+|---|---|---|
+| femtoclaw, all groups | none. `get_current_time` reads the host clock, and no test calls `web_search` | no, only the stub on 127.0.0.1:18080 |
+| mimiclaw `before-after`, `replay-determinism`, `replay-detects-divergence`, `store-detects-divergence`, `tool-get_current_time`, the 9 `pair-` tests with `get_current_time`, `chain-dates`, `chain-time-from-the-date-header` | `get_current_time`, whose clock fallback sends an HTTP HEAD request (the `net-head` records) | yes, unless the message gives a `[[head ...]]` directive |
+| mimiclaw, the other groups | none | no |
+| zclaw, all groups | none. Its tools are memory, persona, GPIO, cron and user tools | no |
+| providers tests | none, but they record against the stub on 127.0.0.1:18080 | loopback only, and they are skipped on cx.wasm |
+| codingbench | none. Every task is tagged `network no` in its meta.txt | loopback only |
+
 ## Why the vm, image and llvm forms skip
 
 The ports keep their state in slices of strings and structs, and call the

@@ -1,2 +1,3 @@
 tier	medium
 category	fix-bug
+network	no

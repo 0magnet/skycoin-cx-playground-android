@@ -1,6 +1,6 @@
 /* Host harness for the femtoclaw reference core ("before").
  *
- *   femtoclaw-before TAPE BACKEND_URL CLIENT_COMMAND
+ *   femtoclaw-before TAPE BACKEND_URL CLIENT_COMMAND [METRICS_FILE]
  *
  * Inbound messages and clock reads come from the tape the CX port recorded.
  * Files are real, under spiffs/ in the working directory. Model requests go
@@ -8,7 +8,9 @@
  * store answers only byte identical requests. Outbound messages are printed
  * in the format the port prints. */
 
+#define llm_chat_tools harness_llm_chat_tools_timed
 #include "../reference/main/agent/agent_loop.c"
+#undef llm_chat_tools
 
 #include "bus/message_bus.h"
 #include "llm/llm_proxy.h"
@@ -26,6 +28,60 @@
 #undef closedir
 
 #include <stdarg.h>
+
+/* Round times for codingbench. llm_chat_tools of the core is renamed by the
+ * define above the agent loop and wrapped here: encode runs from its start
+ * to the HTTP call, network is esp_http_client_perform, decode the rest. */
+esp_err_t llm_chat_tools(const char *system_prompt, cJSON *messages, const char *tools_json, llm_response_t *resp);
+
+static const char *s_metrics_path;
+static char *s_metrics_text;
+static size_t s_metrics_len;
+static int s_metrics_round;
+static long long s_metrics_start, s_metrics_last, s_perform_start, s_perform_end;
+
+static long long harness_now_ns(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (long long)ts.tv_sec * 1000000000LL + ts.tv_nsec;
+}
+
+static void harness_metrics_append(const char *fmt, ...)
+{
+    char line[256];
+    va_list args;
+    va_start(args, fmt);
+    int n = vsnprintf(line, sizeof(line), fmt, args);
+    va_end(args);
+    s_metrics_text = realloc(s_metrics_text, s_metrics_len + n + 1);
+    memcpy(s_metrics_text + s_metrics_len, line, n + 1);
+    s_metrics_len += n;
+}
+
+esp_err_t harness_llm_chat_tools_timed(const char *system_prompt, cJSON *messages, const char *tools_json, llm_response_t *resp)
+{
+    long long start = harness_now_ns();
+    s_perform_start = s_perform_end = 0;
+    esp_err_t err = llm_chat_tools(system_prompt, messages, tools_json, resp);
+    long long end = harness_now_ns();
+    long long sent = s_perform_start ? s_perform_start : end;
+    long long read = s_perform_end ? s_perform_end : end;
+    harness_metrics_append("round\t%d\t%lld\t%lld\t%lld\t%lld\n", ++s_metrics_round,
+                           sent - start, read - sent, end - read, start - s_metrics_last);
+    s_metrics_last = end;
+    return err;
+}
+
+static void harness_metrics_write(void)
+{
+    long long now = harness_now_ns();
+    harness_metrics_append("total\t%lld\t%lld\n", now - s_metrics_start, now - s_metrics_last);
+    FILE *f = fopen(s_metrics_path, "wb");
+    if (!f) return;
+    fwrite(s_metrics_text, 1, s_metrics_len, f);
+    fclose(f);
+}
 
 typedef struct {
     char **fields;
@@ -255,6 +311,7 @@ esp_err_t esp_http_client_set_post_field(esp_http_client_handle_t c, const char 
 
 esp_err_t esp_http_client_perform(esp_http_client_handle_t c)
 {
+    s_perform_start = harness_now_ns();
     FILE *body = fopen("net-request.json", "wb");
     if (!body) return ESP_FAIL;
     fwrite(c->post, 1, c->post_len, body);
@@ -292,6 +349,7 @@ esp_err_t esp_http_client_perform(esp_http_client_handle_t c)
         .user_data = c->user_data,
     };
     if (evt.data_len > 0) c->handler(&evt);
+    s_perform_end = harness_now_ns();
     free(out);
     return ESP_OK;
 }
@@ -337,13 +395,18 @@ esp_err_t tool_gpio_control_execute(const char *in, char *out, size_t size) { (v
 
 int main(int argc, char **argv)
 {
-    if (argc != 4) {
-        fprintf(stderr, "usage: %s TAPE BACKEND_URL CLIENT_COMMAND\n", argv[0]);
+    s_metrics_start = s_metrics_last = harness_now_ns();
+    if (argc != 4 && argc != 5) {
+        fprintf(stderr, "usage: %s TAPE BACKEND_URL CLIENT_COMMAND [METRICS_FILE]\n", argv[0]);
         return 2;
     }
     setvbuf(stdout, NULL, _IOFBF, 1 << 16);
     setenv("TZ", "UTC0", 1);
     tzset();
+    if (argc == 5) {
+        s_metrics_path = argv[4];
+        atexit(harness_metrics_write);
+    }
     tape_load(argv[1]);
     s_client_command = argv[3];
     tool_registry_init();

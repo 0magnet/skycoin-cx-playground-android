@@ -1,2 +1,3 @@
 tier	hard
 category	organize-files
+network	no

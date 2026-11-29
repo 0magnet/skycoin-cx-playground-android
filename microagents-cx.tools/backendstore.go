@@ -393,6 +393,7 @@ type stubReply struct {
 	Model      string             `json:"model"`
 	Content    []stubContentBlock `json:"content"`
 	StopReason string             `json:"stop_reason"`
+	Usage      *anthropicUsage    `json:"usage,omitempty"`
 }
 
 type stubRequest struct {
@@ -430,11 +431,11 @@ func StubReplyFor(body []byte) (int, []byte, error) {
 		if calls := stubToolDirectives(directives, tag); len(calls) > 0 {
 			reply.StopReason = "tool_use"
 			reply.Content = append([]stubContentBlock{{Type: "text", Text: "Next step."}}, calls...)
-			return marshalStub(http.StatusOK, reply)
+			return stubReplyMarshal(body, reply)
 		}
 		reply.Content = []stubContentBlock{{Type: "text", Text: fmt.Sprintf(
 			"Stub %s: the tools returned %d result(s):\n%s", tag, len(results), strings.Join(results, "\n---\n"))}}
-		return marshalStub(http.StatusOK, reply)
+		return stubReplyMarshal(body, reply)
 	}
 	text, _, _ = strings.Cut(text, stepSeparator)
 
@@ -449,7 +450,7 @@ func StubReplyFor(body []byte) (int, []byte, error) {
 	if len(calls) > 0 {
 		reply.StopReason = "tool_use"
 		reply.Content = append([]stubContentBlock{{Type: "text", Text: "Let me check."}}, calls...)
-		return marshalStub(http.StatusOK, reply)
+		return stubReplyMarshal(body, reply)
 	}
 
 	lower := strings.ToLower(text)
@@ -463,11 +464,11 @@ func StubReplyFor(body []byte) (int, []byte, error) {
 	if len(calls) > 0 {
 		reply.StopReason = "tool_use"
 		reply.Content = append([]stubContentBlock{{Type: "text", Text: "Let me check."}}, calls...)
-		return marshalStub(http.StatusOK, reply)
+		return stubReplyMarshal(body, reply)
 	}
 	reply.Content = []stubContentBlock{{Type: "text", Text: fmt.Sprintf(
 		"Stub %s: you said \"%s\". I see %d message(s) in this conversation.", tag, text, len(req.Messages))}}
-	return marshalStub(http.StatusOK, reply)
+	return stubReplyMarshal(body, reply)
 }
 
 // stepSeparator splits the directives of a message into model steps. The
@@ -815,4 +816,22 @@ func stubHeadDirective(body []byte) (string, bool) {
 		return "error\n", true
 	}
 	return "", false
+}
+
+// stubReplyMarshal encodes a 200 reply of the stub with a usage field. The
+// stub has no model and no tokenizer, so the counts are an estimate: input
+// tokens are ceil(request body bytes / 4) and output tokens are ceil(bytes
+// of the reply's content array as JSON / 4). Reports mark them estimated.
+func stubReplyMarshal(request []byte, reply stubReply) (int, []byte, error) {
+	content, err := json.Marshal(reply.Content)
+	if err != nil {
+		return 0, nil, err
+	}
+	reply.Usage = &anthropicUsage{InputTokens: StubTokenEstimate(len(request)), OutputTokens: StubTokenEstimate(len(content))}
+	return marshalStub(http.StatusOK, reply)
+}
+
+// StubTokenEstimate is the token estimate of the stub, ceil(bytes / 4).
+func StubTokenEstimate(bytes int) int {
+	return (bytes + 3) / 4
 }

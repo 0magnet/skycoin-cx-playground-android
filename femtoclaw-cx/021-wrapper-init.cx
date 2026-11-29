@@ -2,6 +2,7 @@ package main
 
 import "sys/string"
 import "sys/os"
+import "sys/time"
 
 // wrapperInit chooses the wrapper implementation from the command line:
 // ++mode=live|record|replay, ++tape=FILE, ++inbound=FILE, ++client=COMMAND
@@ -9,7 +10,12 @@ import "sys/os"
 // values, one per line, read in turn and the last one again when used up,
 // so a test can set the clock. ++apply=1 makes a replay also apply the recorded file
 // writes, so the final files of a recording can be rebuilt from its tape.
+// ++metrics=FILE makes wrapperFinish write the time of each model round to FILE.
 func wrapperInit() { global gWrapperState, WrapperModeReplay, WrapperModeRecord, WrapperModeLive
+	gWrapperState.metricsStartNano = time.UnixNano()
+	gWrapperState.metricsLastNano = gWrapperState.metricsStartNano
+	gWrapperState.metricsPath = wrapperArgument("metrics", "")
+	gWrapperState.metricsText = ""
 	gWrapperState.byteStrings = byteTable()
 	var mode str = wrapperArgument("mode", "replay")
 	gWrapperState.tapePath = wrapperArgument("tape", "tape.txt")

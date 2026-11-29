@@ -425,10 +425,14 @@ func OpenAIReplyFromAnthropic(status int, body []byte) (int, []byte, error) {
 	if in.StopReason == "tool_use" {
 		finish = "tool_calls"
 	}
-	reply, err := json.Marshal(map[string]any{
+	out := map[string]any{
 		"id": "chatcmpl-" + in.ID, "object": "chat.completion", "model": in.Model,
 		"choices": []map[string]any{{"index": 0, "message": message, "finish_reason": finish}},
-	})
+	}
+	if in.Usage != nil {
+		out["usage"] = map[string]int{"prompt_tokens": in.Usage.InputTokens, "completion_tokens": in.Usage.OutputTokens}
+	}
+	reply, err := json.Marshal(out)
 	return status, reply, err
 }
 
