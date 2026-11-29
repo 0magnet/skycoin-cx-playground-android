@@ -56,6 +56,34 @@ func TestStubSteps(t *testing.T) {
 	}
 }
 
+func TestStubRawReply(t *testing.T) {
+	prompt := `{"role":"user","content":"Bad [[raw 200 {\"content\":[}]] [[then]] [[raw 503 oops ]] ]]"}`
+	status, reply, err := StubReplyFor([]byte(`{"model":"m","messages":[` + prompt + `]}`))
+	if err != nil || status != 200 || string(reply) != `{"content":[}` {
+		t.Fatalf("step 1: %d %q %v", status, reply, err)
+	}
+	after := `{"model":"m","messages":[` + prompt + `,{"role":"assistant","content":[]},` +
+		`{"role":"user","content":[{"type":"tool_result","tool_use_id":"x","content":"r"}]}]}`
+	status, reply, err = StubReplyFor([]byte(after))
+	if err != nil || status != 503 || string(reply) != "oops ]] " {
+		t.Fatalf("step 2: %d %q %v", status, reply, err)
+	}
+}
+
+func TestStubHeadDirective(t *testing.T) {
+	for body, want := range map[string]string{
+		`"a [[head error]] b [[head ok Sun, 23 Nov 2026 02:09:49]]"`: "ok\nSun, 23 Nov 2026 02:09:49",
+		`"[[head error]]"`: "error\n",
+	} {
+		if got, found := stubHeadDirective([]byte(body)); !found || got != want {
+			t.Errorf("%s: %q %v", body, got, found)
+		}
+	}
+	if _, found := stubHeadDirective([]byte(`"[[head maybe]]"`)); found {
+		t.Error("an unknown outcome was taken")
+	}
+}
+
 func TestListFilesIsFlatAndSorted(t *testing.T) {
 	root := t.TempDir()
 	for _, name := range []string{"b.md", "memory/a.md", "a.md", "skills/z/x.md"} {

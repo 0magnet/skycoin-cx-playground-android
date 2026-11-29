@@ -1,8 +1,14 @@
 package main
 
-// Port of session_append of memory/session_mgr.c.
+// Port of session_append of memory/session_mgr.c. As in C the clock is read
+// only after the session file opened.
 func sessionAppend(chatId str, role str, content str) (appended bool) {
+	var path str = sessionPath(chatId)
+	appended = fileAppendOpen(path, "clock")
+	if !appended {
+		return
+	}
 	var epoch i64 = clockNow()
 	var line str = joinStrings([]str{"{\"role\":", jsonEscapeString(role), ",\"content\":", jsonEscapeString(content), ",\"ts\":", i64.str(epoch), "}\n"})
-	appended = fileAppend(sessionPath(chatId), line)
+	appended = fileAppend(path, line)
 }

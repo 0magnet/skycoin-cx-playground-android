@@ -423,7 +423,11 @@ func StubReplyFor(body []byte) (int, []byte, error) {
 		if err != nil {
 			return 0, nil, err
 		}
-		if calls := stubNextStep(req.Messages, tag, results); len(calls) > 0 {
+		directives := stubNextStep(req.Messages, results)
+		if status, raw, found := stubRawDirective(directives); found {
+			return status, raw, nil
+		}
+		if calls := stubToolDirectives(directives, tag); len(calls) > 0 {
 			reply.StopReason = "tool_use"
 			reply.Content = append([]stubContentBlock{{Type: "text", Text: "Next step."}}, calls...)
 			return marshalStub(http.StatusOK, reply)
@@ -433,6 +437,10 @@ func StubReplyFor(body []byte) (int, []byte, error) {
 		return marshalStub(http.StatusOK, reply)
 	}
 	text, _, _ = strings.Cut(text, stepSeparator)
+
+	if status, raw, found := stubRawDirective(text); found {
+		return status, raw, nil
+	}
 
 	if status, found := stubStatusDirective(text); found {
 		return marshalStub(status, stubError{Type: "error", Error: stubErrorDetail{Type: "overloaded_error", Message: fmt.Sprintf("Stub %s: status %d", tag, status)}})
@@ -484,14 +492,14 @@ func toolResults(content json.RawMessage) ([]string, error) {
 	return results, nil
 }
 
-// stubNextStep returns the tool calls of the next step of the last user
-// text message, or none when that message has no further step. In a step,
+// stubNextStep returns the directives of the next step of the last user
+// text message, or "" when that message has no further step. In a step,
 // "{{result N}}" is replaced by result N of the previous step, escaped for
 // use inside a JSON string, so a later step can depend on an earlier one.
 func stubNextStep(messages []struct {
 	Role    string          `json:"role"`
 	Content json.RawMessage `json:"content"`
-}, tag string, results []string) []stubContentBlock {
+}, results []string) string {
 	step := 0
 	for i := len(messages) - 1; i >= 0; i-- {
 		var text string
@@ -504,16 +512,16 @@ func stubNextStep(messages []struct {
 		}
 		steps := strings.Split(text, stepSeparator)
 		if step >= len(steps) {
-			return nil
+			return ""
 		}
 		directives := steps[step]
 		for n := len(results); n >= 1; n-- {
 			escaped, _ := json.Marshal(results[n-1])
 			directives = strings.ReplaceAll(directives, fmt.Sprintf("{{result %d}}", n), string(escaped[1:len(escaped)-1]))
 		}
-		return stubToolDirectives(directives, tag)
+		return directives
 	}
-	return nil
+	return ""
 }
 
 func pathInput(path string) json.RawMessage {
@@ -529,6 +537,7 @@ func marshalStub(status int, reply any) (int, []byte, error) {
 // stubServer serves the stub in the request and reply format of a provider.
 type stubServer struct {
 	format      string
+	headFile    string
 	stopChannel chan struct{}
 }
 
@@ -542,6 +551,12 @@ func (s *stubServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
+	}
+	if reply, found := stubHeadDirective(body); found && s.headFile != "" {
+		if err := os.WriteFile(s.headFile, []byte(reply), 0o644); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 	}
 	status, reply, err := StubReplyInFormat(s.format, body)
 	if err != nil {
@@ -558,6 +573,7 @@ func runStub(args []string) error {
 	address := flags.String("listen", "127.0.0.1:0", "listen address")
 	addressFile := flags.String("address-file", "", "file that receives the server URL once it listens")
 	format := flags.String("format", ProviderAnthropic, "request and reply format of the stub: anthropic or openai")
+	headFile := flags.String("head-file", "", "file that receives what backendstore head prints for a [[head ...]] directive")
 	flags.Parse(args)
 	ln, err := listenAndWrite(*address, *addressFile)
 	if err != nil {
@@ -566,17 +582,23 @@ func runStub(args []string) error {
 	if _, known := ProviderDefaultUpstream[*format]; !known {
 		return fmt.Errorf("unknown format %q", *format)
 	}
-	server := &stubServer{format: *format, stopChannel: make(chan struct{})}
+	server := &stubServer{format: *format, headFile: *headFile, stopChannel: make(chan struct{})}
 	return serveUntilStop(ln, server, server.stopChannel)
 }
 
 // runHead sends a HEAD request and prints "ok" and the Date header on two
-// lines, or "error" when the request fails. It is the live side of the
+// lines, or "error" when the request fails. When head-reply.txt exists in
+// the working folder it prints that file instead, which the stub writes
+// for a [[head ...]] directive. It is the live side of the
 // net-head wrapper, which a port uses for the HTTP Date clock fallback.
 func runHead(args []string) error {
 	flags := flag.NewFlagSet("head", flag.ExitOnError)
 	url := flags.String("url", "", "URL to send HEAD to")
 	flags.Parse(args)
+	if reply, err := os.ReadFile(headReplyFile); err == nil {
+		os.Stdout.Write(reply)
+		return nil
+	}
 	client := &http.Client{Timeout: 10 * time.Second}
 	resp, err := client.Head(*url)
 	if err != nil {
@@ -744,4 +766,53 @@ func TapeUnescape(s string) string {
 		b.WriteByte(s[i])
 	}
 	return b.String()
+}
+
+// stubRawDirective finds "[[raw N BODY]]" in the directives of a step. The
+// stub then answers with HTTP status N and BODY as it is, which need not be
+// valid JSON. BODY runs to the last "]]" of the step.
+func stubRawDirective(text string) (int, []byte, bool) {
+	i := strings.Index(text, "[[raw ")
+	if i < 0 {
+		return 0, nil, false
+	}
+	rest := text[i+len("[[raw "):]
+	end := strings.LastIndex(rest, "]]")
+	if end < 0 {
+		return 0, nil, false
+	}
+	code, body, _ := strings.Cut(rest[:end], " ")
+	status, err := strconv.Atoi(code)
+	if err != nil || status < 100 || status > 599 {
+		return 0, nil, false
+	}
+	return status, []byte(body), true
+}
+
+// headReplyFile is the file in the working folder that backendstore head
+// answers from when it exists, instead of sending the request.
+const headReplyFile = "head-reply.txt"
+
+// stubHeadDirective finds the last "[[head ok DATE]]" or "[[head error]]"
+// in a request body and returns what backendstore head prints for it. DATE
+// must hold no quote or backslash, since it is read from the JSON text.
+func stubHeadDirective(body []byte) (string, bool) {
+	text := string(body)
+	i := strings.LastIndex(text, "[[head ")
+	if i < 0 {
+		return "", false
+	}
+	rest := text[i+len("[[head "):]
+	end := strings.Index(rest, "]]")
+	if end < 0 {
+		return "", false
+	}
+	outcome, date, _ := strings.Cut(rest[:end], " ")
+	switch outcome {
+	case "ok":
+		return "ok\n" + date, true
+	case "error":
+		return "error\n", true
+	}
+	return "", false
 }

@@ -103,3 +103,18 @@ chain	persona-round-trip	Personas [[tool set_persona {"persona":"friendly"}]] [[
 chain	user-tool-life	Tools [[tool create_tool {"name":"fan","description":"Fan on","action":"Set pin 6 high"}]] [[then]] [[tool list_user_tools]] [[then]] [[tool fan]] [[then]] [[tool delete_user_tool {"name":"fan"}]]
 chain	copy-memory-through-result	Copy [[tool memory_set {"key":"u_a","value":"apple"}]] [[then]] [[tool memory_get {"key":"u_a"}]] [[then]] [[tool memory_set {"key":"u_b","value":"{{result 1}}"}]] [[then]] [[tool memory_get {"key":"u_b"}]]
 chain	over-the-round-limit	Six steps [[tool get_version]] [[then]] [[tool get_version]] [[then]] [[tool get_version]] [[then]] [[tool get_version]] [[then]] [[tool get_version]] [[then]] [[tool get_version]]
+
+# Model replies other than a clean 200, from [[raw N BODY]].
+chain	reply-error-status	A server error [[raw 500 Internal error]]
+chain	reply-error-status	An error object with a 200 [[raw 200 {"type":"error","error":{"type":"overloaded_error","message":"busy"}}]]
+chain	reply-error-status	An error object without a message [[raw 200 {"error":{}}]]
+chain	reply-without-text	No content [[raw 200 {"id":"m","type":"message"}]]
+chain	reply-without-text	An empty text [[raw 200 {"content":[{"type":"text","text":""}],"stop_reason":"end_turn"}]]
+
+# 100 requests an hour, then the rate limit answers.
+chainrepeat	rate-limit-hourly	101	Message {n}
+
+# 16 memory slots, three of them taken by the rate limit counters.
+chainrepeat	memory-full	14	Keep [[tool memory_set {"key":"u_k{n}","value":"v{n}"}]]
+chain	memory-full	The last one [[tool memory_get {"key":"u_k14"}]]
+chain	memory-full	The one before [[tool memory_get {"key":"u_k13"}]]

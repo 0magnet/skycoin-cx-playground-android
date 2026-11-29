@@ -84,3 +84,15 @@ case	send_message	Names cut to the buffers [[tool send_message {"chat_id":"12345
 case	send_message	Input that is not an object [[tool send_message "hi"]]
 
 chain	read-then-send-the-result	Send my notes to 42 [[tool read_file {"path":"/spiffs/notes.md"}]] [[then]] [[tool send_message {"chat_id":"42","message":"{{result 1}}"}]]
+
+# Model replies other than a clean 200, from [[status N]] and [[raw N BODY]].
+chain	reply-error-status	Overloaded [[status 529]]
+chain	reply-error-status	A server error with a text body [[raw 500 Internal error]]
+chain	reply-error-status	A failure after a tool call [[tool read_file {"path":"/spiffs/notes.md"}]] [[then]] [[raw 400 {"type":"error","error":{"type":"invalid_request_error","message":"bad"}}]]
+chain	reply-without-text	A 200 with no content [[raw 200 {"id":"m","type":"message","stop_reason":"end_turn"}]]
+chain	reply-without-text	A 200 that is an array [[raw 200 [1,2]]]
+chain	reply-without-text	An empty text [[raw 200 {"content":[{"type":"text","text":""}],"stop_reason":"end_turn"}]]
+
+# No spiffs folder at all, so the listing fails.
+chainnofile	list-without-spiffs	*
+chain	list-without-spiffs	List with no SPIFFS folder [[tool list_dir {}]]

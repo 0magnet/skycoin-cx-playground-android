@@ -638,6 +638,26 @@ package main
 import "sys/string"
 import "sys/os"
 
+// fileAppendOpen is the file system wrapper for fopen(path, "a"), which
+// creates a missing file. It records nothing of its own: the caller makes
+// the record nextKind only when the open worked, so a replay reads the
+// outcome from the kind of the next record.
+func fileAppendOpen(path str, nextKind str) (opened bool) { global gWrapperState, WrapperModeReplay
+	if gWrapperState.mode == WrapperModeReplay {
+		opened = string.EqualityByByteValue(tapePeekKind(), nextKind)
+		return
+	}
+	existing, found := os.ReadAllText(liveFilePath(path))
+	opened = found
+	if !opened {
+		opened = liveFileWrite(liveFilePath(path), "")
+	}
+}
+package main
+
+import "sys/string"
+import "sys/os"
+
 // fileAppend is the file system wrapper for appending to a file. A replay
 // checks that the port appends what the recording did, and writes only with
 // ++apply=1.
@@ -1478,11 +1498,17 @@ func sessionPath(chatId str) (path str) { global FemtoSpiffsSessionDirectory
 }
 package main
 
-// Port of session_append of memory/session_mgr.c.
+// Port of session_append of memory/session_mgr.c. As in C the clock is read
+// only after the session file opened.
 func sessionAppend(chatId str, role str, content str) (appended bool) {
+	var path str = sessionPath(chatId)
+	appended = fileAppendOpen(path, "clock")
+	if !appended {
+		return
+	}
 	var epoch i64 = clockNow()
 	var line str = joinStrings([]str{"{\"role\":", jsonEscapeString(role), ",\"content\":", jsonEscapeString(content), ",\"ts\":", i64.str(epoch), "}\n"})
-	appended = fileAppend(sessionPath(chatId), line)
+	appended = fileAppend(path, line)
 }
 package main
 

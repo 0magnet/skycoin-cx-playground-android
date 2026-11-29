@@ -1,0 +1,3 @@
+telegram	777	1000	A server error [[raw 500 Internal error]]
+telegram	777	2000	An error object with a 200 [[raw 200 {"type":"error","error":{"type":"overloaded_error","message":"busy"}}]]
+telegram	777	3000	An error object without a message [[raw 200 {"error":{}}]]

@@ -1,0 +1,2 @@
+telegram	777	1000	No content [[raw 200 {"id":"m","type":"message"}]]
+telegram	777	2000	An empty text [[raw 200 {"content":[{"type":"text","text":""}],"stop_reason":"end_turn"}]]
