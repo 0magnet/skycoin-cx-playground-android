@@ -3,11 +3,11 @@ package cxrun
 import (
 	"fmt"
 
-	constants "github.com/skycoin/skycoin-cx/t1-constants"
+	constants "github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 )
 
-// LibrariesAll names every system library of skycoin-cx: file, net and
-// process, see constants.LibraryTable.
+// LibrariesAll names every system library of skycoin-cx, such as file, net and
+// osproc, see constants.LibraryTable.
 func LibrariesAll() []string {
 	names := make([]string, 0, len(constants.LibraryTable))
 	for _, library := range constants.LibraryTable {

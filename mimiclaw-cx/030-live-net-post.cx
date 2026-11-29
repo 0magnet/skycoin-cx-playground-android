@@ -1,7 +1,7 @@
 package main
 
 import "sys/string"
-import "sys/os"
+import "sys/osproc"
 
 // liveNetPost posts body through the backendstore client, since the CX tcp
 // package has no read or write. It keeps the path of url and sends it to the
@@ -13,7 +13,7 @@ func liveNetPost(url str, body str) (status i32, reply str) { global gWrapperSta
 		return
 	}
 	var command str = joinStrings([]str{gWrapperState.clientCommand, " post -url ", gWrapperState.backendUrl, urlPath(url), " -body net-request.json"})
-	runError, exitCode, output := os.Run(command, 0, 300000, ".")
+	runError, exitCode, output := osproc.Run(command, 0, 300000, ".")
 	if runError != 0 || exitCode != 0 {
 		return
 	}

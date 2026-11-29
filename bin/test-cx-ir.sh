@@ -15,9 +15,9 @@ for agent in femtoclaw mimiclaw zclaw; do
 	rm -rf "$run"; mkdir -p "$run"
 	cp "$root/$agent-cx.test/replay-determinism.tape.txt" "$run/tape.txt"
 	expected=$root/$agent-cx.test/replay-determinism.expected-output.txt
-	(cd "$run" && "$cx" --executor=vm --enable=file,net,process "$root/$agent-cx" ++mode=replay ++tape=tape.txt > out.txt 2> err.txt)
+	(cd "$run" && "$cx" --executor=vm --enable=file,net,osproc "$root/$agent-cx" ++mode=replay ++tape=tape.txt > out.txt 2> err.txt)
 	resultReport "$agent/vm" $? "$run/out.txt" "$expected" "$run/err.txt" || failed=1
-	(cd "$run" && "$cx" build --target image --enable=file,net,process "$root/$agent-cx" -o "$run/$agent.cximage" > build.txt 2>&1)
+	(cd "$run" && "$cx" build --target image --enable=file,net,osproc "$root/$agent-cx" -o "$run/$agent.cximage" > build.txt 2>&1)
 	if [ $? -eq 0 ]; then
 		echo "FAIL $agent/image: the image was built, but this script has no image runner to replay it with"
 		failed=1

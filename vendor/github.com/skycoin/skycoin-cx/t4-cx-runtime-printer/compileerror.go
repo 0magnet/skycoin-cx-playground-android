@@ -5,9 +5,9 @@ import (
 	"sort"
 	"strconv"
 
-	cxpackages "github.com/skycoin/skycoin-cx/t0-packages"
+	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
-	"github.com/skycoin/skycoin-cx/t3-ast"
+	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
 // printerCompileErrorFormat is the text of one compile error code. In
@@ -29,7 +29,7 @@ var printerCompileErrorFormats = [ast.CompileErrorCodeEnd - ast.CompileErrorCode
 	ast.CompileErrorCodeAssignOutputlessOperator - ast.CompileErrorCodeNil:        {Format: "%H trying to use an outputless operator in an assignment\n"},
 	ast.CompileErrorCodeAssignSymbolType - ast.CompileErrorCodeNil:                {Format: "%H trying to assign argument of type '%s' to symbol '%s' of type '%s'\n"},
 	ast.CompileErrorCodeAssignValueType - ast.CompileErrorCodeNil:                 {Format: "%H cannot assign value of type '%s' to identifier '%s' of type '%s'\n"},
-	ast.CompileErrorCodeBuiltinPackageNotImported - ast.CompileErrorCodeNil:       {Format: "%H built-in package %s is used without importing it, add import \"" + cxpackages.SysPrefix + "%s\"\n"},
+	ast.CompileErrorCodeBuiltinPackageNotImported - ast.CompileErrorCodeNil:       {Format: "%H built-in package %s is used without importing it, add import \"" + syspackages.SysPrefix + "%s\"\n"},
 	ast.CompileErrorCodeFunctionInputType - ast.CompileErrorCodeNil:               {Format: "%H function '%s' expected input argument of type '%s'; '%s' was provided\n"},
 	ast.CompileErrorCodeFunctionMissing - ast.CompileErrorCodeNil:                 {Format: "%H function '%s' does not exist\n"},
 	ast.CompileErrorCodeFunctionReceiverType - ast.CompileErrorCodeNil:            {Format: "%H function '%s' expected receiving variable of type '%s'; '%s' was provided\n"},
@@ -45,7 +45,7 @@ var printerCompileErrorFormats = [ast.CompileErrorCodeEnd - ast.CompileErrorCode
 	ast.CompileErrorCodeNoFields - ast.CompileErrorCodeNil:                        {Format: "%H '%s' has no fields\n"},
 	ast.CompileErrorCodeNoPackageDefined - ast.CompileErrorCodeNil:                {Format: "%H no package clause\n"},
 	ast.CompileErrorCodeOpcodeRenamed - ast.CompileErrorCodeNil:                   {Format: "%H %s was renamed to %s in language version %d\n"},
-	ast.CompileErrorCodeOpcodeRenamedImport - ast.CompileErrorCodeNil:             {Format: "%H %s was renamed to %s in language version %d, import \"" + cxpackages.SysPrefix + "%s\"\n"},
+	ast.CompileErrorCodeOpcodeRenamedImport - ast.CompileErrorCodeNil:             {Format: "%H %s was renamed to %s in language version %d, import \"" + syspackages.SysPrefix + "%s\"\n"},
 	ast.CompileErrorCodeOperatorArgumentTypes - ast.CompileErrorCodeNil:           {Format: "%H invalid argument types for '%s' operator\n"},
 	ast.CompileErrorCodeOperatorInputCount - ast.CompileErrorCodeNil:              {Format: "%H operator '%s' expects %d input/s, but %d input argument%~ provided\n"},
 	ast.CompileErrorCodeOperatorOutputCount - ast.CompileErrorCodeNil:             {Format: "%H operator '%s' expects to return %d output/s, but %d receiving argument/s were provided\n"},
@@ -109,16 +109,16 @@ var printerCompileErrorFormats = [ast.CompileErrorCodeEnd - ast.CompileErrorCode
 	ast.CompileErrorCodeAffordanceInvalid - ast.CompileErrorCodeNil:               {Format: "%H invalid aff literal: %s\n"},
 }
 
-// PrinterCompileErrorsRegister makes prgrm print its compile errors through
+// CompileErrorsRegister makes prgrm print its compile errors through
 // this package when the compiler exits on one.
-func PrinterCompileErrorsRegister(prgrm *ast.CXProgram) {
-	prgrm.CompileErrorPrint = PrinterCompileErrorsPrint
+func CompileErrorsRegister(prgrm *ast.CXProgram) {
+	prgrm.CompileErrorPrint = CompileErrorsPrint
 }
 
-// PrinterCompileErrorsPrint prints the compile errors of prgrm that are not
+// CompileErrorsPrint prints the compile errors of prgrm that are not
 // printed yet, ordered by file, line and column, and a record equal to the one
 // before it once.
-func PrinterCompileErrorsPrint(prgrm *ast.CXProgram) {
+func CompileErrorsPrint(prgrm *ast.CXProgram) {
 	list := &prgrm.CxIrState.CompileErrorList
 	printerCompileErrorsSort(list.CompileErrorListRecords[list.CompileErrorListPrinted:])
 	for ; list.CompileErrorListPrinted < len(list.CompileErrorListRecords); list.CompileErrorListPrinted++ {
@@ -127,7 +127,7 @@ func PrinterCompileErrorsPrint(prgrm *ast.CXProgram) {
 			continue
 		}
 		format := printerCompileErrorFormats[record.CompileErrorRecordCode-ast.CompileErrorCodeNil]
-		text := PrinterCompileErrorAppend(nil, prgrm, record)
+		text := CompileErrorAppend(nil, prgrm, record)
 		if format.Stdout {
 			os.Stdout.Write(text)
 		} else {
@@ -136,8 +136,8 @@ func PrinterCompileErrorsPrint(prgrm *ast.CXProgram) {
 	}
 }
 
-// PrinterCompileErrorAppend appends the text of record to text.
-func PrinterCompileErrorAppend(text []byte, prgrm *ast.CXProgram, record *ast.CompileErrorRecord) []byte {
+// CompileErrorAppend appends the text of record to text.
+func CompileErrorAppend(text []byte, prgrm *ast.CXProgram, record *ast.CompileErrorRecord) []byte {
 	entry := printerCompileErrorFormats[record.CompileErrorRecordCode-ast.CompileErrorCodeNil]
 	format := entry.Format
 	operand := 0
@@ -209,4 +209,25 @@ func printerCompileErrorsSort(pending []ast.CompileErrorRecord) {
 		}
 		return pending[left].CompileErrorRecordColumn < pending[right].CompileErrorRecordColumn
 	})
+}
+
+// CompileErrorsCollect returns the compile errors of prgrm in the order and
+// text CompileErrorsPrint prints them, without the warnings and without the
+// newline, with the line of each, for the compiler library (D152).
+func CompileErrorsCollect(prgrm *ast.CXProgram) (lines []int, texts [][]byte) {
+	records := append([]ast.CompileErrorRecord(nil), prgrm.CxIrState.CompileErrorList.CompileErrorListRecords...)
+	printerCompileErrorsSort(records)
+	for i := range records {
+		record := &records[i]
+		if (i > 0 && *record == records[i-1]) || ast.CompileErrorCodeWarning(record.CompileErrorRecordCode) {
+			continue
+		}
+		text := CompileErrorAppend(nil, prgrm, record)
+		if len(text) > 0 && text[len(text)-1] == '\n' {
+			text = text[:len(text)-1]
+		}
+		lines = append(lines, record.CompileErrorRecordLine)
+		texts = append(texts, text)
+	}
+	return lines, texts
 }

@@ -15,7 +15,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/skycoin/skycoin-cx/t0-cxhash"
+	cxhash "github.com/skycoin/skycoin-cx/t0-cx-core-digest"
 )
 
 // Version is the manifest format version written by Build.

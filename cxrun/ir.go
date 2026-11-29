@@ -7,9 +7,9 @@ import (
 	"io"
 	"time"
 
-	util "github.com/skycoin/skycoin-cx/t0-util"
-	cxast "github.com/skycoin/skycoin-cx/t3-ast"
-	actions "github.com/skycoin/skycoin-cx/t4-actions"
+	"github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
+	cxast "github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	actions "github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	printer "github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"
 )
 
@@ -26,7 +26,7 @@ func Serialize(files map[string][]byte, entry string) ([]byte, error) {
 	var program []byte
 	err := compileWith(files, entry, Options{}, nil, &msgs, func() error {
 		var err error
-		program, err = cxast.SerializeCXProgram(actions.AST, true, nil)
+		program, err = cxast.CXProgramSerialize(actions.AST, true, nil)
 		return err
 	})
 	if err != nil {
@@ -59,7 +59,7 @@ func RunIRWith(program []byte, executor Executor, opts Options, h Host, out io.W
 	if err != nil {
 		return 0, err
 	}
-	printer.PrinterCompileErrorsRegister(prgrm)
+	printer.CompileErrorsRegister(prgrm)
 	actions.AST = prgrm
 	// The serialized program carries the libraries enabled when it was
 	// built. The run decides instead.
@@ -67,12 +67,12 @@ func RunIRWith(program []byte, executor Executor, opts Options, h Host, out io.W
 		return 0, err
 	}
 	if opts.Dir != "" {
-		root, fileError := util.ProgramSandboxRootOpen(opts.Dir)
+		fileSystem, fileError := sandbox.FileSystemOsOpen(opts.Dir)
 		if fileError != nil {
 			return 0, errors.New(fileError.FileErrorMessage)
 		}
-		defer root.Close()
-		prgrm.ProgramSandboxRoot = root
+		defer sandbox.FileSystemClose(fileSystem)
+		prgrm.ProgramFileSystem = fileSystem
 	}
 	if err := netRunStart(opts); err != nil {
 		return 0, err

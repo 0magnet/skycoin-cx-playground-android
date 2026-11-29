@@ -4,7 +4,7 @@ out downloaded fib-and-primes: 2 files, 818 bytes
 out checked fib-and-primes, loaded in RAM (818 bytes): runs
 report file system no
 report networking no
-report process no
+report osproc no
 report sandbox violations none
 report verdict run
 out primes below 100: 25

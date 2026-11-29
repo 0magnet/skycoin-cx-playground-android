@@ -235,19 +235,20 @@ tests whose name starts with it.
 then runs the test runner, a CX program in three files:
 
 ```
-cx --enable=file,process microagents-cx.tools/run-tests.cx microagents-cx.tools/run-tests-files.cx microagents-cx.tools/run-tests-commands.cx
+cx --enable=file,osproc microagents-cx.tools/run-tests.cx microagents-cx.tools/run-tests-files.cx microagents-cx.tools/run-tests-commands.cx
 ```
 
 It runs from the repository root, since cx confines file access to the
-working directory, and reads `CX`, `CX_WASM` and `TESTS` with
-`os.EnvironmentVariableRead` (`++cx`, `++cx-wasm=1` and `++tests` override
-them). It builds the C references with `AGENT-cx.tools/build-reference.sh`,
-which reads `CC`. It finds the tests with `os.DirectoryList`, empties and
+working directory. It reads no environment variable, since that would make
+a run depend on its host. `run-tests.sh` passes `CX`, `CC` and `TESTS` as
+`++cx`, `++cc` and `++tests`, and `++cx-wasm=1` when `CX_WASM` is set. It
+builds the C references with `AGENT-cx.tools/build-reference.sh`, giving it
+`CC`. It finds the tests with `os.DirectoryList`, empties and
 fills the run folder with `os.DirectoryRemove`, `os.DirectoryCreate` and
-file copies, runs each command with `os.RunOutputSplit`, which keeps its
+file copies, runs each command with `osproc.RunOutputSplit`, which keeps its
 stdout and stderr apart, and starts the backendstore stub and serve beside
-it with `os.RunStart`, waits for them to listen, and stops them with
-`os.RunWait`, which gives their exit code and stderr. A serve that cannot
+it with `osproc.RunStart`, waits for them to listen, and stops them with
+`osproc.RunWait`, which gives their exit code and stderr. A serve that cannot
 take 127.0.0.1:18080, as when another run records, fails with "port
 127.0.0.1:18080 is in use (another test run?)" and its stderr. It compares
 the outputs and prints a PASS, FAIL or SKIP line per test. The runner is in
@@ -271,9 +272,11 @@ test on cx built for js/wasm, under Node with the Go toolchain's
 `wasm_exec_node.js`. The runner itself then runs on the native cx in
 `build/microagents/cx`, since js/wasm cannot start a process. The tests pass
 cx the port folder rather than its files, since js/wasm limits the
-arguments and the environment together to 12 KB. The three providers tests
-are skipped there: they record, and a recording port runs `backendstore`
-with `os.Run`, which js/wasm cannot do.
+arguments and the environment together to 12 KB. cx-wasm.sh passes
+`--file-system=os`, since cx.wasm defaults to an empty ram disk and the
+ports read their tapes and write their reports in the run folder. The three
+providers tests are skipped there: they record, and a recording port runs
+`backendstore` with `osproc.Run`, which js/wasm cannot do.
 
 The ports do not run on the vm. `cx --executor=vm` stops with "opcode
 outside subset len in joinStrings", since the vm does not lower slices, so
@@ -358,7 +361,7 @@ pair test makes of each tool, and a few chains. The inputs of each test are
 generated from it. After a change to the table,
 
 ```
-build/microagents/cx --enable=file,process microagents-cx.tools/run-tests.cx ++cx=/abs/path/to/cx ++record=NAME
+build/microagents/cx --enable=file,osproc microagents-cx.tools/run-tests.cx ++cx=/abs/path/to/cx ++record=NAME
 ```
 
 runs `testgen -agent NAME`, which writes the tests whose inputs changed and
@@ -520,7 +523,7 @@ recording, with the stub and the backend store on the same host.
 ## Recording
 
 ```
-build/microagents/cx --enable=file,process microagents-cx.tools/run-tests.cx ++cx=/abs/path/to/cx ++record=femtoclaw/before-after
+build/microagents/cx --enable=file,osproc microagents-cx.tools/run-tests.cx ++cx=/abs/path/to/cx ++record=femtoclaw/before-after
 ```
 
 This runs the port in record mode on `TEST.inbound.txt` and the spiffs
@@ -552,14 +555,14 @@ workaround until they are moved off it:
   the wrappers go through a 256 entry byte table and `os.WriteUI8Slice`.
   The JSON layer and the report file use `string.BytesOfString`.
 - `sys/tcp` could not read or write (now `sys/net`), so model requests go
-  through `os.Run` of `backendstore post`.
+  through `osproc.Run` of `backendstore post`.
 - `s.flag && f()`, with `flag` a bool struct field and `f` a call, was
   false when both were true. The zclaw port reads the field into a local
   first.
 - The smallest i32 could not be written as a literal. The zclaw port
   writes `-2147483647 - 1`.
 - `sys/os` could not list a directory (now `os.DirectoryList`), so the
-  `dir-list` wrapper runs `backendstore listdir` with `os.Run`.
+  `dir-list` wrapper runs `backendstore listdir` with `osproc.Run`.
 - A slice literal inside a call inside another slice literal did not
   compile.
 

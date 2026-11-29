@@ -28,7 +28,9 @@ bin/test-android.sh
 `TESTS=zclaw/pair-` runs only the tests whose name starts with it, in the
 interpreted and wasm forms. The runner of those two forms is
 `microagents-cx.tools/run-tests.cx` (and its two helper files), a CX
-program, with Go tools beside it (`backendstore`, `testgen`), see
+program that reads no environment, so `run-tests.sh` hands it `CX`,
+`CX_WASM`, `CC` and `TESTS` as arguments. Go tools run beside it
+(`backendstore`, `testgen`), see
 [microagents-cx.tools/README.md](../microagents-cx.tools/README.md).
 
 ## Expected counts
@@ -47,7 +49,7 @@ An agent's count holds its port-layout check and its tests in
 ## Why the vm, image and llvm forms skip
 
 The ports keep their state in slices of strings and structs, and call the
-file and process libraries. The flat vm does not lower slices, so `cx
+file and osproc libraries. The flat vm does not lower slices, so `cx
 --executor=vm` stops with "opcode outside subset", and both `cx build
 --target image` and `cx build --target llvm` need a program that runs on
 the vm and, for llvm, calls no system library. The scripts try each port

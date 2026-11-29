@@ -1,7 +1,7 @@
 form source, 1 functions, 2 operations
 file system yes
 networking no
-process no
+osproc no
 library calls file os.ReadAllText
 imports os
 blocked imports os

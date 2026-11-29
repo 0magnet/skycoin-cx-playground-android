@@ -5,12 +5,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/skycoin/skycoin-cx/t0-types"
+	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
-	// GCREACH: t3-ast owns the heap and the GC roots. The side tables read only
+	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. The side tables read only
 	// type signatures and names, see docs/GarbageCollector.md.
-	"github.com/skycoin/skycoin-cx/t3-ast"
+	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
 // The side tables of the image, decision D8: the extent, name and type of
@@ -19,31 +19,31 @@ import (
 // localAdd records the variable of signatureIndex, size bytes at offset in
 // the frame of the current function.
 func (s *state) localAdd(signatureIndex ast.CXTypeSignatureIndex, offset uint32, size uint32) {
-	prgrm := s.statePrgrm
-	signature := prgrm.GetCXTypeSignatureFromArray(signatureIndex)
+	prgrm := s.stateProgram
+	signature := prgrm.CXTypeSignatureFromArrayGet(signatureIndex)
 	name := signature.Name
-	code := types.UNDEFINED
+	code := valuetypes.UNDEFINED
 	typeName := ""
 	switch signature.Type {
-	case ast.TYPE_ATOMIC:
-		code = types.Code(signature.Meta)
+	case ast.TypeAtomic:
+		code = valuetypes.Code(signature.Meta)
 		typeName = code.Name()
-	case ast.TYPE_CXARGUMENT_DEPRECATE:
-		arg := prgrm.GetCXArgFromArray(ast.CXArgumentIndex(signature.Meta))
+	case ast.TypeCXArgumentDeprecate:
+		arg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(signature.Meta))
 		name = arg.Name
 		typeName = localArgumentTypeName(prgrm, arg)
 		if arg.StructType == nil && len(arg.Lengths) == 0 {
 			code = arg.Type
 		}
 	default:
-		typeName = signature.GetTypeString(prgrm)
-		if signature.Type == ast.TYPE_POINTER_ATOMIC || signature.Type == ast.TYPE_POINTER_ARRAY_ATOMIC ||
-			signature.Type == ast.TYPE_POINTER_SLICE_ATOMIC || signature.Type == ast.TYPE_POINTER_STRUCT {
+		typeName = signature.TypeStringGet(prgrm)
+		if signature.Type == ast.TypePointerAtomic || signature.Type == ast.TypePointerArrayAtomic ||
+			signature.Type == ast.TypePointerSliceAtomic || signature.Type == ast.TypePointerStruct {
 			typeName = "*" + typeName
 		}
 	}
 	if !localScalar(code) {
-		code = types.UNDEFINED
+		code = valuetypes.UNDEFINED
 	}
 	s.stateLocals = append(s.stateLocals, ir.Local{
 		LocalOffset:   offset,
@@ -62,7 +62,7 @@ func localArgumentTypeName(prgrm *ast.CXProgram, arg *ast.CXArgument) string {
 		text += "[" + strconv.FormatUint(uint64(length), 10) + "]"
 	}
 	element := arg.Type
-	if arg.Type == types.POINTER {
+	if arg.Type == valuetypes.POINTER {
 		text += "*"
 		element = arg.PointerTargetType
 	}
@@ -73,10 +73,10 @@ func localArgumentTypeName(prgrm *ast.CXProgram, arg *ast.CXArgument) string {
 }
 
 // localScalar reports whether code is a bool, integer or float type.
-func localScalar(code types.Code) bool {
+func localScalar(code valuetypes.Code) bool {
 	switch code {
-	case types.BOOL, types.I8, types.I16, types.I32, types.I64,
-		types.UI8, types.UI16, types.UI32, types.UI64, types.F32, types.F64:
+	case valuetypes.BOOL, valuetypes.I8, valuetypes.I16, valuetypes.I32, valuetypes.I64,
+		valuetypes.UI8, valuetypes.UI16, valuetypes.UI32, valuetypes.UI64, valuetypes.F32, valuetypes.F64:
 		return true
 	}
 	return false
@@ -133,16 +133,16 @@ func (s *state) readOnlyAdd(signatureIndex ast.CXTypeSignatureIndex, p place) {
 	if p.placeComputed || p.placeFrame || p.placeSize == 0 {
 		return
 	}
-	prgrm := s.statePrgrm
-	signature := prgrm.GetCXTypeSignatureFromArray(signatureIndex)
+	prgrm := s.stateProgram
+	signature := prgrm.CXTypeSignatureFromArrayGet(signatureIndex)
 	name := signature.Name
-	if signature.Type == ast.TYPE_CXARGUMENT_DEPRECATE {
-		arg := prgrm.GetCXArgFromArray(ast.CXArgumentIndex(signature.Meta))
+	if signature.Type == ast.TypeCXArgumentDeprecate {
+		arg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(signature.Meta))
 		if len(arg.Indexes) > 0 || len(arg.Fields) > 0 || len(arg.DereferenceOperations) > 0 {
 			return
 		}
 		name = arg.Name
-	} else if signature.Type != ast.TYPE_ATOMIC {
+	} else if signature.Type != ast.TypeAtomic {
 		return
 	}
 	if name != stringpool.StringGidNil {

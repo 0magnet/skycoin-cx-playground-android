@@ -51,8 +51,8 @@ app can use sources kept elsewhere without a copy. The app writes the files
 of an app that are not CX sources to `app-files/<hash>/` in its files dir
 and makes that the program's sandbox root, which its `os` file operations
 resolve against. `os.Exit` ends the program, not the app. skycoin-cx keeps
-its system libraries (file, net and process) disabled unless a run enables
-them, and the app enables all three for the bundled apps through
+its system libraries (file, net, osproc and others) disabled unless a run
+enables them, and the app enables every one for the bundled apps through
 `cxrun.Options.Libraries`.
 
 ### Program forms
@@ -165,18 +165,18 @@ app. An app of kind `thin` gets one program by address from one node.
 
 `programcheck` reads a CX program without running it, compiled from source
 or loaded from its serialized form. It lists the system library calls
-(file, net, process), the `app.NetDial` networks (udp, tcp, or unknown when
+(file, net, osproc), the `app.NetDial` networks (udp, tcp, or unknown when
 the name is not a constant), the imports, the opcode sets (core, app from
 opcode 4096, library) and IR problems such as a call of a missing function.
 A policy says what is allowed. `PolicyFetched`, for programs from the
-network, blocks the `os` and `net` imports and every system library, and
-`PolicyBundled` allows everything. The report is one monospaced line per
-check:
+network, blocks the `os`, `osproc` and `net` imports and every system
+library, and `PolicyBundled` allows everything. The report is one monospaced
+line per check:
 
 ```
 file system no
 networking yes, udp yes, tcp no
-process no
+osproc no
 imports app string time
 blocked imports none
 sandbox violations none

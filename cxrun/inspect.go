@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"fmt"
 
-	cxast "github.com/skycoin/skycoin-cx/t3-ast"
-	actions "github.com/skycoin/skycoin-cx/t4-actions"
+	cxast "github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	actions "github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
 // AppOpcodeBase is the first opcode of the app package. Every opcode from

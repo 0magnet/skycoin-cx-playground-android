@@ -3,15 +3,15 @@
 package core
 
 import (
-	// GCREACH: t3-ast owns the heap. The switch hands the operands to the
+	// GCREACH: t3-cx-core-ast owns the heap. The switch hands the operands to the
 	// handlers and allocates nothing, see docs/GarbageCollector.md.
-	"github.com/skycoin/skycoin-cx/t3-ast"
+	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	opcodes "github.com/skycoin/skycoin-cx/t4-cx-runtime-opcodes"
 	printer "github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"
-	opcodes "github.com/skycoin/skycoin-cx/t4-opcodes"
 )
 
 // CoreOpcodeDispatch runs opcode code of the core on its operands, the
-// handler of its row of constants.OpcodeDefinitionTable, and reports false for
+// handler of its row of opcodetable.OpcodeDefinitionTable, and reports false for
 // an opcode the core does not link (decision D21).
 func CoreOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
@@ -30,7 +30,7 @@ func CoreOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 	case 15:
 		opcodes.OpContinue(prgrm, inputs, outputs)
 	case 16:
-		printer.PrinterOpDebugPrintStack(prgrm, inputs, outputs)
+		printer.OpDebugPrintStack(prgrm, inputs, outputs)
 	case 17:
 		opcodes.OpSerialize(prgrm, inputs, outputs)
 	case 18:
@@ -801,10 +801,14 @@ func CoreOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 		opcodes.OpStrBytesOfString(prgrm, inputs, outputs)
 	case 794:
 		opcodes.OpStrStringOfBytes(prgrm, inputs, outputs)
+	case 879:
+		opcodes.OpOsOutputFlush(prgrm, inputs, outputs)
 	case 135, 136, 137, 190:
 		return coreOpcodeDispatchOsCore(prgrm, code, inputs, outputs)
 	case 203, 204, 205:
 		return coreOpcodeDispatchRegexp(prgrm, code, inputs, outputs)
+	case 876, 877, 878:
+		return coreOpcodeDispatchTerminal(prgrm, code, inputs, outputs)
 	default:
 		return false
 	}

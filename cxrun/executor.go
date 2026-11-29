@@ -6,15 +6,15 @@ import (
 	"os"
 	"time"
 
-	types "github.com/skycoin/skycoin-cx/t0-types"
-	constants "github.com/skycoin/skycoin-cx/t1-constants"
+	types "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	constants "github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	ir "github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
-	cxast "github.com/skycoin/skycoin-cx/t3-ast"
+	cxast "github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	vm "github.com/skycoin/skycoin-cx/t3-cx-runtime-vm"
-	actions "github.com/skycoin/skycoin-cx/t4-actions"
+	actions "github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	lower "github.com/skycoin/skycoin-cx/t4-cx-compiler-lower"
+	execute "github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter"
 	printer "github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"
-	execute "github.com/skycoin/skycoin-cx/t4-execute"
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core"
 )
 
@@ -42,9 +42,9 @@ func runCompiledOn(executor Executor, args []string) (time.Duration, error) {
 	// The loader refuses a library opcode the run does not enable, as
 	// skycoin-cx core.ExecutorRun does, since the run loops no longer check
 	// (decision D119).
-	core.CoreLibrariesEnabledResolve(actions.AST)
-	if code := core.CoreOperationRefused(actions.AST); code != 0 {
-		fmt.Println(core.CoreOperationRefusalLine(actions.AST, code))
+	core.LibrariesEnabledResolve(actions.AST)
+	if code := core.OperationRefused(actions.AST); code != 0 {
+		fmt.Println(core.OperationRefusalLine(actions.AST, code))
 		return 0, ErrRuntime
 	}
 	switch executor {
@@ -59,7 +59,7 @@ func runCompiledOn(executor Executor, args []string) (time.Duration, error) {
 			return elapsed, e
 		}
 		if actions.AST.RuntimeError.RuntimeErrorRecordRaised {
-			printer.PrinterRuntimeErrorPrint(actions.AST)
+			printer.RuntimeErrorPrint(actions.AST)
 			fmt.Println()
 			return elapsed, ErrRuntime
 		}
@@ -119,10 +119,10 @@ func runVmEntry(prgrm *cxast.CXProgram, machine *vm.Machine, entry, framePointer
 		case stop == vm.StopReturn:
 			return nil
 		case stop == vm.StopTestFailed:
-			printer.PrinterVmTestFailurePrint(machine)
+			printer.VmTestFailurePrint(machine)
 		case !vm.Resumable(stop):
-			printer.PrinterVmErrorPrint(prgrm, machine, stop)
-			if vm.StopExitCodes[stop] != types.CX_SUCCESS {
+			printer.VmErrorPrint(prgrm, machine, stop)
+			if vm.StopExitCodes[stop] != types.CXSuccess {
 				return ErrRuntime
 			}
 			return nil

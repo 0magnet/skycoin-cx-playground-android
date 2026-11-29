@@ -1,8 +1,8 @@
 package cxrun
 
 import (
-	netbatch "github.com/skycoin/skycoin-cx/t1-netbatch"
-	cxast "github.com/skycoin/skycoin-cx/t3-ast"
+	netbatch "github.com/skycoin/skycoin-cx/t1-cx-library-networkbatch"
+	cxast "github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
 // The network calls of the app package. A connection is a number from
@@ -99,10 +99,10 @@ func errorText(e appEntry) string {
 }
 
 func opNetDial(p *cxast.CXProgram, in []cxast.CXValue, out []cxast.CXValue) {
-	network, addr := in[0].Get_str(p), in[1].Get_str(p)
+	network, addr := in[0].StrGet(p), in[1].StrGet(p)
 	id, err := netDial(network, addr)
-	out[0].Set_i32(p, id)
-	out[1].Set_str(p, err)
+	out[0].I32Set(p, id)
+	out[1].StrSet(p, err)
 }
 
 // netDial opens the socket and makes updates until it is connected or failed.
@@ -110,9 +110,9 @@ func netDial(network, addr string) (int32, string) {
 	var handle int32
 	switch network {
 	case "tcp":
-		handle = netbatch.NetTCPDial(addr)
+		handle = netbatch.NetTCPDial([]byte(addr))
 	case "udp":
-		handle = netbatch.NetUDPDial(addr)
+		handle = netbatch.NetUDPDial([]byte(addr))
 	default:
 		return -1, "network must be tcp or udp"
 	}
@@ -137,7 +137,7 @@ func netDial(network, addr string) (int32, string) {
 }
 
 func opNetSend(p *cxast.CXProgram, in []cxast.CXValue, out []cxast.CXValue) {
-	out[0].Set_str(p, netSend(in[0].Get_i32(p), []byte(in[1].Get_str(p))))
+	out[0].StrSet(p, netSend(in[0].I32Get(p), []byte(in[1].StrGet(p))))
 }
 
 // netSend queues data, making updates while the send buffer of an update is
@@ -168,9 +168,9 @@ func netSend(handle int32, data []byte) string {
 }
 
 func opNetRecv(p *cxast.CXProgram, in []cxast.CXValue, out []cxast.CXValue) {
-	data, err := netRecv(in[0].Get_i32(p), in[1].Get_i32(p))
-	out[0].Set_str(p, string(data))
-	out[1].Set_str(p, err)
+	data, err := netRecv(in[0].I32Get(p), in[1].I32Get(p))
+	out[0].StrSet(p, string(data))
+	out[1].StrSet(p, err)
 }
 
 // netRecv returns the next payload of handle. The timeout is a timeout of
@@ -213,7 +213,7 @@ func netRecv(handle int32, timeoutMilliseconds int32) ([]byte, string) {
 }
 
 func opNetClose(p *cxast.CXProgram, in []cxast.CXValue, _ []cxast.CXValue) {
-	netClose(in[0].Get_i32(p))
+	netClose(in[0].I32Get(p))
 }
 
 func netClose(handle int32) {

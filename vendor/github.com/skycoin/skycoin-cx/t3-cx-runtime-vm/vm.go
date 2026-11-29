@@ -6,7 +6,10 @@
 package vm
 
 import (
-	"github.com/skycoin/skycoin-cx/t0-types"
+	"strconv"
+
+	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
@@ -29,11 +32,17 @@ const (
 	// StopOpcodeInvalid is an opcode the machine does not run.
 	StopOpcodeInvalid
 	// StopIndexNegative is an array index below 0, which the old loop
-	// rejects in types.Cast_i32_to_ptr.
+	// rejects in types.I32ToPtrCast.
 	StopIndexNegative
 	// StopAddressInvalid is a computed address or a str outside the stack
 	// and data segment. The machine has no heap.
 	StopAddressInvalid
+	// StopOutputFlush asks the caller to write MachineOutput and wait until
+	// it is written, the flush of the program, then Resume (decision D142).
+	StopOutputFlush
+	// StopIndexOutOfRange is an array index at or past the length of the
+	// array, the error the old loop gives for a slice index.
+	StopIndexOutOfRange
 	// StopCount is one past the last Stop.
 	StopCount
 )
@@ -45,19 +54,32 @@ const stopSlow = StopCount
 // StopExitCodes is the process exit code of each Stop, the code the old loop
 // exits with for the same failure. Read only.
 var StopExitCodes = [StopCount]int32{
-	StopReturn:         types.CX_SUCCESS,
-	StopOutputFull:     types.CX_SUCCESS,
-	StopTestFailed:     types.CX_SUCCESS,
-	StopDivideByZero:   types.CX_RUNTIME_ERROR,
-	StopStackOverflow:  types.CX_RUNTIME_STACK_OVERFLOW_ERROR,
-	StopOpcodeInvalid:  types.CX_RUNTIME_NOT_IMPLEMENTED,
-	StopIndexNegative:  types.CX_RUNTIME_INVALID_CAST,
-	StopAddressInvalid: types.CX_RUNTIME_ERROR,
+	StopReturn:          valuetypes.CXSuccess,
+	StopOutputFull:      valuetypes.CXSuccess,
+	StopTestFailed:      valuetypes.CXSuccess,
+	StopDivideByZero:    valuetypes.CXRuntimeError,
+	StopStackOverflow:   valuetypes.CXRuntimeStackOverflowError,
+	StopOpcodeInvalid:   valuetypes.CXRuntimeNotImplemented,
+	StopIndexNegative:   valuetypes.CXRuntimeInvalidCast,
+	StopIndexOutOfRange: valuetypes.CXRuntimeSliceIndexOutOfRange,
+	StopAddressInvalid:  valuetypes.CXRuntimeError,
+	StopOutputFlush:     valuetypes.CXSuccess,
+}
+
+// StopMessages is what vm prints after the error string for each error
+// stop, the value the panic of the old loop carried. Read only.
+var StopMessages = [StopCount]string{
+	StopDivideByZero:    "runtime error: integer divide by zero",
+	StopStackOverflow:   opcodetable.StackOverflowError,
+	StopOpcodeInvalid:   "invalid image opcode",
+	StopIndexNegative:   strconv.Itoa(valuetypes.CXRuntimeInvalidCast),
+	StopIndexOutOfRange: strconv.Itoa(valuetypes.CXRuntimeSliceIndexOutOfRange),
+	StopAddressInvalid:  "address outside the stack and data segment",
 }
 
 // Resumable reports whether the caller may Resume after stop.
 func Resumable(stop Stop) bool {
-	return stop == StopOutputFull || stop == StopTestFailed
+	return stop == StopOutputFull || stop == StopTestFailed || stop == StopOutputFlush
 }
 
 // Frame is a caller saved by a call. FramePc is where it continues.
@@ -76,7 +98,7 @@ const MachineOutputMin = 512
 const machinePrintMax = 336
 
 // machinePointerSize is the size of a pointer in memory.
-const machinePointerSize = uint32(types.POINTER_SIZE)
+const machinePointerSize = uint32(valuetypes.PointerSize)
 
 // Machine runs one image. MachineFrames[:MachineDepth] are the callers of
 // MachineFunction. After a stop, MachineFunction, MachinePc,
@@ -95,15 +117,33 @@ type Machine struct {
 	machineDataEnd      uint32
 	machinePrintCursor  uint32
 	MachineFrames       [ir.ImageCallDepthMax]Frame
+	// MachineImageStore holds the images of sys/cxir and sys/compiler and
+	// MachineImageRunner runs them, nil for an image that enables neither.
+	MachineImageStore  *ir.ImageStore
+	MachineImageRunner *ImageRunner
+	// MachineCompiler runs the opcodes of sys/compiler, nil where the Go
+	// compiler is not linked and for an image CxProgramImageRun runs.
+	MachineCompiler CompilerOpcodeRunner
 }
+
+// CompilerOpcodeRunner runs the sys/compiler opcode op on the block at
+// offset of memory, decision D152. table is the address of the type table
+// of reflect and store holds the images. vm does not link the Go compiler,
+// so cx gives the machine a runner that does.
+type CompilerOpcodeRunner func(op ir.Opcode, memory []byte, offset uint32, table uint32, store *ir.ImageStore)
 
 // MachineNew sizes the memory of a machine for image and gives it an output
 // buffer of outputSize bytes, at least MachineOutputMin.
 func MachineNew(image *ir.Image, outputSize int) *Machine {
 	machine := &Machine{MachineImage: image}
 	machine.machineDataEnd = ir.ImageDataEnd(image)
-	machine.MachineMemory = make([]byte, int(machine.machineDataEnd)+int(image.ImageScratchSize))
+	machine.MachineMemory = make([]byte, int(machine.machineDataEnd)+int(image.ImageScratchSize)+ir.ImageCheckTailSize)
 	machine.MachineOutput = make([]byte, 0, max(outputSize, MachineOutputMin))
+	if ir.ImageCxirEnabled(image) || ir.ImageCompilerEnabled(image) {
+		machine.MachineImageStore = ir.ImageStoreNew(ir.ImageStoreRoomDefault)
+		machine.MachineImageStore.ImageStoreCurrentSet(image)
+		machine.MachineImageRunner = ImageRunnerNew(machine.MachineImageStore, &image.ImageOperationsEnabled)
+	}
 	machine.Reset()
 	return machine
 }
@@ -168,18 +208,18 @@ func (machine *Machine) TestMessage() []byte {
 // one outside memory.
 func memoryStr(mem []byte, address uint32) []byte {
 	size := uint64(len(mem))
-	if uint64(address)+uint64(types.POINTER_SIZE) > size {
+	if uint64(address)+uint64(valuetypes.PointerSize) > size {
 		return nil
 	}
-	object := uint64(types.Read_ptr(mem, types.Pointer(address)))
-	if object == 0 || object+uint64(types.OBJECT_HEADER_SIZE) > size {
+	object := uint64(valuetypes.PtrRead(mem, valuetypes.Pointer(address)))
+	if object == 0 || object+uint64(valuetypes.ObjectHeaderSize) > size {
 		return nil
 	}
-	objectSize := uint64(types.Read_obj_size(mem, types.Pointer(object)))
-	if objectSize < uint64(types.OBJECT_HEADER_SIZE) || object+objectSize > size {
+	objectSize := uint64(valuetypes.ObjectSizeRead(mem, valuetypes.Pointer(object)))
+	if objectSize < uint64(valuetypes.ObjectHeaderSize) || object+objectSize > size {
 		return nil
 	}
-	return mem[object+uint64(types.OBJECT_HEADER_SIZE) : object+objectSize]
+	return mem[object+uint64(valuetypes.ObjectHeaderSize) : object+objectSize]
 }
 
 // stopAt saves where the loop stopped. pc is one past the instruction, and
@@ -189,4 +229,13 @@ func (machine *Machine) stopAt(stop Stop, pc uint32, fp uint32, sp uint32) Stop 
 	machine.MachineFramePointer = fp
 	machine.MachineStackPointer = sp
 	return stop
+}
+
+// indexStop is the stop of an index that failed its check, negative or past
+// the end, as the old loop tells them apart.
+func indexStop(index int32) Stop {
+	if index < 0 {
+		return StopIndexNegative
+	}
+	return StopIndexOutOfRange
 }

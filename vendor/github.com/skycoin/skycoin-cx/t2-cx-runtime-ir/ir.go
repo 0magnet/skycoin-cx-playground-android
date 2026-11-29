@@ -5,8 +5,9 @@
 package ir
 
 import (
-	"github.com/skycoin/skycoin-cx/t0-types"
-	"github.com/skycoin/skycoin-cx/t1-constants"
+	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-output"
+	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 )
 
 // Instr is one instruction, a fixed 32 byte record. A, B and C are operand
@@ -64,7 +65,7 @@ type Local struct {
 	LocalSize     uint32
 	LocalName     uint32
 	LocalTypeName uint32
-	LocalType     types.Code
+	LocalType     valuetypes.Code
 }
 
 // Span is the byte range [SpanStart, SpanEnd) of absolute addresses.
@@ -117,7 +118,12 @@ type Image struct {
 	// ImageOperationsEnabled holds the library opcodes the run may call, as
 	// CXProgram.ProgramOperationsEnabled. The loader refuses an image that
 	// uses one outside it, so no instruction checks it (decision D119).
-	ImageOperationsEnabled constants.OpcodeSet
+	ImageOperationsEnabled opcodetable.OpcodeSet
+
+	// ImageOutputMode is how the prints reach the terminal. The lowering
+	// adds OpcodeOutputHandOff for it, and the runner picks the writer of it
+	// before the run, so no print tests it (decision D142).
+	ImageOutputMode output.Mode
 }
 
 // ImageDataEnd returns the first byte after the data segment, where the
@@ -141,7 +147,7 @@ const ImageFuncNone = ^uint32(0)
 
 // ImageCallDepthMax is the deepest call nesting an image may reach, the size
 // of the fixed frame array of a machine.
-const ImageCallDepthMax = uint32(constants.CALLSTACK_SIZE)
+const ImageCallDepthMax = uint32(opcodetable.CallStackSize)
 
 // LineAt returns the line of pc in function, false when it has none.
 func LineAt(image *Image, function uint32, pc uint32) (Line, bool) {
@@ -161,7 +167,7 @@ func LineAt(image *Image, function uint32, pc uint32) (Line, bool) {
 
 // Opcode is an image opcode. The numbers are dense and grouped by family so
 // a switch over them compiles to a jump table. They are not the language
-// opcode numbers of t1-constants, which are sparse, fixed for serialized
+// opcode numbers of t1-cx-core-opcodetable, which are sparse, fixed for serialized
 // programs and have no number for moves, calls or returns. Opcodes exist only
 // inside an image and are renumbered freely.
 //
@@ -195,11 +201,13 @@ const (
 	// failed test when they differ. C is the message string.
 	OpcodeTestEqual
 	// OpcodeAddressIndexStatic writes the address A plus N times the i32 at
-	// B to the address slot C. A negative index stops the run. An address
-	// slot is a uint32 in the scratch area.
+	// B to the address slot C. Aux is the length of the array. An index that
+	// is not below Aux as a uint32, so also a negative one, stops the run. An
+	// address slot is a uint32 in the scratch area.
 	OpcodeAddressIndexStatic
 	// OpcodeAddressIndex writes the address in slot A plus M, plus N times
-	// the i32 at B, to slot C.
+	// the i32 at B, to slot C, checked against Aux as
+	// OpcodeAddressIndexStatic.
 	OpcodeAddressIndex
 	// OpcodeAddressDerefStatic writes the pointer at A to slot C. A pointer
 	// outside the stack and data segment stops the run.
@@ -227,6 +235,12 @@ const (
 	// OpcodePrintStr writes the bytes of the str at A to the output. N is a
 	// PrintStrMode.
 	OpcodePrintStr
+	// OpcodeOutputHandOff passes the output of the prints before it on, which
+	// the lowering adds after every print in ModeInstant and ModeThread.
+	// OpcodeOutputFlush writes the output and waits until it is written, the
+	// flush of the program (decision D142).
+	OpcodeOutputHandOff
+	OpcodeOutputFlush
 	// The opcodes of the system libraries that run on vm, decision D119.
 	// Each runs on the block at sp, its inputs then its outputs at the
 	// offsets of its native function, as a call does. The loader refuses a
@@ -259,6 +273,124 @@ const (
 	OpcodeFileClose
 	OpcodeFileSeek
 	OpcodeFileSync
+	// OpcodeTerminalArgCount, OpcodeTerminalArgRead and
+	// OpcodeTerminalInputLineRead read the program arguments and standard
+	// input, decision D142.
+	OpcodeTerminalArgCount
+	OpcodeTerminalArgRead
+	OpcodeTerminalInputLineRead
+	// The reflect opcodes, one per function of the reflect library in the
+	// order of its opcode numbers, decision D150. InstrAux is the address of
+	// the type table in the data segment and InstrN the type number of the
+	// value of OpcodeReflectCxTypeOfValueGet.
+	OpcodeReflectCxTypeOfValueGet
+	OpcodeReflectCxTypeKindGet
+	OpcodeReflectCxTypeNameGet
+	OpcodeReflectCxTypeSizeInBytesGet
+	OpcodeReflectCxTypeAlignmentInBytesGet
+	OpcodeReflectCxStructFieldCountGet
+	OpcodeReflectCxStructFieldNameGet
+	OpcodeReflectCxStructFieldTypeGet
+	OpcodeReflectCxStructFieldOffsetInBytesGet
+	OpcodeReflectCxStructFieldOrdinalByNameGet
+	OpcodeReflectCxStructFieldValueRead
+	OpcodeReflectCxStructFieldValueWrite
+	OpcodeReflectCxStructMethodCountGet
+	OpcodeReflectCxStructMethodNameGet
+	OpcodeReflectCxStructMethodFunctionGet
+	OpcodeReflectCxArrayLengthGet
+	OpcodeReflectCxArrayElementTypeGet
+	OpcodeReflectCxSliceElementTypeGet
+	OpcodeReflectCxPointerElementTypeGet
+	OpcodeReflectCxFunctionNameGet
+	OpcodeReflectCxFunctionInputCountGet
+	OpcodeReflectCxFunctionInputTypeGet
+	OpcodeReflectCxFunctionOutputCountGet
+	OpcodeReflectCxFunctionOutputTypeGet
+	OpcodeReflectCxStringPoolTextRead
+	// The serialize opcodes, one per function of the serialize library in
+	// the order of its opcode numbers, decision D150. InstrAux is the address
+	// of the type table of the reflect library in the data segment.
+	OpcodeSerializeCxSerializeEncodedSizeInBytesGet
+	OpcodeSerializeCxSerializeValueEncode
+	OpcodeSerializeCxSerializeValueDecode
+	// The meta opcodes, one per function of the meta library in the order of
+	// its opcode numbers, decision D151. InstrAux is the address of the type
+	// table of the reflect library in the data segment, which they write.
+	OpcodeMetaCxStructDefinitionBegin
+	OpcodeMetaCxStructDefinitionFieldAppend
+	OpcodeMetaCxStructDefinitionMethodAppend
+	OpcodeMetaCxStructDefinitionFinish
+	OpcodeMetaCxArrayTypeCreate
+	OpcodeMetaCxSliceTypeCreate
+	OpcodeMetaCxPointerTypeCreate
+	OpcodeMetaCxFunctionDefinitionBegin
+	OpcodeMetaCxFunctionDefinitionInputAppend
+	OpcodeMetaCxFunctionDefinitionOutputAppend
+	OpcodeMetaCxFunctionDefinitionFinish
+	OpcodeMetaCxPackageDefinitionBegin
+	OpcodeMetaCxPackageDefinitionFinish
+	OpcodeMetaCxPackageDefinitionNameGet
+	OpcodeMetaCxStringPoolTextAppend
+	// The cxir opcodes, one per function of the cxir library in the order of
+	// its opcode numbers, decision D153. They read and build images in the
+	// ImageStore of the machine.
+	OpcodeCxirCxProgramImageCurrentGet
+	OpcodeCxirCxProgramImageCreate
+	OpcodeCxirCxProgramImageFunctionCountGet
+	OpcodeCxirCxProgramImageEntryMainFunctionGet
+	OpcodeCxirCxProgramImageEntryInitFunctionGet
+	OpcodeCxirCxProgramImageStackSizeInBytesGet
+	OpcodeCxirCxProgramImageDataStartGet
+	OpcodeCxirCxProgramImageDataRead
+	OpcodeCxirCxProgramImageDataWrite
+	OpcodeCxirCxProgramImageFileEncode
+	OpcodeCxirCxProgramImageFileDecode
+	OpcodeCxirCxProgramImageRun
+	OpcodeCxirCxProgramFunctionNameGet
+	OpcodeCxirCxProgramFunctionFrameSizeInBytesGet
+	OpcodeCxirCxProgramFunctionInputCountGet
+	OpcodeCxirCxProgramFunctionInputSlotRead
+	OpcodeCxirCxProgramFunctionOutputCountGet
+	OpcodeCxirCxProgramFunctionOutputSlotRead
+	OpcodeCxirCxProgramFunctionLocalCountGet
+	OpcodeCxirCxProgramFunctionLocalRead
+	OpcodeCxirCxProgramFunctionAppend
+	OpcodeCxirCxProgramFunctionInstructionCountGet
+	OpcodeCxirCxProgramFunctionInstructionRead
+	OpcodeCxirCxProgramFunctionInstructionWrite
+	OpcodeCxirCxProgramFunctionInstructionAppend
+	OpcodeCxirCxOpcodeNameGet
+	OpcodeCxirCxOpcodeByNameGet
+	OpcodeCxirCxOpcodeLibraryRequiredGet
+	OpcodeCxirCxSourceLineAtProgramCounterRead
+	OpcodeCxirCxSourceFileNameGet
+	OpcodeCxirCxProgramImageEntryMainFunctionSet
+	OpcodeCxirCxProgramLocalNameGet
+	OpcodeCxirCxStringPoolTextAppend
+	OpcodeCxirCxStringPoolTextRead
+	OpcodeCxirCxProgramImageRelease
+	// The compiler opcodes, one per function of the compiler library in the
+	// order of its opcode numbers, decision D152. They drive the Go compiler
+	// through the runner of the machine and keep their images in its
+	// ImageStore. InstrAux is the address of the type table of reflect.
+	OpcodeCompilerCxCompilerSourceFileAppend
+	OpcodeCompilerCxCompilerSourceParse
+	OpcodeCompilerCxCompilerProgramTypeCheck
+	OpcodeCompilerCxCompilerProgramLower
+	OpcodeCompilerCxCompilerProgramCompile
+	OpcodeCompilerCxCompilerErrorCountGet
+	OpcodeCompilerCxCompilerErrorMessageRead
+	OpcodeCompilerCxCompilerErrorSourceLineGet
+	OpcodeCompilerCxAstPackageCountGet
+	OpcodeCompilerCxAstPackageNameGet
+	OpcodeCompilerCxAstPackageFunctionCountGet
+	OpcodeCompilerCxAstPackageFunctionGet
+	OpcodeCompilerCxAstPackageStructCountGet
+	OpcodeCompilerCxAstPackageStructGet
+	OpcodeCompilerCxAstPackageGlobalCountGet
+	OpcodeCompilerCxAstPackageGlobalNameGet
+	OpcodeCompilerCxCompilerAstRelease
 	// OpcodeBoolNot and the rest of the bool family read A and B and write C.
 	OpcodeBoolNot
 	OpcodeBoolAnd
@@ -568,10 +700,85 @@ const (
 // libraries, which run on the block at sp (decision D119).
 const (
 	OpcodeLibraryFirst = OpcodeCipherHashStateNew
-	OpcodeLibraryLast  = OpcodeFileSync
+	OpcodeLibraryLast  = OpcodeCompilerCxCompilerAstRelease
 )
+
+// OpcodeReflectFirst and OpcodeReflectLast bound the opcodes of the reflect
+// library, in the order of opcodetable.OpcodeReflectCxTypeOfValueGet on.
+const (
+	OpcodeReflectFirst = OpcodeReflectCxTypeOfValueGet
+	OpcodeReflectLast  = OpcodeReflectCxStringPoolTextRead
+)
+
+// OpcodeReflect reports whether op is an opcode of the reflect library.
+func OpcodeReflect(op Opcode) bool {
+	return op >= OpcodeReflectFirst && op <= OpcodeReflectLast
+}
+
+// OpcodeSerializeFirst and OpcodeSerializeLast bound the opcodes of the
+// serialize library, in the order of
+// opcodetable.OpcodeSerializeCxSerializeEncodedSizeInBytesGet on.
+const (
+	OpcodeSerializeFirst = OpcodeSerializeCxSerializeEncodedSizeInBytesGet
+	OpcodeSerializeLast  = OpcodeSerializeCxSerializeValueDecode
+)
+
+// OpcodeSerialize reports whether op is an opcode of the serialize library.
+func OpcodeSerialize(op Opcode) bool {
+	return op >= OpcodeSerializeFirst && op <= OpcodeSerializeLast
+}
+
+// OpcodeTypeTableReads reports whether op reads the type table of the
+// reflect library, an opcode of the reflect or the serialize library.
+func OpcodeTypeTableReads(op Opcode) bool {
+	return OpcodeReflect(op) || OpcodeSerialize(op)
+}
+
+// OpcodeMetaFirst and OpcodeMetaLast bound the opcodes of the meta library,
+// in the order of opcodetable.OpcodeMetaCxStructDefinitionBegin on.
+const (
+	OpcodeMetaFirst = OpcodeMetaCxStructDefinitionBegin
+	OpcodeMetaLast  = OpcodeMetaCxStringPoolTextAppend
+)
+
+// OpcodeMeta reports whether op is an opcode of the meta library.
+func OpcodeMeta(op Opcode) bool {
+	return op >= OpcodeMetaFirst && op <= OpcodeMetaLast
+}
+
+// OpcodeTypeTableUses reports whether op reads or writes the type table of
+// the reflect library, an opcode of the reflect, serialize, meta or compiler
+// library. The compiler library adds the types of a parsed program (D152).
+func OpcodeTypeTableUses(op Opcode) bool {
+	return OpcodeTypeTableReads(op) || OpcodeMeta(op) || OpcodeCompiler(op)
+}
 
 // OpcodeLibrary reports whether op is an opcode of a system library.
 func OpcodeLibrary(op Opcode) bool {
 	return op >= OpcodeLibraryFirst && op <= OpcodeLibraryLast
+}
+
+// OpcodeCxirFirst and OpcodeCxirLast bound the opcodes of the cxir library,
+// in the order of opcodetable.OpcodeCxirCxProgramImageCurrentGet on.
+const (
+	OpcodeCxirFirst = OpcodeCxirCxProgramImageCurrentGet
+	OpcodeCxirLast  = OpcodeCxirCxProgramImageRelease
+)
+
+// OpcodeCxir reports whether op is an opcode of the cxir library.
+func OpcodeCxir(op Opcode) bool {
+	return op >= OpcodeCxirFirst && op <= OpcodeCxirLast
+}
+
+// OpcodeCompilerFirst and OpcodeCompilerLast bound the opcodes of the
+// compiler library, in the order of
+// opcodetable.OpcodeCompilerCxCompilerSourceFileAppend on.
+const (
+	OpcodeCompilerFirst = OpcodeCompilerCxCompilerSourceFileAppend
+	OpcodeCompilerLast  = OpcodeCompilerCxCompilerAstRelease
+)
+
+// OpcodeCompiler reports whether op is an opcode of the compiler library.
+func OpcodeCompiler(op Opcode) bool {
+	return op >= OpcodeCompilerFirst && op <= OpcodeCompilerLast
 }

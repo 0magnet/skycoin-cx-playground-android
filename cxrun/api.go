@@ -3,9 +3,9 @@ package cxrun
 import (
 	"fmt"
 
-	types "github.com/skycoin/skycoin-cx/t0-types"
-	cxast "github.com/skycoin/skycoin-cx/t3-ast"
-	actions "github.com/skycoin/skycoin-cx/t4-actions"
+	types "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	cxast "github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	actions "github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
 // Opcode numbers for the app package. skycoin-cx only registers the opcodes
@@ -18,10 +18,10 @@ const constBase = 0x7F000000
 type handler = func(*cxast.CXProgram, []cxast.CXValue, []cxast.CXValue)
 
 func register(p *cxast.CXProgram) {
-	f32 := cxast.ConstCxArg_F32
-	i32 := cxast.ConstCxArg_I32
-	str := cxast.ConstCxArg_STR
-	boolean := cxast.ConstCxArg_BOOL
+	f32 := cxast.ConstCXArgF32
+	i32 := cxast.ConstCXArgI32
+	str := cxast.ConstCXArgStr
+	boolean := cxast.ConstCXArgBool
 	rgba := []*cxast.CXArgument{f32, f32, f32, f32}
 	in := func(a ...*cxast.CXArgument) []*cxast.CXArgument { return a }
 	cat := func(a, b []*cxast.CXArgument) []*cxast.CXArgument {
@@ -67,19 +67,19 @@ func register(p *cxast.CXProgram) {
 		{"KEY_BACKSPACE", KeyBackspace},
 		{"KEY_ENTER", KeyEnter},
 	} {
-		actions.AddConstI32(constBase+i, "app."+c.name, c.v)
+		actions.ConstI32Add(constBase+i, "app."+c.name, c.v)
 	}
 }
 
 func color(p *cxast.CXProgram, in []cxast.CXValue, c *Cmd) {
-	c.R, c.G, c.B, c.A = in[0].Get_f32(p), in[1].Get_f32(p), in[2].Get_f32(p), in[3].Get_f32(p)
+	c.R, c.G, c.B, c.A = in[0].F32Get(p), in[1].F32Get(p), in[2].F32Get(p), in[3].F32Get(p)
 }
 
 func shape(kind, n int) handler {
 	return func(p *cxast.CXProgram, in []cxast.CXValue, _ []cxast.CXValue) {
 		c := Cmd{Kind: kind}
 		for i := 0; i < n; i++ {
-			c.P[i] = in[i].Get_f32(p)
+			c.P[i] = in[i].F32Get(p)
 		}
 		color(p, in[n:], &c)
 		if kind == CmdLine {
@@ -98,17 +98,17 @@ var (
 
 func opScreenSize(p *cxast.CXProgram, _ []cxast.CXValue, out []cxast.CXValue) {
 	w, h := host.Size()
-	out[0].Set_i32(p, int32(w))
-	out[1].Set_i32(p, int32(h))
+	out[0].I32Set(p, int32(w))
+	out[1].I32Set(p, int32(h))
 }
 
 func opClear(p *cxast.CXProgram, in []cxast.CXValue, _ []cxast.CXValue) {
-	cmds = append(cmds[:0], Cmd{Kind: CmdClear, R: in[0].Get_f32(p), G: in[1].Get_f32(p), B: in[2].Get_f32(p), A: 1})
+	cmds = append(cmds[:0], Cmd{Kind: CmdClear, R: in[0].F32Get(p), G: in[1].F32Get(p), B: in[2].F32Get(p), A: 1})
 }
 
 func opText(p *cxast.CXProgram, in []cxast.CXValue, _ []cxast.CXValue) {
-	c := Cmd{Kind: CmdText, Text: in[0].Get_str(p)}
-	c.P[0], c.P[1], c.Width = in[1].Get_f32(p), in[2].Get_f32(p), in[3].Get_f32(p)
+	c := Cmd{Kind: CmdText, Text: in[0].StrGet(p)}
+	c.P[0], c.P[1], c.Width = in[1].F32Get(p), in[2].F32Get(p), in[3].F32Get(p)
 	color(p, in[4:], &c)
 	cmds = append(cmds, c)
 }
@@ -122,23 +122,23 @@ func opFrame(*cxast.CXProgram, []cxast.CXValue, []cxast.CXValue) {
 
 func opPollEvent(p *cxast.CXProgram, _ []cxast.CXValue, out []cxast.CXValue) {
 	e, _ := host.PollEvent()
-	out[0].Set_i32(p, int32(e.Kind))
-	out[1].Set_f32(p, e.X)
-	out[2].Set_f32(p, e.Y)
-	out[3].Set_i32(p, e.Code)
+	out[0].I32Set(p, int32(e.Kind))
+	out[1].F32Set(p, e.X)
+	out[2].F32Set(p, e.Y)
+	out[3].I32Set(p, e.Code)
 }
 
 func opShowKeyboard(*cxast.CXProgram, []cxast.CXValue, []cxast.CXValue) { host.Keyboard(true) }
 func opHideKeyboard(*cxast.CXProgram, []cxast.CXValue, []cxast.CXValue) { host.Keyboard(false) }
 
 func opShouldClose(p *cxast.CXProgram, _ []cxast.CXValue, out []cxast.CXValue) {
-	out[0].Set_bool(p, host.ShouldClose())
+	out[0].BoolSet(p, host.ShouldClose())
 }
 
 func opCellSize(p *cxast.CXProgram, _ []cxast.CXValue, out []cxast.CXValue) {
 	w, h := host.CellSize()
-	out[0].Set_f32(p, w)
-	out[1].Set_f32(p, h)
+	out[0].F32Set(p, w)
+	out[1].F32Set(p, h)
 }
 
 // ExitError is returned when the program calls os.Exit, which ends the
@@ -150,12 +150,12 @@ func (e *ExitError) Error() string { return fmt.Sprintf("os.Exit(%d)", e.Code) }
 // opExit stops the run loop with a panic that the loop records and
 // runCompiledOn turns into an ExitError.
 func opExit(p *cxast.CXProgram, in []cxast.CXValue, _ []cxast.CXValue) {
-	panic(&ExitError{Code: in[0].Get_i32(p)})
+	panic(&ExitError{Code: in[0].I32Get(p)})
 }
 
 // opRune turns a key code into text. CX's sprintf has no %c.
 func opRune(p *cxast.CXProgram, in []cxast.CXValue, out []cxast.CXValue) {
-	out[0].Set_str(p, string(rune(in[0].Get_i32(p))))
+	out[0].StrSet(p, string(rune(in[0].I32Get(p))))
 }
 
 // hostOpcode is one opcode of the app package, outside the opcode table of
@@ -228,10 +228,10 @@ var programFile func(path string, data []byte) bool
 func opProgramFile(p *cxast.CXProgram, in []cxast.CXValue, out []cxast.CXValue) {
 	accepted := false
 	if programFile != nil {
-		data := append([]byte(nil), cxast.GetSliceData(p, in[1].Get_ptr(p), 1)...)
-		accepted = programFile(in[0].Get_str(p), data)
+		data := append([]byte(nil), cxast.SliceElementsGet(p, in[1].PtrGet(p), 1)...)
+		accepted = programFile(in[0].StrGet(p), data)
 	}
-	out[0].Set_bool(p, accepted)
+	out[0].BoolSet(p, accepted)
 }
 
 // programSigner answers app.ProgramSigner during a run, Options.ProgramSigner.
@@ -242,10 +242,10 @@ var programSigner func(key string, trusted bool) bool
 // file over, and learns whether the program may run (D27). Without
 // Options.ProgramSigner only a trusted key runs.
 func opProgramSigner(p *cxast.CXProgram, in []cxast.CXValue, out []cxast.CXValue) {
-	trusted := in[1].Get_bool(p)
+	trusted := in[1].BoolGet(p)
 	run := trusted
 	if programSigner != nil {
-		run = programSigner(in[0].Get_str(p), trusted)
+		run = programSigner(in[0].StrGet(p), trusted)
 	}
-	out[0].Set_bool(p, run)
+	out[0].BoolSet(p, run)
 }

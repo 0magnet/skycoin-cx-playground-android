@@ -33,14 +33,14 @@ func TestOneProgramPerLibrary(t *testing.T) {
 	}{
 		{"file", "file", "os.ReadAllText"},
 		{"net", "net", "net.TCPDial"},
-		{"process", "process", "os.Run"},
+		{"osproc", "osproc", "osproc.Run"},
 	} {
 		t.Run(c.program, func(t *testing.T) {
 			r := check(t, c.program, programcheck.PolicyBundled())
 			if !slices.Contains(r.LibraryCalls, programcheck.LibraryCall{Library: c.library, Function: c.function, Calls: 1}) {
 				t.Fatalf("library calls %v, want %s %s", r.LibraryCalls, c.library, c.function)
 			}
-			for _, other := range []string{"file", "net", "process"} {
+			for _, other := range []string{"file", "net", "osproc"} {
 				if r.LibraryUsed(other) != (other == c.library) {
 					t.Errorf("LibraryUsed(%s) = %v", other, r.LibraryUsed(other))
 				}

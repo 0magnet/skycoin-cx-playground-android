@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/skycoin/skycoin-cx/t0-cxhash"
+	cxhash "github.com/skycoin/skycoin-cx/t0-cx-core-digest"
 	"github.com/skycoin/skycoin/src/cipher"
 )
 

@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	textsections "github.com/skycoin/skycoin-cx/t0-textsections"
+	textsections "github.com/skycoin/skycoin-cx/t0-cx-core-textsections"
 )
 
 // The data of a manifest is the text sections form of skycoin-cx

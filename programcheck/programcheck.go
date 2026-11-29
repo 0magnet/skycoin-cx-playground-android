@@ -12,9 +12,9 @@ import (
 	"sort"
 	"strings"
 
-	types "github.com/skycoin/skycoin-cx/t0-types"
-	constants "github.com/skycoin/skycoin-cx/t1-constants"
-	cxast "github.com/skycoin/skycoin-cx/t3-ast"
+	types "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	constants "github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
+	cxast "github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 
 	"github.com/skycoin/skycoin-cx-playground-android/cxrun"
 	"github.com/skycoin/skycoin-cx-playground-android/manifest"
@@ -26,7 +26,7 @@ type OpcodeSet string
 // The opcode sets. OpcodeSetCore is every opcode of skycoin-cx
 // constants.OpcodeLifecycleTable except the library call. OpcodeSetApp is
 // the app package of the playground, opcodes from cxrun.AppOpcodeBase.
-// OpcodeSetLibrary is constants.OP_LIBRARY_CALL, the system libraries.
+// OpcodeSetLibrary is constants.OpLibraryCall, the system libraries.
 const (
 	OpcodeSetCore    OpcodeSet = "core"
 	OpcodeSetApp     OpcodeSet = "app"
@@ -38,7 +38,7 @@ type Policy struct {
 	// OpcodeSets lists the opcode sets the program may use.
 	OpcodeSets []OpcodeSet
 	// Libraries lists the system libraries the program may call, by their
-	// skycoin-cx names: file, net and process.
+	// skycoin-cx names, such as file, net and osproc.
 	Libraries []string
 	// BlockedImports lists the packages the program may not import.
 	BlockedImports []string
@@ -54,12 +54,12 @@ func PolicyBundled() Policy {
 
 // PolicyFetched is the policy of a program that came over the network. It
 // may draw and use the network through the app package, but not reach
-// files, processes or raw sockets: the os and net packages are blocked and
+// files, processes or raw sockets: the os, osproc and net packages are blocked and
 // so are the system libraries.
 func PolicyFetched() Policy {
 	return Policy{
 		OpcodeSets:     []OpcodeSet{OpcodeSetCore, OpcodeSetApp},
-		BlockedImports: []string{"os", "net"},
+		BlockedImports: []string{"os", "osproc", "net"},
 	}
 }
 
@@ -179,7 +179,7 @@ func (r *Report) walk(prgrm *cxast.CXProgram) {
 	calls := map[[2]string]int{}
 	imports := map[string]bool{}
 	for _, index := range prgrm.Packages {
-		pkg, err := prgrm.GetPackageFromArray(index)
+		pkg, err := prgrm.PackageFromArrayGet(index)
 		if err != nil {
 			continue
 		}
@@ -200,10 +200,10 @@ func (r *Report) walk(prgrm *cxast.CXProgram) {
 		r.Functions++
 		fnName := prgrm.CXProgramNameText(fn.Name)
 		for _, expr := range fn.Expressions {
-			if expr.Type != cxast.CX_ATOMIC_OPERATOR {
+			if expr.Type != cxast.CXOperationTypeAtomicOperator {
 				continue
 			}
-			op, err := prgrm.GetCXAtomicOp(expr.Index)
+			op, err := prgrm.CXAtomicOpGet(expr.Index)
 			if err != nil {
 				r.IRProblems = append(r.IRProblems, fmt.Sprintf("%s: %v", fnName, err))
 				continue
@@ -221,7 +221,7 @@ func (r *Report) walk(prgrm *cxast.CXProgram) {
 			switch {
 			case code == 0:
 				r.checkCall(prgrm, fnName, op, callee)
-			case code == constants.OP_LIBRARY_CALL:
+			case code == constants.OpLibraryCall:
 				r.OpcodeCounts[OpcodeSetLibrary]++
 				row, found := constants.LibraryFunctionLiveByNumber(callee.LibraryNumber, callee.LibraryFunctionNumber)
 				if !found {
@@ -311,7 +311,7 @@ func (r *Report) networkDial(prgrm *cxast.CXProgram, op *cxast.CXAtomicOperator)
 // stringConstant returns the value of a str argument that is a literal: it
 // has no name and sits in the data segment.
 func stringConstant(prgrm *cxast.CXProgram, index cxast.CXTypeSignatureIndex) (value string, constant bool) {
-	ts := prgrm.GetCXTypeSignatureFromArray(index)
+	ts := prgrm.CXTypeSignatureFromArrayGet(index)
 	if ts == nil || prgrm.CXProgramNameText(ts.Name) != "" {
 		return "", false
 	}
@@ -324,7 +324,7 @@ func stringConstant(prgrm *cxast.CXProgram, index cxast.CXTypeSignatureIndex) (v
 			value, constant = "", false
 		}
 	}()
-	return types.Read_str(prgrm.Memory, ts.Offset), true
+	return types.StrRead(prgrm.Memory, ts.Offset), true
 }
 
 // judge fills Violations from what walk found and the policy.
@@ -386,7 +386,7 @@ func (r *Report) Text() string {
 	} else {
 		line("networking no")
 	}
-	line("process %s", yesNo(r.LibraryUsed("process")))
+	line("osproc %s", yesNo(r.LibraryUsed("osproc")))
 	if len(r.LibraryCalls) == 0 {
 		line("library calls none")
 	} else {

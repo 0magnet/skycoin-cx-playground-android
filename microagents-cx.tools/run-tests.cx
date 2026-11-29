@@ -4,24 +4,26 @@ package main
 // FAIL or SKIP line per test. run-tests.sh builds the tools and starts it
 // from the repository root:
 //
-//	cx --enable=file,process microagents-cx.tools/run-tests.cx ++cx=CX
+//	cx --enable=file,osproc microagents-cx.tools/run-tests.cx ++cx=CX
 //
 // ++cx is the cx under test, ++tests=PREFIX runs only the tests whose name,
 // such as zclaw/pair-, starts with PREFIX, and ++cx-wasm=1 says that ++cx is
-// cx.wasm. ++build names the folder of the tools, build/microagents.
+// cx.wasm. ++cc is the C compiler of the references, cc when not set.
+// ++build names the folder of the tools, build/microagents.
 //
 // ++record=AGENT/TEST records that test instead, and ++record=AGENT runs
 // testgen and records the generated tests that have no recording. The model
 // is the stub unless ++upstream=URL is set, ++provider=openai speaks OpenAI
 // chat completions and ++model=M sends every request to model M.
 //
-// The runner builds the C references with AGENT-cx.tools/build-reference.sh,
-// which reads CC, and starts the backendstore stub and serve beside the
-// command under test with os.RunStart. Without ++cx, ++cx-wasm and ++tests
-// it reads CX, CX_WASM and TESTS from the environment.
+// The runner builds the C references with AGENT-cx.tools/build-reference.sh
+// and starts the backendstore stub and serve beside the command under test
+// with osproc.RunStart. It reads no environment variable, so its settings
+// come only from these arguments.
 
 import "sys/string"
 import "sys/os"
+import "sys/osproc"
 
 var gRoot str = ""
 var gBuild str = ""
@@ -142,7 +144,7 @@ func quote(path str) (quoted str) {
 // run runs a command from the repository root and returns its exit code and
 // its stdout and stderr together.
 func run(command str) (exitCode i32, output str) {
-	runError, code, text := os.Run(command, 0, 0, ".")
+	runError, code, text := osproc.Run(command, 0, 0, ".")
 	exitCode = code
 	output = text
 	if runError != 0 {
@@ -168,7 +170,7 @@ func runText(name str) (text str) { global gRunRelative
 }
 
 func portCommand(agent str, arguments str) (command str) { global gCx
-	command = joinStrings([]str{quote(gCx), " --enable=file,net,process ", quote(repoPath(string.Concatenation(agent, "-cx"))), " ", arguments})
+	command = joinStrings([]str{quote(gCx), " --enable=file,net,osproc ", quote(repoPath(string.Concatenation(agent, "-cx"))), " ", arguments})
 }
 
 // portReplay replays the port of agent from tape.txt in the run folder into
@@ -690,7 +692,7 @@ func providerTestsRun() { global gCxWasm, gMessage
 				var memo bool = string.EqualityByByteValue(fields[2], "on")
 				if selected(name) {
 					if gCxWasm {
-						reportSkip(name, "not run on cx.wasm: the recording starts backendstore with os.Run, which js/wasm cannot do")
+						reportSkip(name, "not run on cx.wasm: the recording starts backendstore with osproc.Run, which js/wasm cannot do")
 					} else {
 						var passed bool = providerAgentTest("femtoclaw", provider, memo)
 						if passed {
@@ -713,7 +715,7 @@ func providerTestsRun() { global gCxWasm, gMessage
 
 func goTestRun() { global gRoot, gMessage, gDetail
 	if selected("go-test") {
-		runError, code, output := os.Run("go test ./...", 0, 0, string.Concatenation(gRoot, "/microagents-cx.tools"))
+		runError, code, output := osproc.Run("go test ./...", 0, 0, string.Concatenation(gRoot, "/microagents-cx.tools"))
 		gMessage = "unit tests of backendstore, and testgen and codingbench build"
 		gDetail = output
 		report("go-test", runError == 0 && code == 0)
@@ -858,28 +860,14 @@ func recordRun(target str) { global gRoot, gFailed, gDetail
 	}
 }
 
-// environmentArgument returns the ++name argument, or else the environment
-// variable variable, or "".
-func environmentArgument(name str, variable str) (value str) {
-	value = ""
-	if string.ByteLength(name) > 0 {
-		value = argument(name, "")
-	}
-	if string.ByteLength(value) == 0 {
-		found, ok := os.EnvironmentVariableRead(variable)
-		if ok {
-			value = found
-		}
-	}
-}
-
 // referencesBuild builds the C reference of each agent with its
-// build-reference.sh, which reads CC from the environment.
+// build-reference.sh, which takes the compiler from CC.
 func referencesBuild() (built bool) { global gBuild
 	var agents []str = []str{"femtoclaw", "mimiclaw", "zclaw"}
+	var compiler str = argument("cc", "cc")
 	built = true
 	for a := 0; a < len(agents); a++ {
-		code, output := run(joinStrings([]str{"sh ", agents[a], "-cx.tools/build-reference.sh ", quote(gBuild)}))
+		code, output := run(joinStrings([]str{"env ", quote(string.Concatenation("CC=", compiler)), " sh ", agents[a], "-cx.tools/build-reference.sh ", quote(gBuild)}))
 		if code != 0 {
 			string.PrintLine(joinStrings([]str{"building the ", agents[a], " reference failed:\n", output}))
 			built = false
@@ -893,15 +881,15 @@ func main() { global gRoot, gBuild, gBuildRelative, gRun, gRunRelative, gCx, gCx
 	gBuild = joinStrings([]str{gRoot, "/", gBuildRelative})
 	gRunRelative = string.Concatenation(gBuildRelative, "/run")
 	gRun = joinStrings([]str{gRoot, "/", gRunRelative})
-	gCx = environmentArgument("cx", "CX")
+	gCx = argument("cx", "")
 	if string.ByteLength(gCx) == 0 {
 		gCx = joinStrings([]str{gBuild, "/cx"})
 	}
 	if !startsWith(gCx, "/") {
 		gCx = joinStrings([]str{gRoot, "/", gCx})
 	}
-	gCxWasm = string.EqualityByByteValue(argument("cx-wasm", "0"), "1") || string.ByteLength(environmentArgument("", "CX_WASM")) > 0
-	gFilter = environmentArgument("tests", "TESTS")
+	gCxWasm = string.EqualityByByteValue(argument("cx-wasm", "0"), "1")
+	gFilter = argument("tests", "")
 	if !referencesBuild() {
 		os.Exit(1)
 	}

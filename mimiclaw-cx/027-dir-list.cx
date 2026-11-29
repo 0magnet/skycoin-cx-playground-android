@@ -1,7 +1,7 @@
 package main
 
 import "sys/string"
-import "sys/os"
+import "sys/osproc"
 
 // dirList is the file system wrapper for listing the files of /spiffs, the
 // port of opendir and readdir. SPIFFS is flat, so the names are the file
@@ -13,7 +13,7 @@ func dirList() (names []str, found bool) { global gWrapperState, WrapperModeRepl
 		found = string.EqualityByByteValue(fields[2], "ok")
 		listing = fields[3]
 	} else {
-		runError, exitCode, output := os.Run(joinStrings([]str{gWrapperState.clientCommand, " listdir -root spiffs"}), 0, 300000, ".")
+		runError, exitCode, output := osproc.Run(joinStrings([]str{gWrapperState.clientCommand, " listdir -root spiffs"}), 0, 300000, ".")
 		found = runError == 0 && exitCode == 0
 		if found {
 			listing = output

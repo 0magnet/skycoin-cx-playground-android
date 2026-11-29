@@ -1,7 +1,8 @@
 #!/bin/sh
 # run-tests.sh builds cx and the Go tools of the rig into build/microagents
-# and runs every test with run-tests.cx, the test runner in CX, which reads
-# CC, CX, CX_WASM and TESTS from the environment.
+# and runs every test with run-tests.cx, the test runner in CX. The runner
+# reads no environment, so this script turns CC, CX, CX_WASM and TESTS into
+# its ++cc, ++cx, ++cx-wasm and ++tests arguments.
 #
 # cx comes from $CX when set, else it is built from the skycoin-cx checkout
 # in $SKYCOIN_CX_DIR, else installed with go install at $SKYCOIN_CX_VERSION.
@@ -34,13 +35,18 @@ if [ -z "$runner" ] || [ -n "${CX_WASM:-}" ]; then
 	runner=$build/cx
 fi
 case $runner in /*) ;; */*) runner=$(pwd)/$runner ;; esac
-if [ -n "${CX:-}" ]; then
-	case $CX in /*) ;; */*) CX=$(pwd)/$CX ;; esac
-	export CX
+cx=${CX:-$build/cx}
+case $cx in /*) ;; */*) cx=$(pwd)/$cx ;; esac
+if [ -n "${CX_WASM:-}" ]; then
+	case $CX_WASM in /*) ;; */*) CX_WASM=$(pwd)/$CX_WASM ;; esac
+	export CX_WASM
+	set -- ++cx-wasm=1
+else
+	set --
 fi
 
 cd "$root"
 status=0
-"$runner" --enable=file,process microagents-cx.tools/run-tests.cx microagents-cx.tools/run-tests-files.cx microagents-cx.tools/run-tests-commands.cx 2> "$build/run-tests-stderr.txt" || status=$?
+"$runner" --enable=file,osproc microagents-cx.tools/run-tests.cx microagents-cx.tools/run-tests-files.cx microagents-cx.tools/run-tests-commands.cx "++cx=$cx" "++cc=${CC:-cc}" "++tests=${TESTS:-}" "$@" 2> "$build/run-tests-stderr.txt" || status=$?
 [ "$status" -eq 0 ] || grep -v '^warning' "$build/run-tests-stderr.txt" >&2 || true
 exit "$status"

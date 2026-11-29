@@ -13,16 +13,16 @@ import (
 	"sync"
 	"time"
 
-	packages "github.com/skycoin/skycoin-cx/t0-packages"
-	util "github.com/skycoin/skycoin-cx/t0-util"
-	constants "github.com/skycoin/skycoin-cx/t1-constants"
-	globals "github.com/skycoin/skycoin-cx/t2-globals"
-	cxast "github.com/skycoin/skycoin-cx/t3-ast"
-	actions "github.com/skycoin/skycoin-cx/t4-actions"
-	cxnet "github.com/skycoin/skycoin-cx/t4-cxnet"
-	cxos "github.com/skycoin/skycoin-cx/t5-cxos"
-	cxinit "github.com/skycoin/skycoin-cx/t7-init"
-	cxparsing "github.com/skycoin/skycoin-cx/t9-cxparsing"
+	packages "github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
+	constants "github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
+	"github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
+	"github.com/skycoin/skycoin-cx/t2-cx-core-environment"
+	cxast "github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	actions "github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
+	cxnet "github.com/skycoin/skycoin-cx/t4-cx-library-netopcodes"
+	cxos "github.com/skycoin/skycoin-cx/t5-cx-library-fileopcodes"
+	cxinit "github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries"
+	cxparsing "github.com/skycoin/skycoin-cx/t9-cx-compiler-parsing"
 )
 
 // Event kinds seen by CX through app.PollEvent.
@@ -92,9 +92,9 @@ var (
 
 func init() {
 	packages.DefaultPackages = append(packages.DefaultPackages, "app")
-	actions.InitConstants()
-	cxos.InitConstants(actions.AddConstI32)
-	cxnet.InitConstants(actions.AddConstI32)
+	actions.ConstantsInit()
+	cxos.ConstantsInit(actions.ConstI32Add)
+	cxnet.ConstantsInit(actions.ConstI32Add)
 	resetCompiler()
 }
 
@@ -104,13 +104,13 @@ func init() {
 // cap again.
 func resetCompiler() {
 	cxast.ProgramMemoryRelease(actions.AST)
-	actions.AST = cxinit.MakeProgram()
-	cxinit.RegisterPackages(actions.AST)
+	actions.AST = cxinit.ProgramMake()
+	cxinit.PackagesRegister(actions.AST)
 	register(actions.AST)
 	cxast.NativeFunctionHost = hostNativeFunction
 	exit, _ := cxast.NativeNames.NativeNameIndexText("os.Exit")
 	cxast.OpcodeDispatch = hostDispatch(cxast.OpcodeDispatch, exit.NativeNameEntryCode)
-	globals.FoundCompileErrors = false
+	environment.FoundCompileErrors = false
 	actions.LineNo = 0
 	actions.TemporaryVariableCounter = 0
 }
@@ -223,20 +223,20 @@ func compileWith(files map[string][]byte, entry string, opts Options, h Host, ou
 
 	resetCompiler()
 	if opts.Dir != "" {
-		root, fileError := util.ProgramSandboxRootOpen(opts.Dir)
+		fileSystem, fileError := sandbox.FileSystemOsOpen(opts.Dir)
 		if fileError != nil {
 			return errors.New(fileError.FileErrorMessage)
 		}
-		defer root.Close()
-		actions.AST.ProgramSandboxRoot = root
+		defer sandbox.FileSystemClose(fileSystem)
+		actions.AST.ProgramFileSystem = fileSystem
 	}
-	if err := cxparsing.ParseSourceStrings(srcs, names); err != nil {
+	if err := cxparsing.SourceStringsParse(srcs, names); err != nil {
 		return ErrCompile
 	}
-	if _, err := actions.AST.GetFunction(actions.AST.CXProgramNameIntern(constants.MAIN_FUNC), actions.AST.CxIrState.CxIrStateNameMain); err != nil {
+	if _, err := actions.AST.FunctionGet(actions.AST.CXProgramNameIntern(constants.MainFunction), actions.AST.CxIrState.CxIrStateNameMain); err != nil {
 		return errors.New("no main function in package main")
 	}
-	if err := cxparsing.AddInitFunction(actions.AST); err != nil {
+	if err := cxparsing.SysInitFunctionAdd(actions.AST); err != nil {
 		return err
 	}
 	if actions.AST.ProgramLibrariesEnabled, err = librariesEnabled(opts.Libraries); err != nil {

@@ -13,7 +13,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx-playground-android/benchsuite"
 	"github.com/skycoin/skycoin-cx-playground-android/cxrun"
-	cxast "github.com/skycoin/skycoin-cx/t3-ast"
+	cxast "github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	vm "github.com/skycoin/skycoin-cx/t3-cx-runtime-vm"
 )
 

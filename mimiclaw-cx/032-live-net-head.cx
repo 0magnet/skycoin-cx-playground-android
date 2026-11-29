@@ -1,7 +1,7 @@
 package main
 
 import "sys/string"
-import "sys/os"
+import "sys/osproc"
 
 // liveNetHead sends a HEAD request through the backendstore client, which
 // prints "ok" and the Date header, or "error".
@@ -9,7 +9,7 @@ func liveNetHead(url str) (succeeded bool, date str) { global gWrapperState
 	succeeded = false
 	date = ""
 	var command str = joinStrings([]str{gWrapperState.clientCommand, " head -url ", url})
-	runError, exitCode, output := os.Run(command, 0, 30000, ".")
+	runError, exitCode, output := osproc.Run(command, 0, 30000, ".")
 	if runError != 0 || exitCode != 0 {
 		return
 	}

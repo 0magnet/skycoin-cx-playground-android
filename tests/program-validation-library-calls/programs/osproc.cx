@@ -1,0 +1,8 @@
+package main
+
+import "sys/osproc"
+
+func main() {
+	runError, exitCode, output := osproc.Run("ls", 0, 1000, ".")
+	printf("%d %d %s\n", runError, exitCode, output)
+}
