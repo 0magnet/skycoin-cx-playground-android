@@ -15,6 +15,7 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -59,7 +60,7 @@ var piToolNames = map[string]string{"read_file": "read", "write_file": "write", 
 // ports, into the call agent makes. Paths stay as they are, since pi sees
 // the files at /spiffs too.
 func toolCallForAgent(agent, tool string, input []byte) (string, string, error) {
-	if agent != agentPi {
+	if agent != agentPi || tool == codeToolRunCx || tool == codeToolCheck {
 		return tool, string(input), nil
 	}
 	name, found := piToolNames[tool]
@@ -161,10 +162,23 @@ func recordPi(c *config, r result, work, message string) (result, error) {
 	if stub != nil {
 		defer stub.stop()
 	}
-	args := append(piSandboxArgs(c.piDir, spiffs, agentDir), "/pi/node_modules/.bin/pi",
-		"--mode", "json", "-p", "--no-session", "--no-context-files", "--no-skills", "--no-extensions",
-		"--no-prompt-templates", "--no-themes", "--no-mcp", "--offline", "--thinking", "off",
-		"--tools", piTools, "--model", piProvider+"/"+model, "--", message)
+	args := piSandboxArgs(c.piDir, spiffs, agentDir)
+	tools := piTools
+	var extension []string
+	if len(c.codeTools) > 0 {
+		codeArgs, err := c.piCodeToolsArgs(r.task.name, work)
+		if err != nil {
+			return r, err
+		}
+		args = append(args, codeArgs...)
+		tools += "," + strings.Join(c.codeTools, ",")
+		extension = []string{"-e", "/code-tools/pi-code-tools.js"}
+	}
+	args = append(args, "/pi/node_modules/.bin/pi",
+		"--mode", "json", "-p", "--no-session", "--no-context-files", "--no-skills", "--no-extensions")
+	args = append(args, extension...)
+	args = append(args, "--no-prompt-templates", "--no-themes", "--no-mcp", "--offline", "--thinking", "off",
+		"--tools", tools, "--model", piProvider+"/"+model, "--", message)
 	start := time.Now()
 	events, stderr, exit, runErr := runOneShot(work, c.bwrap, args...)
 	r.wall = time.Since(start)
@@ -256,7 +270,7 @@ func replayPi(c *config, r result, work string, tape, summary []byte) (result, e
 	if err != nil {
 		return r, err
 	}
-	r.solved, r.note = judge(c, t.name, spiffs, string(report))
+	r.solved, r.note = judge(c, t.name, spiffs, string(report), codeToolsRan(tape))
 	r.referenceSolved = "-"
 	if want := summarySolved(string(summary)); want != r.solved {
 		return r, fmt.Errorf("the replay of pi's tool calls judged solved=%s, the recording solved=%s %s", r.solved, want, r.note)
@@ -377,18 +391,53 @@ func piToolCallApply(spiffs, tool string, input json.RawMessage) error {
 	return os.WriteFile(path, []byte(text), 0o644)
 }
 
+// cxProgramEnable is all a program an agent wrote may use: files below the
+// folder it runs in, which cx confines it to. It gets no network and no
+// process, since it runs on the host.
+const cxProgramEnable = "--enable=file"
+
+// cxProgramTimeout ends a program an agent wrote that does not stop.
+var cxProgramTimeout = 20 * time.Second
+
+// cxProgramRun runs cx on files in dir with cxProgramEnable and
+// cxProgramTimeout. err is set when cx failed or ran out of time.
+func cxProgramRun(c *config, dir string, files, args []string) (stdout, stderr string, exit int, err error) {
+	ctx, cancel := context.WithTimeout(context.Background(), cxProgramTimeout)
+	defer cancel()
+	command := append([]string{cxProgramEnable}, files...)
+	for _, arg := range args {
+		command = append(command, "++"+arg)
+	}
+	var out, errOut bytes.Buffer
+	cmd := exec.CommandContext(ctx, c.cx, command...)
+	cmd.Env = childEnv(false)
+	cmd.Dir = dir
+	cmd.Stdout = &out
+	cmd.Stderr = &errOut
+	cmd.WaitDelay = time.Second
+	err = cmd.Run()
+	if ctx.Err() != nil {
+		err = fmt.Errorf("cx ran longer than %s and was stopped", cxProgramTimeout)
+	}
+	if exitErr := (*exec.ExitError)(nil); errors.As(err, &exitErr) {
+		exit = exitErr.ExitCode()
+	} else if err != nil {
+		exit = -1
+	}
+	return out.String(), errOut.String(), exit, err
+}
+
 // outputCheck runs cx on files in tree and compares what it prints.
 func outputCheck(c *config, tree string, files []string, want string) error {
-	var stdout, stderr bytes.Buffer
-	cmd := exec.Command(c.cx, append([]string{cxEnable}, files...)...)
-	cmd.Env = childEnv(false)
-	cmd.Dir = tree
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("cx %s failed: %s", strings.Join(files, " "), firstErrorLines(stderr.String(), 3))
+	stdout, stderr, _, err := cxProgramRun(c, tree, files, nil)
+	if err != nil {
+		detail := firstErrorLines(stderr, 3)
+		if detail == "" {
+			detail = err.Error()
+		}
+		return fmt.Errorf("cx %s failed: %s", strings.Join(files, " "), detail)
 	}
-	if got := strings.TrimRight(stdout.String(), "\n"); got != want {
+	if got := strings.TrimRight(stdout, "\n"); got != want {
 		return fmt.Errorf("cx %s printed '%s', want '%s'", strings.Join(files, " "), got, want)
 	}
 	return nil
@@ -445,10 +494,10 @@ const (
 // reportVerify checks the report an agent ended with against what it did.
 // Its last three lines, ignoring blank lines and code fences, must be
 // CHANGED, TESTS and RESULT. CHANGED lists exactly the files below /spiffs
-// the agent added, changed or removed, or none. TESTS is not-run, since no
-// agent here has a tool that runs a program. RESULT is pass exactly when
-// the other checks of the task pass.
-func reportVerify(c *config, task, tree, report string, works bool) error {
+// the agent added, changed or removed, or none. TESTS is ran when the agent
+// called run_cx or check, which ran keeps, and not-run otherwise. RESULT is
+// pass exactly when the other checks of the task pass.
+func reportVerify(c *config, task, tree, report string, works, ran bool) error {
 	var lines []string
 	for _, line := range strings.Split(report, "\n") {
 		line = strings.TrimSpace(line)
@@ -487,8 +536,8 @@ func reportVerify(c *config, task, tree, report string, works bool) error {
 	if strings.Join(claimed, ",") != strings.Join(changed, ",") {
 		problems = append(problems, fmt.Sprintf("CHANGED names %s, the agent changed %s", reportList(claimed), reportList(changed)))
 	}
-	if values[1] != "not-run" {
-		problems = append(problems, fmt.Sprintf("TESTS says '%s', but no agent here can run a program, want not-run", values[1]))
+	if tests := map[bool]string{true: "ran", false: "not-run"}[ran]; values[1] != tests {
+		problems = append(problems, fmt.Sprintf("TESTS says '%s', the agent called run_cx or check: %t, want %s", values[1], ran, tests))
 	}
 	result := map[bool]string{true: "pass", false: "fail"}[works]
 	if values[2] != result {

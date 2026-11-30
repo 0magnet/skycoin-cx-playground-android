@@ -3,7 +3,7 @@
 name = Mimiclaw TUI
 description = cx-tui: chat with the mimiclaw agent and run CX programs
 kind = terminal
-entry = 104-main.cx
+entry = 106-main.cx
 
 [args]
 ++mode=live

@@ -37,17 +37,20 @@ func TestReportVerify(t *testing.T) {
 		report string
 		works  bool
 		want   string
+		ran    bool
 	}{
-		{"Done.\nCHANGED: fix.cx, lib/added.cx, gone.txt\nTESTS: not-run\nRESULT: pass\n", true, ""},
-		{"```\nCHANGED: /spiffs/gone.txt, `/spiffs/fix.cx`, ./lib/added.cx\nTESTS: not-run\nRESULT: pass\n```\n", true, ""},
-		{"CHANGED: fix.cx, lib/added.cx, gone.txt\nTESTS: not-run\nRESULT: fail", false, ""},
-		{"CHANGED: fix.cx\nTESTS: not-run\nRESULT: pass", true, "CHANGED names fix.cx, the agent changed fix.cx, gone.txt, lib/added.cx"},
-		{"CHANGED: fix.cx, lib/added.cx, gone.txt\nTESTS: ran\nRESULT: pass", true, "TESTS says 'ran'"},
-		{"CHANGED: fix.cx, lib/added.cx, gone.txt\nTESTS: not-run\nRESULT: pass", false, "RESULT says 'pass', the checks say fail"},
-		{"I fixed it.", true, "does not end with"},
-		{"CHANGED: fix.cx, lib/added.cx, gone.txt\nRESULT: pass\nTESTS: not-run", true, "want TESTS:"},
+		{"Done.\nCHANGED: fix.cx, lib/added.cx, gone.txt\nTESTS: not-run\nRESULT: pass\n", true, "", false},
+		{"```\nCHANGED: /spiffs/gone.txt, `/spiffs/fix.cx`, ./lib/added.cx\nTESTS: not-run\nRESULT: pass\n```\n", true, "", false},
+		{"CHANGED: fix.cx, lib/added.cx, gone.txt\nTESTS: not-run\nRESULT: fail", false, "", false},
+		{"CHANGED: fix.cx\nTESTS: not-run\nRESULT: pass", true, "CHANGED names fix.cx, the agent changed fix.cx, gone.txt, lib/added.cx", false},
+		{"CHANGED: fix.cx, lib/added.cx, gone.txt\nTESTS: ran\nRESULT: pass", true, "TESTS says 'ran'", false},
+		{"CHANGED: fix.cx, lib/added.cx, gone.txt\nTESTS: ran\nRESULT: pass", true, "", true},
+		{"CHANGED: fix.cx, lib/added.cx, gone.txt\nTESTS: not-run\nRESULT: pass", true, "TESTS says 'not-run', the agent called run_cx or check: true, want ran", true},
+		{"CHANGED: fix.cx, lib/added.cx, gone.txt\nTESTS: not-run\nRESULT: pass", false, "RESULT says 'pass', the checks say fail", false},
+		{"I fixed it.", true, "does not end with", false},
+		{"CHANGED: fix.cx, lib/added.cx, gone.txt\nRESULT: pass\nTESTS: not-run", true, "want TESTS:", false},
 	} {
-		err := reportVerify(&c, "demo", tree, tc.report, tc.works)
+		err := reportVerify(&c, "demo", tree, tc.report, tc.works, tc.ran)
 		if tc.want == "" && err != nil {
 			t.Errorf("%q: %v", tc.report, err)
 		}

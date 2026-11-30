@@ -5,6 +5,7 @@
 #include "tools/tool_cron.h"
 #include "tools/tool_send_message.h"
 #include "tools/tool_gpio.h"
+#include "tools/tool_code.h"
 
 #include <string.h>
 #include "esp_log.h"
@@ -12,7 +13,7 @@
 
 static const char *TAG = "tools";
 
-#define MAX_TOOLS 12
+#define MAX_TOOLS 14
 
 static femto_tool_t s_tools[MAX_TOOLS];
 static int s_tool_count = 0;
@@ -214,6 +215,27 @@ esp_err_t tool_registry_init(void)
         .execute = tool_gpio_control_execute,
     };
     register_tool(&gc);
+
+    /* Register the code tools of codingbench when they are enabled. */
+    if (code_tool_enabled("run_cx")) {
+        femto_tool_t rc = {
+            .name = "run_cx",
+            .description = "Compile and run CX files with cx and return the exit code, standard output and standard error. The program runs in a copy of /spiffs, so files it writes are discarded.",
+            .input_schema_json = "{\"type\":\"object\",\"properties\":{\"files\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"CX files to run together, each a path starting with /spiffs/\"},\"args\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Optional arguments for the program\"}},\"required\":[\"files\"]}",
+            .execute = tool_run_cx_execute,
+        };
+        register_tool(&rc);
+    }
+
+    if (code_tool_enabled("check")) {
+        femto_tool_t ck = {
+            .name = "check",
+            .description = "Run the checks of the task on the files in /spiffs and return PASS or FAIL for each, with the difference when a program prints the wrong text.",
+            .input_schema_json = "{\"type\":\"object\",\"properties\":{},\"required\":[]}",
+            .execute = tool_check_execute,
+        };
+        register_tool(&ck);
+    }
 
     build_tools_json();
 

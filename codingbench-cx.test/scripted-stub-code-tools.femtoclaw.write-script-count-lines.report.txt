@@ -1,0 +1,11 @@
+Stub 08d937243bc0: the tools returned 2 result(s):
+exit code 0
+stdout:
+3
+
+stderr:
+
+---
+check 1 of 2, output count.cx: PASS
+check 2 of 2, unchanged data.txt: PASS
+2 of 2 checks pass

@@ -38,8 +38,8 @@ program that reads no environment, so `run-tests.sh` hands it `CX`,
 
 | Form | femtoclaw | mimiclaw | zclaw | Other | All |
 |---|---|---|---|---|---|
-| interpreted | 66 | 54 | 173 | go-test, 3 generated-tests checks, 3 providers tests, 290 codingbench tests, one per run, agent and task | 590 PASS |
-| wasm | 66 | 54 | 173 | the same, the 3 providers tests skipped | 587 PASS, 3 SKIP |
+| interpreted | 66 | 54 | 173 | go-test, 3 generated-tests checks, 3 providers tests, 383 codingbench tests, one per run, agent and task | 683 PASS |
+| wasm | 66 | 54 | 173 | the same, the 3 providers tests skipped | 680 PASS, 3 SKIP |
 | ir | vm and image SKIP | vm and image SKIP | vm and image SKIP | cx-tui of each agent, vm and image SKIP | 12 SKIP |
 | llvm | SKIP | SKIP | SKIP | cx-tui of each agent, SKIP | 6 SKIP |
 | android | `femtoclaw-replay-in-emulator`, `cxtui-agent-live-turn-in-emulator` | `cxtui-run-program-in-emulator` | `cxtui-chat-turn-in-emulator` | the other 37 emulator tests of `tests/` | 41 PASS |
@@ -82,6 +82,12 @@ files again. `codingbench -mode agents -run haiku-5-5-oneshot` writes
 per category and per tier, model rounds, tokens and wall time per run.
 `scripted-stub` now holds the 31 tasks for all three agents, 93 harness
 checks with scripted answers.
+
+`scripted-stub-code-tools` is the same harness check with the code tools
+run_cx and check. Each solution gains a run_cx and a check call, and the
+replay checks that the port and the C reference take the same tool outputs
+from the tape and send byte identical requests. It adds 93 tests, see
+[microagents-cx.tools/README.md](../microagents-cx.tools/README.md).
 
 ## Which test groups need the network
 

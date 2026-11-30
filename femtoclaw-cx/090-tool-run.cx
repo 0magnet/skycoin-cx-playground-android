@@ -1,0 +1,21 @@
+package main
+
+import "sys/string"
+
+// toolRun is the wrapper of the code tools run_cx and check. A recording
+// keeps each output as a tool-run record, and a replay takes it from there
+// and runs nothing. The C reference reads the same records.
+func toolRun(name str, inputJson str) (output str) { global gWrapperState, WrapperModeReplay, WrapperModeRecord
+	if gWrapperState.mode == WrapperModeReplay {
+		var fields []str = tapeNext("tool-run", 4)
+		if !string.EqualityByByteValue(fields[1], name) || !string.EqualityByByteValue(fields[2], inputJson) {
+			fatalStop(joinStrings([]str{"tool-run of ", name, " ", inputJson, ", the tape has ", fields[1], " ", fields[2]}))
+		}
+		output = fields[3]
+		return
+	}
+	output = liveToolRun(name, inputJson)
+	if gWrapperState.mode == WrapperModeRecord {
+		tapeRecord([]str{"tool-run", name, inputJson, output})
+	}
+}

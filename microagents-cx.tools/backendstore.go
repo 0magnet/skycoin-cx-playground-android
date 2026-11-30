@@ -10,6 +10,7 @@
 //	backendstore stop -url URL
 //	backendstore listdir -root DIR
 //	backendstore import -tape F -store F
+//	backendstore tool -name run_cx|check -input F -cx CX -spiffs DIR -checks DIR -task TASK
 package main
 
 import (
@@ -66,6 +67,8 @@ func backendstoreMain() {
 		err = runListDir(os.Args[2:])
 	case "import":
 		err = runImport(os.Args[2:])
+	case "tool":
+		err = runTool(os.Args[2:])
 	default:
 		usage()
 	}
@@ -76,7 +79,7 @@ func backendstoreMain() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: backendstore serve|stub|post|head|list|stop|listdir|import [flags]")
+	fmt.Fprintln(os.Stderr, "usage: backendstore serve|stub|post|head|list|stop|listdir|import|tool [flags]")
 	os.Exit(2)
 }
 
