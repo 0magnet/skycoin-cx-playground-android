@@ -49,6 +49,7 @@ func runCompiledOn(executor Executor, args []string) (time.Duration, error) {
 	}
 	switch executor {
 	case ExecutorOld, "":
+		librariesPrepareOld(actions.AST)
 		started := time.Now()
 		err := execute.RunCompiled(actions.AST, 0, args)
 		elapsed := time.Since(started)

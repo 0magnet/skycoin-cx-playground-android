@@ -104,6 +104,9 @@ func init() {
 // cap again.
 func resetCompiler() {
 	cxast.ProgramMemoryRelease(actions.AST)
+	// The natives get the current file as their declaration site, and the
+	// last file of the previous program is not a file of this one.
+	actions.CurrentFile, actions.LineNo = cxast.SourceFileGidNil, 0
 	actions.AST = cxinit.ProgramMake()
 	cxinit.PackagesRegister(actions.AST)
 	register(actions.AST)
@@ -158,6 +161,12 @@ type Options struct {
 	// verified, signed by key in hex, may run. trusted says the key is in the
 	// loader's trusted list. Nil runs trusted keys only (D27).
 	ProgramSigner func(key string, trusted bool) bool
+	// ModelRequest answers app.ModelRequest with the status and reply of one
+	// model request. Nil answers status 0.
+	ModelRequest func(body string) (status int32, reply string)
+	// Stdin is what os.InputLineRead and read() take lines from. Nil gives
+	// the program an empty input.
+	Stdin io.Reader
 }
 
 // RunWith is Run with options.
@@ -213,8 +222,8 @@ func compileWith(files map[string][]byte, entry string, opts Options, h Host, ou
 	}
 	defer restore()
 
-	host, cmds, programFile, programSigner = h, cmds[:0], opts.ProgramFile, opts.ProgramSigner
-	defer func() { host, programFile, programSigner = nil, nil, nil; netRunStop() }()
+	host, cmds, programFile, programSigner, modelRequest = h, cmds[:0], opts.ProgramFile, opts.ProgramSigner, opts.ModelRequest
+	defer func() { host, programFile, programSigner, modelRequest = nil, nil, nil, nil; netRunStop() }()
 	defer func() {
 		if r := recover(); r != nil {
 			err = fmt.Errorf("cx panic: %v", r)
@@ -222,6 +231,11 @@ func compileWith(files map[string][]byte, entry string, opts Options, h Host, ou
 	}()
 
 	resetCompiler()
+	stdin := opts.Stdin
+	if stdin == nil {
+		stdin = strings.NewReader("")
+	}
+	actions.AST.ProgramStdinInit(stdin)
 	if opts.Dir != "" {
 		fileSystem, fileError := sandbox.FileSystemOsOpen(opts.Dir)
 		if fileError != nil {
