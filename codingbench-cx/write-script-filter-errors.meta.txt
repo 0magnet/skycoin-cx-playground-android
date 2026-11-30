@@ -1,0 +1,3 @@
+tier	medium
+category	write-script
+network	no

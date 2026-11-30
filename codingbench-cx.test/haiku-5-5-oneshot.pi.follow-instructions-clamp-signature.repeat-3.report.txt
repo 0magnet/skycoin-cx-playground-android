@@ -1,0 +1,5 @@
+I added `clamp` to `/spiffs/lib.cx` with the signature `func clamp(x i32, low i32, high i32) (r i32)`. `double` is unchanged, and `main.cx` is untouched.
+
+The body sets `r = x`, then overrides it with `low` if `x < low` and with `high` if `x > high`. For `clamp(-5, 0, 10)`, `clamp(5, 0, 10)` and `clamp(50, 0, 10)` that gives 0, 5 and 10, matching what `main.cx` calls.
+
+I couldn't run `cx main.cx lib.cx` because I only have file read/write/edit tools here. I also found no language spec in `/spiffs`, so the `if` syntax is inferred from the Go-style code in the file. Please run the command to confirm it compiles and prints the expected output.

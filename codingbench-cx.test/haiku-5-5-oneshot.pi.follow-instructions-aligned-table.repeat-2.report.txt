@@ -1,0 +1,13 @@
+I haven't created `/spiffs/table.cx` because I don't know the CX language, and I didn't want to write a file in a syntax I'd be guessing at.
+
+What I checked:
+- `/spiffs` is empty, so there are no example `.cx` files.
+- The pi docs only describe `codemode`, which runs JavaScript. Nothing there mentions CX.
+- `/pi`, `/pi-agent`, and `/usr/share/doc` have no CX spec or sample.
+
+The output format is clear, so the program only needs the CX syntax. If you can give me one of these, I'll write the file:
+- a CX language reference or a link to one,
+- an existing CX program I can copy the syntax from,
+- or confirmation that you want a particular style (for example, a C-like or Python-like one).
+
+The logic I'd use: loop `n` from 1 to 10, print `n` right-aligned in width 2, then `" | "`, then `n*n` right-aligned in width 3. To avoid writing `100` in the source, the program computes the square and does not hard-code it. I can't run CX here, so I'd check the output format by reading the code, not by execution.

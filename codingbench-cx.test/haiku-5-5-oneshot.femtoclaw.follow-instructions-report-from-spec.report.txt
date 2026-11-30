@@ -1,0 +1,10 @@
+I wrote the two files to `/spiffs/report/`, but I could not verify that they run. The `cx` syntax and built-ins are my guesses.
+
+**data.cx** defines `priceList()`, which returns `[120, 45, 300]` and prints nothing.
+
+**main.cx** loops over `priceList()`, prints `item N: PRICE` for each entry with N starting at 1, accumulates the sum, then prints `total: SUM` and `END`. It contains none of the literals 120, 45, 300 or 465.
+
+Points to check:
+- Web search was unavailable and the device has no `cx` documentation, so the syntax is a Go-style guess. Built-ins I assumed are `println`, `str`, `len`, and `:=`/`for` syntax. If `cx` uses different names, both files will need adjusting.
+- The spec's rule that `main.cx` must not contain the literal values is satisfied. The spec also says the program runs as `cx report/main.cx report/data.cx`, which I have not been able to run.
+- I did not touch `SPEC.txt`, and I added no other files to the folder.

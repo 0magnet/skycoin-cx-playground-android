@@ -1,0 +1,22 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=793
+I fixed the bug in `/spiffs/main.cx`. I can't run `cx` from here, so I haven't confirmed the output.
+
+**Cause:** On line 8, `string.Concatenation(nmae, " stopped")` used `nmae`, a misspelling of the variable `name`, which is declared on line 6. The compiler reported `identifier 'nmae' does not exist`. The second log error, about `'ident' was provided`, came from the same bad argument, so it was a follow-on error.
+
+**Fix:** I changed `nmae` to `name` on line 8. The file now reads:
+
+```
+package main
+
+import "sys/string"
+
+func main() {
+	var name str = "sensor"
+	string.PrintLine(string.Concatenation(name, " ready"))
+	string.PrintLine(string.Concatenation(name, " stopped"))
+}
+```
+
+This should print `sensor ready` and then `sensor stopped`. To check, run `cx main.cx` again from `/spiffs`.

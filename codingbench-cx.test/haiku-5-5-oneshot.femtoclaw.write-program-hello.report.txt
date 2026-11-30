@@ -1,0 +1,3 @@
+I created `/spiffs/hello.cx`. It's a CX program in `package main` that imports `sys/string` and calls `string.PrintLine("hello")` from `main()`.
+
+I haven't compiled or run it, since I don't have a CX toolchain available here.

@@ -1,0 +1,22 @@
+I fixed `largest` in `/spiffs/max.cx`. It had two bugs:
+
+1. **`max` started at 0**, so any list of all-negative numbers returned 0. It now starts at `values[0]`, the first element.
+2. **The loop started at index 0**, which is harmless once `max` is initialized from the first element, but the loop now starts at index 1 so the first element isn't compared with itself.
+
+I also added the missing `return max`. The function previously had no return statement at the end.
+
+The updated function:
+
+```go
+func largest(values []i32) (max i32) {
+	max = values[0]
+	for i := 1; i < len(values); i++ {
+		if values[i] > max {
+			max = values[i]
+		}
+	}
+	return max
+}
+```
+
+For `[]i32{-8, -2, -5}` it now returns -2, and for `[]i32{4, 11, 7}` it still returns 11. I haven't compiled or run the file, since I only have file tools here.

@@ -1,0 +1,3 @@
+I fixed the bug in `/spiffs/convert.cx`: `fahrenheit` used `celsius * 5 / 9 + 32`, and I changed it to `celsius * 9 / 5 + 32`. I didn't touch `main` or the checks.
+
+I haven't run `cx convert.cx` because I only have file read/edit tools. By hand, the three checks now give 32, 212 and −40, so all should print PASS. The `fahrenheit(0)` check was already passing, and the two failures in the log came from the wrong formula.

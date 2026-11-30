@@ -1,0 +1,11 @@
+I couldn't write `/spiffs/errors.cx` because I can't find a CX language reference or interpreter in this environment, so I don't know its syntax.
+
+What I checked:
+- **`/spiffs`** has only `log.txt`, which contains 4 lines: `INFO start`, `ERROR disk full`, `INFO retry`, `WARN slow`, `ERROR timeout`. The expected output for it would be `2: ERROR disk full`, `5: ERROR timeout`, `errors: 2`.
+- **Pi docs** (`/pi/node_modules/@earendil-works/pi-coding-agent/docs`) and the `pi-codemode` package describe JavaScript scripts run in a QuickJS sandbox. Nothing there mentions CX or `sys/os`.
+- **System paths** (`/pi`, `/pi-agent`, `/usr/local`, `/usr/share/doc`, and the start of `/bin`) have no CX docs. I did not finish scanning `/bin` or `/usr/bin` for a `cx` binary.
+
+To write the script, I need one of these:
+- The CX language reference, or the path to it.
+- An example `.cx` file that uses `os.ReadAllText` and shows how loops, string splitting, number-to-string conversion, and printing work.
+- Confirmation that CX is a JavaScript-like language and the codemode sandbox is the intended runtime. If so, I can write it that way, though that is a guess.

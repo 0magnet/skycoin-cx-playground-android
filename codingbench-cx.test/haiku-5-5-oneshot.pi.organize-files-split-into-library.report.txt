@@ -1,0 +1,7 @@
+I split the program into a library. I couldn't run it, since I have no tool to execute `cx`, so the three-line output is unverified.
+
+- **`/spiffs/main.cx`** now contains only `main`, which calls `shapeLabel` and prints the three lines.
+- **`/spiffs/lib/math.cx`** holds `square`, `area` and `perimeter`.
+- **`/spiffs/lib/text.cx`** is new and holds `shapeLabel` (renamed from `label`). It imports `sys/string`, which it needs for concatenation.
+
+`/spiffs/lib/` contains only `math.cx` and `text.cx`. All files keep `package main`, matching the existing `math.cx`. There was no cx documentation in `/spiffs` to confirm that convention for multi-file programs, so run `cx main.cx lib/math.cx lib/text.cx` to check the output: `square: 16`, `area: 15`, `perimeter: 16`.

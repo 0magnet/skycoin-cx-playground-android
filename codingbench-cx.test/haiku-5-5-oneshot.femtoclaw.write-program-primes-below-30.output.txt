@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=923
+I couldn't create `/spiffs/primes.cx` yet because I don't know the CX language's syntax. Web search is unavailable on this device, and the SPIFFS storage is empty (no files, no skills or docs I can consult), so I can't check how CX handles loops, conditionals, variables, or printing.
+
+I could write a guess, but a program in the wrong syntax would just fail when you run it, so I haven't written anything.
+
+Any of these would let me finish:
+- Paste a short CX example (ideally one that prints something) or the language reference.
+- Upload a CX skill file to `/spiffs/skills/`, and I'll follow it.
+- Tell me to proceed with a best-guess syntax, and I'll write the file and flag it as unverified.
+
+The algorithm is simple: for each n from 2 to 29, test divisibility by every d from 2 up to n−1 (or √n), keep the numbers with no divisors, and print them space-separated. The output should be `2 3 5 7 11 13 17 19 23 29`.

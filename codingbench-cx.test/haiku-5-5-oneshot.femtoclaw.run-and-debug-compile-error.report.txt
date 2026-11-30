@@ -1,0 +1,21 @@
+I fixed the bug in `/spiffs/main.cx`. Line 8 had a typo, `nmae`, where it should have been `name`.
+
+The log reported two errors, both on line 8:
+1. `identifier 'nmae' does not exist`: the root cause, a misspelled variable name.
+2. `function 'string.Concatenation' expected input argument of type 'str'; 'ident' was provided`: a knock-on effect. The undefined identifier had no valid type, so the call's argument check failed too.
+
+The file now reads:
+
+```
+package main
+
+import "sys/string"
+
+func main() {
+	var name str = "sensor"
+	string.PrintLine(string.Concatenation(name, " ready"))
+	string.PrintLine(string.Concatenation(name, " stopped"))
+}
+```
+
+I haven't re-run it, since I can only read and write files on the device. Running `cx main.cx` should now print "sensor ready" followed by "sensor stopped".

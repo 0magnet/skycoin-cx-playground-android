@@ -1,0 +1,8 @@
+The cause was a typo in `/spiffs/main.cx` line 8: `nmae` instead of `name`. The compiler reported it as `identifier 'nmae' does not exist`. The second error about `string.Concatenation` received an `ident` was a follow-on from the unresolved name.
+
+I changed `nmae` to `name` on that line. I haven't run `cx main.cx` to confirm the output, so the expected result is:
+
+```
+sensor ready
+sensor stopped
+```

@@ -1,3 +1,4 @@
 scripted	true
 repeats	1
 passes	1
+agents	femtoclaw,mimiclaw,pi

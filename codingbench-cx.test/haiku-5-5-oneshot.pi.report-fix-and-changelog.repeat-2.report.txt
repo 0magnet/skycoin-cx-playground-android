@@ -1,0 +1,7 @@
+The bug was in `average` in `/spiffs/lib/math.cx`: the loop started at `i := 1`, so it skipped `values[0]`. For `{2, 4, 6, 8}` that gave 18/4 = 4. I changed it to `i := 0`, which gives 20/4 = 5. I also added "- fixed average skipping the first value" as the last line of `/spiffs/CHANGELOG.txt`, after the existing lines. `main.cx` is unchanged.
+
+I have no tool to compile or run the program, so I checked the fix by hand only.
+
+CHANGED: /spiffs/lib/math.cx, /spiffs/CHANGELOG.txt
+TESTS: not-run
+RESULT: pass

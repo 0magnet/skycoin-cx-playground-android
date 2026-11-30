@@ -1,0 +1,3 @@
+I fixed `/spiffs/names.cx` by changing the loop condition from `i <= len(names)` to `i < len(names)`.
+
+The log showed the error came from the loop running one time too many. With three names, the index reached 3, which is past the end of the slice (valid indexes are 0–2). The program should now print Ana, Bo, Cy, then done, and exit without an error. I haven't run it again, so you'll need to run `cx names.cx` to confirm.

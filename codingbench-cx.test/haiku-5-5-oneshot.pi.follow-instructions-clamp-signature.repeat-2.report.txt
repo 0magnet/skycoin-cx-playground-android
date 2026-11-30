@@ -1,0 +1,17 @@
+I added `clamp` to `/spiffs/lib.cx`, after `double`, with the signature `func clamp(x i32, low i32, high i32) (r i32)`:
+
+```
+func clamp(x i32, low i32, high i32) (r i32) {
+	if x < low {
+		r = low
+	} else if x > high {
+		r = high
+	} else {
+		r = x
+	}
+}
+```
+
+`main.cx` is unchanged and `double` is still in `lib.cx`.
+
+I haven't run it. I have no tool to execute `cx`, and there are no cx language docs in `/spiffs`, so the `if`/`else if`/`else` syntax is inferred from Go. Running `cx main.cx lib.cx` should show whether it compiles and prints 0, 5, and 10.

@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=522
+I fixed `/spiffs/src/c.cx`, the file that didn't compile. I can't run the compiler from here, so I haven't confirmed that `cx src/a.cx src/b.cx src/c.cx` prints 6.
+
+The problem was in `c.cx`, where `three()` ended in a dangling operator:
+
+```
+r = 3 +
+```
+
+I removed the trailing `+`, so it now reads `r = 3`. The other two files looked valid. `a.cx` calls `one() + two() + three()` and prints the result, and `b.cx` defines `one()` returning 1 and `two()` returning 2. With `three()` returning 3, the sum is 1 + 2 + 3 = 6.

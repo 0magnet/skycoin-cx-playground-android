@@ -1,10 +1,13 @@
 package main
 
 import "sys/string"
+import "sys/os"
 import "sys/time"
 
 // wrapperFinish writes the recorded tape, or checks that a replay read all of
-// it, and writes the round times when ++metrics names a file.
+// it, and writes the round times when ++metrics names a file. In one-shot
+// mode it writes the outbound messages to ++transcript, prints the final
+// reply and exits with 1 when the agent ended its turn with an error.
 func wrapperFinish() { global gWrapperState, WrapperModeRecord, WrapperModeReplay
 	if gWrapperState.mode == WrapperModeRecord {
 		if !liveFileWrite(gWrapperState.tapePath, gWrapperState.recordedTape) {
@@ -22,5 +25,17 @@ func wrapperFinish() { global gWrapperState, WrapperModeRecord, WrapperModeRepla
 		if !liveFileWrite(gWrapperState.metricsPath, metrics) {
 			fatalStop(joinStrings([]str{"cannot write metrics ", gWrapperState.metricsPath}))
 		}
+	}
+	if !gWrapperState.oneShot {
+		return
+	}
+	if string.ByteLength(gWrapperState.transcriptPath) > 0 {
+		if !liveFileWrite(gWrapperState.transcriptPath, gWrapperState.transcriptText) {
+			fatalStop(joinStrings([]str{"cannot write transcript ", gWrapperState.transcriptPath}))
+		}
+	}
+	string.PrintLine(gWrapperState.oneShotReport)
+	if gWrapperState.oneShotFailed || string.ByteLength(gWrapperState.oneShotReport) == 0 {
+		os.Exit(1)
 	}
 }

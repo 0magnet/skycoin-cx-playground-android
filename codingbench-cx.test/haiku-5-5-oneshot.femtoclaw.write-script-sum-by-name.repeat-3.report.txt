@@ -1,0 +1,18 @@
+I wrote `/spiffs/sum.cx`, but I haven't verified that it compiles or runs. No CX documentation is available on the device (web search is unavailable and `/spiffs/skills/` is empty), so I guessed at several built-ins beyond the ones you named:
+
+- `string.Split`
+- `append`, `len`, and `[]string{}` / `[]i64{}` literals
+- `print`
+- `i64(0)` as a conversion
+- `if !found { return }` and the `main` entry point
+
+If any of these differ in CX, the script will fail. The first things to check are the split function, the slice/append syntax, and the print function.
+
+The logic follows your spec:
+- It reads `scores.csv` from the working directory with `os.ReadAllText` and returns silently if the file is missing.
+- It skips the header line and any empty lines.
+- It parses each points value with `string.ParseDecimalI64`.
+- It keeps names in first-appearance order and adds up each name's points.
+- It prints `NAME TOTAL` for each name, then `total T`, with each line ending in `\n`.
+
+The script is saved on SPIFFS, but I haven't run it. If you can share the CX reference or an example script, I can correct the built-in calls.

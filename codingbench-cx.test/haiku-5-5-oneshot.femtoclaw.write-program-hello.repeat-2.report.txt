@@ -1,0 +1,13 @@
+I created `/spiffs/hello.cx` with this program:
+
+```cx
+package main
+
+import "sys/string"
+
+func main() {
+    string.PrintLine("hello")
+}
+```
+
+I haven't compiled or run it, since I have no CX toolchain available here. The file is 81 bytes on SPIFFS.

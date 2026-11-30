@@ -1,0 +1,19 @@
+I fixed three bugs across the two files. I couldn't run `cx` from here, so this is based on tracing the code by hand.
+
+**Bugs fixed**
+
+1. **`stats.cx`, `countAtLeast`:** The comparison was `>`, so a score of exactly 60 wasn't counted. It is now `>=`. The function also had no `return`, so I added one.
+2. **`stats.cx`, `average`:** It divided by `len(scores) - 1` (4), giving 87. It now divides by `len(scores)` (5), giving 70. I also added the missing `return`.
+3. **`main.cx`, "best" line:** It printed `scores[2]`, which is 60. I added a `best` function to `stats.cx` that returns the maximum, and `main.cx` now calls it, which gives 90.
+
+The scores `{50, 90, 60, 80, 70}` are unchanged.
+
+**Expected output**
+
+```
+passed 4
+average 70
+best 90
+```
+
+Passed is 4 because 90, 60, 80 and 70 are at or above 60. Average is 350 / 5 = 70. Best is 90.

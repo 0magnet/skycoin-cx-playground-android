@@ -1,0 +1,3 @@
+I wrote `/spiffs/squares.cx`, but I haven't run it, and the syntax is unverified. I couldn't look up the CX language spec because web search isn't available in this build, so I used C-style syntax (`int`, `for`, `print`, `if`) as a guess. If your CX dialect differs, the file will need adjusting.
+
+The program computes `i * i` in a `for` loop from 1 to 5, prints a comma after each square except the last, and ends with a newline. The source doesn't contain the literals 16 or 25. The expected output is `1,4,9,16,25`.

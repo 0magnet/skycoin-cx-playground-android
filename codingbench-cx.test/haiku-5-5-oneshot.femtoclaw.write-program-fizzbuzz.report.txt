@@ -1,0 +1,3 @@
+I created `/spiffs/fizzbuzz.cx` and read it back to confirm it saved correctly.
+
+The script loops from 1 to 15. It checks for multiples of 15 first, then 3, then 5, and prints the number otherwise. The file uses C-style syntax (`for`, `if`/`else`, `print`), since you didn't specify a language for `.cx`. I haven't run it, and if your `.cx` format uses different syntax, tell me and I'll rewrite it.

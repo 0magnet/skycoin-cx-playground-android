@@ -1,0 +1,20 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=658
+I added `clamp` to `/spiffs/lib.cx`, after `double` and with the signature you specified:
+
+```
+func clamp(x i32, low i32, high i32) (r i32) {
+	r = x
+	if x < low {
+		r = low
+	}
+	if x > high {
+		r = high
+	}
+}
+```
+
+`double` is unchanged, `main.cx` is untouched, and the file still uses `package main`.
+
+I couldn't run `cx main.cx lib.cx`, because I have no tool that executes programs. So I haven't confirmed the output of 0, 5, 10. I also didn't verify that this language supports `if` statements, or that `i32.str` and `string.PrintLine` exist as `main.cx` uses them. If the run fails or prints something different, send me the error and I'll adjust the code.

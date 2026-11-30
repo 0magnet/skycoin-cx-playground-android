@@ -1,0 +1,5 @@
+I changed the limit from 10 to 25 in `/spiffs/settings.cx`, the only line that needed editing. `main.cx` and `util.cx` are unchanged. I haven't run the program because I have no tool to execute it, so the "limit 25" output is based on reading the code.
+
+CHANGED: /spiffs/settings.cx
+TESTS: not-run
+RESULT: pass

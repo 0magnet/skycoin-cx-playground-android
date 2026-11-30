@@ -1,0 +1,5 @@
+/spiffs/greet.cx prints "Helo, world". Fix the typo so it prints "Hello, world".
+End your final reply with exactly these three lines, with nothing after them:
+CHANGED: the files you created, changed or deleted, as paths below /spiffs separated by commas, or none
+TESTS: ran if you ran the program, else not-run
+RESULT: pass if the program now does what was asked, else fail

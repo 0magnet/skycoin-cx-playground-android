@@ -1,0 +1,13 @@
+I didn't create `/spiffs/primes.cx` because I couldn't find any CX language specification or toolchain to write it against.
+
+What I checked:
+- `/spiffs` is empty, so there are no example `.cx` files.
+- The pi docs and `pi-codemode` package describe a JavaScript sandbox, not CX.
+- `/bin`, `/usr/local/bin`, and `/usr/share` have no CX compiler, interpreter, or docs.
+
+Writing the file anyway would mean guessing the syntax, and it would likely fail to run. To proceed, I need one of these:
+- The CX language reference, or a link to it.
+- A known-good example program in CX.
+- Confirmation of what CX is (for example, a custom DSL for a device or a project-specific language), and where its interpreter or compiler lives.
+
+Once I have that, I'll write the program so it computes the primes below 30 (for example, by trial division) and prints them as one space-separated line.

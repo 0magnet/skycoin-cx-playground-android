@@ -1,0 +1,8 @@
+I didn't create `/spiffs/primes.cx`, because I couldn't find anything that defines the CX language.
+
+What I checked:
+- `/spiffs` is empty.
+- The pi docs and examples cover JavaScript codemode, not CX.
+- There's no `cx` binary or CX reference in `/bin`, `/usr/local/bin`, or `/usr/local/share`.
+
+I could guess at CX syntax, but a guessed program would likely not compile or run. If you point me to the CX spec, a compiler or interpreter, or an example program, I'll write the file and check that it prints `2 3 5 7 11 13 17 19 23 29`. The program will compute the primes with a trial-division loop rather than hardcoding them.

@@ -1,0 +1,17 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=1240
+I wrote `/spiffs/errors.cx`, but I haven't been able to check it against the CX language. The web search tool isn't available in this build, so I wrote it from general knowledge of the syntax. It may need adjustment before it runs.
+
+The script:
+- Imports `sys/os` and reads `log.txt` with `os.ReadAllText("log.txt")`, so it works on whatever `log.txt` is in the folder it runs from.
+- Splits the text on `\n`, numbers the lines from 1, and prints `N: <line>` for each line containing `ERROR`.
+- Prints `errors: N` at the end.
+
+I also added a fallback for a final line without a trailing newline, and a case that prints `errors: 0` if the file can't be read.
+
+Things that may not match CX and are worth checking first:
+- `func`, `println`, and `itoa` are guesses at the names. The number-to-string conversion and print function may be named differently.
+- The file has no way to test it here. The `/spiffs/log.txt` file contains the sample you'd expect (`INFO start`, `ERROR disk full`, `INFO retry`, `WARN slow`, `ERROR timeout`), so the expected output is `2: ERROR disk full`, `5: ERROR timeout`, `errors: 2`.
+
+If you can tell me the CX runtime's print and conversion functions, or share an example script, I can adjust the file to match.

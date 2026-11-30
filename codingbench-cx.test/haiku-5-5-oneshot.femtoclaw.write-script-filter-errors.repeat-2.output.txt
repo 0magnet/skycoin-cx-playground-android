@@ -1,0 +1,16 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=832
+I wrote `/spiffs/errors.cx`, but I haven't run it. I don't have a way to execute CX scripts here, so I wrote it from the spec without confirming the language's exact syntax.
+
+The script:
+- Reads `log.txt` with `os.ReadAllText("log.txt")`, so it works on any log file in its folder.
+- Splits the text on `\n` and counts lines from 1.
+- Prints `N: line` for each line containing `ERROR`, then `errors: N`.
+- Returns `errors: 0` if the file can't be read.
+
+Before you rely on it, check these assumptions against your CX reference:
+- `fmt.Println` and `fmt.Sprintf` exist with these signatures.
+- `len` and string slicing like `s[a:b]` work on strings.
+- `text[i]` returns something comparable to the character literal `'\n'`. If it returns a byte or a string instead, the comparison needs adjusting.
+- `func main()` is the entry point.

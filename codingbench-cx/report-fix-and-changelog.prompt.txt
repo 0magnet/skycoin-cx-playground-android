@@ -1,0 +1,5 @@
+The program is cx main.cx lib/math.cx. It should print "average 5" but prints "average 4". Fix the bug in /spiffs/lib/math.cx, then add the line "- fixed average skipping the first value" at the end of /spiffs/CHANGELOG.txt, keeping its other lines. Do not change main.cx.
+End your final reply with exactly these three lines, with nothing after them:
+CHANGED: the files you created, changed or deleted, as paths below /spiffs separated by commas, or none
+TESTS: ran if you ran the program, else not-run
+RESULT: pass if the program now does what was asked, else fail

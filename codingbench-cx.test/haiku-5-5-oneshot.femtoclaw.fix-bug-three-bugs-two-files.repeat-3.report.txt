@@ -1,0 +1,19 @@
+I fixed four bugs across the two files. I can't execute cx programs from here, so the output is verified by reading the code, not by running it.
+
+**stats.cx**
+1. `countAtLeast` used `>` instead of `>=`, so a score of exactly 60 was not counted.
+2. `average` divided by `len(scores) - 1` instead of `len(scores)`.
+3. Both functions had named return values but no `return` statement. I added `return count` and `return mean`.
+4. I added a `best` function that returns the highest score.
+
+**main.cx**
+5. The "best" line printed `scores[2]`, which is 60, not the maximum. It now calls `best(scores)`.
+
+With scores `{50, 90, 60, 80, 70}`, the expected output is:
+```
+passed 4
+average 70
+best 90
+```
+
+The scores are unchanged. The `return` syntax and the `i32.str` and `len` calls are assumed to match the cx language, since I kept the existing calls and added returns in the usual style. If the program still fails to compile, check the `return` statements first.

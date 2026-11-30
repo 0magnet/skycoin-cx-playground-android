@@ -1,0 +1,2 @@
+Stub 571cfa8a478f: the tools returned 1 result(s):
+OK: edited /spiffs/names.cx (replaced 15 bytes with 14 bytes)

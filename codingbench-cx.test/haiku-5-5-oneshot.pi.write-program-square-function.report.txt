@@ -1,0 +1,18 @@
+I made both changes, but I haven't run `cx main.cx lib.cx`. I only have file read/write/edit tools here and no way to execute commands.
+
+**`/spiffs/lib.cx`** now has:
+```go
+func square(x i32) (r i32) {
+	r = x * x
+}
+```
+
+**`/spiffs/main.cx`** now has the new print after the existing one:
+```go
+func main() {
+	string.PrintLine(i32.str(double(4)))
+	string.PrintLine(i32.str(square(7)))
+}
+```
+
+The program should print `8` and then `49`. You can check it by running `cx main.cx lib.cx` from `/spiffs`.

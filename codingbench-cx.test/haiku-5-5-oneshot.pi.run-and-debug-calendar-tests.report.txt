@@ -1,0 +1,6 @@
+I fixed both bugs in `/spiffs/calendar.cx`. I did not change `tests.cx`.
+
+- **`leapYear`**: added the 400-year rule, so it's now `(year % 4 == 0 && year % 100 != 0) || year % 400 == 0`. This fixes `daysInMonth(2000, 2)`, which now returns 29.
+- **`daysInMonth`**: the 30-day list had 10 (October) instead of 11 (November). It's now `month == 4 || month == 6 || month == 9 || month == 11`. This fixes the October and November failures.
+
+I haven't run the tests, since I can only read and edit files here. Running `cx tests.cx calendar.cx` should now print `0 failed`.

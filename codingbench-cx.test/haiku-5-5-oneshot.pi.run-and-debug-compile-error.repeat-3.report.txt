@@ -1,0 +1,3 @@
+I fixed the typo in `/spiffs/main.cx` line 8: `nmae` changed to `name`.
+
+The log reported `identifier 'nmae' does not exist`. The second error, about `'ident' was provided`, followed from that: the undefined name was passed to `string.Concatenation` and rejected. With the variable name corrected, the program should print `sensor ready` and then `sensor stopped`. I haven't re-run it, since I can only read and edit files here.

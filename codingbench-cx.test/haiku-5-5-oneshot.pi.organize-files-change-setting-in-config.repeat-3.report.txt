@@ -1,0 +1,9 @@
+I changed `Limit` from 3 to 5 in `/spiffs/config.cx`:
+
+```cx
+var Limit i32 = 5
+```
+
+`/spiffs/count.cx` needed no changes; its loop already runs from 1 to `Limit`.
+
+I can't run commands in this environment, so I haven't executed `cx count.cx config.cx`. Running that from `/spiffs` should print 1 through 5, one per line.

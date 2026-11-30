@@ -1,0 +1,3 @@
+The broken file was `/spiffs/src/c.cx`. Its `three()` function had `r = 3 +`, an operator with no right-hand operand. I changed it to `r = 3`, so the three functions now return 1, 2 and 3, and `i32.str(one() + two() + three())` prints 6.
+
+The directory has only `a.cx`, `b.cx` and `c.cx`. I couldn't run `cx src/a.cx src/b.cx src/c.cx` because I have no execution tool here, so the compile and the output of 6 are unverified.

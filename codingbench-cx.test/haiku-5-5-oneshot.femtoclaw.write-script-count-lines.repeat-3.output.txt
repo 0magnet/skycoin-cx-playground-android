@@ -1,0 +1,30 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=1041
+I created `/spiffs/count.cx`. It reads `data.txt` with `os.ReadAllText`, counts the `'\n'` characters, and prints the total with `string.PrintLine`:
+
+```
+import "sys/os"
+
+text, found := os.ReadAllText("data.txt")
+
+count := 0
+if found {
+    for i := 0; i < len(text); i++ {
+        if text[i] == '\n' {
+            count++
+        }
+    }
+}
+
+string.PrintLine(count)
+```
+
+Since every line ends with a newline, the newline count equals the line count, and the script doesn't hard-code any value.
+
+I couldn't check this against the CX language reference because web search isn't available on this device, so the syntax is unverified. Three things to check when you run it:
+- `string.PrintLine` may only accept strings, in which case `count` needs converting to text first.
+- Character literals like `'\n'` and indexing a string with `text[i]` may need different syntax in CX.
+- If `found` is false, the script prints `0`. You may prefer it to print an error instead.
+
+If you send me the CX reference or an error message, I can adjust the script.

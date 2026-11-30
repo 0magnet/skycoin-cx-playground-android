@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=1135
+I wrote `/spiffs/count.cx`, but I could not verify that it runs. The CX language reference isn't available to me here (web search is disabled on this build), so the syntax is my best guess.
+
+The script reads `data.txt` with `os.ReadAllText`, counts the `'\n'` characters, and prints the total with `string.PrintLine`. Because every line ends with a newline, that count equals the number of lines. It counts rather than printing a fixed value, so it works on any `data.txt`. If the file can't be read, it prints `0`.
+
+Things to check when you run it:
+- **Printing an integer:** I passed `count` (an int) directly to `string.PrintLine`. If CX requires a string, it needs a conversion first, such as `string.FromInt(count)` or whatever the language provides.
+- **Character comparison:** `text[i] == '\n'` assumes string indexing returns a comparable character type. If it returns a one-character string, the comparison should be against `"\n"`.
+- **Loop and increment syntax:** I used C-style `for`, `if`, and `count++`. Adjust these if CX differs.
+
+If you can share the CX language reference or a sample script, I can correct the syntax.

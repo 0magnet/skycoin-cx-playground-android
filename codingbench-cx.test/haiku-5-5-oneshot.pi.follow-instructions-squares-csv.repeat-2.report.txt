@@ -1,0 +1,14 @@
+I didn't create `/spiffs/squares.cx`, because I don't know the CX language and couldn't find any documentation or toolchain for it.
+
+What I checked:
+- `/spiffs` is empty.
+- The pi docs cover JavaScript codemode, not CX.
+- `/usr/local`, `/pi/node_modules`, and `/usr/share/doc` have no CX files or references.
+
+Writing a guessed `.cx` file would likely fail to compile or run, so I held off.
+
+If you can give me one of these, I'll write the program:
+- A CX language reference or a short example program.
+- The path to the CX compiler or interpreter, so I can check the syntax against it.
+
+Once I have the syntax, the program will compute `i * i` in a `for` loop over 1 to 5 and print `1,4,9,16,25` on one line with no trailing comma. It won't contain the literals 16 or 25.

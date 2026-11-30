@@ -1,0 +1,13 @@
+I created `/spiffs/hello.cx`:
+
+```cx
+package main
+
+import "sys/string"
+
+func main() {
+	string.PrintLine("hello")
+}
+```
+
+The directory was empty, so there were no existing `.cx` files to copy syntax from. I wrote it from your description (`package main`, `import "sys/string"`, `string.PrintLine`). I haven't compiled or run it, so the `func main()` entry point is my assumption about CX.

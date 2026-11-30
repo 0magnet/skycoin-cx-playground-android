@@ -1,0 +1,6 @@
+I wrote the two files, but I couldn't verify them: the `cx` language and its runner aren't installed on this system, and I found no documentation for it. The syntax is a guess.
+
+- `/spiffs/report/data.cx` defines `func priceList() (prices []i32)` returning `120, 45, 300`. It prints nothing.
+- `/spiffs/report/main.cx` calls `priceList()`, prints `item N: PRICE` for each price with N starting at 1, then `total: SUM` and `END`. It contains none of the numbers 120, 45, 300 or 465.
+
+I wrote it in Go style, since the spec's signature looks like Go. The likely unverified points are `fmt.Printf`/`fmt.Println`, the `var total i32 = 0` declaration, and whether `len` and the `for` loop work as written. If you can point me to the `cx` reference or a sample program, I'll check the syntax against it. `SPEC.txt` is unchanged.

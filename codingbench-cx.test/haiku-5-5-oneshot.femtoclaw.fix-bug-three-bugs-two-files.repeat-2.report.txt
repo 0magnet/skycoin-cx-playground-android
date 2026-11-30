@@ -1,0 +1,16 @@
+I fixed both files. I couldn't run `cx` from here, so this is based on tracing the code by hand. With the scores `50, 90, 60, 80, 70`, the program should print:
+
+```
+passed 4
+average 70
+best 90
+```
+
+Bugs found and fixed:
+
+1. **`stats.cx` `countAtLeast`**: used `>` instead of `>=`, so a score of exactly 60 was not counted. Changed to `>=`, which gives 4 instead of 3.
+2. **`stats.cx` `countAtLeast` and `average`**: both had named return values but no `return` statement, so they returned nothing useful. Added `return count` and `return mean`.
+3. **`stats.cx` `average`**: divided by `len(scores) - 1` (4) instead of `len(scores)` (5), giving 87 instead of 70. Fixed the divisor.
+4. **`main.cx` "best" line**: printed `scores[2]` (60) instead of the highest score. Added a `best` function to `stats.cx` that finds the maximum, and `main.cx` now calls it.
+
+The scores are unchanged. If `cx` doesn't accept bare `return` statements with named results, or if `best` needs a different signature, the error output from the run will show it.

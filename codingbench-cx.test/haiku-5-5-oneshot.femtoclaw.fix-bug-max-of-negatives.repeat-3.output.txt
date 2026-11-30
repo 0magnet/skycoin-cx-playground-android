@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=445
+I fixed `largest` in `/spiffs/max.cx`. The problem was that it started with `max = 0`, so a list of all negative numbers never replaced that value. It now starts from `values[0]` and compares the remaining elements, so it works for any non-empty list.
+
+I also added the missing `return max` at the end. The original function had no return statement.
+
+For `-8, -2, -5` it now returns -2. I haven't run the file, since I only have file tools here.

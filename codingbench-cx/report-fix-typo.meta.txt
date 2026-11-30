@@ -1,0 +1,3 @@
+tier	easy
+category	report
+network	no

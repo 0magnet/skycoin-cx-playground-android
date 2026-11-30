@@ -1,0 +1,18 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=684
+I wrote `/spiffs/table.cx`:
+
+```
+int main() {
+    int n;
+    for (n = 1; n <= 10; n++) {
+        printf("%2d | %3d\n", n, n * n);
+    }
+    return 0;
+}
+```
+
+It uses a loop, prints only the table lines, and never writes 100 in the source. The `%2d` and `%3d` formats give the required alignment, so the first line is `" 1 |   1"` and the last is `"10 | 100"`.
+
+I could not check the CX language reference because web search is unavailable on this device and there are no CX docs in SPIFFS. I assumed C-style syntax (`int main`, `printf` with `%` format specifiers, `for` loops). If CX uses different syntax, the file will need adjusting. Share a CX example or spec and I'll rewrite it.

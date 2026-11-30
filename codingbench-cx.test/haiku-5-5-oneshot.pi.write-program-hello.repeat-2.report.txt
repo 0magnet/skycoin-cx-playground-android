@@ -1,0 +1,13 @@
+I created `/spiffs/hello.cx`:
+
+```cx
+package main
+
+import "sys/string"
+
+func main() {
+	string.PrintLine("hello")
+}
+```
+
+I couldn't run it because `/spiffs` was empty and I found no CX toolchain or reference docs, so the syntax follows the Go-style layout you described and is untested.

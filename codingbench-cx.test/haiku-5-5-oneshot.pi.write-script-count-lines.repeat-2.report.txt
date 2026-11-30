@@ -1,0 +1,14 @@
+I wrote `/spiffs/count.cx`, but I haven't run it. There is no CX interpreter or language reference on this system that I could check against, so the syntax is my best guess at CX.
+
+The script:
+- imports `sys/os` and reads `data.txt` with `os.ReadAllText("data.txt")`, relative to the directory it runs in;
+- loops over every character and increments a counter for each `'\n'`, so it counts lines at runtime rather than printing a fixed number;
+- prints the counter with `string.PrintLine(count)`.
+
+Counting newlines is correct because every line ends with one. For your `/spiffs/data.txt` (three lines), it should print `3`.
+
+Two things I couldn't confirm:
+- **Indexing and comparison:** `text[i] == '\n'` assumes CX lets you index a string and compare the result to a character literal. If not, the loop needs a different form.
+- **Printing an integer:** I passed the `int` straight to `string.PrintLine`. If it only accepts strings, the count needs converting first, and I don't know CX's conversion function.
+
+If you can run it or share a CX reference, I can check those two points.

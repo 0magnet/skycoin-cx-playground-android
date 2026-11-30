@@ -1,0 +1,3 @@
+tier	easy
+category	write-script
+network	no

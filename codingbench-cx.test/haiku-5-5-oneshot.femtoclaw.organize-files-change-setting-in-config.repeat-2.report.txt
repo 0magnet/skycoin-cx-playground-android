@@ -1,0 +1,11 @@
+I changed `Limit` to 5 in `/spiffs/config.cx`. I can't run `cx count.cx config.cx` because I have no tool that executes programs. I can only read and write files on SPIFFS, control GPIO pins, and search the web.
+
+The config file now reads:
+
+```
+package main
+
+var Limit i32 = 5
+```
+
+Once `count.cx` and `config.cx` are run with `cx` on the device, it should print 1 through 5. If you run it and want help with the output or an error, paste it here.

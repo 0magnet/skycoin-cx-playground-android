@@ -1,0 +1,10 @@
+package main
+
+// average is the mean of values, rounded down.
+func average(values []i32) (mean i32) {
+	var sum i32 = 0
+	for i := 1; i < len(values); i++ {
+		sum = sum + values[i]
+	}
+	mean = sum / len(values)
+}

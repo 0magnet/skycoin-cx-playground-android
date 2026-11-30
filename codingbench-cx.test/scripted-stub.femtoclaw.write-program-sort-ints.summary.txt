@@ -1,1 +1,1 @@
-solved=yes turns=2 calls=1 sent=20855 received=1465 wall_ms=1034 tokens=estimated tokens_in=5215 tokens_out=279 encode_us=17243 network_us=384526 decode_us=8149 other_us=469916 total_us=879834
+solved=yes exit=0 turns=2 calls=1 sent=20855 received=1465 wall_ms=1200 tokens=estimated tokens_in=5215 tokens_out=279 encode_us=26515 network_us=456170 decode_us=10327 other_us=561528 total_us=1054540

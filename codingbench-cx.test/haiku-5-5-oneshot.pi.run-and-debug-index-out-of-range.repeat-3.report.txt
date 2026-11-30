@@ -1,0 +1,3 @@
+I fixed the loop bound in `/spiffs/names.cx`. Line 7 was `for i := 0; i <= len(names); i++`, which made the loop run with `i = 3`, one past the end of the three-element slice, so `names[3]` raised `CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE`. It now reads `i < len(names)`.
+
+The program should now print `Ana`, `Bo`, `Cy`, then `done`, and exit without error. I haven't re-run it, since I only have file read/edit tools here.

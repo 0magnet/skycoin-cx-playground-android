@@ -1,0 +1,14 @@
+I wrote both files, but I could not check them against a `cx` compiler or reference, so the syntax is a guess.
+
+**Files written** (the only additions to `/spiffs/report/`):
+
+- **`data.cx`** defines `func priceList() (prices []i32)` and returns `[]i32{120, 45, 300}`. It prints nothing.
+- **`main.cx`** calls `priceList()`, loops over the result, and prints `item N: PRICE` with N starting at 1. It adds the prices into a running `total`, prints `total: SUM`, then prints `END`. It contains none of the literals 120, 45, 300 or 465.
+
+**Open risks:**
+
+- I used Go-style syntax because the spec's signature looks like Go. Web search was unavailable, so I could not confirm that `cx` supports `:=`, `len()`, `for` loops, `fmt.Printf`, or `[]i32{...}` literals.
+- If `cx` has no `fmt.Printf` or `fmt.Println`, `main.cx` will fail to run. Those are the calls most likely to need changing.
+- The spec asks for the program to run as `cx report/main.cx report/data.cx`. I have not run it, so I can't say whether it works.
+
+If you can share a `cx` example or the language reference, I can check the files against it and fix any mismatches.

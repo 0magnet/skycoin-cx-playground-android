@@ -1,0 +1,22 @@
+I wrote `/spiffs/sum.cx`, but I couldn't check it against a CX reference. The web search tool isn't available on this device, and the device has no CX docs. The syntax is my best guess, and only `os.ReadAllText`, `string.ParseDecimalI64` and `i64.str` come from your spec. I haven't run the script, so treat it as untested.
+
+The script:
+- Reads `scores.csv` from the working directory with `os.ReadAllText`.
+- Skips the `name,points` header and any blank lines.
+- Sums points per name, keeping names in the order they first appear.
+- Prints `NAME TOTAL` for each name, then `total T` with the grand sum, each line ending in a newline.
+
+Two things I'm not sure of, since I couldn't check them:
+- The `string.Split`, `append`, `print` and `for ... range` calls, and the `i64(0)` conversion, are assumed. If the CX runtime uses different names, those lines will need changing.
+- I didn't handle a missing `found` case beyond returning silently.
+
+The `scores.csv` on the device has `ana`, `bo`, `cy`, with `ana,10` and `ana,5` as the repeat case. If the runtime accepts the calls above, the expected output would be:
+
+```
+ana 15
+bo 8
+cy 3
+total 26
+```
+
+If you can share a CX reference or an example script from the runtime, I can check the syntax against it.

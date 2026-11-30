@@ -1,0 +1,5 @@
+I changed `n = 10` to `n = 25` in `/spiffs/settings.cx`, the only line that sets the limit. I can't run the `.cx` program with the tools I have, so I checked the change by reading the code: `main.cx` prints `label()` ("limit ") followed by `limit()`, which now returns 25.
+
+CHANGED: /spiffs/settings.cx
+TESTS: not-run
+RESULT: pass

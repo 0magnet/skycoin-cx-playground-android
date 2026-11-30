@@ -1,0 +1,17 @@
+I found the broken file and fixed it: `/spiffs/src/c.cx`.
+
+The problem was in `three()`, which ended with a dangling operator:
+
+```
+r = 3 +
+```
+
+I changed it to:
+
+```
+r = 3
+```
+
+`/spiffs/src/` contains `a.cx`, `b.cx`, and `c.cx`. `a.cx` calls `one() + two() + three()`, and with `one()` returning 1, `two()` returning 2, and `three()` returning 3, the sum is 6.
+
+I haven't run `cx src/a.cx src/b.cx src/c.cx` because I have no command-execution tool here, so the output is unverified. I also didn't check `b.cx`'s named-return style against the CX spec, since the only error I could see was in `c.cx`.

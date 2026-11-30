@@ -1,0 +1,15 @@
+I wrote `/spiffs/sum.cx`, but I haven't run it. I found no CX documentation or interpreter on the system, so the syntax is a best guess.
+
+The script does what you specified:
+- Reads `scores.csv` from the current directory with `os.ReadAllText`, and exits quietly if the read fails.
+- Skips the header line and the empty piece after the final newline.
+- Keeps each name's running total, plus the order names first appear.
+- Prints `NAME TOTAL` for each name, then `total T`.
+
+Things I assumed that you should check against the CX reference:
+- `string.Split(s, sep)` exists and returns a list.
+- `string.ParseDecimalI64` returns `(value, ok)`.
+- `fmt.Println` is the print function.
+- Lists, maps, `range`, and `:=` work as written.
+
+If you point me to the CX docs or an interpreter, I can check the script against them and run it on your sample file, which should print `ana 15`, `bo 8`, `cy 3`, `total 26`.

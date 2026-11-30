@@ -1,0 +1,3 @@
+output	errors.cx	2: ERROR disk full\n5: ERROR timeout\nerrors: 2
+script	fixture-other errors.cx	1: ERROR boot\n5: INFO ERROR in name\n7: ERROR exit\nerrors: 3
+unchanged	log.txt	

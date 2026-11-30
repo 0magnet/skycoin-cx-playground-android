@@ -1,0 +1,9 @@
+I wrote `/spiffs/count.cx`. It reads `data.txt` from the current directory, counts the `'\n'` characters, and prints the total on one line. Because it counts rather than printing a constant, it works on any `data.txt`.
+
+I could not check the script by running it, and I found no CX documentation or examples on this machine. The syntax is my best guess at CX. Three parts are unverified:
+
+- **Number-to-string:** I used `strconv.Itoa` with `import "sys/strconv"`. If CX names this differently, change that line.
+- **Indexing and comparison:** I assumed `text[i]` gives a character that can be compared with `'\n'`, and that `len(text)` returns the length.
+- **Missing file:** If `data.txt` is absent, the script prints `data.txt not found`. You did not ask for this, so remove it if you want only the count.
+
+The existing `/spiffs/data.txt` has three lines (apple, banana, cherry), so the script should print `3` if the syntax is right.

@@ -1,0 +1,1 @@
+I removed the `DEBUG` print line from `/spiffs/main.cx`. The `name` variable and the `"Hi "` greeting line are unchanged.

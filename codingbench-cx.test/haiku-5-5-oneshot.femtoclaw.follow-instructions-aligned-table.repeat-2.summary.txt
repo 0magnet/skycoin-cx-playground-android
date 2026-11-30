@@ -1,0 +1,1 @@
+solved=no exit=0 turns=4 calls=3 sent=37686 received=9952 wall_ms=9821 tokens=reply tokens_in=1398 tokens_out=1321 tokens_cache_write=0 tokens_cache_read=13932 cost_usd=0.000940 encode_us=56719 network_us=8633255 decode_us=66261 other_us=899813 total_us=9656048

@@ -1,0 +1,4 @@
+output	main.cx lib/math.cx	average 5
+equals	CHANGELOG.txt	Changes\n- first version\n- fixed average skipping the first value
+unchanged	main.cx	
+report		

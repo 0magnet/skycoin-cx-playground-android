@@ -296,8 +296,9 @@ model requests in every test:
 | zclaw | 173 | 173 | 173 | does not lower |
 
 go-test, the three generated-tests checks, the three providers tests, the
-50 codingbench/scripted-stub tests, the 4 tests of the two haiku smoke
-runs and the 100 tests of the two full model runs passed on the old loop. On cx.wasm the providers tests are skipped
+93 codingbench/scripted-stub tests, the 4 tests of the two haiku smoke
+runs, the 100 tests of the two full model runs and the 93 tests of
+haiku-5-5-oneshot passed on the old loop. On cx.wasm the providers tests are skipped
 and the rest passed.
 
 | Test | What passes |
@@ -344,9 +345,10 @@ PASS mimiclaw/chain-*: 19 of 19 generated tests, before and after plus two ident
 PASS zclaw/tool-*: 12 of 12 generated tests, before and after plus two identical replays
 PASS zclaw/pair-*: 144 of 144 generated tests, before and after plus two identical replays
 PASS zclaw/chain-*: 12 of 12 generated tests, before and after plus two identical replays
-PASS codingbench/scripted-stub/*: 50 of 50 agent and task tests, port and reference replays agree with the recording
-codingbench/scripted-stub summary femtoclaw: solved 25 of 25 tasks; easy 10 of 10, medium 10 of 10, hard 5 of 5; write-program 5 of 5, fix-bug 6 of 6, run-and-debug 4 of 4, organize-files 5 of 5, follow-instructions 5 of 5
-codingbench/scripted-stub summary mimiclaw: solved 25 of 25 tasks; easy 10 of 10, medium 10 of 10, hard 5 of 5; write-program 5 of 5, fix-bug 6 of 6, run-and-debug 4 of 4, organize-files 5 of 5, follow-instructions 5 of 5
+PASS codingbench/scripted-stub/*: 93 of 93 agent and task tests, the recordings replay as recorded
+codingbench/scripted-stub summary femtoclaw: solved 31 of 31 tasks; easy 12 of 12, medium 12 of 12, hard 7 of 7; write-program 5 of 5, fix-bug 6 of 6, run-and-debug 4 of 4, organize-files 5 of 5, follow-instructions 5 of 5, write-script 3 of 3, report 3 of 3
+codingbench/scripted-stub summary mimiclaw: solved 31 of 31 tasks; easy 12 of 12, medium 12 of 12, hard 7 of 7; write-program 5 of 5, fix-bug 6 of 6, run-and-debug 4 of 4, organize-files 5 of 5, follow-instructions 5 of 5, write-script 3 of 3, report 3 of 3
+codingbench/scripted-stub summary pi: solved 31 of 31 tasks; easy 12 of 12, medium 12 of 12, hard 7 of 7; write-program 5 of 5, fix-bug 6 of 6, run-and-debug 4 of 4, organize-files 5 of 5, follow-instructions 5 of 5, write-script 3 of 3, report 3 of 3
 all tests passed
 ```
 
@@ -410,10 +412,11 @@ task are named after it:
 
 - `TASK.prompt.txt`, the message the agent gets;
 - `TASK.meta.txt`, tab separated lines `tier` (easy, medium or hard),
-  `category` (one of the five below), `network` (yes when the task needs a
-  network tool such as web_search, which none of the 25 does) and, for a
+  `category` (one of the seven below), `network` (yes when the task needs a
+  network tool such as web_search, which none of the 31 does) and, for a
   task that cannot run, `skip` with the reason, which makes it a SKIP line;
 - one `TASK.spiffs+DIR+FILE` per starting file, which becomes `/spiffs`;
+- for a `script` check, `TASK.FIXTURE+DIR+FILE` files the agent never sees;
 - `TASK.check.txt`, the checks that judge the files the agent leaves;
 - `TASK.solution.json`, the scripted solution, steps of tool calls.
 
@@ -427,6 +430,8 @@ A check is one tab separated line:
 | `equals FILE TEXT` | FILE is TEXT, trailing newlines ignored |
 | `unchanged FILE` | FILE is still its starting file (the TEXT field is empty) |
 | `files DIR TEXT` | DIR holds exactly the files in TEXT, one per line, sorted |
+| `script FIXTURE FILES TEXT` | on a copy of the files with the fixture `TASK.FIXTURE+...` laid over them, cx runs FILES and prints TEXT |
+| `report` | the agent's final reply ends with a true report, see below (both other fields empty) |
 
 A task name starts with its category. The categories are:
 
@@ -440,6 +445,11 @@ A task name starts with its category. The categories are:
 - `follow-instructions`, meet an exact output format and constraints, such
   as files that must stay unchanged, numbers the source must not hold, or
   the exact set of files in a folder.
+- `write-script`, write a small CX script that processes a file in its
+  folder. A `script` check runs it again on a hidden fixture, so a script
+  that prints fixed text fails;
+- `report`, do a small change and end with a report in a fixed format,
+  which the `report` check compares with what really changed.
 
 | Task | Tier | What it takes |
 |---|---|---|
@@ -468,6 +478,27 @@ A task name starts with its category. The categories are:
 | follow-instructions-clamp-signature | medium | an exact signature, another file unchanged |
 | follow-instructions-aligned-table | medium | right aligned columns, no literal 100 |
 | follow-instructions-report-from-spec | hard | read a spec file and meet every rule in it |
+| write-script-count-lines | easy | count the lines of data.txt |
+| write-script-filter-errors | medium | number and print the ERROR lines of log.txt, then a count |
+| write-script-sum-by-name | hard | sum the points per name of a CSV in order of first appearance |
+| report-fix-typo | easy | one edit, then the report |
+| report-change-one-setting | medium | change one of three files, and report only that one |
+| report-fix-and-changelog | hard | fix a bug and append to a changelog, and report both files |
+
+A report task ends its prompt with the report format. The last three
+lines of the final reply, blank lines and code fences left out, must be:
+
+```
+CHANGED: the files created, changed or deleted, below /spiffs, comma separated, or none
+TESTS: ran or not-run
+RESULT: pass or fail
+```
+
+The `report` check passes when CHANGED names exactly the files that differ
+from the starting files (the agents' `sessions/` folder left out), TESTS
+is `not-run`, since no agent here has a tool that runs a program, and
+RESULT is `pass` exactly when the other checks of the task pass. A wrong
+report fails the task even when the work is right.
 
 The runner runs the CX port of each agent on each task through the
 memoizing backend and writes a table of task, tier, category, network
@@ -489,6 +520,84 @@ a folder of its own. `-repeats R` runs each agent R times on each task, and
 `-passes N` (default R) is how many of the R runs must solve a task for it
 to count as solved. The default is one run. `-tasks` and `-agents` take
 comma separated lists.
+
+### One-shot mode
+
+The benchmark drives every agent the way a user drives a CLI coding
+agent: one command with the task, which works until the agent ends its
+turn, prints its final report and exits. The CX ports take `++p=TASK`:
+
+```
+cx --enable=file,net,osproc femtoclaw-cx ++p="Fix the typo in /spiffs/greet.cx" ++backend=URL
+```
+
+TASK is the only inbound message (channel telegram, chat 1, as the
+benchmark always sent it), the mode defaults to `live`, standard output
+is only the final reply, and the exit status is 0, or 1 when the agent
+ended its turn with its error reply ("Sorry, I encountered an error." in
+femtoclaw and mimiclaw, a reply starting with "Error: " in zclaw).
+`++transcript=FILE` writes every outbound message in the form the agent
+prints without `++p`. Record and replay work as before, and a replay with
+`++p` stops with exit 3 when the tape's message is another one.
+
+codingbench records with `++p` and keeps the report as
+`NAME.AGENT.TASK.report.txt` and the transcript as `.output.txt`, and
+`summary.txt` gains `exit=N`. Replay of such a run replays one-shot too:
+the report and the exit status must match the recording, and the
+transcript must match the recorded output and what the C reference
+prints. Runs recorded before one-shot mode have no report file and replay
+through the inbound file as before, byte for byte.
+
+### pi, the external agent harness
+
+pi ([pi-mono](https://github.com/badlogic/pi-mono), npm
+`@earendil-works/pi-coding-agent`, the successor of
+`@mariozechner/pi-coding-agent`) is a CLI coding agent with a print mode
+(`pi -p TASK`) and a JSON event stream (`--mode json`). codingbench runs it
+as the agent `pi` beside the ports, on the same tasks and checks. It was
+tested with pi 1.5.2 on Node 26:
+
+```
+npm install --ignore-scripts --prefix PI_DIR @earendil-works/pi-coding-agent@1.5.2
+build/microagents/codingbench -mode record -scripted -run NAME -agents femtoclaw,mimiclaw,pi -pi PI_DIR -cx CX -backendstore BACKENDSTORE
+```
+
+pi runs inside bubblewrap (`-bwrap`, default `bwrap`) with a new root:
+`/usr` and `/etc` read only, the task's files at `/spiffs` read and write
+and the working folder, a private `/tmp`, an agent folder with only a
+`models.json`, a cleared environment and no home folder. So the prompts
+and paths are the ports' own, and pi sees no key and no other file. It
+gets the tools read, write, edit and ls, the file tools the ports have,
+and no shell, with thinking off, no session, no context files, skills,
+extensions or MCP, and `PI_OFFLINE=1`.
+
+Its `models.json` points the provider `codingbench` at serve on
+127.0.0.1:18080 with a placeholder key. serve holds the real key and
+forwards each request like a port's, so pi goes through the same store,
+stub, provider translation, cache and cost cap. pi asks for a streamed
+reply, so serve drops `"stream": true`, forwards and stores the request
+without it, and sends the reply back as Anthropic server-sent events.
+`serve -tape FILE -metrics FILE` writes the tape records and round times a
+port writes itself: the network time is serve's answer time, and the time
+before a round is pi's own work since the previous reply. The final reply
+is the text of pi's last assistant message, and `.output.txt` keeps pi's
+JSON events without the streaming deltas.
+
+With `-scripted` the solution steps become pi tool calls (`read_file` to
+read, `write_file` to write, `edit_file` to edit with one edit, `list_dir`
+to ls), and the stub accepts pi's messages, whose text and tool results are
+lists of text blocks. Replay of a pi run needs neither pi nor bubblewrap:
+it applies the write and edit calls of the tape whose results were not
+errors to the starting files and judges them again, which must give the
+recorded verdict. When pi, Node or bubblewrap is missing, every pi run is a
+SKIP line that says which.
+
+### Keys and cost
+
+`-api-key-file FILE` reads the key in codingbench and puts it only into
+the environment of the recording serve, as `-api-key-env`. Every other
+process codingbench starts, the ports, pi, cx and rsvg-convert, runs
+without that variable, and the key is never on a command line.
 
 A run is the files `NAME.AGENT.TASK.tape.txt`, `.output.txt` and
 `.summary.txt` in `codingbench-cx.test/` (run K above 1 of a task adds
@@ -520,8 +629,11 @@ reads at 10 percent of input and cache writes at 125 percent:
 | claude-sonnet-5-5 | 2 | 10 |
 | claude-opus-5-5 | 4 | 20 |
 
-A model with no price needs `-max-cost-usd 0`, which records with no
-limit.
+With `-provider openrouter` the prices come from OpenRouter's public model
+list (`-price-list`, default https://openrouter.ai/api/v1/models), whose
+per token prices for input, output and cache reads and writes are turned
+into the same table before the run. A model with no price needs
+`-max-cost-usd 0`, which records with no limit.
 
 Replay needs no model or network. For each agent and task it replays every
 tape with `++apply=1`, judges the rebuilt files again and compares the
@@ -588,14 +700,55 @@ no network or model time). A scripted run is refused there, as its
 answers are scripted. See
 [models-5-5.compare.md](../codingbench-cx.test/models-5-5.compare.md).
 
-The scripted baseline, recorded as the run `scripted-stub` with cx at
-skycoin-cx main da0e6cd7, solves every task with both agents. Its full
-table is [scripted-stub.results.md](../codingbench-cx.test/scripted-stub.results.md):
+### Agent harnesses on one model
 
-| Agent | all | easy | medium | hard | write-program | fix-bug | run-and-debug | organize-files | follow-instructions |
-|---|---|---|---|---|---|---|---|---|---|
-| femtoclaw | 25 of 25 | 10 of 10 | 10 of 10 | 5 of 5 | 5 of 5 | 6 of 6 | 4 of 4 | 5 of 5 | 5 of 5 |
-| mimiclaw | 25 of 25 | 10 of 10 | 10 of 10 | 5 of 5 | 5 of 5 | 6 of 6 | 4 of 4 | 5 of 5 | 5 of 5 |
+D183 makes the benchmark a test of the harness: the same model, driven
+one-shot through each agent. The run `haiku-5-5-oneshot` was recorded on
+2026-11-30 with claude-haiku-5-5 (no OpenRouter key was set up, so the
+Anthropic key was used), all 31 tasks, femtoclaw, mimiclaw and pi 1.5.2,
+`-repeats 3 -passes 2 -max-cost-usd 2`, in 38 minutes for $0.2582:
+
+```
+build/microagents/codingbench -mode record -run haiku-5-5-oneshot -upstream https://api.anthropic.com/v1/messages -model claude-haiku-5-5 -api-key-file KEY_FILE -max-cost-usd 2 -repeats 3 -passes 2 -agents femtoclaw,mimiclaw,pi -pi PI_DIR -cx CX -backendstore BACKENDSTORE
+build/microagents/codingbench -mode agents -run haiku-5-5-oneshot
+```
+
+| Agent | Solved | easy | medium | hard | write-script | report | Runs solved | Rounds per run | Tokens per run | Median wall time | Cost |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| femtoclaw | 22 of 31 | 9 of 12 | 9 of 12 | 4 of 7 | 0 of 3 | 3 of 3 | 66 of 93 | 3.39 | 14489 | 6.9 s | $0.0763 |
+| mimiclaw | 22 of 31 | 9 of 12 | 9 of 12 | 4 of 7 | 0 of 3 | 3 of 3 | 66 of 93 | 3.41 | 12709 | 7.0 s | $0.0725 |
+| pi | 22 of 31 | 9 of 12 | 9 of 12 | 4 of 7 | 0 of 3 | 3 of 3 | 66 of 93 | 4.53 | 22604 | 6.1 s | $0.1093 |
+
+The three harnesses solve the same 22 tasks, and fail the same 9 in every
+run: each of those asks for a new CX file (3 write-program, 3
+follow-instructions, all 3 write-script). Haiku writes Go or C there, for
+example `#include <stdio.h>` in fizzbuzz.cx, and no harness has a tool
+that runs cx, so none sees the compile error. Every report was true. pi
+takes more rounds, 7.4 per write-script run against 4.2, as it lists and
+reads more, and so more tokens on those tasks and fewer on the edit tasks,
+where its system prompt is shorter than the ports'. Its tokens are almost
+all cache reads, since it marks its own prompt for caching. Tokens are the
+usage of the replies, time the wall time of each run. The full tables and
+the charts, one PNG per measure, are in
+[haiku-5-5-oneshot.agents.md](../codingbench-cx.test/haiku-5-5-oneshot.agents.md).
+
+`-mode agents -run NAME` writes `NAME.agents.md` and the charts
+`NAME.agents-pass-rate-category.png`, `-pass-rate-tier`, `-rounds`,
+`-tokens` and `-time`, 1100 pixels wide with text of 16 pixels or more,
+made as SVG and turned into PNG with rsvg-convert. It compares only tasks
+every agent of the run recorded. On a scripted run it says it is a
+harness check with scripted answers and that its tokens are estimates.
+
+The scripted baseline, recorded one-shot as the run `scripted-stub` on
+2026-11-30 with cx at skycoin-cx main 37b4eb8 and pi 1.5.2, solves every
+task with all three agents. It is a harness check with scripted answers.
+Its full table is [scripted-stub.results.md](../codingbench-cx.test/scripted-stub.results.md):
+
+| Agent | all | easy | medium | hard | write-program | fix-bug | run-and-debug | organize-files | follow-instructions | write-script | report |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| femtoclaw | 31 of 31 | 12 of 12 | 12 of 12 | 7 of 7 | 5 of 5 | 6 of 6 | 4 of 4 | 5 of 5 | 5 of 5 | 3 of 3 | 3 of 3 |
+| mimiclaw | 31 of 31 | 12 of 12 | 12 of 12 | 7 of 7 | 5 of 5 | 6 of 6 | 4 of 4 | 5 of 5 | 5 of 5 | 3 of 3 | 3 of 3 |
+| pi | 31 of 31 | 12 of 12 | 12 of 12 | 7 of 7 | 5 of 5 | 6 of 6 | 4 of 4 | 5 of 5 | 5 of 5 | 3 of 3 | 3 of 3 |
 
 Its replay, which `run-tests.sh` runs, finds every file the port wrote
 again and the reference agent solving every task as well. Wall time is the

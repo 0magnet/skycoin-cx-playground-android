@@ -1,0 +1,13 @@
+I haven't written anything yet, because I can't find the cx language anywhere on this machine.
+
+The spec is clear about what to build: `data.cx` defines `priceList()` returning `120, 45, 300`, and `main.cx` prints `item N: PRICE` lines, then `total: 465`, then `END`, computing the sum from `priceList()`. But it doesn't say what cx syntax is, and I couldn't find a reference for it:
+
+- `/spiffs/report/` contains only `SPEC.txt`.
+- The pi docs cover codemode, which is JavaScript, not cx.
+- There's no `cx` binary in `/bin`, `/usr/bin`, or `/usr/local/bin`, and no cx directory under `/opt`, `/home`, `/pi`, or `/pi-agent`.
+
+Writing guessed code would break the "add exactly two files, nothing else" rule if the guess is wrong. So I've left the folder untouched.
+
+To proceed, I need one of these:
+1. A cx language reference or example file (a path, or the text pasted here).
+2. The location of the `cx` interpreter, so I can check syntax against it.

@@ -1,0 +1,16 @@
+I fixed `largest` in `/spiffs/max.cx`. The bug was that `max` started at `0`, so any list whose values are all negative returned `0`.
+
+The function now starts from the first element and compares the rest:
+
+```go
+func largest(values []i32) (max i32) {
+	max = values[0]
+	for i := 1; i < len(values); i++ {
+		if values[i] > max {
+			max = values[i]
+		}
+	}
+}
+```
+
+With this change, `largest([]i32{-8, -2, -5})` returns `-2`, and the `4, 11, 7` case still returns `11`. The function assumes a non-empty list, as you specified; an empty slice would index `values[0]` out of range. I haven't run the program.
