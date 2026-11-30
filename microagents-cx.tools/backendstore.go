@@ -263,17 +263,22 @@ func runServe(args []string) error {
 	storePath := flags.String("store", "", "bbolt store file, not used with -memo=false")
 	mode := flags.String("mode", "replay", "record or replay, with -memo")
 	memo := flags.Bool("memo", true, "keep each reply in -store and answer from it; false forwards every request live and keeps nothing")
-	provider := flags.String("provider", ProviderAnthropic, "API of -upstream: anthropic (Messages) or openai (chat completions, also Ollama and llama.cpp)")
+	provider := flags.String("provider", ProviderAnthropic, "API of -upstream: anthropic (Messages), openai (chat completions, also Ollama and llama.cpp) or openrouter (chat completions)")
 	model := flags.String("model", "", "model every request goes to, instead of the one the port names")
 	cache := flags.Bool("cache", true, "anthropic provider: mark the system prompt of each forwarded request for prompt caching; the store and the tape keep the request unmarked")
 	address := flags.String("listen", "127.0.0.1:0", "listen address")
 	addressFile := flags.String("address-file", "", "file that receives the server URL once it listens")
-	upstream := flags.String("upstream", "", "URL of the provider's API that a live request goes to, e.g. "+ProviderDefaultUpstream[ProviderAnthropic]+" or "+ProviderDefaultUpstream[ProviderOpenAI])
-	apiKeyEnv := flags.String("api-key-env", "ANTHROPIC_API_KEY", "environment variable holding the provider's API key, none for a local server")
+	upstream := flags.String("upstream", "", "URL of the provider's API that a live request goes to, e.g. "+ProviderDefaultUpstream[ProviderAnthropic]+", "+ProviderDefaultUpstream[ProviderOpenAI]+" or "+ProviderDefaultUpstream[ProviderOpenRouter])
+	apiKeyEnv := flags.String("api-key-env", "ANTHROPIC_API_KEY", "environment variable holding the provider's API key, none for a local server; OPENROUTER_API_KEY by default for openrouter")
 	apiVersion := flags.String("api-version", "2023-06-01", "anthropic-version header sent to the anthropic provider")
 	flags.Parse(args)
 	if _, known := ProviderDefaultUpstream[*provider]; !known {
-		return fmt.Errorf("unknown provider %q, want %s or %s", *provider, ProviderAnthropic, ProviderOpenAI)
+		return fmt.Errorf("unknown provider %q, want %s, %s or %s", *provider, ProviderAnthropic, ProviderOpenAI, ProviderOpenRouter)
+	}
+	keySet := false
+	flags.Visit(func(f *flag.Flag) { keySet = keySet || f.Name == "api-key-env" })
+	if *provider == ProviderOpenRouter && !keySet {
+		*apiKeyEnv = "OPENROUTER_API_KEY"
 	}
 	server := &memoServer{
 		memo:        *memo,

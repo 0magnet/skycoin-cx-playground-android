@@ -127,7 +127,7 @@ func memoServerPost(t *testing.T, s *memoServer, body string) (int, []byte) {
 func TestServeRecordReplayPerProvider(t *testing.T) {
 	request := `{"model":"claude-opus-4-5","max_tokens":1024,"system":"s","messages":[{"role":"user","content":"go [[tool read_file {\"path\":\"/spiffs/a.md\"}]]"}],` +
 		`"tools":[{"name":"read_file","description":"Read a file.","input_schema":{"type":"object"}}]}`
-	for _, provider := range []string{ProviderAnthropic, ProviderOpenAI} {
+	for _, provider := range []string{ProviderAnthropic, ProviderOpenAI, ProviderOpenRouter} {
 		t.Run(provider, func(t *testing.T) {
 			var count int64
 			upstream := upstreamCounting(t, provider, &count, nil)

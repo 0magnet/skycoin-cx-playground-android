@@ -179,6 +179,7 @@ do not change with it.
 | --- | --- |
 | `-provider anthropic` | the default, forwards the request as it is with `x-api-key` and `anthropic-version` |
 | `-provider openai` | translates the request to OpenAI chat completions and the reply back, with `Authorization: Bearer`. Ollama, llama.cpp and other local servers speak this API |
+| `-provider openrouter` | OpenRouter, the OpenAI format at `https://openrouter.ai/api/v1/chat/completions`, with the key from `OPENROUTER_API_KEY` unless `-api-key-env` names another variable |
 | `-upstream URL` | the provider's endpoint, for example `https://api.anthropic.com/v1/messages`, `https://api.openai.com/v1/chat/completions` or `http://127.0.0.1:11434/v1/chat/completions` for Ollama |
 | `-model M` | sends every request to model M instead of the one the port names |
 | `-api-key-env NAME` | the variable that holds the key, `ANTHROPIC_API_KEY` by default, `""` for a local server with none |
