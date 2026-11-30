@@ -1,0 +1,75 @@
+package main
+
+import "sys/compiler"
+import "sys/cxir"
+import "sys/os"
+import "sys/string"
+
+// liveToolRun runs the code tools in the app, which cannot start the
+// backendstore tool command of the PC. run_cx compiles the files with the
+// compiler library and runs the image on the vm. skycoin-cx cannot capture
+// what an image run prints, so the program's output goes to the terminal
+// and the result says so. check needs the task's checks, which the phone
+// does not have.
+func liveToolRun(name str, inputJson str) (output str) { global JsonKindArray, JsonKindString
+	if !string.EqualityByByteValue(name, "run_cx") {
+		output = joinStrings([]str{"Error: tool '", name, "' is not available on the phone, which has no task checks"})
+		return
+	}
+	var tree JsonTree = jsonParse(inputJson, "run_cx input")
+	var files i32 = -1
+	if tree.parsed {
+		files = jsonItem(tree, tree.root, "files")
+	}
+	if files < 0 || tree.nodes[files].kind != JsonKindArray || tree.nodes[files].child < 0 {
+		output = "Error: run_cx needs at least one file in files"
+		return
+	}
+	var sourceArray [65536]ui8
+	var nameArray [256]ui8
+	var file i32 = tree.nodes[files].child
+	for file >= 0 {
+		var path str = tree.nodes[file].text
+		var found bool = false
+		var source str = ""
+		if tree.nodes[file].kind == JsonKindString && string.ByteIndexOfFirstSubstring(path, "/spiffs/") == 0 {
+			source, found = os.ReadAllText(liveFilePath(path))
+		}
+		var sourceBytes []ui8 = string.BytesOfString(source)
+		var nameBytes []ui8 = string.BytesOfString(path)
+		if !found || len(sourceBytes) > 65535 || len(nameBytes) > 255 {
+			output = joinStrings([]str{"Error: ", path, " does not exist below /spiffs/ or is longer than 65535 bytes"})
+			return
+		}
+		for i := 0; i < len(sourceBytes); i++ {
+			sourceArray[i] = sourceBytes[i]
+		}
+		for n := 0; n < len(nameBytes); n++ {
+			nameArray[n] = nameBytes[n]
+		}
+		var ordinal i32 = compiler.CxCompilerSourceFileAppend(cxir.CxStringPoolTextAppend(nameArray, len(nameBytes)), sourceArray, len(sourceBytes))
+		file = tree.nodes[file].next
+	}
+	var image i64 = compiler.CxCompilerProgramCompile()
+	var errors i32 = compiler.CxCompilerErrorCountGet()
+	if image <= 0L || errors > 0 {
+		output = "exit code 1\nstdout:\n\nstderr:\n"
+		var message [1024]ui8
+		for e := 0; e < errors; e++ {
+			var length i32 = compiler.CxCompilerErrorMessageRead(e, message)
+			var text str = ""
+			if length > 0 {
+				var textBytes []ui8
+				for b := 0; b < length; b++ {
+					textBytes = append(textBytes, message[b])
+				}
+				text = string.StringOfBytes(textBytes)
+			}
+			output = joinStrings([]str{output, "error: line ", i32.str(compiler.CxCompilerErrorSourceLineGet(e)), ": ", text, "\n"})
+		}
+		return
+	}
+	var code i32 = cxir.CxProgramImageRun(image)
+	var released i32 = cxir.CxProgramImageRelease(image)
+	output = joinStrings([]str{"exit code ", i32.str(code), "\nstdout:\nnot available on the phone, the program printed to the terminal\nstderr:\n"})
+}

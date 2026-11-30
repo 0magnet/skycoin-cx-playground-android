@@ -2,7 +2,8 @@
  *
  *   mimiclaw-before TAPE BACKEND_URL CLIENT_COMMAND [METRICS_FILE]
  *
- * Inbound messages and clock reads come from the tape the CX port recorded.
+ * Inbound messages, clock reads and the outputs of the code tools run_cx and
+ * check come from the tape the CX port recorded.
  * Files are real, under spiffs/ in the working directory. Model requests go
  * to BACKEND_URL through CLIENT_COMMAND (backendstore post), with the path of
  * the URL the core asked for, so a replay store answers only byte identical
@@ -19,6 +20,7 @@
 #include "proxy/http_proxy.h"
 #include "tools/tool_cron.h"
 #include "tools/tool_gpio.h"
+#include "tools/tool_code.h"
 #include "tools/tool_registry.h"
 #include "tools/tool_web_search.h"
 
@@ -447,6 +449,48 @@ esp_err_t tool_gpio_init(void) { return ESP_OK; }
 esp_err_t tool_gpio_write_execute(const char *in, char *out, size_t size) { (void)in; return tool_unavailable("gpio_write", out, size); }
 esp_err_t tool_gpio_read_execute(const char *in, char *out, size_t size) { (void)in; return tool_unavailable("gpio_read", out, size); }
 esp_err_t tool_gpio_read_all_execute(const char *in, char *out, size_t size) { (void)in; return tool_unavailable("gpio_read_all", out, size); }
+
+/* The code tools run_cx and check. CODE_TOOLS lists the ones codingbench
+ * enabled for the run, and each call takes its output from the next
+ * tool-run record of the tape, which must name the same tool and input. */
+static int s_next_tool_run;
+
+bool code_tool_enabled(const char *name)
+{
+    const char *list = getenv("CODE_TOOLS");
+    size_t len = strlen(name);
+    while (list && *list) {
+        const char *end = strchr(list, ',');
+        size_t n = end ? (size_t)(end - list) : strlen(list);
+        if (n == len && strncmp(list, name, len) == 0) return true;
+        list = end ? end + 1 : NULL;
+    }
+    return false;
+}
+
+const char *code_tool_prompt_lines(void)
+{
+    static char lines[256];
+    lines[0] = '\0';
+    if (code_tool_enabled("run_cx")) strcat(lines, "- run_cx: Compile and run CX files on SPIFFS and get their output.\n");
+    if (code_tool_enabled("check")) strcat(lines, "- check: Run the task's checks on the files on SPIFFS.\n");
+    return lines;
+}
+
+static esp_err_t tool_run_from_tape(const char *name, const char *input_json, char *output, size_t output_size)
+{
+    int i = tape_find("tool-run", s_next_tool_run);
+    if (i < 0 || s_records[i].field_count != 4) harness_fail("the reference ran %s, and the tape has no tool-run record left", name);
+    if (strcmp(s_records[i].fields[1], name) != 0 || strcmp(s_records[i].fields[2], input_json) != 0) {
+        harness_fail("tool-run of %s %s, the tape has %s %s", name, input_json, s_records[i].fields[1], s_records[i].fields[2]);
+    }
+    s_next_tool_run = i + 1;
+    snprintf(output, output_size, "%s", s_records[i].fields[3]);
+    return ESP_OK;
+}
+
+esp_err_t tool_run_cx_execute(const char *in, char *out, size_t size) { return tool_run_from_tape("run_cx", in, out, size); }
+esp_err_t tool_check_execute(const char *in, char *out, size_t size) { return tool_run_from_tape("check", in, out, size); }
 
 int main(int argc, char **argv)
 {

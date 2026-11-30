@@ -3,7 +3,7 @@
 name = Femtoclaw TUI
 description = cx-tui: chat with the femtoclaw agent and run CX programs
 kind = terminal
-entry = 103-main.cx
+entry = 105-main.cx
 
 [args]
 ++mode=live

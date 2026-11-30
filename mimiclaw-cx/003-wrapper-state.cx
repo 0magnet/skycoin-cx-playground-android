@@ -25,4 +25,6 @@ type WrapperState struct {
 	oneShotFailed bool
 	transcriptPath str
 	transcriptText str
+	codeTools str
+	toolCommand str
 }

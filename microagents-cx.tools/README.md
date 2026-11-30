@@ -410,7 +410,9 @@ expects a shell or a process inside the task: the agents only read,
 write, edit and list files, and the judge runs cx afterwards. The files of a
 task are named after it:
 
-- `TASK.prompt.txt`, the message the agent gets;
+- `TASK.prompt.txt`, the message the agent gets, followed by
+  `codingbench-cx/cx-reference.txt`, a short CX reference every task
+  message ends with, since the models do not know CX;
 - `TASK.meta.txt`, tab separated lines `tier` (easy, medium or hard),
   `category` (one of the seven below), `network` (yes when the task needs a
   network tool such as web_search, which none of the 31 does) and, for a
@@ -437,9 +439,9 @@ A task name starts with its category. The categories are:
 
 - `write-program`, write a program from a description;
 - `fix-bug`, find and fix bugs from a description of the wrong output;
-- `run-and-debug`, read what a run printed and fix the program. The agents
-  have no tool that runs a program, and no shell is presumed, so the run
-  is given: `/spiffs/run.log` holds the real output of cx on the starting
+- `run-and-debug`, read what a run printed and fix the program. Without
+  the code tools the agents cannot run a program, and no shell is
+  presumed, so the run is given: `/spiffs/run.log` holds the real output of cx on the starting
   files, compile errors and runtime errors included;
 - `organize-files`, rename, move, copy and split code across files;
 - `follow-instructions`, meet an exact output format and constraints, such
@@ -733,9 +735,12 @@ build/microagents/codingbench -mode agents -run haiku-5-5-oneshot
 
 The three harnesses solve the same 22 tasks, and fail the same 9 in every
 run: each of those asks for a new CX file (3 write-program, 3
-follow-instructions, all 3 write-script). Haiku writes Go or C there, for
-example `#include <stdio.h>` in fizzbuzz.cx, and no harness has a tool
-that runs cx, so none sees the compile error. Every report was true. pi
+follow-instructions, all 3 write-script). The audit in
+[haiku-5-5-oneshot.audit.md](../codingbench-cx.test/haiku-5-5-oneshot.audit.md)
+found one cause for all 81 failed runs: no prompt said what a CX program
+looks like, so the agents guessed Go, C or a script, or wrote nothing and
+asked for a reference. Every task message now ends with the CX reference,
+see [Code tools](#code-tools-the-cx-reference-and-rejudge). Every report was true. pi
 takes more rounds, 7.4 per write-script run against 4.2, as it lists and
 reads more, and so more tokens on those tasks and fewer on the edit tasks,
 where its system prompt is shorter than the ports'. Its tokens are almost
@@ -766,6 +771,76 @@ Its full table is [scripted-stub.results.md](../codingbench-cx.test/scripted-stu
 Its replay, which `run-tests.sh` runs, finds every file the port wrote
 again and the reference agent solving every task as well. Wall time is the
 recording, with the stub and the backend store on the same host.
+
+### Code tools, the CX reference and rejudge
+
+Every task message ends with `codingbench-cx/cx-reference.txt`, a short
+reference of the language: program form, types, functions, loops,
+slices, the string functions, printing and reading a file. It names no
+task. A port replay takes the message from its tape, so runs recorded
+before the reference replay unchanged.
+
+`-code-tools run_cx,check` gives the agents two tools, and the run
+keeps them in `NAME.run.txt` as `code-tools`, so replay and rejudge use
+them too. Without the flag the agents and their requests are exactly
+as before.
+
+- `run_cx` takes `files`, paths below `/spiffs/`, and optional `args`.
+  It runs cx on a copy of `/spiffs` with `--enable=file`, stops it after
+  20 s, and returns the exit code, the standard output and the standard
+  error, cut to stay below the 8 KB tool output of the agents.
+- `check` takes nothing. It runs the task's checks that the agent may see
+  on a copy of `/spiffs`, one by one, and returns PASS or FAIL for each,
+  with a line diff when a program prints the wrong text. A `script`
+  check, whose fixture the agent never sees, and the `report` check are
+  left out without a word, and their fixtures are not copied where the
+  tools can read them.
+
+Both run through one command, `backendstore tool -name NAME -input FILE
+-cx CX -spiffs DIR -checks DIR -task TASK`, which prints the output. A
+CX port calls it from `liveToolRun` with `++tool-command` and keeps
+each output on its tape as a `tool-run` record (`toolRun`). A replay
+takes the output from the tape and runs no cx. The C reference registers
+the same tools when `CODE_TOOLS` names them and takes their output from
+the same records, so port and reference send byte identical requests.
+pi gets them from the extension `pi-code-tools.js`, loaded with `-e`,
+which reads the definitions from `backendstore tool -describe` and runs
+the same command inside pi's sandbox. The backend, cx, the visible
+checks and the extension are bound read only below `/code-tools`. The
+names, descriptions, schemas and outputs are the same for all three
+agents, which `TestCodeToolDefinitionsInPorts` checks.
+
+On the phone the app cannot start the backend, so `AGENT-cx.app`
+replaces `liveToolRun`: run_cx compiles the files with the compiler
+library and runs the image on the vm. It returns compile errors and the
+exit code, but not what the program printed, since skycoin-cx cannot
+capture the output of an image run. That output goes to the terminal.
+check answers that it is not available, since the phone has no task
+checks. The phone app does not turn the tools on, `++code-tools` does.
+
+The report check now expects `TESTS: ran` when the agent called run_cx
+or check, and `not-run` otherwise. The judge runs a program with
+`--enable=file` and the same 20 s limit, where it used to enable the
+network and osproc with no limit.
+
+With `-scripted`, `-code-tools` adds a step to each solution, run_cx on
+the files of the first output check and check, before a closing report,
+which then says `TESTS: ran`. The run `scripted-stub-code-tools` is that
+harness check for all 31 tasks and three agents.
+
+`-mode rejudge -run NAME` judges a recorded run again with the current
+checks. It rebuilds each run's files from the `file-write` records of a
+port's tape or from pi's write and edit calls, with no model and no cx
+process for the agent, and updates the summaries, `NAME.metrics.tsv` and
+`NAME.results.md` when a verdict changes. `-keep DIR` leaves every rebuilt
+tree in DIR for an audit.
+
+`-mode conditions -run NAME -compare RUN1,RUN2,... -labels L1|L2|...`
+compares runs of one model and the same agents that differ in one
+condition, such as the code tools. It writes `NAME.conditions.md` and
+the charts `NAME.conditions-pass-rate-tier.png`, `-pass-rate-category`,
+one `-tasks-AGENT-N` grid per agent with a column per condition, and
+`-rounds`, `-tokens` and `-time`.
 
 ### Metrics per round and harness
 

@@ -1,0 +1,10 @@
+Stub d1d1d0a1a2f4: the tools returned 2 result(s):
+exit code 0
+stdout:
+Hi Ana
+
+stderr:
+
+---
+check 1 of 1, output main.cx: PASS
+1 of 1 checks pass

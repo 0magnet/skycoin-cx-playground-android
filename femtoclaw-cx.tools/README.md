@@ -106,21 +106,22 @@ int32 time, see [docs/DateFormat.md](../docs/DateFormat.md).
 | tools/tool_files.c : tool_list_dir_execute | 086-tool-list-dir.cx |
 | tools/tool_send_message.c : tool_send_message_execute | 087-tool-send-message.cx |
 | tools/tool_get_time.c : tool_get_time_execute | 088-tool-get-time.cx |
-| harness.c : tool stubs | 089-tool-unavailable.cx |
-| tools/tool_registry.c : tool_registry_execute | 090-tool-registry-execute.cx |
-| llm/llm_proxy.h : llm_tool_call_t | 091-tool-call.cx |
-| llm/llm_proxy.h : llm_response_t | 092-llm-reply.cx |
-| llm/llm_proxy.c : llm_chat_tools, the strncpy into llm_tool_call_t | 093-llm-tool-call-fit.cx |
-| llm/llm_proxy.c : llm_api_url | 094-llm-api-url.cx |
-| llm/llm_proxy.c : llm_chat_tools, request body | 095-llm-request-body.cx |
-| llm/llm_proxy.c : llm_chat_tools, response parsing | 096-llm-parse-reply.cx |
-| llm/llm_proxy.c : llm_chat_tools | 097-llm-chat-tools.cx |
-| agent/agent_loop.c : build_assistant_content | 098-agent-assistant-content.cx |
-| agent/agent_loop.c : append_turn_context_prompt | 099-agent-turn-context.cx |
-| agent/agent_loop.c : build_tool_results | 100-agent-tool-results.cx |
-| agent/agent_loop.c : agent_loop_task, one message | 101-agent-process-message.cx |
-| agent/agent_loop.c : agent_loop_task, the loop | 102-agent-loop-run.cx |
-| main/femto.c : app_main, reduced to start and stop | 103-main.cx |
+| (new) code tool wrapper, run_cx and check through backendstore tool, see microagents-cx.tools/README.md | 089-live-tool-run.cx, 090-tool-run.cx |
+| harness.c : tool stubs | 091-tool-unavailable.cx |
+| tools/tool_registry.c : tool_registry_execute | 092-tool-registry-execute.cx |
+| llm/llm_proxy.h : llm_tool_call_t | 093-tool-call.cx |
+| llm/llm_proxy.h : llm_response_t | 094-llm-reply.cx |
+| llm/llm_proxy.c : llm_chat_tools, the strncpy into llm_tool_call_t | 095-llm-tool-call-fit.cx |
+| llm/llm_proxy.c : llm_api_url | 096-llm-api-url.cx |
+| llm/llm_proxy.c : llm_chat_tools, request body | 097-llm-request-body.cx |
+| llm/llm_proxy.c : llm_chat_tools, response parsing | 098-llm-parse-reply.cx |
+| llm/llm_proxy.c : llm_chat_tools | 099-llm-chat-tools.cx |
+| agent/agent_loop.c : build_assistant_content | 100-agent-assistant-content.cx |
+| agent/agent_loop.c : append_turn_context_prompt | 101-agent-turn-context.cx |
+| agent/agent_loop.c : build_tool_results | 102-agent-tool-results.cx |
+| agent/agent_loop.c : agent_loop_task, one message | 103-agent-process-message.cx |
+| agent/agent_loop.c : agent_loop_task, the loop | 104-agent-loop-run.cx |
+| main/femto.c : app_main, reduced to start and stop | 105-main.cx |
 
 ## Running the port
 

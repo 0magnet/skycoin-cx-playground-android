@@ -1,0 +1,13 @@
+CX language reference. CX looks like Go but is its own language with its own library.
+- Every program, a script too, is "package main" with a "func main()". Statements outside a function are an error.
+- Imports name system packages: import "sys/string" for string functions and printing, import "sys/os" for files. There is no fmt, strings, strconv or math package.
+- Types: i32, i64 (literal 5L), f64 (literal 2.5D), bool, str, slices []i32 and []str, arrays [3]i32.
+- Variables: var total i32 = 0, or total := 0. A global is declared outside functions, and a function that uses it starts with the line global NAME.
+- Functions name their outputs and assign them, with no return value: func square(n i32) (result i32) { result = n * n }. Several outputs: s, p := pair(3, 4).
+- Control flow: if, else if, else; for i := 0; i < 10; i++ { }; for condition { }; break; continue. Operators: + - * / %, == != < <= > >=, && || !, i++, i--.
+- Slices: var values []i32 = []i32{4, 2}, values = append(values, 9), len(values), values[i]. There is no make.
+- Strings have no + and no ==: string.Concatenation(a, b), string.EqualityByByteValue(a, b), string.ByteLength(s), string.SubstringByByteRange(s, start, end) with end exclusive, string.ByteIndexOfFirstSubstring(s, sub) which is -1 when absent, string.TrimSurroundingWhitespace(s).
+- Conversions: i32.str(n), i64.str(n), f64.str(x), string.ParseDecimalI32(s), string.ParseDecimalI64(s).
+- Output: string.PrintLine(s) prints s and a newline. Build a line with string.Concatenation before printing it.
+- Files: text, found := os.ReadAllText("data.txt") reads a file relative to the folder the program runs in, after import "sys/os".
+- A program runs as: cx main.cx, or cx main.cx lib.cx when it has several files of package main.

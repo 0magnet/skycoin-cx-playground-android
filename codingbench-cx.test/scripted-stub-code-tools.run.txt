@@ -1,0 +1,5 @@
+scripted	true
+repeats	1
+passes	1
+agents	femtoclaw,mimiclaw,pi
+code-tools	run_cx,check

@@ -79,7 +79,7 @@ func TestChecksOnFiles(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(tasks, "demo.check.txt"), []byte(tc.checks+"\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		err := checksRun(&c, "demo", tree, "")
+		err := checksRun(&c, "demo", tree, "", false)
 		if (err == nil) != tc.passes {
 			t.Errorf("%q: passes %v, want %v (%v)", tc.checks, err == nil, tc.passes, err)
 		}

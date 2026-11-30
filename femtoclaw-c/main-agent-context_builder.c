@@ -2,6 +2,7 @@
 #include "femto_config.h"
 #include "memory/memory_store.h"
 #include "skills/skill_loader.h"
+#include "tools/tool_code.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -53,7 +54,12 @@ esp_err_t context_build_system_prompt(char *buf, size_t size)
         "Use this for instant delivery instead of cron_add.\n"
         "- gpio_control: Control GPIO pins. Actions: 'set' (pin + level 0/1), 'read' (pin), "
         "'blink' (pin + interval_ms + count), 'sequence' (pins array + interval_ms + count — one LED lit at a time, moving across pins), "
-        "'stop' (stop any running animation). count=0 means infinite. Only safe pins are allowed.\n\n"
+        "'stop' (stop any running animation). count=0 means infinite. Only safe pins are allowed.\n");
+
+    /* The code tools of codingbench, when they are enabled. */
+    off += snprintf(buf + off, size - off, "%s\n", code_tool_prompt_lines());
+
+    off += snprintf(buf + off, size - off,
         "When using cron_add for Telegram delivery, always set channel='telegram' and a valid numeric chat_id.\n"
         "To schedule at a specific time: call get_current_time first, then compute the target epoch.\n"
         "For one-shot: use schedule_type='at' with at_epoch=target_epoch.\n"

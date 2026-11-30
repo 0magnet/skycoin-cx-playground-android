@@ -13,6 +13,8 @@ import "sys/time"
 // ++metrics=FILE makes wrapperFinish write the time of each model round to FILE.
 // ++p=TASK is one-shot mode: TASK is the only inbound message, the mode
 // defaults to live, and only the final reply is printed (see wrapperFinish).
+// ++code-tools=run_cx,check adds the code tools, and live and record mode
+// run them with ++tool-command plus -name NAME -input FILE.
 func wrapperInit() { global gWrapperState, WrapperModeReplay, WrapperModeRecord, WrapperModeLive, MimiChannelTelegram
 	gWrapperState.metricsStartNano = time.UnixNano()
 	gWrapperState.metricsLastNano = gWrapperState.metricsStartNano
@@ -25,6 +27,8 @@ func wrapperInit() { global gWrapperState, WrapperModeReplay, WrapperModeRecord,
 	gWrapperState.oneShotFailed = false
 	gWrapperState.transcriptPath = wrapperArgument("transcript", "")
 	gWrapperState.transcriptText = ""
+	gWrapperState.codeTools = wrapperArgument("code-tools", "")
+	gWrapperState.toolCommand = wrapperArgument("tool-command", "")
 	var defaultMode str = "replay"
 	if gWrapperState.oneShot {
 		defaultMode = "live"

@@ -2,6 +2,7 @@
 #include "mimi_config.h"
 #include "memory/memory_store.h"
 #include "skills/skill_loader.h"
+#include "tools/tool_code.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -49,7 +50,12 @@ esp_err_t context_build_system_prompt(char *buf, size_t size)
         "- cron_remove: Remove a scheduled cron job by ID.\n"
         "- gpio_write: Set a GPIO pin HIGH or LOW. Use for controlling LEDs, relays, and digital outputs.\n"
         "- gpio_read: Read a single GPIO pin state (HIGH or LOW). Use for checking switches, buttons, sensors.\n"
-        "- gpio_read_all: Read all allowed GPIO pins at once. Good for getting a full status overview.\n\n"
+        "- gpio_read_all: Read all allowed GPIO pins at once. Good for getting a full status overview.\n");
+
+    /* The code tools of codingbench, when they are enabled. */
+    off += snprintf(buf + off, size - off, "%s\n", code_tool_prompt_lines());
+
+    off += snprintf(buf + off, size - off,
         "When using cron_add for Telegram delivery, always set channel='telegram' and a valid numeric chat_id.\n\n"
         "## GPIO\n"
         "You can control hardware GPIO pins on the ESP32-S3. Use gpio_read to check switch/sensor states "

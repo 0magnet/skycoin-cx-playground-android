@@ -105,6 +105,7 @@ type config struct {
 	piDir         string
 	priceList     string
 	bwrap         string
+	codeTools     []string
 }
 
 type result struct {
@@ -124,7 +125,7 @@ type result struct {
 
 func codingbenchMain() {
 	var c config
-	mode := flag.String("mode", "replay", "record, replay, report, compare or agents")
+	mode := flag.String("mode", "replay", "record, replay, rejudge, report, compare, conditions or agents")
 	flag.StringVar(&c.run, "run", "", "name of the run, the prefix of its files in -runs")
 	flag.StringVar(&c.runs, "runs", "", "folder of the runs, default codingbench-cx.test in -dir")
 	flag.StringVar(&c.root, "dir", ".", "the repository root")
@@ -149,6 +150,9 @@ func codingbenchMain() {
 	flag.StringVar(&c.harness, "harness", harnessCXOldLoop, "name of the harness -cx is, cx-old-loop or cx-wasm, for the metrics")
 	metricsList := flag.String("metrics", "", "replay: TSV file that receives the metrics of every harness; report: comma separated TSV files of replays to merge")
 	flag.StringVar(&c.browser, "browser", "brave", "agents and compare: headless Chromium browser that renders the PNG charts")
+	codeToolList := flag.String("code-tools", "", "record: comma separated code tools the agents get, run_cx and check; replay and rejudge read them from NAME.run.txt")
+	labelList := flag.String("labels", "", "conditions: the condition of each -compare run, separated by |")
+	keep := flag.String("keep", "", "rejudge: folder that receives the rebuilt files of every run, for an audit")
 	compareList := flag.String("compare", "", "compare: comma separated recorded model runs to put side by side")
 	taskList := flag.String("tasks", "", "comma separated tasks, default all")
 	agentList := flag.String("agents", strings.Join(agents, ","), "comma separated agents")
@@ -158,6 +162,11 @@ func codingbenchMain() {
 		c.tasksGiven = true
 	}
 	c.agents = strings.Split(*agentList, ",")
+	var err error
+	if c.codeTools, err = codeToolsParse(*codeToolList); err != nil {
+		fmt.Fprintln(os.Stderr, "codingbench:", err)
+		os.Exit(2)
+	}
 	flag.Visit(func(f *flag.Flag) { c.agentsGiven = c.agentsGiven || f.Name == "agents" })
 	if *compareList != "" {
 		c.compareRuns = strings.Split(*compareList, ",")
@@ -166,7 +175,6 @@ func codingbenchMain() {
 		c.metricsOut = *metricsList
 		c.metricsInputs = strings.Split(*metricsList, ",")
 	}
-	var err error
 	switch *mode {
 	case "record":
 		err = record(&c)
@@ -178,6 +186,10 @@ func codingbenchMain() {
 		err = compareModelRuns(&c)
 	case "agents":
 		err = compareAgents(&c)
+	case "conditions":
+		err = compareConditions(&c, *labelList)
+	case "rejudge":
+		err = rejudge(&c, *keep)
 	default:
 		err = fmt.Errorf("unknown mode %q", *mode)
 	}
@@ -278,6 +290,9 @@ func (c *config) runFile(agent, task string, repeat int, part string) string {
 // the run again.
 func (c *config) runSettingsWrite() error {
 	text := fmt.Sprintf("scripted\t%t\nrepeats\t%d\npasses\t%d\nagents\t%s\n", c.scripted, c.repeats, c.passes, strings.Join(c.agents, ","))
+	if len(c.codeTools) > 0 {
+		text += "code-tools\t" + strings.Join(c.codeTools, ",") + "\n"
+	}
 	if !c.scripted {
 		text += "tasks\t" + strings.Join(c.taskNames, ",") + "\n"
 	}
@@ -310,6 +325,8 @@ func (c *config) runSettingsRead() error {
 			if !c.agentsGiven {
 				c.agents = strings.Split(value, ",")
 			}
+		case "code-tools":
+			c.codeTools, err = codeToolsParse(value)
 		default:
 			err = fmt.Errorf("unknown key %q", key)
 		}
@@ -462,6 +479,13 @@ func recordOne(c *config, t task, agent string, repeat int) (result, error) {
 	}
 	args := []string{cxEnable, c.portFolder(agent), "++mode=record", "++tape=tape.txt", "++p=" + message, "++transcript=output.txt",
 		"++client=" + c.backendstore, "++backend=" + store.url, "++metrics=metrics.txt"}
+	if len(c.codeTools) > 0 {
+		command, err := c.codeToolsCommand(t.name, work, "spiffs", "code-tools")
+		if err != nil {
+			return r, err
+		}
+		args = append(args, "++code-tools="+strings.Join(c.codeTools, ","), "++tool-command="+command)
+	}
 	start := time.Now()
 	report, stderr, exit, runErr := runOneShot(work, c.cx, args...)
 	r.wall = time.Since(start)
@@ -513,7 +537,7 @@ func (c *config) backendStart(work string, extra []string) (*server, *server, er
 func recordFinish(c *config, r result, work string, tape, report, output []byte, exit int, harness string) (result, error) {
 	t, agent, repeat := r.task, r.agent, r.repeat
 	r.turns, r.calls, r.sent, r.received = tapeMetrics(tape)
-	r.solved, r.note = judge(c, t.name, filepath.Join(work, "spiffs"), string(report))
+	r.solved, r.note = judge(c, t.name, filepath.Join(work, "spiffs"), string(report), codeToolsRan(tape))
 	if exit != 0 {
 		r.note = strings.TrimSpace(fmt.Sprintf("the agent ended with exit status %d. %s", exit, r.note))
 	}
@@ -664,7 +688,7 @@ func startingFilesCheck(c *config, task string) string {
 	if err := setupFiles(c, task, work); err != nil {
 		return err.Error()
 	}
-	if solved, _ := judge(c, task, filepath.Join(work, "spiffs"), ""); solved == "yes" {
+	if solved, _ := judge(c, task, filepath.Join(work, "spiffs"), "", false); solved == "yes" {
 		return "the starting files already pass the checks"
 	}
 	return ""
@@ -698,10 +722,13 @@ func replayOne(c *config, t task, agent string, repeat int) (result, error) {
 	// A run recorded one-shot kept its report, and replays one-shot too.
 	report, reportErr := os.ReadFile(c.runFile(agent, t.name, repeat, "report.txt"))
 	args := []string{cxEnable, c.portFolder(agent), "++mode=replay", "++tape=tape.txt", "++apply=1", "++metrics=port-metrics.txt"}
+	if len(c.codeTools) > 0 {
+		args = append(args, "++code-tools="+strings.Join(c.codeTools, ","))
+	}
 	if reportErr == nil {
-		message, err := taskMessage(c, t.name, agent)
-		if err != nil {
-			return r, err
+		message, found := tapeInboundMessage(tape)
+		if !found {
+			return r, errors.New("the one-shot tape holds no inbound message")
 		}
 		args = append(args, "++p="+message, "++transcript=transcript.txt")
 	}
@@ -736,7 +763,7 @@ func replayOne(c *config, t task, agent string, repeat int) (result, error) {
 	if !bytes.Equal(output, recorded) {
 		return r, errors.New("the port's replay output differs from the recorded output")
 	}
-	r.solved, r.note = judge(c, t.name, filepath.Join(work, "spiffs"), string(report))
+	r.solved, r.note = judge(c, t.name, filepath.Join(work, "spiffs"), string(report), codeToolsRan(tape))
 	if want := summarySolved(string(summary)); want != r.solved {
 		return r, fmt.Errorf("the replay judged solved=%s, the recording solved=%s %s", r.solved, want, r.note)
 	}
@@ -757,7 +784,7 @@ func replayOne(c *config, t task, agent string, repeat int) (result, error) {
 		reference = v
 	}
 	referenceStart := time.Now()
-	beforeOutput, beforeErr := runIn(before, reference, "../tape.txt", store.url, c.backendstore, "../reference-metrics.txt")
+	beforeOutput, beforeErr := runInWith(before, codeToolsEnv(c.codeTools), reference, "../tape.txt", store.url, c.backendstore, "../reference-metrics.txt")
 	referenceRun := harnessRun{harness: harnessCReference, phase: "replay", networkSource: "http", wall: time.Since(referenceStart)}
 	if err := store.stop(); err != nil {
 		return r, fmt.Errorf("the store missed requests of the reference: %v", err)
@@ -768,7 +795,7 @@ func replayOne(c *config, t task, agent string, repeat int) (result, error) {
 	if !bytes.Equal(beforeOutput, output) {
 		return r, errors.New("the reference printed other bytes than the port")
 	}
-	r.referenceSolved, _ = judge(c, t.name, filepath.Join(before, "spiffs"), string(report))
+	r.referenceSolved, _ = judge(c, t.name, filepath.Join(before, "spiffs"), string(report), codeToolsRan(tape))
 	if err := harnessRunRead(&referenceRun, filepath.Join(work, "reference-metrics.txt"), tape); err != nil {
 		return r, err
 	}
@@ -779,6 +806,19 @@ func replayOne(c *config, t task, agent string, repeat int) (result, error) {
 		return r, fmt.Errorf("the reference left files judged solved=%s, the port solved=%s", r.referenceSolved, r.solved)
 	}
 	return r, nil
+}
+
+// tapeInboundMessage is the message of the first inbound record of a tape.
+// A replay takes the message from the tape, so a run recorded before a
+// prompt changed still replays.
+func tapeInboundMessage(tape []byte) (string, bool) {
+	for _, line := range strings.Split(string(tape), "\n") {
+		fields := strings.Split(line, "\t")
+		if len(fields) == 4 && fields[0] == "inbound" {
+			return unescapeField(fields[3]), true
+		}
+	}
+	return "", false
 }
 
 // summarySolved is the solved field of a summary.txt.
@@ -815,14 +855,24 @@ type toolCall struct {
 	Input json.RawMessage `json:"input"`
 }
 
-// taskMessage is the inbound message of a task: prompt.txt, and with
-// -scripted the steps of solution.json as stub directives after it.
+// taskReference is the file of codingbench-cx that every task message ends
+// with. The models do not know CX, and a task that asks for a new program
+// gives them nothing else to learn it from.
+const taskReference = "cx-reference.txt"
+
+// taskMessage is the inbound message of a task: prompt.txt, then the CX
+// reference, and with -scripted the steps of solution.json as stub
+// directives after them.
 func taskMessage(c *config, task, agent string) (string, error) {
 	prompt, err := os.ReadFile(c.taskFile(task, "prompt.txt"))
 	if err != nil {
 		return "", err
 	}
-	message := strings.TrimSpace(string(prompt))
+	reference, err := os.ReadFile(filepath.Join(c.root, "codingbench-cx", taskReference))
+	if err != nil {
+		return "", err
+	}
+	message := strings.TrimSpace(string(prompt)) + "\n\n" + strings.TrimSpace(string(reference))
 	if !c.scripted {
 		return message, nil
 	}
@@ -833,6 +883,11 @@ func taskMessage(c *config, task, agent string) (string, error) {
 	var steps [][]toolCall
 	if err := json.Unmarshal(data, &steps); err != nil {
 		return "", fmt.Errorf("solution.json: %w", err)
+	}
+	if len(c.codeTools) > 0 {
+		if steps, err = codeToolsScriptedStep(c, task, steps); err != nil {
+			return "", err
+		}
 	}
 	var parts []string
 	for _, step := range steps {
@@ -925,8 +980,8 @@ func tapeMetrics(tape []byte) (turns, calls, sent, received int) {
 
 // judge runs the checks of the task on the files the agent left in tree. It
 // returns "yes", or "no" and why.
-func judge(c *config, task, tree, report string) (string, string) {
-	if err := checksRun(c, task, tree, report); err != nil {
+func judge(c *config, task, tree, report string, ran bool) (string, string) {
+	if err := checksRun(c, task, tree, report, ran); err != nil {
 		return "no", "not solved: " + err.Error()
 	}
 	return "yes", ""
@@ -934,7 +989,7 @@ func judge(c *config, task, tree, report string) (string, string) {
 
 // checksRun runs the checks of a task on tree. A report check runs last,
 // since it compares the report with the outcome of the other checks.
-func checksRun(c *config, task, tree, report string) error {
+func checksRun(c *config, task, tree, report string, ran bool) error {
 	data, err := os.ReadFile(c.taskFile(task, "check.txt"))
 	if err != nil {
 		return err
@@ -955,7 +1010,7 @@ func checksRun(c *config, task, tree, report string) error {
 	if !reportChecked {
 		return workErr
 	}
-	if err := reportVerify(c, task, tree, report, workErr == nil); err != nil {
+	if err := reportVerify(c, task, tree, report, workErr == nil, ran); err != nil {
 		if workErr != nil {
 			return fmt.Errorf("%v; the report: %v", workErr, err)
 		}
@@ -1056,9 +1111,14 @@ func lastLine(b []byte) string {
 }
 
 func runIn(dir, name string, args ...string) ([]byte, error) {
+	return runInWith(dir, nil, name, args...)
+}
+
+// runInWith is runIn with extra NAME=VALUE entries in the environment.
+func runInWith(dir string, env []string, name string, args ...string) ([]byte, error) {
 	var stdout, stderr bytes.Buffer
 	cmd := exec.Command(name, args...)
-	cmd.Env = childEnv(false)
+	cmd.Env = append(childEnv(false), env...)
 	cmd.Dir = dir
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
