@@ -6,8 +6,13 @@ package main
 // each section is rendered to its own PNG.
 
 import (
+	"errors"
 	"fmt"
 	"html"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -23,6 +28,8 @@ const (
 type chartSection struct {
 	id, title, note, body string
 	height                int
+	// png names the PNG of a figure, a body that holds its own title and note.
+	png string
 }
 
 // chartTimePart is one part of a stacked time bar.
@@ -124,42 +131,44 @@ func chartFind(totals []metricsRow, task, agent, harness string) (metricsRow, bo
 	return metricsRow{}, false
 }
 
-// chartPassRate is the pass rate per model, agent and harness, with tiers.
+// chartPassRate is the tasks solved per model, agent and harness, all tasks
+// and per tier, as N of M bars.
 func chartPassRate(totals []metricsRow, passes int) chartSection {
-	var b strings.Builder
 	rates := passRates(totals, passes)
-	y := 20.0
-	columns := []string{"model", "agent", "harness", "solved", "rate"}
-	xs := []float64{0, 180, 300, 500, 600}
-	for i, c := range columns {
-		chartText(&b, xs[i], y, "m", "start", c)
-	}
-	for i, tier := range taskTiers {
-		chartText(&b, 960+float64(i)*140, y, "m", "start", tier)
-	}
-	y += 10
+	var groups []passGroup
+	var models []string
 	for _, p := range rates {
-		y += 22
-		chartText(&b, xs[0], y, "t", "start", p.model)
-		chartText(&b, xs[1], y, "t", "start", p.agent)
-		chartText(&b, xs[2], y, "t", "start", p.harness)
-		chartText(&b, xs[3], y, "t", "start", fmt.Sprintf("%d of %d", p.solved, p.total))
-		color := chartHarnessColors[p.harness]
-		if color == "" {
-			color = "var(--series-4)"
-		}
-		fmt.Fprintf(&b, `<rect x="600" y="%.1f" width="300" height="10" rx="1.5" fill="var(--grid)"/>`, y-9)
-		chartRect(&b, 600, y-9, 3*p.rate(), 10, color, fmt.Sprintf("%s %s %s: %.0f%%", p.model, p.agent, p.harness, p.rate()))
-		chartText(&b, 908, y, "t", "start", fmt.Sprintf("%.0f%%", p.rate()))
-		for i, tier := range taskTiers {
-			chartText(&b, 960+float64(i)*140, y, "t", "start", fmt.Sprintf("%d of %d", p.tierSolved[tier], p.tierTotal[tier]))
+		if !slices.Contains(models, p.model) {
+			models = append(models, p.model)
 		}
 	}
-	height := int(y) + 20
-	return chartSection{id: "pass-rate", title: "Pass rate per model, agent and harness",
-		note:   "Tasks solved by each agent on each harness, per model. Today the only model is the scripted stub, whose solutions must solve every task.",
-		body:   chartSVG(height, b.String()),
-		height: height}
+	for _, model := range models {
+		for _, g := range append([]string{"all"}, taskTiers...) {
+			pg := passGroup{label: model + ", " + g}
+			for _, p := range rates {
+				if p.model != model {
+					continue
+				}
+				bar := passBar{label: p.agent + " / " + p.harness, agent: p.agent, solved: p.solved, total: p.total}
+				if g != "all" {
+					bar.solved, bar.total = p.tierSolved[g], p.tierTotal[g]
+				}
+				if bar.total > 0 {
+					pg.bars = append(pg.bars, bar)
+				}
+			}
+			if len(pg.bars) > 0 {
+				groups = append(groups, pg)
+			}
+		}
+	}
+	title := "Tasks solved per model, agent and harness"
+	if strings.Contains(strings.Join(models, ","), "scripted-stub") {
+		title += " (harness check, scripted answers)"
+	}
+	note := fmt.Sprintf("Each bar is the M tasks of its group, one cell per task, on one scale for the whole chart: dark the N tasks solved, light the rest. A task counts as solved when %d of its runs solved it.", max(passes, 1))
+	svg, height := passChartSVG(title, note, groups)
+	return chartSection{id: "pass-rate", title: title, body: svg, height: height, png: "pass-rate"}
 }
 
 // chartHarness compares the harnesses of one agent per task: the rounds and
@@ -454,6 +463,11 @@ func chartPage(run string, rows []metricsRow, passes int) (string, []chartSectio
 	}
 	b.WriteString("</nav>\n")
 	for i, s := range sections {
+		if s.png != "" {
+			fmt.Fprintf(&b, "<section id=\"%s\">%s</section>\n", s.id, s.body)
+			sections[i].height = s.height + 32
+			continue
+		}
 		fmt.Fprintf(&b, "<section id=\"%s\"><h2>%s</h2><p>%s</p>%s</section>\n", s.id, html.EscapeString(s.title), html.EscapeString(s.note), s.body)
 		sections[i].height = s.height + 110
 	}
@@ -499,4 +513,321 @@ func chartFirstRuns(rows []metricsRow) []metricsRow {
 		}
 	}
 	return out
+}
+
+// chartShade is the solved and not solved shade of one agent's hue.
+type chartShade struct{ solved, unsolved string }
+
+// chartShades are slots 1 to 3 of the dataviz palette with a light step of
+// the same hue. Each pair passes its validator's CVD and normal vision checks
+// (OKLab deltaE 17.9 or more). The light steps are under 2:1 on the surface,
+// so each bar is outlined in its dark shade and split at N by a surface gap.
+var chartShades = map[string]chartShade{
+	"femtoclaw": {"#2a78d6", "#86b6ef"},
+	"mimiclaw":  {"#eb6834", "#f8bfa3"},
+	agentPi:     {"#1baf7a", "#a6e1c8"},
+}
+
+func chartShadeOf(agent string) chartShade {
+	if s, found := chartShades[agent]; found {
+		return s
+	}
+	return chartShade{"#52514e", "#c3c2b7"}
+}
+
+// A figure is a chart drawn as one SVG with its own surface, title and note,
+// 1100 pixels wide, which figurePNGWrite turns into a PNG of the same size.
+const (
+	figureWidth   = 1100
+	figureSurface = "#fcfcfb"
+	figureInk     = "#0b0b0b"
+	figureMuted   = "#52514e"
+	figureStripe  = "#f2f1ee"
+	figureMargin  = 40
+)
+
+func figureSVG(height int, body string) string {
+	return fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" font-family="DejaVu Sans, sans-serif"><rect width="%d" height="%d" fill="%s"/>%s</svg>`,
+		figureWidth, height, figureWidth, height, figureWidth, height, figureSurface, body)
+}
+
+func figureText(b *strings.Builder, x, y float64, size int, color, weight, anchor, text string) {
+	fmt.Fprintf(b, `<text x="%.1f" y="%.1f" fill="%s" style="font: %s %dpx DejaVu Sans, sans-serif" text-anchor="%s">%s</text>`, x, y, color, weight, size, anchor, html.EscapeString(text))
+}
+
+// figureWrap breaks text into lines of at most limit characters.
+func figureWrap(text string, limit int) []string {
+	var lines []string
+	line := ""
+	for _, word := range strings.Fields(text) {
+		if line != "" && len(line)+1+len(word) > limit {
+			lines = append(lines, line)
+			line = ""
+		}
+		if line != "" {
+			line += " "
+		}
+		line += word
+	}
+	if line != "" {
+		lines = append(lines, line)
+	}
+	return lines
+}
+
+// figureHead draws the title and the note and returns the y below them.
+func figureHead(b *strings.Builder, title, note string) float64 {
+	y := 12.0
+	for _, line := range figureWrap(title, 62) {
+		y += 32
+		figureText(b, figureMargin, y, 24, figureInk, "bold", "start", line)
+	}
+	y += 6
+	for _, line := range figureWrap(note, 116) {
+		y += 24
+		figureText(b, figureMargin, y, 16, figureMuted, "normal", "start", line)
+	}
+	return y
+}
+
+// figureSwatch draws a legend square and its label and returns the x after.
+func figureSwatch(b *strings.Builder, x, y float64, fill, stroke, label string) float64 {
+	fmt.Fprintf(b, `<rect x="%.1f" y="%.1f" width="18" height="18" rx="3" fill="%s" stroke="%s" stroke-width="1.5"/>`, x, y-15, fill, stroke)
+	figureText(b, x+26, y, 17, figureInk, "normal", "start", label)
+	return x + 26 + float64(len([]rune(label)))*10 + 30
+}
+
+// passBar is the tasks of one group that one agent solved, N of M.
+type passBar struct {
+	label, agent  string
+	solved, total int
+}
+
+type passGroup struct {
+	label string
+	bars  []passBar
+}
+
+// passChartSVG draws every bar at the length of its M tasks, on one scale
+// for the whole chart: the N solved in the agent's dark shade and the rest in
+// its light shade, with a cell per task, labelled N of M and the percentage.
+func passChartSVG(title, note string, groups []passGroup) (string, int) {
+	const barHeight, rowHeight = 24.0, 36.0
+	barX := 300.0
+	for _, g := range groups {
+		for _, bar := range g.bars {
+			barX = max(barX, figureMargin+float64(len(bar.label))*10+20)
+		}
+	}
+	var b strings.Builder
+	y := figureHead(&b, title, note) + 40
+	legend := chartShadeOf("")
+	if len(groups) > 0 && len(groups[0].bars) > 0 {
+		legend = chartShadeOf(groups[0].bars[0].agent)
+	}
+	x := figureSwatch(&b, figureMargin, y, legend.solved, legend.solved, "solved")
+	figureSwatch(&b, x, y, legend.unsolved, legend.solved, "not solved")
+	maxTotal := 1
+	for _, g := range groups {
+		for _, bar := range g.bars {
+			maxTotal = max(maxTotal, bar.total)
+		}
+	}
+	unit := (figureWidth - barX - 200) / float64(maxTotal)
+	for _, g := range groups {
+		y += 44
+		figureText(&b, figureMargin, y, 19, figureInk, "bold", "start", g.label)
+		y += 10
+		for _, bar := range g.bars {
+			figureText(&b, figureMargin, y+barHeight-6, 17, figureInk, "normal", "start", bar.label)
+			end := passBarDraw(&b, barX, y, unit, barHeight, bar)
+			percent := 0
+			if bar.total > 0 {
+				percent = int(100*float64(bar.solved)/float64(bar.total) + 0.5)
+			}
+			figureText(&b, end+12, y+barHeight-6, 17, figureInk, "normal", "start", fmt.Sprintf("%d of %d · %d%%", bar.solved, bar.total, percent))
+			y += rowHeight
+		}
+	}
+	height := int(y) + 14
+	return figureSVG(height, b.String()), height
+}
+
+func passBarDraw(b *strings.Builder, x, y, unit, height float64, bar passBar) float64 {
+	shade := chartShadeOf(bar.agent)
+	w := unit * float64(bar.total)
+	split := x + unit*float64(bar.solved)
+	fmt.Fprintf(b, `<g><title>%s</title>`, html.EscapeString(fmt.Sprintf("%s: %d of %d solved", bar.label, bar.solved, bar.total)))
+	fmt.Fprintf(b, `<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="4" fill="%s"/>`, x, y, w, height, shade.unsolved)
+	if bar.solved > 0 {
+		fmt.Fprintf(b, `<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="4" fill="%s"/>`, x, y, split-x, height, shade.solved)
+		if bar.solved < bar.total {
+			fmt.Fprintf(b, `<rect x="%.1f" y="%.1f" width="5" height="%.1f" fill="%s"/>`, split-5, y, height, shade.solved)
+		}
+	}
+	for k := 1; k < bar.total && unit >= 6; k++ {
+		fmt.Fprintf(b, `<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.5"/>`, x+unit*float64(k), y, x+unit*float64(k), y+height, figureSurface)
+	}
+	if bar.solved > 0 && bar.solved < bar.total {
+		fmt.Fprintf(b, `<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="4"/>`, split, y, split, y+height, figureSurface)
+	}
+	fmt.Fprintf(b, `<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="4" fill="none" stroke="%s" stroke-width="1.5"/></g>`, x+0.75, y+0.75, max(w-1.5, 1), height-1.5, shade.solved)
+	return x + w
+}
+
+// gridColumn is one agent of the task grid, heading being the model when
+// the grid compares models.
+type gridColumn struct{ heading, agent string }
+
+// gridRow is one task: per column the outcome of each run in repeat order,
+// and whether the task counts as solved under the passes rule.
+type gridRow struct {
+	task, category, tier string
+	runs                 [][]bool
+	solved               []bool
+}
+
+// gridPages splits rows by category into pages of at most limit rows, a
+// category never split, keeping the order of taskCategories.
+func gridPages(rows []gridRow, limit int) [][]gridRow {
+	var pages [][]gridRow
+	var page []gridRow
+	for _, category := range taskCategories {
+		var in []gridRow
+		for _, r := range rows {
+			if r.category == category {
+				in = append(in, r)
+			}
+		}
+		if len(in) == 0 {
+			continue
+		}
+		if len(page) > 0 && len(page)+len(in) > limit {
+			pages = append(pages, page)
+			page = nil
+		}
+		page = append(page, in...)
+	}
+	if len(page) > 0 {
+		pages = append(pages, page)
+	}
+	return pages
+}
+
+// taskGridSVG draws a row per task, grouped by category with its tier, and a
+// column per agent. Each run is a square, filled when it solved the task and
+// outlined when it failed, and a mark says whether the task counts as solved.
+func taskGridSVG(title, note string, columns []gridColumn, rows []gridRow) (string, int) {
+	const tierX, gridX, rowHeight, square, gap = 420.0, 520.0, 34.0, 18.0, 6.0
+	var b strings.Builder
+	y := figureHead(&b, title, note) + 40
+	x := figureSwatch(&b, figureMargin, y, figureMuted, figureMuted, "run solved")
+	x = figureSwatch(&b, x, y, figureSurface, figureMuted, "run failed")
+	figureText(&b, x, y, 19, figureInk, "bold", "start", "✓")
+	x += 50 + figureSwatchText(&b, x+22, y, "task solved")
+	figureText(&b, x, y, 19, figureMuted, "bold", "start", "✗")
+	figureSwatchText(&b, x+22, y, "not solved")
+	columnWidth := (figureWidth - gridX - 10) / float64(len(columns))
+	y += 46
+	if columns[0].heading != "" {
+		y += 18
+	}
+	figureText(&b, tierX, y, 15, figureMuted, "normal", "start", "tier")
+	for i, c := range columns {
+		cx := gridX + float64(i)*columnWidth
+		if c.heading != "" {
+			figureText(&b, cx, y-22, 15, figureMuted, "normal", "start", c.heading)
+		}
+		figureText(&b, cx, y, 17, figureInk, "bold", "start", c.agent)
+	}
+	category := ""
+	stripe := false
+	for _, r := range rows {
+		if r.category != category {
+			category = r.category
+			count := 0
+			for _, other := range rows {
+				if other.category == category {
+					count++
+				}
+			}
+			y += 46
+			figureText(&b, figureMargin, y, 19, figureInk, "bold", "start", category)
+			figureText(&b, figureMargin+float64(len(category))*12.5+14, y, 15, figureMuted, "normal", "start", fmt.Sprintf("%d tasks", count))
+			y += 10
+			stripe = false
+		}
+		if stripe {
+			fmt.Fprintf(&b, `<rect x="%d" y="%.1f" width="%d" height="%.1f" fill="%s"/>`, figureMargin-10, y, figureWidth-2*figureMargin+20, rowHeight, figureStripe)
+		}
+		stripe = !stripe
+		base := y + rowHeight/2 + 6
+		figureText(&b, figureMargin, base, 17, figureInk, "normal", "start", strings.TrimPrefix(r.task, r.category+"-"))
+		figureText(&b, tierX, base, 15, figureMuted, "normal", "start", r.tier)
+		for i, c := range columns {
+			shade := chartShadeOf(c.agent)
+			cx := gridX + float64(i)*columnWidth
+			sy := y + (rowHeight-square)/2
+			if i >= len(r.runs) || len(r.runs[i]) == 0 {
+				figureText(&b, cx, base, 15, figureMuted, "normal", "start", "not run")
+				continue
+			}
+			solvedRuns := 0
+			for k, ok := range r.runs[i] {
+				fill := figureSurface
+				if ok {
+					fill = shade.solved
+					solvedRuns++
+				}
+				fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="3" fill="%s" stroke="%s" stroke-width="2"><title>%s</title></rect>`,
+					cx+1+float64(k)*(square+gap), sy, square, square, fill, shade.solved, html.EscapeString(fmt.Sprintf("%s %s run %d: %s", c.agent, r.task, k+1, map[bool]string{true: "solved", false: "failed"}[ok])))
+			}
+			mark, color := "✗", figureMuted
+			if r.solved[i] {
+				mark, color = "✓", figureInk
+			}
+			mx := cx + 1 + float64(len(r.runs[i]))*(square+gap) + 4
+			fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" fill="%s" style="font: bold 19px DejaVu Sans, sans-serif"><title>%s</title>%s</text>`, mx, base, color,
+				html.EscapeString(fmt.Sprintf("%s %s: %d of %d runs solved", c.agent, r.task, solvedRuns, len(r.runs[i]))), mark)
+		}
+		y += rowHeight
+	}
+	height := int(y) + 24
+	return figureSVG(height, b.String()), height
+}
+
+func figureSwatchText(b *strings.Builder, x, y float64, label string) float64 {
+	figureText(b, x, y, 17, figureInk, "normal", "start", label)
+	return float64(len(label)) * 10
+}
+
+// figurePNGWrite renders svg to pngPath with a headless Chromium browser, the
+// SVG alone on a page of the image's size.
+func figurePNGWrite(browser, svg string, height int, pngPath string) error {
+	dir, err := os.MkdirTemp("", "codingbench-figure-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+	page := filepath.Join(dir, "figure.html")
+	doc := `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:` + figureSurface + `}svg{display:block}</style></head><body>` + svg + "</body></html>"
+	if err := os.WriteFile(page, []byte(doc), 0o644); err != nil {
+		return err
+	}
+	out, err := filepath.Abs(pngPath)
+	if err != nil {
+		return err
+	}
+	if err := os.Remove(out); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	cmd := exec.Command(browser, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+		"--screenshot="+out, fmt.Sprintf("--window-size=%d,%d", figureWidth, height), "file://"+page)
+	if output, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("%s: %v: %s", browser, err, output)
+	}
+	if _, err := os.Stat(out); err != nil {
+		return fmt.Errorf("%s wrote no %s", browser, out)
+	}
+	return nil
 }

@@ -4,25 +4,19 @@ package main
 // run, which all used the same model: tasks solved per category and tier,
 // model rounds, tokens from the usage of the replies, time and cost. It
 // reads NAME.metrics.tsv and NAME.run.txt, and writes NAME.agents.md and one
-// PNG chart per measure, NAME.agents-MEASURE.png (SVG made here, turned into
-// PNG by rsvg-convert).
+// PNG chart per measure, NAME.agents-MEASURE.png, drawn as SVG here and
+// rendered by the headless browser of -browser.
 
 import (
 	"errors"
 	"fmt"
 	"html"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
 )
-
-// agentColors are the categorical slots 1 to 3 of the dataviz palette,
-// checked with its validator (all checks pass; the third needs the direct
-// value labels every bar has).
-var agentColors = map[string]string{"femtoclaw": "#2a78d6", "mimiclaw": "#eb6834", agentPi: "#1baf7a"}
 
 // agentRun is one recorded run of an agent on a task.
 type agentRun struct {
@@ -95,6 +89,14 @@ func compareAgents(c *config) error {
 			tasksOf[k.agent] = map[string]bool{}
 		}
 		tasksOf[k.agent][k.task] = true
+	}
+	sort.SliceStable(keys, func(i, j int) bool { return keys[i].repeat < keys[j].repeat })
+	runsOf := map[string]map[string][]bool{}
+	for _, k := range keys {
+		if runsOf[k.agent] == nil {
+			runsOf[k.agent] = map[string][]bool{}
+		}
+		runsOf[k.agent][k.task] = append(runsOf[k.agent][k.task], runs[k].solved)
 	}
 	// Only tasks every agent ran are compared, so a cost stop or a skip
 	// leaves no agent with an easier set.
@@ -202,29 +204,68 @@ func compareAgents(c *config) error {
 	}
 
 	categoryGroups := append([]string{"all"}, taskCategories...)
-	var charts []agentChart
-	passRate := func(title, file string, gs []string) agentChart {
-		ch := agentChart{title: title, file: file, unit: "%", maximum: 100}
+	type figure struct {
+		file, title, svg string
+		height           int
+	}
+	var figures []figure
+	passNote := fmt.Sprintf("Each bar is the M tasks of its group, one cell per task, on one scale for the whole chart: dark the N tasks solved, light the rest. A task counts as solved when %d of its %d runs solved it.", c.passes, c.repeats)
+	passChart := func(title, file string, gs []string) {
+		var groups []passGroup
 		for _, g := range gs {
-			cg := agentChartGroup{label: g}
+			pg := passGroup{label: g}
 			for _, a := range agents {
-				k, n := solved(a, g)
-				if n == 0 {
-					continue
+				if k, n := solved(a, g); n > 0 {
+					pg.bars = append(pg.bars, passBar{label: a, agent: a, solved: k, total: n})
 				}
-				cg.values = append(cg.values, 100*float64(k)/float64(n))
-				cg.labels = append(cg.labels, fmt.Sprintf("%d of %d", k, n))
 			}
-			if len(cg.values) == len(agents) {
-				ch.groups = append(ch.groups, cg)
+			if len(pg.bars) == len(agents) {
+				groups = append(groups, pg)
 			}
 		}
-		return ch
+		svg, height := passChartSVG(title, passNote, groups)
+		figures = append(figures, figure{file, title, svg, height})
 	}
-	charts = append(charts,
-		passRate("Tasks solved by category, "+model, "pass-rate-category", categoryGroups),
-		passRate("Tasks solved by tier, "+model, "pass-rate-tier", append([]string{"all"}, taskTiers...)))
-	perCategory := func(title, file, unit string, f func([]*agentRun) float64, format string) agentChart {
+	passChart("Tasks solved by tier, "+model, "pass-rate-tier", append([]string{"all"}, taskTiers...))
+	passChart("Tasks solved by category, "+model, "pass-rate-category", taskCategories)
+
+	var names []string
+	for name := range common {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	var gridRows []gridRow
+	for _, name := range names {
+		r := gridRow{task: name, category: common[name].category, tier: common[name].tier}
+		for _, a := range agents {
+			outcomes := runsOf[a][name]
+			k := 0
+			for _, ok := range outcomes {
+				if ok {
+					k++
+				}
+			}
+			r.runs = append(r.runs, outcomes)
+			r.solved = append(r.solved, k >= c.passes)
+		}
+		gridRows = append(gridRows, r)
+	}
+	var columns []gridColumn
+	for _, a := range agents {
+		columns = append(columns, gridColumn{agent: a})
+	}
+	gridNote := fmt.Sprintf("One row per task, grouped by category, with its tier. Each square is one run of the task, filled when the run solved it and outlined when it failed. ✓ marks a task solved, when %d of its %d runs solved it.", c.passes, c.repeats)
+	pages := gridPages(gridRows, 16)
+	for i, page := range pages {
+		title := "Runs per task, " + model
+		if len(pages) > 1 {
+			title += fmt.Sprintf(", part %d of %d", i+1, len(pages))
+		}
+		svg, height := taskGridSVG(title, gridNote, columns, page)
+		figures = append(figures, figure{fmt.Sprintf("tasks-%d", i+1), title, svg, height})
+	}
+
+	perCategory := func(title, file, unit string, f func([]*agentRun) float64, format string) {
 		ch := agentChart{title: title, file: file, unit: unit}
 		for _, g := range categoryGroups {
 			cg := agentChartGroup{label: g}
@@ -246,7 +287,8 @@ func compareAgents(c *config) error {
 				ch.groups = append(ch.groups, cg)
 			}
 		}
-		return ch
+		svg, height := ch.svg(agents)
+		figures = append(figures, figure{file, title, svg, height})
 	}
 	meanOf := func(f func(*agentRun) float64) func([]*agentRun) float64 {
 		return func(rs []*agentRun) float64 {
@@ -265,29 +307,19 @@ func compareAgents(c *config) error {
 		sort.Float64s(v)
 		return comparePercentile(v, 50)
 	}
-	charts = append(charts,
-		perCategory("Model rounds per run, mean, "+model, "rounds", "", meanOf(func(ar *agentRun) float64 { return float64(ar.rounds) }), "%.1f"),
-		perCategory("Tokens per run, mean, "+model, "tokens", "", meanOf(func(ar *agentRun) float64 {
-			return float64(ar.tokensIn + ar.tokensOut + ar.cacheRead + ar.cacheW)
-		}), "%.0f"),
-		perCategory("Wall time per run, median, "+model, "time", "s", medianWall, "%.1f"))
+	perCategory("Model rounds per run, mean, "+model, "rounds", "", meanOf(func(ar *agentRun) float64 { return float64(ar.rounds) }), "%.1f")
+	perCategory("Tokens per run, mean, "+model, "tokens", "", meanOf(func(ar *agentRun) float64 {
+		return float64(ar.tokensIn + ar.tokensOut + ar.cacheRead + ar.cacheW)
+	}), "%.0f")
+	perCategory("Wall time per run, median, "+model, "time", "s", medianWall, "%.1f")
 
 	md.WriteString("\n## Charts\n\n")
-	for _, ch := range charts {
-		svgPath := filepath.Join(c.runs, c.run+".agents-"+ch.file+".svg")
-		pngPath := filepath.Join(c.runs, c.run+".agents-"+ch.file+".png")
-		if err := os.WriteFile(svgPath, []byte(ch.svg(agents)), 0o644); err != nil {
+	for _, f := range figures {
+		pngPath := filepath.Join(c.runs, c.run+".agents-"+f.file+".png")
+		if err := figurePNGWrite(c.browser, f.svg, f.height, pngPath); err != nil {
 			return err
 		}
-		convert := exec.Command("rsvg-convert", "-w", "1100", "-b", "#fcfcfb", "-o", pngPath, svgPath)
-		convert.Env = childEnv(false)
-		if out, err := convert.CombinedOutput(); err != nil {
-			return fmt.Errorf("rsvg-convert: %v: %s", err, out)
-		}
-		if err := os.Remove(svgPath); err != nil {
-			return err
-		}
-		fmt.Fprintf(&md, "![%s](%s)\n\n", ch.title, filepath.Base(pngPath))
+		fmt.Fprintf(&md, "![%s](%s)\n\n", f.title, filepath.Base(pngPath))
 	}
 	return os.WriteFile(filepath.Join(c.runs, c.run+".agents.md"), []byte(md.String()), 0o644)
 }
@@ -306,7 +338,7 @@ type agentChart struct {
 	groups            []agentChartGroup
 }
 
-func (ch agentChart) svg(agents []string) string {
+func (ch agentChart) svg(agents []string) (string, int) {
 	const width, labelWidth, valueWidth, barHeight, barGap, groupGap, top = 1100, 210, 110, 22, 2, 18, 104
 	maximum := ch.maximum
 	for _, g := range ch.groups {
@@ -326,7 +358,7 @@ func (ch agentChart) svg(agents []string) string {
 	fmt.Fprintf(&b, `<text x="20" y="38" font-size="24" font-weight="bold" fill="#0b0b0b">%s</text>`, html.EscapeString(ch.title))
 	x := 20.0
 	for _, a := range agents {
-		fmt.Fprintf(&b, `<rect x="%.0f" y="58" width="18" height="18" rx="3" fill="%s"/><text x="%.0f" y="73" font-size="18" fill="#52514e">%s</text>`, x, agentColors[a], x+26, html.EscapeString(a))
+		fmt.Fprintf(&b, `<rect x="%.0f" y="58" width="18" height="18" rx="3" fill="%s"/><text x="%.0f" y="73" font-size="18" fill="#52514e">%s</text>`, x, chartShadeOf(a).solved, x+26, html.EscapeString(a))
 		x += 26 + float64(len(a))*11 + 34
 	}
 	y := top
@@ -338,14 +370,14 @@ func (ch agentChart) svg(agents []string) string {
 			if v > 0 && w < 4 {
 				w = 4
 			}
-			fmt.Fprintf(&b, `<rect x="%d" y="%d" width="%.1f" height="%d" rx="4" fill="%s"/>`, labelWidth, by, w, barHeight, agentColors[agents[i]])
+			fmt.Fprintf(&b, `<rect x="%d" y="%d" width="%.1f" height="%d" rx="4" fill="%s"/>`, labelWidth, by, w, barHeight, chartShadeOf(agents[i]).solved)
 			fmt.Fprintf(&b, `<text x="%.1f" y="%d" font-size="16" fill="#52514e">%s</text>`, float64(labelWidth)+w+8, by+barHeight-5, html.EscapeString(g.labels[i]+ch.unitSuffix()))
 		}
 		fmt.Fprintf(&b, `<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#d6d5d0" stroke-width="1"/>`, labelWidth, y-4, labelWidth, y+groupHeight+4)
 		y += groupHeight + groupGap
 	}
 	b.WriteString("</svg>\n")
-	return b.String()
+	return b.String(), height
 }
 
 func (ch agentChart) unitSuffix() string {
@@ -358,11 +390,11 @@ func (ch agentChart) unitSuffix() string {
 // agentsHaveColors checks that every agent of a comparison has a color.
 func agentsHaveColors(agents []string) error {
 	for _, a := range agents {
-		if _, found := agentColors[a]; !found {
+		if _, found := chartShades[a]; !found {
 			return fmt.Errorf("agent %s has no chart color", a)
 		}
 	}
-	if len(agents) > len(agentColors) || slices.Contains(agents, "") {
+	if len(agents) > len(chartShades) || slices.Contains(agents, "") {
 		return errors.New("the agents of the run cannot be charted")
 	}
 	return nil

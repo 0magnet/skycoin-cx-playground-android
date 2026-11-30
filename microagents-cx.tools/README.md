@@ -691,14 +691,26 @@ build/microagents/codingbench -mode compare -run models-5-5 -compare haiku-5-5,s
 
 puts recorded model runs side by side in `NAME.compare.md` and
 `NAME.compare.html`, after `-mode report` has merged the replay metrics
-of each. The page has one chart per section, 1068 pixels wide with text
-of 14 pixels or more, each shown alone with `#ID` like the run charts:
-tasks solved per tier, pass rate per category, model time per round
-(median and 90th percentile), prompt and output tokens per task, cost,
-and the local work per round of each harness (encode, decode and other,
-no network or model time). A scripted run is refused there, as its
-answers are scripted. See
+of each. The page has one chart per section, each shown alone with `#ID`
+like the run charts: tasks solved per tier and per category, the runs of
+every task, model time per round (median and 90th percentile), prompt
+and output tokens per task, cost, and the local work per round of each
+harness (encode, decode and other, no network or model time). The tasks
+solved and runs per task charts are also written as
+`NAME.compare-pass-rate-tier.png`, `-pass-rate-category` and
+`-tasks-N`. A scripted run is refused there, as its answers are
+scripted. See
 [models-5-5.compare.md](../codingbench-cx.test/models-5-5.compare.md).
+
+The tasks solved charts draw every bar at the length of its M tasks, on
+one scale for the chart, with one cell per task: the N solved in the
+agent's dark shade and the rest in a light shade of the same hue,
+labelled N of M and the percentage. Each agent keeps one hue on every
+chart, blue for femtoclaw, orange for mimiclaw and aqua for pi. The runs
+per task charts have a row per task, grouped by category with its tier,
+and a square per run, filled when it solved the task and outlined when it
+failed, with a mark for a task solved under the passes rule. They are
+split by category into parts of at most 16 rows.
 
 ### Agent harnesses on one model
 
@@ -733,9 +745,10 @@ the charts, one PNG per measure, are in
 [haiku-5-5-oneshot.agents.md](../codingbench-cx.test/haiku-5-5-oneshot.agents.md).
 
 `-mode agents -run NAME` writes `NAME.agents.md` and the charts
-`NAME.agents-pass-rate-category.png`, `-pass-rate-tier`, `-rounds`,
-`-tokens` and `-time`, 1100 pixels wide with text of 16 pixels or more,
-made as SVG and turned into PNG with rsvg-convert. It compares only tasks
+`NAME.agents-pass-rate-tier.png`, `-pass-rate-category`, `-tasks-N`,
+`-rounds`, `-tokens` and `-time`, 1100 pixels wide with text of 15
+pixels or more. They are drawn as SVG and rendered to PNG by the headless
+browser of `-browser`, default `brave`. It compares only tasks
 every agent of the run recorded. On a scripted run it says it is a
 harness check with scripted answers and that its tokens are estimates.
 

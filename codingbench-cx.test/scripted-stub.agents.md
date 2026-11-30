@@ -22,9 +22,13 @@ Means over every run, medians and 90th percentiles in brackets. Input tokens are
 
 ## Charts
 
+![Tasks solved by tier, scripted-stub (harness check, scripted answers)](scripted-stub.agents-pass-rate-tier.png)
+
 ![Tasks solved by category, scripted-stub (harness check, scripted answers)](scripted-stub.agents-pass-rate-category.png)
 
-![Tasks solved by tier, scripted-stub (harness check, scripted answers)](scripted-stub.agents-pass-rate-tier.png)
+![Runs per task, scripted-stub (harness check, scripted answers), part 1 of 2](scripted-stub.agents-tasks-1.png)
+
+![Runs per task, scripted-stub (harness check, scripted answers), part 2 of 2](scripted-stub.agents-tasks-2.png)
 
 ![Model rounds per run, mean, scripted-stub (harness check, scripted answers)](scripted-stub.agents-rounds.png)
 

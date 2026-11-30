@@ -42,3 +42,14 @@ Each harness replays the recorded traffic. Mean milliseconds per round, network 
 | claude-sonnet-5-5 | mimiclaw | c-reference | 250 | 0.101 | 0.029 | 2.150 |
 | claude-sonnet-5-5 | mimiclaw | cx-old-loop | 250 | 7.506 | 6.669 | 3.864 |
 | claude-sonnet-5-5 | mimiclaw | cx-wasm | 250 | 69.132 | 61.040 | 51.320 |
+
+## Charts
+
+![Tasks solved per model and agent, by tier](models-5-5.compare-pass-rate-tier.png)
+
+![Tasks solved per model and agent, by category](models-5-5.compare-pass-rate-category.png)
+
+![Runs per task, model and agent, part 1 of 2](models-5-5.compare-tasks-1.png)
+
+![Runs per task, model and agent, part 2 of 2](models-5-5.compare-tasks-2.png)
+

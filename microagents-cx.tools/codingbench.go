@@ -100,6 +100,7 @@ type config struct {
 	metricsOut    string
 	metricsInputs []string
 	compareRuns   []string
+	browser       string
 	agentsGiven   bool
 	piDir         string
 	priceList     string
@@ -147,6 +148,7 @@ func codingbenchMain() {
 	flag.StringVar(&c.bwrap, "bwrap", "bwrap", "record: bubblewrap binary that sandboxes pi")
 	flag.StringVar(&c.harness, "harness", harnessCXOldLoop, "name of the harness -cx is, cx-old-loop or cx-wasm, for the metrics")
 	metricsList := flag.String("metrics", "", "replay: TSV file that receives the metrics of every harness; report: comma separated TSV files of replays to merge")
+	flag.StringVar(&c.browser, "browser", "brave", "agents and compare: headless Chromium browser that renders the PNG charts")
 	compareList := flag.String("compare", "", "compare: comma separated recorded model runs to put side by side")
 	taskList := flag.String("tasks", "", "comma separated tasks, default all")
 	agentList := flag.String("agents", strings.Join(agents, ","), "comma separated agents")

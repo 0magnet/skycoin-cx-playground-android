@@ -22,9 +22,13 @@ Means over every run, medians and 90th percentiles in brackets. Input tokens are
 
 ## Charts
 
+![Tasks solved by tier, claude-haiku-5-5](haiku-5-5-oneshot.agents-pass-rate-tier.png)
+
 ![Tasks solved by category, claude-haiku-5-5](haiku-5-5-oneshot.agents-pass-rate-category.png)
 
-![Tasks solved by tier, claude-haiku-5-5](haiku-5-5-oneshot.agents-pass-rate-tier.png)
+![Runs per task, claude-haiku-5-5, part 1 of 2](haiku-5-5-oneshot.agents-tasks-1.png)
+
+![Runs per task, claude-haiku-5-5, part 2 of 2](haiku-5-5-oneshot.agents-tasks-2.png)
 
 ![Model rounds per run, mean, claude-haiku-5-5](haiku-5-5-oneshot.agents-rounds.png)
 

@@ -391,7 +391,11 @@ func report(c *config) error {
 	}
 	fmt.Printf("wrote %s, %s and %s\n", tsv, resultsPath, chartPath)
 	for _, s := range sections {
-		fmt.Printf("section %s %dx%d\n", s.id, chartWidth, s.height)
+		width := chartWidth
+		if s.png != "" {
+			width = figureWidth + 48
+		}
+		fmt.Printf("section %s %dx%d\n", s.id, width, s.height)
 	}
 	return nil
 }

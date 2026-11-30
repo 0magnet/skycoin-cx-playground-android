@@ -11,6 +11,7 @@ import (
 	"html"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -150,57 +151,101 @@ func compareAgentLabel(run compareRun, agent string) string {
 	return run.model + " / " + agent
 }
 
-// comparePassRate is solved N of the tasks per model and agent, each bar
-// split into the tasks solved per tier.
-func comparePassRate(runs []compareRun) chartSection {
-	var b strings.Builder
-	tierColors := []string{"var(--series-1)", "var(--series-3)", "var(--series-2)"}
-	var names []string
-	for _, t := range taskTiers {
-		names = append(names, t)
-	}
-	y := compareLegend(&b, 20, names, tierColors) + 16
-	barWidth := float64(compareWidth - compareBarX - 120)
-	for _, run := range runs {
-		tasks := run.tasks()
-		for _, agent := range agents {
-			total, solved := 0, 0
-			tierSolved, tierTotal := map[string]int{}, map[string]int{}
-			for _, t := range tasks {
-				if t.agent != agent {
-					continue
-				}
-				total++
-				tierTotal[t.tier]++
-				if t.solved {
-					solved++
-					tierSolved[t.tier]++
-				}
-			}
-			if total == 0 {
-				continue
-			}
-			y += 46
-			chartText(&b, 0, y, "t", "start", compareAgentLabel(run, agent))
-			fmt.Fprintf(&b, `<rect x="%d" y="%.1f" width="%.1f" height="26" rx="2" fill="var(--grid)"/>`, compareBarX, y-19, barWidth)
-			x := float64(compareBarX)
-			for i, tier := range taskTiers {
-				w := barWidth * float64(tierSolved[tier]) / float64(total)
-				if tierSolved[tier] > 0 {
-					chartRect(&b, x, y-19, w, 26, tierColors[i], fmt.Sprintf("%s %d of %d", tier, tierSolved[tier], tierTotal[tier]))
-					if w > 70 {
-						chartText(&b, x+w/2, y, "w", "middle", fmt.Sprintf("%d/%d", tierSolved[tier], tierTotal[tier]))
+// compareModelName is the model without its vendor prefix, short enough for
+// a bar label.
+func compareModelName(run compareRun) string {
+	return strings.TrimPrefix(run.model, "claude-")
+}
+
+// comparePassRate is the tasks solved per model and agent in each group of
+// groups, "all" or a tier or category, as N of M bars.
+func comparePassRate(runs []compareRun, id, title string, groups []string) chartSection {
+	var pgs []passGroup
+	for _, g := range groups {
+		pg := passGroup{label: g}
+		for _, run := range runs {
+			tasks := run.tasks()
+			for _, agent := range agents {
+				bar := passBar{label: compareModelName(run) + " / " + agent, agent: agent}
+				for _, t := range tasks {
+					if t.agent == agent && (g == "all" || g == t.tier || g == t.category) {
+						bar.total++
+						if t.solved {
+							bar.solved++
+						}
 					}
 				}
-				x += w
+				if bar.total > 0 {
+					pg.bars = append(pg.bars, bar)
+				}
 			}
-			chartText(&b, float64(compareBarX)+barWidth+10, y, "t", "start", fmt.Sprintf("%d of %d", solved, total))
+		}
+		if len(pg.bars) > 0 {
+			pgs = append(pgs, pg)
 		}
 	}
-	height := int(y) + 24
-	return chartSection{id: "pass-rate", title: "Tasks solved per model and agent",
-		note: fmt.Sprintf("A task counts as solved when %s of its runs solved it, judged by the task checks on the files the model left. The parts of each bar are the tasks solved per tier, labelled solved/tasks of the tier.", compareRunsPasses(runs)),
-		body: compareSVG(height, b.String()), height: height}
+	note := fmt.Sprintf("Each bar is the M tasks of its group, one cell per task, on one scale for the whole chart: dark the N tasks solved, light the rest. A task counts as solved when %s of its runs solved it, judged by the task checks on the files the model left.", compareRunsPasses(runs))
+	svg, height := passChartSVG(title, note, pgs)
+	return chartSection{id: id, title: title, body: svg, height: height, png: id}
+}
+
+// compareTaskGrid is the runs of every task per model and agent, split by
+// category into parts that stay readable on a phone.
+func compareTaskGrid(runs []compareRun) []chartSection {
+	var columns []gridColumn
+	for _, run := range runs {
+		for _, agent := range agents {
+			columns = append(columns, gridColumn{heading: compareModelName(run), agent: agent})
+		}
+	}
+	type key struct{ agent, task string }
+	outcomes := make([]map[key][]bool, len(runs))
+	solved := make([]map[key]bool, len(runs))
+	meta := map[string]compareTask{}
+	for i, run := range runs {
+		totals := run.recordTotals()
+		sort.SliceStable(totals, func(a, b int) bool { return totals[a].repeat < totals[b].repeat })
+		outcomes[i] = map[key][]bool{}
+		for _, r := range totals {
+			k := key{r.agent, r.task}
+			outcomes[i][k] = append(outcomes[i][k], r.solved == "yes")
+		}
+		solved[i] = map[key]bool{}
+		for _, t := range run.tasks() {
+			solved[i][key{t.agent, t.task}] = t.solved
+			meta[t.task] = t
+		}
+	}
+	var names []string
+	for name := range meta {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	var rows []gridRow
+	for _, name := range names {
+		r := gridRow{task: name, category: meta[name].category, tier: meta[name].tier}
+		for i := range runs {
+			for _, agent := range agents {
+				k := key{agent, name}
+				r.runs = append(r.runs, outcomes[i][k])
+				r.solved = append(r.solved, solved[i][k])
+			}
+		}
+		rows = append(rows, r)
+	}
+	note := fmt.Sprintf("One row per task, grouped by category, with its tier. Each square is one run of the task, filled when the run solved it and outlined when it failed. ✓ marks a task solved, when %s of its runs solved it.", compareRunsPasses(runs))
+	pages := gridPages(rows, 16)
+	var sections []chartSection
+	for i, page := range pages {
+		title := "Runs per task, model and agent"
+		if len(pages) > 1 {
+			title += fmt.Sprintf(", part %d of %d", i+1, len(pages))
+		}
+		svg, height := taskGridSVG(title, note, columns, page)
+		id := fmt.Sprintf("tasks-%d", i+1)
+		sections = append(sections, chartSection{id: id, title: title, body: svg, height: height, png: id})
+	}
+	return sections
 }
 
 func compareRunsPasses(runs []compareRun) string {
@@ -220,50 +265,6 @@ func compareRunsPasses(runs []compareRun) string {
 		}
 	}
 	return strings.Join(parts, " or ")
-}
-
-// compareCategory is the share of agent and task pairs solved per category,
-// one bar per model.
-func compareCategory(runs []compareRun) chartSection {
-	var b strings.Builder
-	var names, colors []string
-	for i, run := range runs {
-		names = append(names, run.model)
-		colors = append(colors, compareModelColors[i])
-	}
-	y := compareLegend(&b, 20, names, colors) + 10
-	barWidth := float64(compareWidth - compareBarX - 170)
-	for _, category := range taskCategories {
-		y += 40
-		chartText(&b, 0, y, "h", "start", category)
-		for i, run := range runs {
-			total, solved := 0, 0
-			for _, t := range run.tasks() {
-				if t.category != category {
-					continue
-				}
-				total++
-				if t.solved {
-					solved++
-				}
-			}
-			if total == 0 {
-				continue
-			}
-			y += 34
-			rate := float64(solved) / float64(total)
-			chartText(&b, 0, y, "t", "start", run.model)
-			fmt.Fprintf(&b, `<rect x="%d" y="%.1f" width="%.1f" height="24" rx="2" fill="var(--grid)"/>`, compareBarX, y-18, barWidth)
-			if solved > 0 {
-				chartRect(&b, compareBarX, y-18, barWidth*rate, 24, compareModelColors[i], fmt.Sprintf("%s %s %d of %d", run.model, category, solved, total))
-			}
-			chartText(&b, float64(compareBarX)+barWidth+10, y, "t", "start", fmt.Sprintf("%.0f%% (%d of %d)", 100*rate, solved, total))
-		}
-	}
-	height := int(y) + 24
-	return chartSection{id: "category", title: "Pass rate per category and model",
-		note: "Agent and task pairs solved in each category, femtoclaw and mimiclaw together, by the same rule as the tasks solved chart.",
-		body: compareSVG(height, b.String()), height: height}
 }
 
 // compareLatency is the median and 90th percentile time of a model round
@@ -511,8 +512,12 @@ func compareModelRuns(c *config) error {
 	if err != nil {
 		return err
 	}
-	sections := []chartSection{comparePassRate(runs), compareCategory(runs), compareLatency(runs),
-		compareTokens(runs, false), compareTokens(runs, true), compareCost(runs), compareHarness(runs)}
+	sections := []chartSection{
+		comparePassRate(runs, "pass-rate-tier", "Tasks solved per model and agent, by tier", append([]string{"all"}, taskTiers...)),
+		comparePassRate(runs, "pass-rate-category", "Tasks solved per model and agent, by category", taskCategories),
+	}
+	sections = append(sections, compareTaskGrid(runs)...)
+	sections = append(sections, compareLatency(runs), compareTokens(runs, false), compareTokens(runs, true), compareCost(runs), compareHarness(runs))
 	var page strings.Builder
 	title := "Coding benchmark " + c.run
 	fmt.Fprintf(&page, comparePageHead, html.EscapeString(title))
@@ -521,22 +526,38 @@ func compareModelRuns(c *config) error {
 		fmt.Fprintf(&page, `<a href="#%s">%s</a> `, s.id, html.EscapeString(s.title))
 	}
 	page.WriteString("</nav>\n")
-	for i, s := range sections {
+	for _, s := range sections {
+		if s.png != "" {
+			fmt.Fprintf(&page, "<section id=\"%s\">%s</section>\n", s.id, s.body)
+			continue
+		}
 		fmt.Fprintf(&page, "<section id=\"%s\"><h2>%s</h2><p>%s</p>%s</section>\n", s.id, html.EscapeString(s.title), html.EscapeString(s.note), s.body)
-		sections[i].height = s.height + 150
 	}
 	page.WriteString(chartPageTail)
 	htmlPath := filepath.Join(c.runs, c.run+".compare.html")
 	if err := os.WriteFile(htmlPath, []byte(page.String()), 0o644); err != nil {
 		return err
 	}
+	md := compareMarkdown(c.run, runs) + "\n## Charts\n\n"
+	for _, s := range sections {
+		if s.png == "" {
+			continue
+		}
+		pngPath := filepath.Join(c.runs, c.run+".compare-"+s.png+".png")
+		if err := figurePNGWrite(c.browser, s.body, s.height, pngPath); err != nil {
+			return err
+		}
+		md += fmt.Sprintf("![%s](%s)\n\n", s.title, filepath.Base(pngPath))
+	}
 	mdPath := filepath.Join(c.runs, c.run+".compare.md")
-	if err := os.WriteFile(mdPath, []byte(compareMarkdown(c.run, runs)), 0o644); err != nil {
+	if err := os.WriteFile(mdPath, []byte(md), 0o644); err != nil {
 		return err
 	}
 	fmt.Printf("wrote %s and %s\n", mdPath, htmlPath)
 	for _, s := range sections {
-		fmt.Printf("section %s %dx%d\n", s.id, compareWidth+32, s.height)
+		if s.png == "" {
+			fmt.Printf("section %s %dx%d\n", s.id, compareWidth+32, s.height+150)
+		}
 	}
 	return nil
 }
@@ -545,11 +566,20 @@ func compareModelRuns(c *config) error {
 func compareMarkdown(name string, runs []compareRun) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "# Coding benchmark %s\n\nThis file puts the model runs side by side. `codingbench -mode compare` writes it and [%s.compare.html](%s.compare.html) from the metrics.tsv of each run. Every number is measured on real model replies. The scripted stub run is a harness check with scripted answers and is kept out.\n\n", name, name, name)
-	b.WriteString("## Tasks solved\n\n| Model | Agent | Run | All | easy | medium | hard |")
+	var categories []string
 	for _, cat := range taskCategories {
+		for _, run := range runs {
+			if slices.ContainsFunc(run.tasks(), func(t compareTask) bool { return t.category == cat }) {
+				categories = append(categories, cat)
+				break
+			}
+		}
+	}
+	b.WriteString("## Tasks solved\n\n| Model | Agent | Run | All | easy | medium | hard |")
+	for _, cat := range categories {
 		b.WriteString(" " + cat + " |")
 	}
-	b.WriteString("\n|---|---|---|---|---|---|---|" + strings.Repeat("---|", len(taskCategories)) + "\n")
+	b.WriteString("\n|---|---|---|---|---|---|---|" + strings.Repeat("---|", len(categories)) + "\n")
 	for _, run := range runs {
 		tasks := run.tasks()
 		for _, agent := range agents {
@@ -569,7 +599,7 @@ func compareMarkdown(name string, runs []compareRun) string {
 			for _, tier := range taskTiers {
 				fmt.Fprintf(&b, " %s |", count(func(t compareTask) bool { return t.tier == tier }))
 			}
-			for _, cat := range taskCategories {
+			for _, cat := range categories {
 				fmt.Fprintf(&b, " %s |", count(func(t compareTask) bool { return t.category == cat }))
 			}
 			b.WriteString("\n")
