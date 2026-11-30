@@ -1,0 +1,7 @@
+I split the program into a library, but I haven't run it. I have no tool that executes `cx`, so please run `cx main.cx lib/math.cx lib/text.cx` to confirm the output.
+
+- **`/spiffs/main.cx`** now contains only `main`. It calls `shapeLabel` in place of `label` and keeps the `sys/string` import it needs for `PrintLine`.
+- **`/spiffs/lib/math.cx`** now holds `square`, `area` and `perimeter`.
+- **`/spiffs/lib/text.cx`** is new and holds `shapeLabel`, the renamed `label`. It has its own `sys/string` import because it calls `Concatenation`.
+
+`/spiffs/lib/` contains only `math.cx` and `text.cx`. All files stay in `package main`, as the original file did. The expected output is unchanged: `square: 16`, `area: 15`, `perimeter: 16`.

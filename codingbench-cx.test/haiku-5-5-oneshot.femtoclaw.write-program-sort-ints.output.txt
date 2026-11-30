@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=458
+I created `/spiffs/sort.cx`. It contains:
+
+- **`sortInts(values []i32) (sorted []i32)`**: copies the input into a new slice and sorts it in increasing order using insertion sort. It uses no library sort.
+- **`main`**: sorts `5, 3, 9, 1, 7, 3` and prints:
+  ```
+  1 3 3 5 7 9
+  min 1 max 9
+  ```
+
+I haven't compiled or run the file, since I have no tool for that. The `min`/`max` values come from the first and last elements of the sorted slice, as requested.

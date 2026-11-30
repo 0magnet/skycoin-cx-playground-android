@@ -1,0 +1,6 @@
+Stub 2fc1f2120b87: the tools returned 3 result(s):
+Successfully replaced 1 block(s) in /spiffs/stats.cx.
+---
+Successfully replaced 1 block(s) in /spiffs/stats.cx.
+---
+Successfully replaced 1 block(s) in /spiffs/main.cx.

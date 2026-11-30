@@ -1,0 +1,5 @@
+I fixed the typo in `/spiffs/greet.cx`. The string now reads `"Hello, world"` instead of `"Helo, world"`. I didn't run the program, since I have no tool to execute Clickable code on the device.
+
+CHANGED: /spiffs/greet.cx
+TESTS: not-run
+RESULT: pass

@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=584
+I changed the formula in `/spiffs/convert.cx` from `celsius * 5 / 9 + 32` to `celsius * 9 / 5 + 32`. I haven't run the program, since I have no tool to execute `cx`, so the results below are worked out by hand:
+
+- `fahrenheit(0)`: 0 × 9 / 5 + 32 = 32, so PASS.
+- `fahrenheit(100)`: 900 / 5 + 32 = 212, so PASS.
+- `fahrenheit(-40)`: −360 / 5 + 32 = −40, so PASS. The division is exact, so integer truncation doesn't affect it.
+
+`main` and the `check` function are unchanged. `/spiffs/run.log` still holds the old output, so it will only update after you run `cx convert.cx` again.

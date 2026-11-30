@@ -1,0 +1,16 @@
+I made both edits, but I haven't run `cx main.cx lib.cx`. My only tools are read, write, edit, and ls, so I can't execute commands. You'll need to run it yourself.
+
+**`/spiffs/lib.cx`** now has:
+```go
+func square(x i32) (r i32) {
+	r = x * x
+}
+```
+
+**`/spiffs/main.cx`** now calls `square(7)` on the line after the existing `double(4)` print:
+```go
+	string.PrintLine(i32.str(double(4)))
+	string.PrintLine(i32.str(square(7)))
+```
+
+Expected output is `8` then `49`.

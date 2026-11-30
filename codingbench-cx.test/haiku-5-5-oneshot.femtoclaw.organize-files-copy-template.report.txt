@@ -1,0 +1,1 @@
+I created `/spiffs/app.cx` as a copy of `template.cx`, and the message in it now reads `string.PrintLine("app ready")`. `/spiffs/template.cx` is unchanged and still contains `"TEMPLATE"`.

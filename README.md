@@ -403,6 +403,14 @@ holds the shared tools and `run-tests.cx`, the test runner in CX. See
 [microagents-cx.tools/README.md](microagents-cx.tools/README.md). `bin/` has one script per form cx runs
 the suite in, see [docs/Testing.md](docs/Testing.md).
 
+The benchmark drives each agent one-shot, as a user drives a CLI coding
+agent: `cx femtoclaw-cx ++p="TASK"` works until the agent ends its turn,
+prints the final report and exits with 0, or 1 on an error reply. It
+runs pi, an external CLI agent harness, on the same tasks inside
+bubblewrap, and `codingbench -mode agents` compares the harnesses on one
+model. The run `haiku-5-5-oneshot` has the results and charts, see
+[haiku-5-5-oneshot.agents.md](codingbench-cx.test/haiku-5-5-oneshot.agents.md).
+
 ### Micro agents on the phone, cx-tui
 
 cx-tui is a TUI written in CX, in `cxtui-cx/`, that drives a micro agent.

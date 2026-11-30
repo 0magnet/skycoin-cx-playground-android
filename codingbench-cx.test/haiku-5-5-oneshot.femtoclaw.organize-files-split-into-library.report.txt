@@ -1,0 +1,7 @@
+The split is done, but I haven't run it. I have no way to execute `cx` from here, so the three-line output is unverified.
+
+- **`/spiffs/main.cx`** now contains only `main`, which calls `shapeLabel` for square, area and perimeter. It still imports `sys/string` for `PrintLine`.
+- **`/spiffs/lib/math.cx`** holds `square`, `area` and `perimeter`.
+- **`/spiffs/lib/text.cx`** holds `shapeLabel` (renamed from `label`) and imports `sys/string`, since it uses `Concatenation`.
+
+`/spiffs/lib/` now contains only `math.cx` and `text.cx`. The `main` body is unchanged apart from the rename, so running `cx main.cx lib/math.cx lib/text.cx` should print `square: 16`, `area: 15` and `perimeter: 16`.

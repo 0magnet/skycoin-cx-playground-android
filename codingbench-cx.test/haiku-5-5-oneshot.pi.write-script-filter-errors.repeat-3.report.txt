@@ -1,0 +1,14 @@
+I wrote `/spiffs/errors.cx`, but I haven't run it. I couldn't find a CX runtime or language reference on this machine, so the syntax and library names are assumptions.
+
+The script reads `log.txt` from the current directory with `os.ReadAllText`, splits it on `"\n"`, and for each line containing `ERROR` prints `N: line` with a 1-based line number. It finishes with `errors: N`. Because the file ends with a newline, the split leaves an empty last element, which never matches. If `log.txt` is missing, it prints `log.txt not found`.
+
+Things to check when you run it:
+- **Library names:** I assumed `strings.Split`, `strings.Contains`, and `fmt.Sprintf`/`fmt.Println` exist with Go-style signatures. If CX names them differently, those calls need changing.
+- **Multiple return values:** I assumed `text, found := os.ReadAllText(...)` returns the found flag as a boolean. The `!found` check depends on that.
+
+For your sample `log.txt` (`INFO start`, `ERROR disk full`, `INFO retry`, `WARN slow`, `ERROR timeout`), the expected output is:
+```
+2: ERROR disk full
+5: ERROR timeout
+errors: 2
+```

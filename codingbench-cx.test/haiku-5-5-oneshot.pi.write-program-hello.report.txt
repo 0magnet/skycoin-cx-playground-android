@@ -1,0 +1,13 @@
+I created `/spiffs/hello.cx`:
+
+```cx
+package main
+
+import "sys/string"
+
+func main() {
+	string.PrintLine("hello")
+}
+```
+
+The directory was empty, so I had no existing CX examples to check against. I wrote it with a standard `main` function, which is the usual entry point. I haven't compiled or run it, since I don't see a CX toolchain in this environment.

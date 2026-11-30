@@ -1,0 +1,20 @@
+I wrote `/spiffs/sum.cx`, but I haven't run it, and I couldn't confirm its CX syntax.
+
+I found no CX language reference or interpreter on the system. The pi docs only cover JavaScript codemode, so I wrote the script in Go-style syntax to match the `package.Func` and `:=` forms you gave.
+
+The script reads `scores.csv` with `os.ReadAllText`, skips the header and blank lines, and sums points per name in first-appearance order. It prints `NAME TOTAL` for each name, then `total T`. It converts numbers with `string.ParseDecimalI64` and `i64.str`.
+
+These parts are guesses, so please check them against your CX reference:
+- `string.Split`, `len`, `append`, slices, and `break`
+- `fmt.Println` for output, and `panic` when the file can't be read
+- `string.ParseDecimalI64` returning two values (value and ok)
+- `"\n"` as a string escape
+
+For the sample `scores.csv` (ana 15, bo 8, cy 3), the expected output is:
+
+```
+ana 15
+bo 8
+cy 3
+total 26
+```

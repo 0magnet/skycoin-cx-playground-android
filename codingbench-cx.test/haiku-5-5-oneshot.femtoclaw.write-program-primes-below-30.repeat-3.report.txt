@@ -1,0 +1,13 @@
+I couldn't create `/spiffs/primes.cx` because I don't know the CX language's syntax, and I have no way to look it up right now:
+
+- **Web search is unavailable** on this device ("not available in the host build").
+- **SPIFFS is empty.** `list_dir` returned no files, so there's no CX documentation or example in `/spiffs/` to learn from.
+
+I could write a program in a guessed syntax, but it would likely fail to compile or run, and I'd be presenting a guess as a working file. I'd rather not do that.
+
+To proceed, any of these would work:
+1. Paste a short CX example or the language reference, and I'll write the file from it.
+2. Upload a CX doc or example to `/spiffs/` (for example `/spiffs/skills/cx.md`), and I'll read it and build the program.
+3. Confirm you're fine with a best-effort guess at the syntax, and I'll write it and flag the uncertain parts.
+
+The program will compute primes with a trial-division loop over 2 to 29 and print each prime followed by a space, so the output is `2 3 5 7 11 13 17 19 23 29`. The only thing I need from you is the syntax.

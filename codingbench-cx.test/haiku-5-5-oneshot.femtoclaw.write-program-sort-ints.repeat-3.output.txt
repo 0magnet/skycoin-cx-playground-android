@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=385
+I created `/spiffs/sort.cx` with `sortInts(values []i32) (sorted []i32)`, which uses insertion sort and copies the input so the original is untouched. I did not run the program, so the output is what the code should print, not something I observed.
+
+For the input 5, 3, 9, 1, 7, 3, the expected output is:
+
+```
+1 3 3 5 7 9
+min 1 max 9
+```
+
+The file is written and reads back correctly.

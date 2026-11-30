@@ -11,13 +11,25 @@ import "sys/time"
 // so a test can set the clock. ++apply=1 makes a replay also apply the recorded file
 // writes, so the final files of a recording can be rebuilt from its tape.
 // ++metrics=FILE makes wrapperFinish write the time of each model round to FILE.
-func wrapperInit() { global gWrapperState, WrapperModeReplay, WrapperModeRecord, WrapperModeLive
+// ++p=TASK is one-shot mode: TASK is the only inbound message, the mode
+// defaults to live, and only the final reply is printed (see wrapperFinish).
+func wrapperInit() { global gWrapperState, WrapperModeReplay, WrapperModeRecord, WrapperModeLive, MimiChannelTelegram
 	gWrapperState.metricsStartNano = time.UnixNano()
 	gWrapperState.metricsLastNano = gWrapperState.metricsStartNano
 	gWrapperState.metricsPath = wrapperArgument("metrics", "")
 	gWrapperState.metricsText = ""
 	gWrapperState.byteStrings = byteTable()
-	var mode str = wrapperArgument("mode", "replay")
+	gWrapperState.oneShotTask = wrapperArgument("p", "")
+	gWrapperState.oneShot = string.ByteLength(gWrapperState.oneShotTask) > 0
+	gWrapperState.oneShotReport = ""
+	gWrapperState.oneShotFailed = false
+	gWrapperState.transcriptPath = wrapperArgument("transcript", "")
+	gWrapperState.transcriptText = ""
+	var defaultMode str = "replay"
+	if gWrapperState.oneShot {
+		defaultMode = "live"
+	}
+	var mode str = wrapperArgument("mode", defaultMode)
 	gWrapperState.tapePath = wrapperArgument("tape", "tape.txt")
 	gWrapperState.clientCommand = wrapperArgument("client", "backendstore")
 	gWrapperState.backendUrl = wrapperArgument("backend", "http://127.0.0.1:18080")
@@ -46,6 +58,10 @@ func wrapperInit() { global gWrapperState, WrapperModeReplay, WrapperModeRecord,
 			fatalStop(joinStrings([]str{"cannot read clock values ", clockPath}))
 		}
 		gWrapperState.clockLines = splitLines(clockText)
+	}
+	if gWrapperState.oneShot {
+		gWrapperState.inboundLines = []str{joinStrings([]str{MimiChannelTelegram, "\t1\t", tapeEscape(gWrapperState.oneShotTask)})}
+		return
 	}
 	var inboundPath str = wrapperArgument("inbound", "inbound.txt")
 	inboundText, inboundFound := os.ReadAllText(inboundPath)

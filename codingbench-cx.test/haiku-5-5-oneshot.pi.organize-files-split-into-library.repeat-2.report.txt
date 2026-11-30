@@ -1,0 +1,7 @@
+I split the program into `lib/math.cx` and `lib/text.cx`, but I haven't run it: I have no tool to execute `cx`, so the three expected lines are unverified.
+
+- **`/spiffs/main.cx`** now holds only `main`, which calls `shapeLabel` in place of `label`. It keeps `import "sys/string"` for `PrintLine`.
+- **`/spiffs/lib/math.cx`** has `square`, plus `area` and `perimeter` moved in unchanged.
+- **`/spiffs/lib/text.cx`** is new. It has `shapeLabel` (renamed from `label`) and its own `import "sys/string"`, since it calls `string.Concatenation`.
+
+`/spiffs/lib/` contains only `math.cx` and `text.cx`. Run it with `cx main.cx lib/math.cx lib/text.cx` to confirm the output is `square: 16`, `area: 15`, `perimeter: 16`.

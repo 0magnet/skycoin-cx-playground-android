@@ -1,0 +1,4 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=187
+I created `/spiffs/app.cx` as a copy of `template.cx`, and the message in it now reads `string.PrintLine("app ready")`. `/spiffs/template.cx` is unchanged and still contains `"TEMPLATE"`.

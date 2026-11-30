@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=585
+I wrote `/spiffs/primes.cx`. It computes the primes below 30 by trial division and prints them on one line, separated by single spaces. The expected output is:
+
+`2 3 5 7 11 13 17 19 23 29`
+
+I could not verify the program. Web search was unavailable and there is no CX language reference or example on `/spiffs/`, so I wrote it in a generic C-like syntax (`fn main`, `let`, `while`, `if`, `print`). If CX uses different keywords, output functions, or string escapes, the file will need adjusting. If you can share a CX reference or an example program, I can check the syntax against it.

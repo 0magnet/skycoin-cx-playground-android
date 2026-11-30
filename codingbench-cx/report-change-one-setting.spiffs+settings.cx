@@ -1,0 +1,6 @@
+package main
+
+// limit is the largest number of items a list shows.
+func limit() (n i32) {
+	n = 10
+}

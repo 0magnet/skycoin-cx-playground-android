@@ -1,0 +1,17 @@
+I fixed `/spiffs/src/c.cx`. The three files were `a.cx`, `b.cx`, and `c.cx`, and `c.cx` was the one that failed to compile.
+
+The problem was in `three()`, which ended with a dangling operator:
+
+```
+r = 3 +
+```
+
+I changed it to:
+
+```
+r = 3
+```
+
+`one()` returns 1 and `two()` returns 2, so `one() + two() + three()` is 1 + 2 + 3 = 6, which is what `cx src/a.cx src/b.cx src/c.cx` should print.
+
+I couldn't run the compiler here (I only have file read/edit tools), so this is unverified. I didn't see any other errors in `a.cx` or `b.cx` on reading.

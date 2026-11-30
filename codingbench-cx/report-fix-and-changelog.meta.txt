@@ -1,0 +1,3 @@
+tier	hard
+category	report
+network	no

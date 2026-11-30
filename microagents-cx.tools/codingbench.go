@@ -1,8 +1,9 @@
 // codingbench runs the micro agents on small coding tasks that they solve
 // with their file tools, through the memoizing model backend.
 //
-//	codingbench -mode record -run NAME [-scripted | -upstream URL] [-provider anthropic|openai] [-model M] [-memo=false] [-repeats R] [-passes N]
+//	codingbench -mode record -run NAME [-scripted | -upstream URL] [-provider anthropic|openai|openrouter] [-model M] [-memo=false] [-repeats R] [-passes N] [-agents femtoclaw,mimiclaw,pi] [-pi DIR] [-api-key-file F]
 //	codingbench -mode replay -run NAME [-status FILE]
+//	codingbench -mode agents -run NAME
 //
 // A task is the flat files codingbench-cx/TASK.*: TASK.prompt.txt,
 // TASK.meta.txt, TASK.solution.json, TASK.check.txt and one
@@ -12,9 +13,9 @@
 // "category" with one of the categories below, and an optional "skip" with
 // the reason the task is not run.
 //
-// Record runs the CX port of each agent in record mode on each task, R times
-// (-repeats): the task's spiffs files become /spiffs, the prompt is the
-// inbound message, and model requests go through backendstore serve -mode
+// Record runs each agent one-shot on each task, R times (-repeats): the
+// task's spiffs files become /spiffs, the prompt is the one message (++p
+// for a CX port, pi -p for pi, see codingbench_oneshot.go), and model requests go through backendstore serve -mode
 // record, which forwards to -upstream (a real model of -provider, key in
 // -api-key-env) or, with -scripted, to the stub with the task's solution as
 // tool directives. The checks of TASK.check.txt then judge the files the
@@ -38,6 +39,8 @@
 //	equals	FILE	TEXT	FILE is TEXT (trailing newlines ignored)
 //	unchanged	FILE		FILE is still the task's starting file
 //	files	DIR	TEXT	DIR holds exactly the files of TEXT, one per line, sorted
+//	script	FIXTURE FILE...	TEXT	cx FILE... prints TEXT with the files TASK.FIXTURE+... laid over the tree
+//	report			the final reply ends with a true CHANGED, TESTS and RESULT report
 package main
 
 import (
@@ -64,7 +67,7 @@ var agents = []string{"femtoclaw", "mimiclaw"}
 // the order the summaries list them.
 var taskTiers = []string{"easy", "medium", "hard"}
 
-var taskCategories = []string{"write-program", "fix-bug", "run-and-debug", "organize-files", "follow-instructions"}
+var taskCategories = []string{"write-program", "fix-bug", "run-and-debug", "organize-files", "follow-instructions", "write-script", "report"}
 
 type task struct {
 	name, tier, category, skip, network string
@@ -79,6 +82,7 @@ type config struct {
 	backendstore  string
 	upstream      string
 	apiKeyEnv     string
+	apiKeyFile    string
 	provider      string
 	model         string
 	memo          bool
@@ -96,6 +100,10 @@ type config struct {
 	metricsOut    string
 	metricsInputs []string
 	compareRuns   []string
+	agentsGiven   bool
+	piDir         string
+	priceList     string
+	bwrap         string
 }
 
 type result struct {
@@ -115,7 +123,7 @@ type result struct {
 
 func codingbenchMain() {
 	var c config
-	mode := flag.String("mode", "replay", "record, replay, report or compare")
+	mode := flag.String("mode", "replay", "record, replay, report, compare or agents")
 	flag.StringVar(&c.run, "run", "", "name of the run, the prefix of its files in -runs")
 	flag.StringVar(&c.runs, "runs", "", "folder of the runs, default codingbench-cx.test in -dir")
 	flag.StringVar(&c.root, "dir", ".", "the repository root")
@@ -124,6 +132,7 @@ func codingbenchMain() {
 	flag.StringVar(&c.backendstore, "backendstore", os.Getenv("BACKENDSTORE"), "backendstore binary")
 	flag.StringVar(&c.upstream, "upstream", "", "model API URL for record, e.g. https://api.anthropic.com/v1/messages")
 	flag.StringVar(&c.apiKeyEnv, "api-key-env", "ANTHROPIC_API_KEY", "environment variable with the upstream API key, \"\" for a local server with none")
+	flag.StringVar(&c.apiKeyFile, "api-key-file", "", "record: file with the upstream API key, read here and handed only to the recording serve, in -api-key-env")
 	flag.StringVar(&c.provider, "provider", "anthropic", "API of -upstream, anthropic or openai, see backendstore serve; with -scripted the stub speaks it")
 	flag.StringVar(&c.model, "model", "", "model every request goes to, instead of the one the port names")
 	flag.BoolVar(&c.memo, "memo", true, "keep the replies in the backend store; false passes every request through, the tapes still record them")
@@ -133,6 +142,9 @@ func codingbenchMain() {
 	flag.IntVar(&c.repeats, "repeats", 1, "record: runs of each agent on each task")
 	flag.IntVar(&c.passes, "passes", 0, "record: runs out of -repeats that must solve a task for it to count as solved, default all of them")
 	flag.StringVar(&c.status, "status", "", "replay: file that receives one PASS, FAIL or SKIP line per agent and task")
+	flag.StringVar(&c.piDir, "pi", os.Getenv("PI_DIR"), "record: folder of the pi install, holding node_modules/.bin/pi, for the agent pi")
+	flag.StringVar(&c.priceList, "price-list", openRouterModelsURL, "record with -provider openrouter: the model list whose pricing -max-cost-usd and the cost use")
+	flag.StringVar(&c.bwrap, "bwrap", "bwrap", "record: bubblewrap binary that sandboxes pi")
 	flag.StringVar(&c.harness, "harness", harnessCXOldLoop, "name of the harness -cx is, cx-old-loop or cx-wasm, for the metrics")
 	metricsList := flag.String("metrics", "", "replay: TSV file that receives the metrics of every harness; report: comma separated TSV files of replays to merge")
 	compareList := flag.String("compare", "", "compare: comma separated recorded model runs to put side by side")
@@ -144,6 +156,7 @@ func codingbenchMain() {
 		c.tasksGiven = true
 	}
 	c.agents = strings.Split(*agentList, ",")
+	flag.Visit(func(f *flag.Flag) { c.agentsGiven = c.agentsGiven || f.Name == "agents" })
 	if *compareList != "" {
 		c.compareRuns = strings.Split(*compareList, ",")
 	}
@@ -161,6 +174,8 @@ func codingbenchMain() {
 		err = report(&c)
 	case "compare":
 		err = compareModelRuns(&c)
+	case "agents":
+		err = compareAgents(&c)
 	default:
 		err = fmt.Errorf("unknown mode %q", *mode)
 	}
@@ -260,7 +275,7 @@ func (c *config) runFile(agent, task string, repeat int, part string) string {
 // runSettingsWrite writes NAME.run.txt, the settings replay needs to judge
 // the run again.
 func (c *config) runSettingsWrite() error {
-	text := fmt.Sprintf("scripted\t%t\nrepeats\t%d\npasses\t%d\n", c.scripted, c.repeats, c.passes)
+	text := fmt.Sprintf("scripted\t%t\nrepeats\t%d\npasses\t%d\nagents\t%s\n", c.scripted, c.repeats, c.passes, strings.Join(c.agents, ","))
 	if !c.scripted {
 		text += "tasks\t" + strings.Join(c.taskNames, ",") + "\n"
 	}
@@ -289,6 +304,10 @@ func (c *config) runSettingsRead() error {
 			c.passes, err = strconv.Atoi(value)
 		case "tasks":
 			c.tasksRecordedKeep(strings.Split(value, ","))
+		case "agents":
+			if !c.agentsGiven {
+				c.agents = strings.Split(value, ",")
+			}
 		default:
 			err = fmt.Errorf("unknown key %q", key)
 		}
@@ -325,8 +344,15 @@ func record(c *config) error {
 	if !c.scripted && c.upstream == "" {
 		return errors.New("record needs -upstream URL for a real model, or -scripted")
 	}
-	if !c.scripted && c.apiKeyEnv != "" && os.Getenv(c.apiKeyEnv) == "" {
-		return fmt.Errorf("record against %s needs the API key in %s", c.upstream, c.apiKeyEnv)
+	if !c.scripted && c.apiKeyEnv != "" {
+		if err := c.apiKeyLoad(); err != nil {
+			return err
+		}
+	}
+	if !c.scripted && c.provider == ProviderOpenRouter {
+		if err := modelPricesOpenRouterLoad(c.priceList); err != nil {
+			return err
+		}
 	}
 	if !c.scripted && c.maxCostUSD > 0 {
 		if _, found := modelPriceFind(c.model); !found {
@@ -340,12 +366,20 @@ func record(c *config) error {
 	var costUSD float64
 	var recordedTasks []string
 	stopped := ""
+	piSkip := ""
+	if slices.Contains(c.agents, agentPi) {
+		piSkip = c.piSkipReason()
+	}
 tasks:
 	for _, t := range c.tasks {
 		recordedTasks = append(recordedTasks, t.name)
 		for _, agent := range c.agents {
-			if t.skip != "" {
-				results = append(results, result{task: t, agent: agent, repeat: 1, solved: "skip", note: t.skip})
+			if t.skip != "" || (agent == agentPi && piSkip != "") {
+				note := t.skip
+				if note == "" {
+					note = piSkip
+				}
+				results = append(results, result{task: t, agent: agent, repeat: 1, solved: "skip", note: note})
 				continue
 			}
 			for repeat := 1; repeat <= c.repeats; repeat++ {
@@ -396,6 +430,10 @@ tasks:
 	return nil
 }
 
+// recordOne runs one agent once on a task, as a user runs it: one-shot,
+// with the task as its only message, until it ends its turn. The port's
+// standard output is its final report, and ++transcript keeps every
+// outbound message in the form the replays compare.
 func recordOne(c *config, t task, agent string, repeat int) (result, error) {
 	r := result{task: t, agent: agent, repeat: repeat}
 	work, err := os.MkdirTemp("", "codingbench-")
@@ -406,22 +444,53 @@ func recordOne(c *config, t task, agent string, repeat int) (result, error) {
 	if err := setupFiles(c, t.name, work); err != nil {
 		return r, err
 	}
-	message, err := taskMessage(c, t.name)
+	message, err := taskMessage(c, t.name, agent)
 	if err != nil {
 		return r, err
 	}
-	inbound := "telegram\t1\t" + escapeField(message) + "\n"
-	if err := os.WriteFile(filepath.Join(work, "inbound.txt"), []byte(inbound), 0o644); err != nil {
+	if agent == agentPi {
+		return recordPi(c, r, work, message)
+	}
+	stub, store, err := c.backendStart(work, nil)
+	if err != nil {
 		return r, err
 	}
+	if stub != nil {
+		defer stub.stop()
+	}
+	args := []string{cxEnable, c.portFolder(agent), "++mode=record", "++tape=tape.txt", "++p=" + message, "++transcript=output.txt",
+		"++client=" + c.backendstore, "++backend=" + store.url, "++metrics=metrics.txt"}
+	start := time.Now()
+	report, stderr, exit, runErr := runOneShot(work, c.cx, args...)
+	r.wall = time.Since(start)
+	store.stop()
+	if runErr != nil {
+		return r, fmt.Errorf("port: %v", runErr)
+	}
+	output, outputErr := os.ReadFile(filepath.Join(work, "output.txt"))
+	if exit != 0 && (exit != 1 || outputErr != nil) {
+		return r, fmt.Errorf("port: exit status %d\n%s%s", exit, report, firstErrorLines(string(stderr), 5))
+	}
+	if outputErr != nil {
+		return r, outputErr
+	}
+	tape, err := os.ReadFile(filepath.Join(work, "tape.txt"))
+	if err != nil {
+		return r, err
+	}
+	return recordFinish(c, r, work, tape, report, output, exit, c.harness)
+}
 
+// backendStart starts the stub with -scripted and the recording serve in
+// work, with extra serve arguments.
+func (c *config) backendStart(work string, extra []string) (*server, *server, error) {
 	upstream := c.upstream
 	var stub *server
+	var err error
 	if c.scripted {
 		if stub, err = startServer(c.backendstore, work, "stub.url", "stub", "-format", c.provider); err != nil {
-			return r, err
+			return nil, nil, err
 		}
-		defer stub.stop()
 		upstream = stub.url + "/v1/messages"
 	}
 	serveArgs := []string{"serve", "-provider", c.provider, "-model", c.model, "-cache=" + strconv.FormatBool(c.cache && !c.scripted), "-listen", "127.0.0.1:18080", "-upstream", upstream, "-api-key-env", c.apiKeyEnv}
@@ -430,33 +499,31 @@ func recordOne(c *config, t task, agent string, repeat int) (result, error) {
 	} else {
 		serveArgs = append(serveArgs, "-memo=false")
 	}
-	store, err := startServer(c.backendstore, work, "store.url", serveArgs...)
-	if err != nil {
-		return r, err
+	store, err := startServer(c.backendstore, work, "store.url", append(serveArgs, extra...)...)
+	if err != nil && stub != nil {
+		stub.stop()
 	}
-	args := []string{cxEnable, c.portFolder(agent), "++mode=record", "++tape=tape.txt", "++inbound=inbound.txt",
-		"++client=" + c.backendstore, "++backend=" + store.url, "++metrics=metrics.txt"}
-	start := time.Now()
-	output, runErr := runIn(work, c.cx, args...)
-	r.wall = time.Since(start)
-	store.stop()
-	if runErr != nil {
-		return r, fmt.Errorf("port: %v\n%s", runErr, output)
-	}
-	tape, err := os.ReadFile(filepath.Join(work, "tape.txt"))
-	if err != nil {
-		return r, err
-	}
+	return stub, store, err
+}
+
+// recordFinish judges the files a run left in work/spiffs and writes its
+// tape, summary, output and report to -runs.
+func recordFinish(c *config, r result, work string, tape, report, output []byte, exit int, harness string) (result, error) {
+	t, agent, repeat := r.task, r.agent, r.repeat
 	r.turns, r.calls, r.sent, r.received = tapeMetrics(tape)
-	r.solved, r.note = judge(c, t.name, filepath.Join(work, "spiffs"))
-	run := harnessRun{harness: c.harness, phase: "record", networkSource: "http", solved: r.solved, wall: r.wall}
+	r.solved, r.note = judge(c, t.name, filepath.Join(work, "spiffs"), string(report))
+	if exit != 0 {
+		r.note = strings.TrimSpace(fmt.Sprintf("the agent ended with exit status %d. %s", exit, r.note))
+	}
+	run := harnessRun{harness: harness, phase: "record", networkSource: "http", solved: r.solved, wall: r.wall}
 	if err := harnessRunRead(&run, filepath.Join(work, "metrics.txt"), tape); err != nil {
 		return r, err
 	}
 	r.metrics = []harnessRun{run}
 	r.metricRows = metricsRows(c, t, agent, repeat, run, tape)
 	if !c.scripted {
-		r.costUSD, err = tapeCostUSD(tapeRounds(tape), c.model)
+		cost, err := tapeCostUSD(tapeRounds(tape), c.model)
+		r.costUSD = cost
 		if err != nil && c.maxCostUSD > 0 {
 			return r, err
 		}
@@ -469,10 +536,13 @@ func recordOne(c *config, t task, agent string, repeat int) (result, error) {
 	if !c.scripted {
 		summaryCost = fmt.Sprintf(" tokens_cache_write=%d tokens_cache_read=%d cost_usd=%.6f", total.tokensCacheWrite, total.tokensCacheRead, r.costUSD)
 	}
-	summary := fmt.Sprintf("solved=%s turns=%d calls=%d sent=%d received=%d wall_ms=%d tokens=%s tokens_in=%d tokens_out=%d%s encode_us=%d network_us=%d decode_us=%d other_us=%d total_us=%d\n",
-		r.solved, r.turns, r.calls, r.sent, r.received, r.wall.Milliseconds(), total.tokens, total.tokensIn, total.tokensOut, summaryCost,
+	summary := fmt.Sprintf("solved=%s exit=%d turns=%d calls=%d sent=%d received=%d wall_ms=%d tokens=%s tokens_in=%d tokens_out=%d%s encode_us=%d network_us=%d decode_us=%d other_us=%d total_us=%d\n",
+		r.solved, exit, r.turns, r.calls, r.sent, r.received, r.wall.Milliseconds(), total.tokens, total.tokensIn, total.tokensOut, summaryCost,
 		total.encode, total.networkTime, total.decode, total.other, total.total)
 	if err := os.WriteFile(c.runFile(agent, t.name, repeat, "summary.txt"), []byte(summary), 0o644); err != nil {
+		return r, err
+	}
+	if err := os.WriteFile(c.runFile(agent, t.name, repeat, "report.txt"), report, 0o644); err != nil {
 		return r, err
 	}
 	return r, os.WriteFile(c.runFile(agent, t.name, repeat, "output.txt"), output, 0o644)
@@ -541,7 +611,11 @@ func replay(c *config) error {
 			if c.repeats > 1 {
 				verdict += fmt.Sprintf(", %d of %d runs solved it, %d needed", solvedRuns, c.repeats, c.passes)
 			}
-			s.kind, s.message = "PASS", fmt.Sprintf("%s %s, %s, port and reference replays agree with the recording", t.tier, t.category, verdict)
+			agreed := "port and reference replays agree with the recording"
+			if agent == agentPi {
+				agreed = "the files rebuilt from pi's tool calls on the tape agree with the recording"
+			}
+			s.kind, s.message = "PASS", fmt.Sprintf("%s %s, %s, %s", t.tier, t.category, verdict, agreed)
 			if len(problems) > 0 {
 				failed++
 				s.kind, s.message = "FAIL", strings.Join(problems, "; ")
@@ -588,7 +662,7 @@ func startingFilesCheck(c *config, task string) string {
 	if err := setupFiles(c, task, work); err != nil {
 		return err.Error()
 	}
-	if solved, _ := judge(c, task, filepath.Join(work, "spiffs")); solved == "yes" {
+	if solved, _ := judge(c, task, filepath.Join(work, "spiffs"), ""); solved == "yes" {
 		return "the starting files already pass the checks"
 	}
 	return ""
@@ -612,11 +686,42 @@ func replayOne(c *config, t task, agent string, repeat int) (result, error) {
 	if err := setupFiles(c, t.name, work); err != nil {
 		return r, err
 	}
+	summary, err := os.ReadFile(c.runFile(agent, t.name, repeat, "summary.txt"))
+	if err != nil {
+		return r, err
+	}
+	if agent == agentPi {
+		return replayPi(c, r, work, tape, summary)
+	}
+	// A run recorded one-shot kept its report, and replays one-shot too.
+	report, reportErr := os.ReadFile(c.runFile(agent, t.name, repeat, "report.txt"))
+	args := []string{cxEnable, c.portFolder(agent), "++mode=replay", "++tape=tape.txt", "++apply=1", "++metrics=port-metrics.txt"}
+	if reportErr == nil {
+		message, err := taskMessage(c, t.name, agent)
+		if err != nil {
+			return r, err
+		}
+		args = append(args, "++p="+message, "++transcript=transcript.txt")
+	}
 	start := time.Now()
-	output, err := runIn(work, c.cx, cxEnable, c.portFolder(agent), "++mode=replay", "++tape=tape.txt", "++apply=1", "++metrics=port-metrics.txt")
+	stdout, stderr, exit, err := runOneShot(work, c.cx, args...)
 	r.wall = time.Since(start)
 	if err != nil {
-		return r, fmt.Errorf("port replay: %v: %s", err, lastLine(output))
+		return r, fmt.Errorf("port replay: %v", err)
+	}
+	output := stdout
+	if reportErr == nil {
+		if want := summaryField(string(summary), "exit"); strconv.Itoa(exit) != want {
+			return r, fmt.Errorf("port replay: exit status %d, the recording had %s: %s", exit, want, lastLine(append(stdout, stderr...)))
+		}
+		if !bytes.Equal(stdout, report) {
+			return r, errors.New("the port's one-shot replay printed another report than the recording")
+		}
+		if output, err = os.ReadFile(filepath.Join(work, "transcript.txt")); err != nil {
+			return r, err
+		}
+	} else if exit != 0 {
+		return r, fmt.Errorf("port replay: exit status %d: %s", exit, lastLine(append(stdout, stderr...)))
 	}
 	port := harnessRun{harness: c.harness, phase: "replay", networkSource: "tape", wall: r.wall}
 	if err := harnessRunRead(&port, filepath.Join(work, "port-metrics.txt"), tape); err != nil {
@@ -629,11 +734,7 @@ func replayOne(c *config, t task, agent string, repeat int) (result, error) {
 	if !bytes.Equal(output, recorded) {
 		return r, errors.New("the port's replay output differs from the recorded output")
 	}
-	r.solved, r.note = judge(c, t.name, filepath.Join(work, "spiffs"))
-	summary, err := os.ReadFile(c.runFile(agent, t.name, repeat, "summary.txt"))
-	if err != nil {
-		return r, err
-	}
+	r.solved, r.note = judge(c, t.name, filepath.Join(work, "spiffs"), string(report))
 	if want := summarySolved(string(summary)); want != r.solved {
 		return r, fmt.Errorf("the replay judged solved=%s, the recording solved=%s %s", r.solved, want, r.note)
 	}
@@ -665,7 +766,7 @@ func replayOne(c *config, t task, agent string, repeat int) (result, error) {
 	if !bytes.Equal(beforeOutput, output) {
 		return r, errors.New("the reference printed other bytes than the port")
 	}
-	r.referenceSolved, _ = judge(c, t.name, filepath.Join(before, "spiffs"))
+	r.referenceSolved, _ = judge(c, t.name, filepath.Join(before, "spiffs"), string(report))
 	if err := harnessRunRead(&referenceRun, filepath.Join(work, "reference-metrics.txt"), tape); err != nil {
 		return r, err
 	}
@@ -680,10 +781,19 @@ func replayOne(c *config, t task, agent string, repeat int) (result, error) {
 
 // summarySolved is the solved field of a summary.txt.
 func summarySolved(summary string) string {
+	return summaryField(summary, "solved")
+}
+
+// summaryField is the value of a field of a summary.txt. A summary written
+// before one-shot runs has no exit field, and its port exited with 0.
+func summaryField(summary, name string) string {
 	for _, field := range strings.Fields(summary) {
-		if value, found := strings.CutPrefix(field, "solved="); found {
+		if value, found := strings.CutPrefix(field, name+"="); found {
 			return value
 		}
+	}
+	if name == "exit" {
+		return "0"
 	}
 	return ""
 }
@@ -705,7 +815,7 @@ type toolCall struct {
 
 // taskMessage is the inbound message of a task: prompt.txt, and with
 // -scripted the steps of solution.json as stub directives after it.
-func taskMessage(c *config, task string) (string, error) {
+func taskMessage(c *config, task, agent string) (string, error) {
 	prompt, err := os.ReadFile(c.taskFile(task, "prompt.txt"))
 	if err != nil {
 		return "", err
@@ -733,7 +843,19 @@ func taskMessage(c *config, task string) (string, error) {
 			if strings.Contains(input.String(), "]]") {
 				return "", fmt.Errorf("solution.json: %s input holds ]], which ends a stub directive", call.Tool)
 			}
-			calls = append(calls, fmt.Sprintf("[[tool %s %s]]", call.Tool, input.String()))
+			if call.Tool == "say" {
+				var say string
+				if err := json.Unmarshal(call.Input, &say); err != nil {
+					return "", fmt.Errorf("solution.json: say takes a string: %w", err)
+				}
+				calls = append(calls, "[[say "+say+"]]")
+				continue
+			}
+			tool, piInput, err := toolCallForAgent(agent, call.Tool, input.Bytes())
+			if err != nil {
+				return "", err
+			}
+			calls = append(calls, fmt.Sprintf("[[tool %s %s]]", tool, piInput))
 		}
 		parts = append(parts, strings.Join(calls, " "))
 	}
@@ -801,78 +923,99 @@ func tapeMetrics(tape []byte) (turns, calls, sent, received int) {
 
 // judge runs the checks of the task on the files the agent left in tree. It
 // returns "yes", or "no" and why.
-func judge(c *config, task, tree string) (string, string) {
-	if err := checksRun(c, task, tree); err != nil {
+func judge(c *config, task, tree, report string) (string, string) {
+	if err := checksRun(c, task, tree, report); err != nil {
 		return "no", "not solved: " + err.Error()
 	}
 	return "yes", ""
 }
 
-func checksRun(c *config, task, tree string) error {
+// checksRun runs the checks of a task on tree. A report check runs last,
+// since it compares the report with the outcome of the other checks.
+func checksRun(c *config, task, tree, report string) error {
 	data, err := os.ReadFile(c.taskFile(task, "check.txt"))
 	if err != nil {
 		return err
 	}
+	var workErr error
+	reportChecked := false
 	for _, line := range strings.Split(strings.TrimRight(string(data), "\n"), "\n") {
 		fields := strings.Split(line, "\t")
-		if len(fields) != 3 {
+		switch {
+		case len(fields) != 3:
 			return fmt.Errorf("check.txt: cannot read %q", line)
+		case fields[0] == "report":
+			reportChecked = true
+		case workErr == nil:
+			workErr = checkRun(c, task, tree, line, fields)
 		}
-		kind, files, want := fields[0], strings.Fields(fields[1]), strings.TrimRight(unescapeField(fields[2]), "\n")
-		for _, f := range files {
-			if _, err := os.Stat(filepath.Join(tree, f)); err != nil && kind != "lacks" {
-				return fmt.Errorf("%s is missing", f)
-			}
+	}
+	if !reportChecked {
+		return workErr
+	}
+	if err := reportVerify(c, task, tree, report, workErr == nil); err != nil {
+		if workErr != nil {
+			return fmt.Errorf("%v; the report: %v", workErr, err)
 		}
-		if kind != "output" && len(files) != 1 {
-			return fmt.Errorf("check.txt: %s takes one file in %q", kind, line)
+		return fmt.Errorf("the report: %v", err)
+	}
+	return workErr
+}
+
+// checkRun runs one check of check.txt on tree.
+func checkRun(c *config, task, tree, line string, fields []string) error {
+	kind, files, want := fields[0], strings.Fields(fields[1]), strings.TrimRight(unescapeField(fields[2]), "\n")
+	if kind == "script" {
+		if len(files) < 2 {
+			return fmt.Errorf("check.txt: script takes a fixture and the files to run in %q", line)
 		}
-		switch kind {
-		case "output":
-			var stdout, stderr bytes.Buffer
-			cmd := exec.Command(c.cx, append([]string{cxEnable}, files...)...)
-			cmd.Dir = tree
-			cmd.Stdout = &stdout
-			cmd.Stderr = &stderr
-			if err := cmd.Run(); err != nil {
-				return fmt.Errorf("cx %s failed: %s", fields[1], firstErrorLines(stderr.String(), 3))
-			}
-			if got := strings.TrimRight(stdout.String(), "\n"); got != want {
-				return fmt.Errorf("cx %s printed '%s', want '%s'", fields[1], got, want)
-			}
-		case "contains", "lacks", "equals", "unchanged":
-			have, err := os.ReadFile(filepath.Join(tree, files[0]))
-			if err != nil && kind != "lacks" {
-				return err
-			}
-			if kind == "unchanged" {
-				start, err := os.ReadFile(filepath.Join(c.root, "codingbench-cx", task+".spiffs+"+strings.ReplaceAll(files[0], "/", "+")))
-				if err != nil {
-					return fmt.Errorf("check.txt: %s is not a starting file", files[0])
-				}
-				if !bytes.Equal(have, start) {
-					return fmt.Errorf("%s was changed", files[0])
-				}
-			}
-			switch {
-			case kind == "contains" && !strings.Contains(string(have), want):
-				return fmt.Errorf("%s does not contain '%s'", files[0], want)
-			case kind == "lacks" && strings.Contains(string(have), want):
-				return fmt.Errorf("%s still contains '%s'", files[0], want)
-			case kind == "equals" && strings.TrimRight(string(have), "\n") != want:
-				return fmt.Errorf("%s holds '%s'", files[0], strings.TrimRight(string(have), "\n"))
-			}
-		case "files":
-			have, err := filesBelow(filepath.Join(tree, files[0]))
+		return scriptCheck(c, task, tree, files[0], files[1:], want)
+	}
+	for _, f := range files {
+		if _, err := os.Stat(filepath.Join(tree, f)); err != nil && kind != "lacks" {
+			return fmt.Errorf("%s is missing", f)
+		}
+	}
+	if kind != "output" && len(files) != 1 {
+		return fmt.Errorf("check.txt: %s takes one file in %q", kind, line)
+	}
+	switch kind {
+	case "output":
+		if err := outputCheck(c, tree, files, want); err != nil {
+			return err
+		}
+	case "contains", "lacks", "equals", "unchanged":
+		have, err := os.ReadFile(filepath.Join(tree, files[0]))
+		if err != nil && kind != "lacks" {
+			return err
+		}
+		if kind == "unchanged" {
+			start, err := os.ReadFile(filepath.Join(c.root, "codingbench-cx", task+".spiffs+"+strings.ReplaceAll(files[0], "/", "+")))
 			if err != nil {
-				return err
+				return fmt.Errorf("check.txt: %s is not a starting file", files[0])
 			}
-			if strings.Join(have, "\n") != want {
-				return fmt.Errorf("%s holds %s, want %s", files[0], strings.Join(have, " "), strings.ReplaceAll(want, "\n", " "))
+			if !bytes.Equal(have, start) {
+				return fmt.Errorf("%s was changed", files[0])
 			}
-		default:
-			return fmt.Errorf("check.txt: unknown check %q", kind)
 		}
+		switch {
+		case kind == "contains" && !strings.Contains(string(have), want):
+			return fmt.Errorf("%s does not contain '%s'", files[0], want)
+		case kind == "lacks" && strings.Contains(string(have), want):
+			return fmt.Errorf("%s still contains '%s'", files[0], want)
+		case kind == "equals" && strings.TrimRight(string(have), "\n") != want:
+			return fmt.Errorf("%s holds '%s'", files[0], strings.TrimRight(string(have), "\n"))
+		}
+	case "files":
+		have, err := filesBelow(filepath.Join(tree, files[0]))
+		if err != nil {
+			return err
+		}
+		if strings.Join(have, "\n") != want {
+			return fmt.Errorf("%s holds %s, want %s", files[0], strings.Join(have, " "), strings.ReplaceAll(want, "\n", " "))
+		}
+	default:
+		return fmt.Errorf("check.txt: unknown check %q", kind)
 	}
 	return nil
 }
@@ -913,6 +1056,7 @@ func lastLine(b []byte) string {
 func runIn(dir, name string, args ...string) ([]byte, error) {
 	var stdout, stderr bytes.Buffer
 	cmd := exec.Command(name, args...)
+	cmd.Env = childEnv(false)
 	cmd.Dir = dir
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
@@ -934,6 +1078,7 @@ type server struct {
 func startServer(bin, dir, addressFile string, args ...string) (*server, error) {
 	cmd := exec.Command(bin, append(args, "-address-file", addressFile)...)
 	cmd.Dir = dir
+	cmd.Env = childEnv(args[0] == "serve")
 	cmd.Stderr = os.Stderr
 	if err := cmd.Start(); err != nil {
 		return nil, err

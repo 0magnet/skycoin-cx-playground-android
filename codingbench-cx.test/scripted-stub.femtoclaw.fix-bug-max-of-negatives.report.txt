@@ -1,0 +1,2 @@
+Stub 19f138d7cca9: the tools returned 1 result(s):
+OK: edited /spiffs/max.cx (replaced 9 bytes with 17 bytes)

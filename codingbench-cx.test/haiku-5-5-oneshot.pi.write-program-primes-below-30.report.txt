@@ -1,0 +1,14 @@
+I couldn't create `/spiffs/primes.cx` because I don't know the CX language, and nothing on this system documents it.
+
+What I checked:
+- **`/spiffs`** is empty.
+- **`/pi` docs**: none cover CX. The `codemode.md` doc describes a JavaScript sandbox, which is a different thing.
+- **System paths**: `/usr/bin`, `/usr/local/bin`, `/usr/share/doc`, and `/usr/lib` have no `cx` binary, compiler, or spec. `/usr/bin` has `cxl`, `cxpm`, and `cxx_to_docbook`, but none of them is CX.
+
+I could write a guess at the syntax, but without the grammar or a compiler I can't check that it runs, so I'd rather not hand you an unverified file.
+
+To finish this, I need one of these:
+- The CX language reference or a sample CX program (for example, a file or URL).
+- The path to the CX compiler or interpreter, so I can test the program.
+
+Once I have that, the program will compute primes below 30 with a trial-division loop and print them space-separated on one line.

@@ -1,0 +1,2 @@
+Stub eb8d316a3581: the tools returned 1 result(s):
+Successfully wrote to /spiffs/squares.cx

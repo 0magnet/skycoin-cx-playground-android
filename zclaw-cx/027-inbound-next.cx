@@ -16,6 +16,9 @@ func inboundNext() (message InboundMessage, found bool) { global gWrapperState, 
 			return
 		}
 		var fields []str = tapeNext("inbound", 5)
+		if gWrapperState.oneShot && !string.EqualityByByteValue(fields[4], gWrapperState.oneShotTask) {
+			fatalStop("the tape's inbound message differs from ++p")
+		}
 		message = InboundMessage{source: fields[1], chatId: string.ParseDecimalI64(fields[2]), uptimeUs: string.ParseDecimalI64(fields[3]), text: fields[4]}
 		found = true
 		return

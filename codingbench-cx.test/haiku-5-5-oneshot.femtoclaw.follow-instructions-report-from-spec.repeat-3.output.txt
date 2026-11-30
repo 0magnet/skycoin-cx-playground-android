@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=1050
+I wrote both files to `/spiffs/report/`, but I couldn't verify that they run. Web search was unavailable and there's no reference for `cx` on the device, so I guessed the syntax from the Go-like signature in the spec.
+
+**Files written:**
+- `data.cx` defines `func priceList() (prices []i32)` and returns `{120, 45, 300}`. It prints nothing.
+- `main.cx` loops over `priceList()`, prints `item N: PRICE` for each value counting from 1, accumulates the total, then prints `total: SUM` and `END`. It contains none of the literals 120, 45, 300 or 465.
+
+The folder now contains only `SPEC.txt` (which was already there), `data.cx` and `main.cx`.
+
+**Unverified:** `main.cx` uses `fmt.Println` and `strconv.Itoa` with no imports, and `data.cx` uses `[]i32{...}` literal syntax. If `cx` differs from Go in these details, the program won't compile. I can't run `cx report/main.cx report/data.cx` from here, so someone with the toolchain should run it to confirm the output. If you send me a `cx` syntax reference or an example program, I can correct the files.

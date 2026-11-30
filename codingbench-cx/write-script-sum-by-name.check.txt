@@ -1,0 +1,3 @@
+output	sum.cx	ana 15\nbo 8\ncy 3\ntotal 26
+script	fixture-other sum.cx	zed 110\nyan 21\nxia 0\ntotal 131
+unchanged	scores.csv	

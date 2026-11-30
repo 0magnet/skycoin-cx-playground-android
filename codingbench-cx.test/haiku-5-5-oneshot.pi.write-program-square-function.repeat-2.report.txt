@@ -1,0 +1,11 @@
+I made both changes, but I couldn't run `cx main.cx lib.cx` because I only have file read/write/edit tools here and no shell.
+
+- **`/spiffs/lib.cx`**: added `square` below `double`:
+  ```
+  func square(x i32) (r i32) {
+  	r = x * x
+  }
+  ```
+- **`/spiffs/main.cx`**: added `string.PrintLine(i32.str(square(7)))` after the existing `double(4)` line, so it prints `8` and then `49`.
+
+To check it, run `cx main.cx lib.cx` from `/spiffs`.

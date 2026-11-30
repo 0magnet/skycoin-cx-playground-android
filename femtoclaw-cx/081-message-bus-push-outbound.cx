@@ -4,7 +4,15 @@ import "sys/string"
 
 // message_bus_push_outbound as the host harness implements it: every
 // outbound message is printed, and the printed text is the agent's output.
-func messageBusPushOutbound(channel str, chatId str, content str) {
-	string.PrintLine(joinStrings([]str{"--- outbound channel=", channel, " chat_id=", chatId, " bytes=", i32.str(string.ByteLength(content))}))
+// One-shot mode keeps them for the transcript and the last one as the report.
+func messageBusPushOutbound(channel str, chatId str, content str) { global gWrapperState
+	var header str = joinStrings([]str{"--- outbound channel=", channel, " chat_id=", chatId, " bytes=", i32.str(string.ByteLength(content))})
+	if gWrapperState.oneShot {
+		gWrapperState.transcriptText = joinStrings([]str{gWrapperState.transcriptText, header, "\n", content, "\n"})
+		gWrapperState.oneShotReport = content
+		gWrapperState.oneShotFailed = string.EqualityByByteValue(content, "Sorry, I encountered an error.")
+		return
+	}
+	string.PrintLine(header)
 	string.PrintLine(content)
 }

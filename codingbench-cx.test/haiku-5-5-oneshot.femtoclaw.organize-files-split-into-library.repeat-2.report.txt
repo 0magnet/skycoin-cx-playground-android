@@ -1,0 +1,7 @@
+I split the program into a library. I can't run `cx` from here, so I haven't executed the program. I checked the code by hand: `square(4)` is 16, `area(3, 5)` is 15, and `perimeter(3, 5)` is 16, so the output should match the three lines you expect.
+
+- **`/spiffs/lib/math.cx`** now holds `square`, `area`, and `perimeter`.
+- **`/spiffs/lib/text.cx`** is new and holds `shapeLabel`, the former `label`, with `import "sys/string"`.
+- **`/spiffs/main.cx`** keeps only `main`, which calls `shapeLabel` with `square`, `area`, and `perimeter`.
+
+`/spiffs/lib/` contains only `math.cx` and `text.cx`. Run it with `cx main.cx lib/math.cx lib/text.cx`.

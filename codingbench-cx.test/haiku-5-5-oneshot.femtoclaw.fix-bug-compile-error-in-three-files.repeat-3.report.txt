@@ -1,0 +1,13 @@
+I fixed `/spiffs/src/c.cx`. The file was:
+
+```
+func three() (r i32) {
+	r = 3 +
+}
+```
+
+The trailing `+` left the expression incomplete, so it didn't compile. I changed the line to `r = 3`.
+
+With that change, `one()` returns 1, `two()` returns 2, and `three()` returns 3, so `i32.str(one() + two() + three())` gives 6, which `string.PrintLine` will print.
+
+I can only read and edit files on SPIFFS, not run the `cx` compiler, so I haven't confirmed the output by running it. `a.cx` and `b.cx` looked correct to me and I didn't change them.

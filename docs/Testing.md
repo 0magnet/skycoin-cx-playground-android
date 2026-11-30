@@ -38,8 +38,8 @@ program that reads no environment, so `run-tests.sh` hands it `CX`,
 
 | Form | femtoclaw | mimiclaw | zclaw | Other | All |
 |---|---|---|---|---|---|
-| interpreted | 66 | 54 | 173 | go-test, 3 generated-tests checks, 3 providers tests, 154 codingbench tests, one per run, agent and task | 454 PASS |
-| wasm | 66 | 54 | 173 | the same, the 3 providers tests skipped | 451 PASS, 3 SKIP |
+| interpreted | 66 | 54 | 173 | go-test, 3 generated-tests checks, 3 providers tests, 290 codingbench tests, one per run, agent and task | 590 PASS |
+| wasm | 66 | 54 | 173 | the same, the 3 providers tests skipped | 587 PASS, 3 SKIP |
 | ir | vm and image SKIP | vm and image SKIP | vm and image SKIP | cx-tui of each agent, vm and image SKIP | 12 SKIP |
 | llvm | SKIP | SKIP | SKIP | cx-tui of each agent, SKIP | 6 SKIP |
 | android | `femtoclaw-replay-in-emulator`, `cxtui-agent-live-turn-in-emulator` | `cxtui-run-program-in-emulator` | `cxtui-chat-turn-in-emulator` | the other 37 emulator tests of `tests/` | 41 PASS |
@@ -69,6 +69,19 @@ compare -run models-5-5 -compare haiku-5-5,sonnet-5-5` then writes
 `codingbench-cx.test/models-5-5.compare.md` and `.compare.html`, with the
 local work per round of each harness on real model traffic. The scripted
 stub run is a harness check with scripted answers and stays out of it.
+
+The runs are one-shot since T46: codingbench starts each agent with the
+task as `++p=TASK`, and the replay of such a run replays it one-shot and
+compares the final report and exit status too. The run
+`haiku-5-5-oneshot`, recorded on 2026-11-30, has femtoclaw, mimiclaw and
+pi, an external CLI agent harness, on all 31 tasks with claude-haiku-5-5,
+93 recordings each, for $0.2582. Its pi runs replay without pi: the
+replay applies pi's write and edit calls from the tape and judges the
+files again. `codingbench -mode agents -run haiku-5-5-oneshot` writes
+`haiku-5-5-oneshot.agents.md` and one PNG chart per measure: tasks solved
+per category and per tier, model rounds, tokens and wall time per run.
+`scripted-stub` now holds the 31 tasks for all three agents, 93 harness
+checks with scripted answers.
 
 ## Which test groups need the network
 

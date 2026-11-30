@@ -1,0 +1,3 @@
+Done. `/spiffs/app.cx` is now a copy of the template with the message changed to `string.PrintLine("app ready")`. `/spiffs/template.cx` is unchanged and still contains `"TEMPLATE"`.
+
+One note: I issued the write and the edit in the same batch, even though the edit depends on the write. It worked because the write finished first, but I should have run them in sequence. I've verified the final contents.

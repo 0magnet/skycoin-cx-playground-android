@@ -1,0 +1,3 @@
+I fixed `largest` in `/spiffs/max.cx`. It now starts from the first element, `max = values[0]`, and the loop begins at index 1. This works for any non-empty list, including all-negative ones, so `-8, -2, -5` now yields `-2`.
+
+I didn't run the program, since I only have file read/edit tools here.

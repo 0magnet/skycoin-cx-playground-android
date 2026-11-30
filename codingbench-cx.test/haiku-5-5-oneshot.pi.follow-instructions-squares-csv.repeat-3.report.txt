@@ -1,0 +1,9 @@
+I didn't create `/spiffs/squares.cx`, because I couldn't find anything that defines the CX language.
+
+What I checked:
+- `/spiffs` is empty.
+- The pi docs cover codemode, which is JavaScript run in a QuickJS sandbox, not CX.
+- `/pi/node_modules` and the pi examples have no CX package or spec.
+- `/` and `/pi-agent` contain no CX reference.
+
+Writing a file in a language I can't verify would likely produce something that doesn't run. Could you point me to the CX spec, docs, or an example program? If you'd rather I take a guess at the syntax, say so and I'll write it, noting that it's unverified.

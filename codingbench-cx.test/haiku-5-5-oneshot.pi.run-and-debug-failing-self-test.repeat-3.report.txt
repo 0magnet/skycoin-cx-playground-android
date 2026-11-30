@@ -1,0 +1,8 @@
+I fixed the bug in `/spiffs/convert.cx`. The `fahrenheit` function had the ratio inverted: it computed `celsius * 5 / 9 + 32`, and it now computes `celsius * 9 / 5 + 32`, the correct Celsius-to-Fahrenheit formula.
+
+I checked the three cases by hand against the new formula:
+- `fahrenheit(0)` = 32 (PASS)
+- `fahrenheit(100)` = 212 (was 87, now correct)
+- `fahrenheit(-40)` = -40 (was 10, now correct)
+
+I haven't re-run `cx convert.cx`, since I only have file read/write tools here, so `/spiffs/run.log` still holds the old output. The `main` checks are unchanged.

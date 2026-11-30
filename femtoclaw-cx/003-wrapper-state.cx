@@ -19,4 +19,10 @@ type WrapperState struct {
 	metricsStartNano i64
 	metricsLastNano i64
 	metricsRound i32
+	oneShot bool
+	oneShotTask str
+	oneShotReport str
+	oneShotFailed bool
+	transcriptPath str
+	transcriptText str
 }

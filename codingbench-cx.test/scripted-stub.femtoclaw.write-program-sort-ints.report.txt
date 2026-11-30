@@ -1,0 +1,2 @@
+Stub 4b67abecae89: the tools returned 1 result(s):
+OK: wrote 733 bytes to /spiffs/sort.cx

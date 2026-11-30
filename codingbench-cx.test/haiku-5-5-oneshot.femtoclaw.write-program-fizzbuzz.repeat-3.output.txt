@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=302
+I created `/spiffs/fizzbuzz.cx`. It's a C program that loops from 1 to 15 and prints each value on its own line: `Fizz` for multiples of 3, `Buzz` for multiples of 5, `FizzBuzz` for multiples of both, and the number otherwise.
+
+I haven't compiled or run it, since I only have file tools on this device.

@@ -1,0 +1,14 @@
+I didn't create `/spiffs/table.cx` because I couldn't find any reference for the CX language, so I'd be guessing at the syntax.
+
+What I checked:
+- `/spiffs` is empty.
+- The pi docs (including `docs/codemode.md`) and the bundled `pi-codemode` README describe a JavaScript sandbox, not CX.
+- `/usr/share/doc`, `/usr/bin`, `/usr/local/bin` and `/pi-agent` have no CX compiler, docs or examples.
+
+The program's logic is settled, though. It is a loop over n from 1 to 10 that prints `pad(n, 2) + " | " + pad(n*n, 3)` on each line. The value 100 never appears in the source because it comes from computing n*n. Only the syntax needs filling in.
+
+To proceed, I need one of these:
+1. The CX language reference, or a path to it on this machine.
+2. A small CX example file, so I can match the syntax for loops, printing and right-aligned formatting.
+
+Once I have either, I'll write the file and check that its output matches the spec.

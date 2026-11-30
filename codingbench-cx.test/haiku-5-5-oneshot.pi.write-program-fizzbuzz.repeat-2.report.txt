@@ -1,0 +1,3 @@
+I created `/spiffs/fizzbuzz.cx`. It loops from 1 to 15 and prints each number, or "Fizz", "Buzz", or "FizzBuzz" for multiples of 3, 5, and both.
+
+The `.cx` extension doesn't tell me which language you want, so I wrote it in C-style syntax. If `.cx` is a different language, let me know and I'll rewrite it. I haven't compiled or run the file.

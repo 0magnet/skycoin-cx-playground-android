@@ -1,0 +1,6 @@
+I created `/spiffs/sort.cx`.
+
+- **`sortInts(values []i32) (sorted []i32)`** copies the input into a new slice and sorts it in place with an insertion sort. It uses no library sort.
+- **`main`** sorts `5, 3, 9, 1, 7, 3`, prints the values space-separated on one line, then prints `min 1 max 9` on the second line. Min and max are read from the first and last elements of the sorted slice.
+
+I could not run it. `/spiffs` contained no language spec or examples, so I wrote it Go-style. The `fmt.Print`/`fmt.Println` calls and `make` are assumptions about what the runtime provides. If `.cx` uses different output or allocation functions, those lines will need adjusting.

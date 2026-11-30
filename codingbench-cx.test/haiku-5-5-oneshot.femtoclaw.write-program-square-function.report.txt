@@ -1,0 +1,16 @@
+I added `square` to `/spiffs/lib.cx` and updated `/spiffs/main.cx`, but I couldn't run `cx main.cx lib.cx`. I have no tool for executing programs or shell commands, only file access and GPIO control.
+
+**`/spiffs/lib.cx`** now contains:
+```
+func square(x i32) (r i32) {
+	r = x * x
+}
+```
+
+**`/spiffs/main.cx`** now prints the `square(7)` result on the line after the existing `double(4)` output:
+```
+string.PrintLine(i32.str(double(4)))
+string.PrintLine(i32.str(square(7)))
+```
+
+I expect the output to be `8` then `49`, but I haven't confirmed that. You'll need to run `cx main.cx lib.cx` on the device to check it.

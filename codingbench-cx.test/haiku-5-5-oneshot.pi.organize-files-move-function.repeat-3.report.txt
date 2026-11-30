@@ -1,0 +1,6 @@
+I moved `greeting` into a new file, `/spiffs/util.cx`, and removed it from `/spiffs/main.cx`.
+
+- **`/spiffs/util.cx`** is `package main`, imports `sys/string` (which `greeting` needs for `string.Concatenation`), and contains the unchanged function.
+- **`/spiffs/main.cx`** no longer defines `greeting`. It keeps its `sys/string` import, since `main` still uses `string.PrintLine`.
+
+I haven't run `cx main.cx util.cx`, since I only have file read/write tools here. The output should match the original because both files are in `package main` and the function body is unchanged.

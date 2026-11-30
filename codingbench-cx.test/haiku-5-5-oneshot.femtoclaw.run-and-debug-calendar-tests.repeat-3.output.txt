@@ -1,0 +1,9 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=822
+I fixed two bugs in `/spiffs/calendar.cx`. I haven't re-run the tests, because I have no way to execute `cx` here.
+
+1. **`leapYear` missed the 400-year rule.** It returned false for years divisible by 100 even when they are also divisible by 400, so 2000 was treated as a non-leap year. The condition is now `year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)`.
+2. **`daysInMonth` listed October instead of November as a 30-day month.** The check was `month == 10`; it is now `month == 11`. This caused the October and November failures.
+
+I traced all eight assertions in `tests.cx` against the corrected code, and each one should now match. That covers 1900 (not leap, 28 days) and 2024 (leap, 29 days) as well as 2000. `tests.cx` is unchanged. When you run `cx tests.cx calendar.cx` again, it should print `0 failed`.

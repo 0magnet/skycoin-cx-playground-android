@@ -7,10 +7,22 @@ import "sys/os"
 // ++mode=live|record|replay, ++tape=FILE, ++inbound=FILE, ++client=COMMAND
 // and ++backend=URL. In record and live mode ++clock=FILE gives the clock
 // values, one per line, read in turn and the last one again when used up,
-// so a test can set the clock.
-func wrapperInit() { global gWrapperState, WrapperModeReplay, WrapperModeRecord, WrapperModeLive
+// so a test can set the clock. ++p=TASK is one-shot mode: TASK is the only
+// inbound message, the mode defaults to live, and only the final reply is
+// printed (see wrapperFinish).
+func wrapperInit() { global gWrapperState, WrapperModeReplay, WrapperModeRecord, WrapperModeLive, ZclawSourceTelegram
 	gWrapperState.byteStrings = byteTable()
-	var mode str = wrapperArgument("mode", "replay")
+	gWrapperState.oneShotTask = wrapperArgument("p", "")
+	gWrapperState.oneShot = string.ByteLength(gWrapperState.oneShotTask) > 0
+	gWrapperState.oneShotReport = ""
+	gWrapperState.oneShotFailed = false
+	gWrapperState.transcriptPath = wrapperArgument("transcript", "")
+	gWrapperState.transcriptText = ""
+	var defaultMode str = "replay"
+	if gWrapperState.oneShot {
+		defaultMode = "live"
+	}
+	var mode str = wrapperArgument("mode", defaultMode)
 	gWrapperState.tapePath = wrapperArgument("tape", "tape.txt")
 	gWrapperState.clientCommand = wrapperArgument("client", "backendstore")
 	gWrapperState.backendUrl = wrapperArgument("backend", "http://127.0.0.1:18080")
@@ -38,6 +50,10 @@ func wrapperInit() { global gWrapperState, WrapperModeReplay, WrapperModeRecord,
 			fatalStop(joinStrings([]str{"cannot read clock values ", clockPath}))
 		}
 		gWrapperState.clockLines = splitLines(clockText)
+	}
+	if gWrapperState.oneShot {
+		gWrapperState.inboundLines = []str{joinStrings([]str{ZclawSourceTelegram, "\t1\t0\t", tapeEscape(gWrapperState.oneShotTask)})}
+		return
 	}
 	var inboundPath str = wrapperArgument("inbound", "inbound.txt")
 	inboundText, inboundFound := os.ReadAllText(inboundPath)

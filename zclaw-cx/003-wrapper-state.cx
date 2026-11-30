@@ -13,4 +13,10 @@ type WrapperState struct {
 	backendUrl str
 	clockLines []str
 	clockPosition i32
+	oneShot bool
+	oneShotTask str
+	oneShotReport str
+	oneShotFailed bool
+	transcriptPath str
+	transcriptText str
 }

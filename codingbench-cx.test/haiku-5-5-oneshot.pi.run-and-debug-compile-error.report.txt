@@ -1,0 +1,5 @@
+I fixed the bug in `/spiffs/main.cx`. On line 8, `nmae` was a typo for `name`, the variable declared on line 6. I changed it to `string.Concatenation(name, " stopped")`.
+
+The log's second error, "'ident' was provided", came from the undefined identifier: the compiler couldn't resolve `nmae`, so it passed an unresolved identifier where a `str` was expected. Fixing the name should resolve both errors.
+
+I haven't re-run `cx main.cx`, so I haven't confirmed the output. It should now print `sensor ready` and then `sensor stopped`.

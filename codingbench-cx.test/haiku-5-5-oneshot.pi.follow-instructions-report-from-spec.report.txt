@@ -1,0 +1,15 @@
+I haven't written anything yet. The spec is for a `cx` program, and I couldn't find any `cx` language reference, example, or compiler on this machine, so I don't know its syntax.
+
+What I checked:
+- `/spiffs`: contains only `report/`, and `report/` contains only `SPEC.txt`. No example `.cx` files.
+- `/pi` docs: `docs/codemode.md` describes a JavaScript-based codemode, not `cx`.
+- `/bin`, `/usr/bin`, `/usr/local/bin`, `/usr/share`, `/usr/lib`, `/usr/src`, `/tmp`: no `cx` binary or `cx` docs. The `/usr/bin` listing I saw stopped at about "flu", so a `cx` binary sorting later in that directory wasn't ruled out.
+
+I could guess at the syntax, but I can't run anything to check it, and the spec says to add exactly two files and nothing else. A wrong guess would leave broken files in the folder.
+
+To proceed, I need one of these:
+1. The `cx` language reference (or the path to it).
+2. A small example `.cx` program that shows the syntax for functions, returns, loops, and printing.
+3. Confirmation that a `cx` binary is installed somewhere I should look, and its path.
+
+With that, I'll write `data.cx` (returning 120, 45, 300) and `main.cx` (looping over `priceList()`, printing `item N: PRICE`, then `total: SUM`, then `END`, with no literal 120, 45, 300, or 465 in `main.cx`).

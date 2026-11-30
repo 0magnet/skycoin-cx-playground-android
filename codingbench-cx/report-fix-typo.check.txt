@@ -1,0 +1,2 @@
+output	greet.cx	Hello, world
+report		

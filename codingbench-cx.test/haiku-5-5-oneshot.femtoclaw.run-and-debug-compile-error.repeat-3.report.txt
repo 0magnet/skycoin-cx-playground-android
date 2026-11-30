@@ -1,0 +1,17 @@
+I fixed the typo in `/spiffs/main.cx`. Line 8 referenced `nmae`, but the variable is `name`. The log's second error was a knock-on effect of the first, since the undefined identifier was passed to `string.Concatenation` in its place.
+
+The corrected file:
+
+```
+package main
+
+import "sys/string"
+
+func main() {
+	var name str = "sensor"
+	string.PrintLine(string.Concatenation(name, " ready"))
+	string.PrintLine(string.Concatenation(name, " stopped"))
+}
+```
+
+This should print "sensor ready" and then "sensor stopped". I couldn't run `cx main.cx` from here to confirm it, so you may want to run it again.

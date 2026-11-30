@@ -1,6 +1,11 @@
 package main
 
-// wrapperFinish writes the recorded tape, or checks that a replay read all of it.
+import "sys/string"
+import "sys/os"
+
+// wrapperFinish writes the recorded tape, or checks that a replay read all of
+// it. In one-shot mode it writes the responses to ++transcript, prints the
+// final reply and exits with 1 when the agent ended its turn with an error.
 func wrapperFinish() { global gWrapperState, WrapperModeRecord, WrapperModeReplay
 	if gWrapperState.mode == WrapperModeRecord {
 		if !liveFileWrite(gWrapperState.tapePath, gWrapperState.recordedTape) {
@@ -11,5 +16,17 @@ func wrapperFinish() { global gWrapperState, WrapperModeRecord, WrapperModeRepla
 		if gWrapperState.tapePosition != len(gWrapperState.tapeLines) {
 			fatalStop(joinStrings([]str{"replay read ", i32.str(gWrapperState.tapePosition), " of ", i32.str(len(gWrapperState.tapeLines)), " tape records"}))
 		}
+	}
+	if !gWrapperState.oneShot {
+		return
+	}
+	if string.ByteLength(gWrapperState.transcriptPath) > 0 {
+		if !liveFileWrite(gWrapperState.transcriptPath, gWrapperState.transcriptText) {
+			fatalStop(joinStrings([]str{"cannot write transcript ", gWrapperState.transcriptPath}))
+		}
+	}
+	string.PrintLine(gWrapperState.oneShotReport)
+	if gWrapperState.oneShotFailed || string.ByteLength(gWrapperState.oneShotReport) == 0 {
+		os.Exit(1)
 	}
 }

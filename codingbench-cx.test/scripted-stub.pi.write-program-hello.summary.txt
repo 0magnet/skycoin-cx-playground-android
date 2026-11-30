@@ -1,0 +1,1 @@
+solved=yes exit=0 turns=2 calls=1 sent=11444 received=717 wall_ms=763 tokens=estimated tokens_in=2862 tokens_out=91 encode_us=0 network_us=18048 decode_us=0 other_us=796974 total_us=815022

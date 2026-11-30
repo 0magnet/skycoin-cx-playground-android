@@ -1,0 +1,1 @@
+Created `/spiffs/app.cx` as a copy of `/spiffs/template.cx`, with the message changed from `TEMPLATE` to `app ready`. `/spiffs/template.cx` is unchanged.

@@ -103,6 +103,7 @@ type memoServer struct {
 	missMu      sync.Mutex
 	missedKeys  []string
 	stopChannel chan struct{}
+	log         *serveLog
 }
 
 // forward sends a request to the provider, with the model of -model when
@@ -139,50 +140,67 @@ func (s *memoServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		close(s.stopChannel)
 		return
 	}
+	arrival := time.Now()
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-	if !s.memo {
-		status, response, err := s.forward(body)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadGateway)
-			return
-		}
+	body, stream, err := requestStreamStrip(body)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	status, response, errStatus, err := s.answer(body)
+	if err != nil {
+		http.Error(w, err.Error(), errStatus)
+		return
+	}
+	if err := s.log.roundWrite("http://"+r.Host+r.URL.Path, body, status, response, arrival); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	if stream && status == http.StatusOK {
+		w.Header().Set("Content-Type", "text/event-stream")
+		w.WriteHeader(status)
+		err = anthropicReplyEventsWrite(w, response)
+	} else {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(status)
-		w.Write(response)
-		return
+		_, err = w.Write(response)
+	}
+	s.log.replyEnd(err)
+}
+
+// answer is the reply to a request, from the store or the provider, or the
+// HTTP status of the error that kept it from one.
+func (s *memoServer) answer(body []byte) (int, []byte, int, error) {
+	if !s.memo {
+		status, response, err := s.forward(body)
+		return status, response, http.StatusBadGateway, err
 	}
 	key := s.keyOf(body)
 	status, response, found, err := s.lookup(key)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
+		return 0, nil, http.StatusInternalServerError, err
 	}
-	if !found {
-		if s.replay {
-			s.missMu.Lock()
-			s.missedKeys = append(s.missedKeys, key)
-			s.missMu.Unlock()
-			fmt.Fprintf(os.Stderr, "backendstore: replay miss %s (%d request bytes)\n", key, len(body))
-			http.Error(w, "backendstore: replay miss "+key, http.StatusBadGateway)
-			return
-		}
-		status, response, err = s.forward(body)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadGateway)
-			return
-		}
-		if err := s.store(key, body, status, response); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
+	if found {
+		return status, response, 0, nil
 	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	w.Write(response)
+	if s.replay {
+		s.missMu.Lock()
+		s.missedKeys = append(s.missedKeys, key)
+		s.missMu.Unlock()
+		fmt.Fprintf(os.Stderr, "backendstore: replay miss %s (%d request bytes)\n", key, len(body))
+		return 0, nil, http.StatusBadGateway, errors.New("backendstore: replay miss " + key)
+	}
+	if status, response, err = s.forward(body); err != nil {
+		return 0, nil, http.StatusBadGateway, err
+	}
+	if err := s.store(key, body, status, response); err != nil {
+		return 0, nil, http.StatusInternalServerError, err
+	}
+	return status, response, 0, nil
 }
 
 func (s *memoServer) lookup(key string) (int, []byte, bool, error) {
@@ -271,6 +289,8 @@ func runServe(args []string) error {
 	upstream := flags.String("upstream", "", "URL of the provider's API that a live request goes to, e.g. "+ProviderDefaultUpstream[ProviderAnthropic]+", "+ProviderDefaultUpstream[ProviderOpenAI]+" or "+ProviderDefaultUpstream[ProviderOpenRouter])
 	apiKeyEnv := flags.String("api-key-env", "ANTHROPIC_API_KEY", "environment variable holding the provider's API key, none for a local server; OPENROUTER_API_KEY by default for openrouter")
 	apiVersion := flags.String("api-version", "2023-06-01", "anthropic-version header sent to the anthropic provider")
+	tapePath := flags.String("tape", "", "file that receives a net-request and a net-reply tape record per request, for a client that writes no tape")
+	metricsPath := flags.String("metrics", "", "file that receives the round times of the requests in the codingbench metrics format")
 	flags.Parse(args)
 	if _, known := ProviderDefaultUpstream[*provider]; !known {
 		return fmt.Errorf("unknown provider %q, want %s, %s or %s", *provider, ProviderAnthropic, ProviderOpenAI, ProviderOpenRouter)
@@ -289,6 +309,7 @@ func runServe(args []string) error {
 		apiKey:      os.Getenv(*apiKeyEnv),
 		apiVersion:  *apiVersion,
 		stopChannel: make(chan struct{}),
+		log:         serveLogStart(*tapePath, *metricsPath),
 	}
 	if *memo {
 		if *storePath == "" {
@@ -317,6 +338,9 @@ func runServe(args []string) error {
 		return err
 	}
 	if err := serveUntilStop(ln, server, server.stopChannel); err != nil {
+		return err
+	}
+	if err := server.log.finish(); err != nil {
 		return err
 	}
 	if len(server.missedKeys) > 0 {
@@ -432,8 +456,8 @@ func StubReplyFor(body []byte) (int, []byte, error) {
 	reply := stubReply{ID: "msg_stub_" + tag, Type: "message", Role: "assistant", Model: req.Model, StopReason: "end_turn"}
 	last := req.Messages[len(req.Messages)-1]
 
-	var text string
-	if err := json.Unmarshal(last.Content, &text); err != nil {
+	text, found := stubUserText(last.Content)
+	if !found {
 		results, err := toolResults(last.Content)
 		if err != nil {
 			return 0, nil, err
@@ -447,6 +471,10 @@ func StubReplyFor(body []byte) (int, []byte, error) {
 			reply.Content = append([]stubContentBlock{{Type: "text", Text: "Next step."}}, calls...)
 			return stubReplyMarshal(body, reply)
 		}
+		if say, found := stubSayDirective(directives); found {
+			reply.Content = []stubContentBlock{{Type: "text", Text: say}}
+			return stubReplyMarshal(body, reply)
+		}
 		reply.Content = []stubContentBlock{{Type: "text", Text: fmt.Sprintf(
 			"Stub %s: the tools returned %d result(s):\n%s", tag, len(results), strings.Join(results, "\n---\n"))}}
 		return stubReplyMarshal(body, reply)
@@ -455,6 +483,11 @@ func StubReplyFor(body []byte) (int, []byte, error) {
 
 	if status, raw, found := stubRawDirective(text); found {
 		return status, raw, nil
+	}
+
+	if say, found := stubSayDirective(text); found {
+		reply.Content = []stubContentBlock{{Type: "text", Text: say}}
+		return stubReplyMarshal(body, reply)
 	}
 
 	if status, found := stubStatusDirective(text); found {
@@ -492,8 +525,8 @@ const stepSeparator = "[[then]]"
 
 func toolResults(content json.RawMessage) ([]string, error) {
 	var blocks []struct {
-		Type    string `json:"type"`
-		Content string `json:"content"`
+		Type    string          `json:"type"`
+		Content json.RawMessage `json:"content"`
 	}
 	if err := json.Unmarshal(content, &blocks); err != nil {
 		return nil, err
@@ -501,10 +534,46 @@ func toolResults(content json.RawMessage) ([]string, error) {
 	var results []string
 	for _, b := range blocks {
 		if b.Type == "tool_result" {
-			results = append(results, b.Content)
+			results = append(results, toolResultText(b.Content))
 		}
 	}
 	return results, nil
+}
+
+// stubUserText is the text of a user message whose content is a string, or
+// only text blocks as pi sends it. A message with tool results has none.
+func stubUserText(content json.RawMessage) (string, bool) {
+	var text string
+	if json.Unmarshal(content, &text) == nil {
+		return text, true
+	}
+	var blocks []anthropicBlock
+	if json.Unmarshal(content, &blocks) != nil || len(blocks) == 0 {
+		return "", false
+	}
+	var parts []string
+	for _, b := range blocks {
+		if b.Type != "text" {
+			return "", false
+		}
+		parts = append(parts, b.Text)
+	}
+	return strings.Join(parts, "\n"), true
+}
+
+// stubSayDirective finds "[[say TEXT]]" in the directives of a step. The
+// stub then answers with TEXT as its final reply. TEXT runs to the last "]]".
+func stubSayDirective(text string) (string, bool) {
+	i := strings.Index(text, "[[say ")
+	if i < 0 {
+		return "", false
+	}
+	rest := text[i+len("[[say "):]
+	end := strings.LastIndex(rest, "]]")
+	if end < 0 {
+		return "", false
+	}
+	return rest[:end], true
 }
 
 // stubNextStep returns the directives of the next step of the last user
@@ -517,11 +586,11 @@ func stubNextStep(messages []struct {
 }, results []string) string {
 	step := 0
 	for i := len(messages) - 1; i >= 0; i-- {
-		var text string
 		if messages[i].Role != "user" {
 			continue
 		}
-		if json.Unmarshal(messages[i].Content, &text) != nil {
+		text, found := stubUserText(messages[i].Content)
+		if !found {
 			step++
 			continue
 		}

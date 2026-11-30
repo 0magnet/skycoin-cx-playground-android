@@ -1,0 +1,7 @@
+ERROR boot
+INFO ok
+INFO ok
+WARN fan
+INFO ERROR in name
+INFO done
+ERROR exit

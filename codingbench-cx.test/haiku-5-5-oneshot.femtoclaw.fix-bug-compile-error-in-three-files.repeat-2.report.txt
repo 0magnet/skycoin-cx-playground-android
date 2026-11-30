@@ -1,0 +1,7 @@
+I found the broken file and fixed it, but I couldn't run `cx` to confirm the output.
+
+- **Files:** `/spiffs/src/` contains `a.cx`, `b.cx`, and `c.cx`.
+- **Problem:** `c.cx` had `r = 3 +` with a dangling operator, so it didn't parse.
+- **Fix:** I changed that line to `r = 3`. The rest of `c.cx` is unchanged.
+
+`a.cx` prints `i32.str(one() + two() + three())`, and `one()`, `two()`, and `three()` return 1, 2, and 3. The sum is 6, so `cx src/a.cx src/b.cx src/c.cx` should print 6. I can't execute the compiler from here, so please run it to confirm.

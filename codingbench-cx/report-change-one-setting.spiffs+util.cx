@@ -1,0 +1,6 @@
+package main
+
+// label is the text before the limit.
+func label() (s str) {
+	s = "limit "
+}

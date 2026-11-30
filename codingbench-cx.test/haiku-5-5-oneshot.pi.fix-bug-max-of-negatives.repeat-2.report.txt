@@ -1,0 +1,1 @@
+I fixed `largest` in `/spiffs/max.cx`. It now starts with `max = values[0]` and loops from `i := 1`, so it no longer assumes `0` is a valid starting maximum. For `-8, -2, -5` it returns `-2`, and it works for any non-empty list. I haven't run the program, since I only have file read/write tools here.

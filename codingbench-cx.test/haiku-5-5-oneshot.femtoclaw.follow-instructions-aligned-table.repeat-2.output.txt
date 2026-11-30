@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=499
+I wrote `/spiffs/table.cx`, but I haven't verified it. I couldn't look up the CX language (web search is unavailable on this device), so the file uses C-style syntax (`for` loop and `printf` with `%2d`/`%3d`) based on a guess. I haven't run it either, so please check it against the real CX syntax before relying on it.
+
+The program loops n from 1 to 10 and prints `n` right-aligned in 2 characters, then ` | `, then `n*n` right-aligned in 3 characters. The number 100 does not appear in the source.

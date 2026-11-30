@@ -1,0 +1,18 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=625
+I added `clamp` to `/spiffs/lib.cx` with the signature `func clamp(x i32, low i32, high i32) (r i32)`. `double` is unchanged and `main.cx` is untouched.
+
+```
+func clamp(x i32, low i32, high i32) (r i32) {
+	r = x
+	if x < low {
+		r = low
+	}
+	if x > high {
+		r = high
+	}
+}
+```
+
+Tracing the three calls in `main.cx` by hand gives 0 (for -5), 5 (for 5), and 10 (for 50), one per line. I have no tool to run `cx main.cx lib.cx`, so I haven't confirmed this on the device. I also haven't verified that the `if` statement syntax is supported by this compiler. If the build fails or the output differs, that's the first place to look.

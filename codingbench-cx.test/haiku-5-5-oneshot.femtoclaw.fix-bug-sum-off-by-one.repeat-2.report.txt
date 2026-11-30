@@ -1,0 +1,1 @@
+Fixed. In `/spiffs/sum.cx`, the loop condition was `i < 5`, so it stopped at 4 and never added 5. I changed it to `i <= 5`, so the loop now adds 1 through 5 and prints 15 instead of 10. I haven't run the program, since I can only read and edit files here.

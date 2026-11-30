@@ -1,0 +1,16 @@
+I didn't create `/spiffs/table.cx`, because I couldn't find anything that defines CX.
+
+- `/spiffs` is empty.
+- `/pi` contains only the pi harness, and its docs cover the codemode tool, which runs JavaScript, not CX.
+- `/pi-agent`, `/usr/local`, and `/usr/src` have no CX spec or examples.
+
+Writing a file in a guessed syntax would likely produce code that doesn't compile or run. If you can point me to a CX reference or an example program, I'll write the file and check it against that syntax.
+
+The logic I'd use, in pseudocode:
+
+```
+for n = 1 to 10:
+    print(pad_left(n, 2) + " | " + pad_left(n * n, 3))
+```
+
+This gives `" 1 |   1"` through `"10 | 100"`. The value 100 is computed as 10*10, so the literal never appears in the source.

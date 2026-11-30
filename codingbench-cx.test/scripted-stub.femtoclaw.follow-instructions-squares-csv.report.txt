@@ -1,0 +1,2 @@
+Stub cdb7570af61a: the tools returned 1 result(s):
+OK: wrote 235 bytes to /spiffs/squares.cx

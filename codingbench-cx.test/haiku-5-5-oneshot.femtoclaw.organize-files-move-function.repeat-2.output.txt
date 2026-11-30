@@ -1,0 +1,9 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=525
+I moved `greeting` into `/spiffs/util.cx` and removed it from `/spiffs/main.cx`.
+
+- **`/spiffs/util.cx`** now contains `package main`, `import "sys/string"`, and the `greeting` function, unchanged. The import is needed there because `greeting` calls `string.Concatenation`.
+- **`/spiffs/main.cx`** now has only the package declaration, the import, and `main`, which still calls `greeting("Ana")`.
+
+I haven't compiled or run it. Since both files use `package main`, `cx main.cx util.cx` should print the same output as before.

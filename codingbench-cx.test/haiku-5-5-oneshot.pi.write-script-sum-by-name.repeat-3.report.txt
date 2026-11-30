@@ -1,0 +1,24 @@
+I wrote `/spiffs/sum.cx`, but I have not run it. I found no CX documentation or interpreter on this machine, so the syntax is a guess.
+
+The script:
+- Reads `scores.csv` with `os.ReadAllText`, skips the header line, and ignores empty lines.
+- Splits each line on the comma and parses the points with `string.ParseDecimalI64`.
+- Keeps names in first-appearance order, with a running total for each.
+- Prints `NAME TOTAL` per name, then `total T` with the grand sum.
+
+For the current `scores.csv`, the expected output is:
+```
+ana 15
+bo 8
+cy 3
+total 26
+```
+
+Assumptions I could not verify:
+- `string.Split`, slice literals, `append`, `len`, `print`, and `var x i64 = 0` exist with these names and forms.
+- `ParseDecimalI64` returns `(value, ok)`.
+- String `+` concatenation works.
+- Multiple `:=` returns work as in Go.
+- `found` is unused. I did not add a check for a missing file.
+
+If you send me a CX reference or an interpreter path, I can check the syntax against it.

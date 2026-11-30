@@ -1,0 +1,13 @@
+I wrote `/spiffs/errors.cx`, but I have not run it and could not check its syntax, because I found no CX documentation or runtime on this machine.
+
+The script reads `log.txt` from the current folder with `os.ReadAllText`, splits it on `"\n"`, and for each line containing `ERROR` prints `N: line` (N counted from 1). It then prints `errors: N`. If the file can't be read, it prints `cannot read log.txt` and exits.
+
+The `import "sys/fmt"`, `sys/strings`, `sys/strconv` and `exit()` names are my guesses at the standard library, modelled on Go. Only the `os.ReadAllText` call and its `import "sys/os"` came from your description. If CX names them differently, the script will fail until those names are changed.
+
+Against your sample `/spiffs/log.txt`, the expected output is:
+
+```
+2: ERROR disk full
+5: ERROR timeout
+errors: 2
+```

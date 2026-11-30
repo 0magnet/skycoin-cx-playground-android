@@ -1,0 +1,17 @@
+I added `clamp` to `/spiffs/lib.cx` with the signature you specified:
+
+```
+func clamp(x i32, low i32, high i32) (r i32) {
+	r = x
+	if x < low {
+		r = low
+	}
+	if x > high {
+		r = high
+	}
+}
+```
+
+It starts from `x`, then replaces it with `low` if `x` is below `low`, or with `high` if `x` is above `high`. `double` is unchanged, and I did not touch `/spiffs/main.cx`.
+
+I can't run `cx main.cx lib.cx` from here, so I haven't confirmed the output. Based on `main.cx`, it should print 0, 5 and 10, one per line. The `if` syntax is my assumption about the language, since the file only shows a plain assignment, so a compile error is possible if `cx` doesn't support that form.

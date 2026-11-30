@@ -1,0 +1,7 @@
+package main
+
+import "sys/string"
+
+func main() {
+	string.PrintLine(string.Concatenation("average ", i32.str(average([]i32{2, 4, 6, 8}))))
+}

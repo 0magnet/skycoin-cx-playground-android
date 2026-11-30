@@ -1,0 +1,3 @@
+output	count.cx	3
+script	fixture-other count.cx	6
+unchanged	data.txt	

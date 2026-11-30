@@ -42,6 +42,7 @@ var chartHarnessColors = map[string]string{
 	harnessCReference: "var(--series-1)",
 	harnessCXOldLoop:  "var(--series-2)",
 	harnessCXWasm:     "var(--series-3)",
+	harnessPiCLI:      "var(--series-4)",
 }
 
 var chartAgentColors = map[string]string{"femtoclaw": "var(--series-1)", "mimiclaw": "var(--series-2)"}

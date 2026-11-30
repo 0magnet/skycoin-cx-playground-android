@@ -1,0 +1,10 @@
+I fixed the two bugs in `/spiffs/calendar.cx`. I could not re-run the tests because I have no way to execute `cx` here, so the "0 failed" result is checked by hand, not by a run.
+
+**Bugs fixed:**
+1. **`leapYear` missed the 400-year rule.** It returned false for 2000, which is a leap year. Changed `leap = year % 4 == 0 && year % 100 != 0` to `leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)`.
+2. **`daysInMonth` listed October as a 30-day month and left out November.** Changed `month == 10` to `month == 11` in the 30-day check.
+
+I traced each of the eight `expect` calls in `tests.cx` against the corrected code, and all of them should now pass:
+- 2023/1 → 31, 2023/2 → 28, 2024/2 → 29, 1900/2 → 28, 2000/2 → 29, 2023/9 → 30, 2023/10 → 31, 2023/11 → 30.
+
+`/spiffs/run.log` is still the old output from before the fix. Running `cx tests.cx calendar.cx` again will confirm the result.

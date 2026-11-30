@@ -1,0 +1,31 @@
+I created `/spiffs/count.cx`, but I haven't been able to run it or check it against the CX language spec. Web search is unavailable on this device and there are no CX skill files to consult, so I wrote it from the description you gave.
+
+The script reads `data.txt` with `os.ReadAllText`, counts the `'\n'` characters in the text, and prints the total with `string.PrintLine`. Since every line ends with a newline, that count is the line count. It works for any `data.txt` in the run folder because nothing is hardcoded.
+
+```
+import "sys/os"
+import "sys/string"
+
+// Count the lines in data.txt (in the current folder) and print the count.
+// Every line ends with a newline, so the line count is the number of '\n' characters.
+
+text, found := os.ReadAllText("data.txt")
+if !found {
+    string.PrintLine("error: data.txt not found")
+    return
+}
+
+count := 0
+for i := 0; i < len(text); i++ {
+    if text[i] == '\n' {
+        count++
+    }
+}
+
+string.PrintLine(count)
+```
+
+Please check these details against the CX reference before relying on the script:
+- **`import "sys/string"`**: I added this line, but you only mentioned `string.PrintLine`. If `string` is built in, remove the import. If it's needed, the path may differ.
+- **Top-level `return`**: I used it to exit when the file is missing. If CX doesn't allow it outside a function, wrap the logic in `func main()`.
+- **`len`, `text[i]`, `'\n'`, `count++`**: I assumed these work in CX. If the language uses different syntax for string length, byte indexing, or character literals, the counting loop will need adjusting.

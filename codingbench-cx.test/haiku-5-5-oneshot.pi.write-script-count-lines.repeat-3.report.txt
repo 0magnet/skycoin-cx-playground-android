@@ -1,0 +1,8 @@
+I created `/spiffs/count.cx`. It reads `data.txt` with `os.ReadAllText`, loops over every character, counts the `'\n'` characters, and prints the total with `string.PrintLine`. Since every line ends with a newline, that count equals the line count, and it works for any `data.txt`.
+
+I couldn't test it. There were no CX language docs or runtime on this system, so I wrote the loop from general knowledge. Three things are unverified:
+- `len(text)` and `text[i]` string indexing are supported.
+- `'\n'` is a valid character literal.
+- `string.PrintLine` accepts a number. If it only takes strings, the call needs a `string` conversion around `count`.
+
+The `/spiffs/data.txt` file has three lines (`apple`, `banana`, `cherry`), so the script should print `3`.

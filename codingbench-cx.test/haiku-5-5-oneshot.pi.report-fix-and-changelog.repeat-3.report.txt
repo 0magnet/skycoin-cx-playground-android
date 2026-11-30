@@ -1,0 +1,9 @@
+The bug was in the loop in `average`, which started at index 1 and so skipped `values[0]`. For `{2, 4, 6, 8}` that gives 20/4 = 4 instead of 5. I changed the loop to start at 0 in `/spiffs/lib/math.cx`.
+
+I also appended "- fixed average skipping the first value" as the last line of `/spiffs/CHANGELOG.txt`, below "Changes" and "- first version". `main.cx` is unchanged.
+
+I have no tool to execute the program, so I checked the fix by reading the code rather than running it.
+
+CHANGED: /spiffs/lib/math.cx, /spiffs/CHANGELOG.txt
+TESTS: not-run
+RESULT: pass

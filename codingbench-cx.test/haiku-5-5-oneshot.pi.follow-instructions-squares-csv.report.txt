@@ -1,0 +1,9 @@
+I didn't create `/spiffs/squares.cx`, because I couldn't find anything that defines the CX language.
+
+- `/spiffs` is empty.
+- The pi install has no CX documentation or examples. Its `docs/` folder covers codemode, which is JavaScript.
+- `node_modules` has no CX interpreter or grammar.
+
+I'd be guessing at the syntax for the `for` loop, output, and string joining, and the file might not run.
+
+If you can point me to a CX reference or a small working example, I'll write the file and check that it outputs `1,4,9,16,25`. Otherwise, if CX is C-like and you tell me which output function it uses, I can write a best-effort version and say clearly that it's untested.
