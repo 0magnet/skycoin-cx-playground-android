@@ -1,0 +1,47 @@
+package main
+
+import "sys/string"
+
+// tuiActivityShow writes one line about a model round: its status, the
+// reason the model stopped and each tool it asked for. netPost of the TUI
+// build calls it after every model request, live or replayed.
+func tuiActivityShow(status i32, reply str) { global gTuiState, TuiCodeCyan, JsonKindArray
+	gTuiState.modelRounds = gTuiState.modelRounds + 1
+	gTuiState.turnModelRounds = gTuiState.turnModelRounds + 1
+	var prefix str = joinStrings([]str{"  . model round ", i32.str(gTuiState.turnModelRounds), ": status ", i32.str(status)})
+	if status != 200 {
+		tuiPrint(TuiCodeCyan, prefix)
+		return
+	}
+	var tree JsonTree = jsonParse(reply, "tui activity")
+	if !tree.parsed {
+		tuiPrint(TuiCodeCyan, string.Concatenation(prefix, ", a reply that is not JSON"))
+		return
+	}
+	stopReason, stopFound := jsonMemberString(tree, tree.root, "stop_reason", false)
+	if stopFound {
+		prefix = string.Concatenation(string.Concatenation(prefix, ", "), stopReason)
+	}
+	tuiPrint(TuiCodeCyan, prefix)
+	var content i32 = jsonItem(tree, tree.root, "content")
+	if content < 0 || tree.nodes[content].kind != JsonKindArray {
+		return
+	}
+	var block i32 = tree.nodes[content].child
+	for block >= 0 {
+		blockType, typeFound := jsonMemberString(tree, block, "type", false)
+		if typeFound && string.EqualityByByteValue(blockType, "tool_use") {
+			name, nameFound := jsonMemberString(tree, block, "name", false)
+			var input str = ""
+			var inputNode i32 = jsonItem(tree, block, "input")
+			if inputNode >= 0 {
+				input = jsonPrint(tree, inputNode, false)
+			}
+			if string.ByteLength(input) > 120 {
+				input = string.Concatenation(string.SubstringByByteRange(input, 0, 117), "...")
+			}
+			tuiPrint(TuiCodeCyan, joinStrings([]str{"    tool ", name, " ", input}))
+		}
+		block = tree.nodes[block].next
+	}
+}

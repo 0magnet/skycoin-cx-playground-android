@@ -1,0 +1,35 @@
+package main
+
+import "sys/string"
+import "sys/time"
+
+// tuiRun is the TUI: it shows the conversation, reads each typed line and
+// hands it to the agent or runs the command it names, until /quit or the
+// end of the input.
+func tuiRun(agentName str) { global gTuiState, TuiCodeBold, TuiCodeDim, TuiCodeClear
+	gTuiState.agentName = agentName
+	gTuiState.startNano = time.UnixNano()
+	tuiPrint(TuiCodeBold, joinStrings([]str{"cx-tui, chatting with ", agentName}))
+	tuiPrint(TuiCodeDim, "enter a message, or /help")
+	tuiPrompt("you>")
+	line, found := tuiLineRead()
+	for found && !string.EqualityByByteValue(line, "/quit") {
+		if string.EqualityByByteValue(line, "/help") {
+			tuiHelp()
+		} else if string.EqualityByByteValue(line, "/clear") {
+			printf("%s", TuiCodeClear)
+		} else if string.EqualityByByteValue(line, "/programs") {
+			tuiProgramsList()
+		} else if string.EqualityByByteValue(line, "/cx") {
+			tuiSourceType()
+		} else if string.ByteIndexOfFirstSubstring(line, "/run ") == 0 {
+			tuiFileRun(string.TrimSurroundingWhitespace(string.SubstringByByteRange(line, 5, string.ByteLength(line))))
+		} else if string.ByteLength(string.TrimSurroundingWhitespace(line)) > 0 {
+			tuiAgentTurn(line)
+		}
+		tuiPrompt("you>")
+		line, found = tuiLineRead()
+	}
+	tuiAgentEnd()
+	tuiPrint(TuiCodeDim, joinStrings([]str{"\nsession ended after ", i32.str(gTuiState.turns), " turns and ", i32.str(gTuiState.modelRounds), " model rounds"}))
+}

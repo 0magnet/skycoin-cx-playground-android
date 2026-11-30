@@ -1,7 +1,7 @@
-// Package nojsonincore fails when a Go file outside microagents-cx.tools/ and
-// vendor/ imports encoding/json (#38: "Json manifest banned. No json in
-// core"). The micro agents keep JSON for the Anthropic API transcripts the
-// API defines.
+// Package nojsonincore fails when a Go file outside microagents-cx.tools/,
+// modelbackend/ and vendor/ imports encoding/json (#38: "Json manifest
+// banned. No json in core"). The micro agents and the model backend of the
+// app keep JSON for the model API requests and replies the APIs define.
 package nojsonincore
 
 import (
@@ -16,7 +16,7 @@ import (
 
 func TestNoEncodingJSONImports(t *testing.T) {
 	root := "../.."
-	skip := map[string]bool{"vendor": true, "microagents-cx.tools": true, "build": true, ".git": true}
+	skip := map[string]bool{"vendor": true, "microagents-cx.tools": true, "modelbackend": true, "build": true, ".git": true}
 	files := 0
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {

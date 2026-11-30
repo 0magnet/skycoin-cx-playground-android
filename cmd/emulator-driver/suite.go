@@ -81,6 +81,9 @@ func (s *session) runTest(ctx context.Context, t testFolder, apk string, table *
 		for _, p := range t.props {
 			d.shell(ctx, "setprop", p[0], "' '")
 		}
+		for _, p := range t.reverse {
+			d.adbOutput(ctx, "reverse", "--remove", "tcp:"+p)
+		}
 		for _, c := range t.after {
 			if _, err := d.shell(ctx, c); err != nil {
 				fail("after %s: %v", c, err)
@@ -104,6 +107,11 @@ func (s *session) runTest(ctx context.Context, t testFolder, apk string, table *
 	for _, c := range t.before {
 		if _, err := d.shell(ctx, c); err != nil {
 			fail("before %s: %v", c, err)
+		}
+	}
+	for _, p := range t.reverse {
+		if _, err := d.adbOutput(ctx, "reverse", "tcp:"+p, "tcp:"+p); err != nil {
+			fail("reverse %s: %v", p, err)
 		}
 	}
 	if t.net.used() {

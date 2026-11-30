@@ -1,0 +1,19 @@
+; CX app, text form.
+[app]
+name = Zclaw TUI
+description = cx-tui: chat with the zclaw agent and run CX programs
+kind = terminal
+entry = 115-main.cx
+
+[args]
+++mode=live
+++inbound=tui-inbound-none.txt
+
+[include]
+../../zclaw-cx
+../../cxtui-cx
+../../cxtui-cx.programs
+
+[override]
+../../cxtui-cx.zclaw
+../../zclaw-cx.app

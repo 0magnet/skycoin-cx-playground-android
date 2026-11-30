@@ -1,0 +1,15 @@
+package main
+
+import "sys/string"
+
+// tuiBytesText returns the first length bytes of buffer as text.
+func tuiBytesText(buffer [1024]ui8, length i32) (text str) {
+	var bytes []ui8
+	for i := 0; i < length; i++ {
+		bytes = append(bytes, buffer[i])
+	}
+	text = ""
+	if length > 0 {
+		text = string.StringOfBytes(bytes)
+	}
+}

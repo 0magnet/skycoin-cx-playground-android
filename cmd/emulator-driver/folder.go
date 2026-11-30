@@ -23,8 +23,11 @@ import (
 //	setprop <name> <value>     set a system property before the start, and
 //	                           clear it after the test
 //	before <shell command>     run on the device before the start
+//	reverse <port>             adb reverse: the device's 127.0.0.1:<port>
+//	                           reaches the same port on the host that runs
+//	                           the driver, for a server run by hand there
 //	after <shell command>      run on the device after the test
-//	echo-server, program-server, program-packet, program-nodes, program-node-type, netem, capture see net.go
+//	echo-server, backend-stub, program-server, program-packet, program-nodes, program-node-type, netem, capture see net.go
 //	input untimed              send input.txt events without timing them, for
 //	                           a screen of the app that is not a program canvas
 //	timeout <seconds>          for wait-for steps and the expected output,
@@ -44,6 +47,7 @@ type testFolder struct {
 	untimedInput bool
 	props        [][2]string
 	before       []string
+	reverse      []string // device ports adb reverse forwards to the same host port
 	after        []string
 	timeout      time.Duration
 	net          netSettings
@@ -129,10 +133,20 @@ func (t *testFolder) parseSettings(r io.Reader) error {
 			t.props = append(t.props, [2]string{name, value})
 		case "before":
 			t.before = append(t.before, rest)
+		case "reverse":
+			if p, err := strconv.Atoi(rest); err != nil || p <= 0 || p > 65535 {
+				return fmt.Errorf("line %d: reverse takes a port", n)
+			}
+			t.reverse = append(t.reverse, rest)
 		case "after":
 			t.after = append(t.after, rest)
 		case "echo-server":
 			t.net.echoPort = rest
+		case "backend-stub":
+			if p, err := strconv.Atoi(rest); err != nil || p <= 0 || p > 65535 {
+				return fmt.Errorf("line %d: backend-stub takes a port", n)
+			}
+			t.net.stubPort = rest
 		case "program-server":
 			f := strings.Fields(rest)
 			if len(f) < 3 {

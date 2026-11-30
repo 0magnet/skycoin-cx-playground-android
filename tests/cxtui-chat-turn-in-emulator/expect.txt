@@ -1,0 +1,6 @@
+term you> hello zclaw
+term   . model round 1: status 200, end_turn
+term Stub
+term turn 1 done after 1 model rounds
+term session ended after 1 turns and 1 model rounds
+finished app="Zclaw TUI" err=<nil>

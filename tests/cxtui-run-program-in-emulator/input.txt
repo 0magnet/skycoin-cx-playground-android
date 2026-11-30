@@ -1,0 +1,7 @@
+wait 1500
+text /programs
+key ENTER
+text /run squares.cx.txt
+key ENTER
+wait-for squares.cx.txt ended
+screenshot squares

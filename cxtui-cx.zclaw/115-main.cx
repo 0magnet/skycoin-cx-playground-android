@@ -1,0 +1,35 @@
+package main
+
+import "sys/time"
+
+// The main of the cx-tui build of zclaw. The TUI reads each message from
+// the terminal and hands it to the agent instead of the agent loop reading
+// the inbound file. The state is the one agentLoopRun sets before its loop.
+func main() { global gAgentState
+	wrapperInit()
+	gAgentState.persona = "neutral"
+	gAgentState.paused = false
+	gAgentState.lastStartResponseUs = 0L
+	gAgentState.lastNonCommandResponseUs = 0L
+	gAgentState.lastNonCommandText = ""
+	gAgentState.requestsThisHour = 0
+	gAgentState.requestsToday = 0
+	gAgentState.lastHour = -1L
+	gAgentState.lastDay = -1L
+	gAgentState.lastYear = -1L
+	tuiRun("zclaw")
+	wrapperFinish()
+}
+
+// tuiAgentInboundPrefix is the source, chat id and arrival uptime in
+// milliseconds of a typed message, in the inbound line form of inboundNext.
+// The uptime counts from the start of the TUI.
+func tuiAgentInboundPrefix() (prefix str) { global gTuiState, ZclawSourceTelegram
+	var uptimeMs i64 = (time.UnixNano() - gTuiState.startNano) / 1000000L
+	prefix = joinStrings([]str{ZclawSourceTelegram, "\t1\t", i64.str(uptimeMs), "\t"})
+}
+
+// tuiAgentProcess is one pass of agentLoopRun.
+func tuiAgentProcess(message InboundMessage) {
+	processMessage(message)
+}

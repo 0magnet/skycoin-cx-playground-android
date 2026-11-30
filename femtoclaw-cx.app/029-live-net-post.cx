@@ -1,0 +1,11 @@
+package main
+
+import "sys/app"
+
+// liveNetPost sends one model request through app.ModelRequest, which the
+// CX Playground app provides: it posts the body to the model backend of its
+// settings. A phone cannot start backendstore post, which the port uses on
+// the PC, and url is the URL the tape records.
+func liveNetPost(url str, body str) (status i32, reply str) {
+	status, reply = app.ModelRequest(body)
+}

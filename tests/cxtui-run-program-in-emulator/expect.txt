@@ -1,0 +1,6 @@
+term   /run greeting.cx.txt
+term   /run squares.cx.txt
+term running squares.cx.txt
+term 1 squared is 1
+term 5 squared is 25
+term squares.cx.txt ended with code 0

@@ -1,0 +1,13 @@
+package main
+
+// The ANSI codes the TUI writes. The terminal library has no cursor, clear
+// or color operations, so the TUI writes these escape sequences, which a PC
+// terminal and the terminal view of the app both understand.
+
+var TuiCodeClear str = "\033[2J\033[H"
+var TuiCodeDim str = "\033[2m"
+var TuiCodeBold str = "\033[1m"
+var TuiCodeCyan str = "\033[36m"
+var TuiCodeGreen str = "\033[32m"
+var TuiCodeRed str = "\033[31m"
+var TuiCodeReset str = "\033[0m"

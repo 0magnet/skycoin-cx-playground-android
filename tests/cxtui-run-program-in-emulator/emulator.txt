@@ -1,0 +1,6 @@
+# The Mimiclaw TUI compiles an example program with the compiler library
+# and runs it in the terminal view. No model request is made.
+app Mimiclaw TUI
+ready term enter a message
+input untimed
+timeout 60

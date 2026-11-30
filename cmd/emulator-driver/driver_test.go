@@ -211,3 +211,19 @@ func TestPublishedFile(t *testing.T) {
 		t.Fatal("a file with a missing chunk was accepted")
 	}
 }
+
+func TestParseBackendStubAndReverse(t *testing.T) {
+	var tf testFolder
+	if err := tf.parseSettings(strings.NewReader("backend-stub 18080\nreverse 18182\n")); err != nil {
+		t.Fatal(err)
+	}
+	if tf.net.stubPort != "18080" || !tf.net.used() || len(tf.reverse) != 1 || tf.reverse[0] != "18182" {
+		t.Fatalf("parsed %+v", tf)
+	}
+	for _, bad := range []string{"backend-stub x\n", "reverse 70000\n"} {
+		var other testFolder
+		if err := other.parseSettings(strings.NewReader(bad)); err == nil {
+			t.Fatalf("%q parsed", bad)
+		}
+	}
+}

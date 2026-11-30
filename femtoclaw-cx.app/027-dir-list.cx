@@ -1,0 +1,72 @@
+package main
+
+import "sys/string"
+import "sys/os"
+
+// dirList is the file system wrapper for listing the files of /spiffs, the
+// port of opendir and readdir. SPIFFS is flat, so the names are the file
+// paths below /spiffs in byte order. A phone cannot start backendstore
+// listdir, so the app build walks spiffs with os.DirectoryList and sorts
+// the paths the way listdir does.
+func dirList() (names []str, found bool) { global gWrapperState, WrapperModeReplay, WrapperModeRecord
+	var listing str = ""
+	if gWrapperState.mode == WrapperModeReplay {
+		var fields []str = tapeNext("dir-list", 4)
+		found = string.EqualityByByteValue(fields[2], "ok")
+		listing = fields[3]
+	} else {
+		var paths []str
+		var directories []str = []str{""}
+		found = true
+		for d := 0; d < len(directories); d++ {
+			var directory str = "spiffs"
+			var prefix str = ""
+			if string.ByteLength(directories[d]) > 0 {
+				directory = string.Concatenation("spiffs/", directories[d])
+				prefix = string.Concatenation(directories[d], "/")
+			}
+			entries, listed := os.DirectoryList(directory)
+			if !listed && d == 0 {
+				found = false
+			}
+			var lines []str = splitLines(entries)
+			for e := 0; e < len(lines); e++ {
+				var length i32 = string.ByteLength(lines[e])
+				if string.EqualityByByteValue(string.SubstringByByteRange(lines[e], length - 1, length), "/") {
+					directories = append(directories, string.Concatenation(prefix, string.SubstringByByteRange(lines[e], 0, length - 1)))
+				} else {
+					paths = append(paths, string.Concatenation(prefix, lines[e]))
+				}
+			}
+		}
+		for i := 1; i < len(paths); i++ {
+			var current str = paths[i]
+			var j i32 = i
+			var moving bool = true
+			for moving {
+				if j == 0 {
+					moving = false
+				} else if string.OrderingByByteValue(paths[j - 1], current) <= 0 {
+					moving = false
+				} else {
+					paths[j] = paths[j - 1]
+					j = j - 1
+				}
+			}
+			paths[j] = current
+		}
+		if found {
+			for p := 0; p < len(paths); p++ {
+				listing = joinStrings([]str{listing, paths[p], "\n"})
+			}
+		}
+		if gWrapperState.mode == WrapperModeRecord {
+			var result str = "failed"
+			if found {
+				result = "ok"
+			}
+			tapeRecord([]str{"dir-list", "/spiffs", result, listing})
+		}
+	}
+	names = splitLines(listing)
+}

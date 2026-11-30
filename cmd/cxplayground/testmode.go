@@ -27,12 +27,16 @@ type testSettings struct {
 	// benchmarkRuns, when above 0, starts the benchmark suite at once with
 	// that many runs per benchmark and executor.
 	benchmarkRuns int
+	// modelBackend, when set, is the backendstore URL of the terminal apps
+	// instead of the saved model settings.
+	modelBackend string
 }
 
 const (
-	testProperty      = "debug.cxplayground.test"
-	autostartProperty = "debug.cxplayground.autostart"
-	benchmarkProperty = "debug.cxplayground.benchmark.runs"
+	testProperty         = "debug.cxplayground.test"
+	autostartProperty    = "debug.cxplayground.autostart"
+	benchmarkProperty    = "debug.cxplayground.benchmark.runs"
+	modelBackendProperty = "debug.cxplayground.model.backend"
 )
 
 func loadTestSettings() testSettings {
@@ -53,6 +57,7 @@ func loadTestSettings() testSettings {
 		enabled:   read(testProperty, "CXPLAYGROUND_TEST") == "1",
 		autostart: read(autostartProperty, "CXPLAYGROUND_AUTOSTART"),
 	}
+	s.modelBackend = read(modelBackendProperty, "CXPLAYGROUND_MODEL_BACKEND")
 	s.benchmarkRuns, _ = strconv.Atoi(read(benchmarkProperty, "CXPLAYGROUND_BENCHMARK_RUNS"))
 	if s.autostart != "" {
 		s.enabled = true

@@ -1,0 +1,8 @@
+# The Femtoclaw TUI makes live model requests through app.ModelRequest to
+# backendstore stub on the host, which the emulator reaches as 10.0.2.2.
+app Femtoclaw TUI
+backend-stub 18080
+setprop debug.cxplayground.model.backend http://10.0.2.2:18080
+ready term enter a message
+input untimed
+timeout 90

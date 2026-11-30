@@ -22,6 +22,8 @@ const ProgramNodesPublishDate = "2026-11-24T00:00:00Z"
 // container's loopback, where tc and tcpdump act on it.
 //
 //	echo-server <port>   runs net-echo-server on the TCP and UDP port
+//	backend-stub <port>  runs backendstore stub, the deterministic model, on the
+//	                     TCP port, for the terminal apps at http://10.0.2.2:<port>
 //	program-server <port> <dir> <seed>
 //	                     runs programblocks serve on the UDP port for the program
 //	                     directories under <dir>, relative to the test folder,
@@ -42,6 +44,7 @@ const ProgramNodesPublishDate = "2026-11-24T00:00:00Z"
 //	capture <file>       tcpdump of the port's packets, pulled as <file>
 type netSettings struct {
 	echoPort      string
+	stubPort      string
 	programPort   string
 	programDir    string
 	programSeed   string
@@ -56,7 +59,7 @@ type netSettings struct {
 }
 
 func (n netSettings) used() bool {
-	return n.echoPort != "" || n.programPort != "" || n.nodesPort != 0 || n.netem != "" || n.capture != ""
+	return n.echoPort != "" || n.stubPort != "" || n.programPort != "" || n.nodesPort != 0 || n.netem != "" || n.capture != ""
 }
 
 // dockerExec runs a command in the rig container.
@@ -107,6 +110,9 @@ func (s *session) netSetup(ctx context.Context, t testFolder, out string) (func(
 		port = strconv.Itoa(n.nodesPort)
 	}
 	if port == "" {
+		port = n.stubPort
+	}
+	if port == "" {
 		return nil, errors.New("netem and capture need echo-server <port>, program-server or program-nodes")
 	}
 	var undo []func() error
@@ -140,6 +146,12 @@ func (s *session) netSetup(ctx context.Context, t testFolder, out string) (func(
 		}
 		if err := s.waitContainer(ctx, "ss -ltn | grep -q ':"+n.echoPort+" '"); err != nil {
 			return nil, fmt.Errorf("echo server not listening on %s: %v", n.echoPort, err)
+		}
+	}
+	if n.stubPort != "" {
+		if err := s.startBackendStub(ctx, n, &undo); err != nil {
+			stop()
+			return nil, err
 		}
 	}
 	if n.programPort != "" {
@@ -305,5 +317,40 @@ func (s *session) startProgramNodes(ctx context.Context, n netSettings, undo *[]
 		log, _ := s.dockerExec(ctx, false, "sh", "-c", "cat "+base+"/*.log")
 		return fmt.Errorf("the programs did not reach the last node: %v: %s", err, log)
 	}
+	return nil
+}
+
+// startBackendStub builds backendstore, which is its own Go module in
+// microagents-cx.tools, copies it into the container and runs its stub on
+// the stub port. The stub is stopped when the network settings are undone.
+func (s *session) startBackendStub(ctx context.Context, n netSettings, undo *[]func() error) error {
+	bin := filepath.Join(s.results, "backendstore")
+	if _, err := os.Stat(bin); err != nil {
+		abs, err := filepath.Abs(bin)
+		if err != nil {
+			return err
+		}
+		cmd := exec.CommandContext(ctx, "go", "build", "-o", abs, ".")
+		cmd.Dir = filepath.Join(s.repo, "microagents-cx.tools")
+		cmd.Env = append(os.Environ(), "GOOS=linux", "GOARCH="+runtime.GOARCH, "CGO_ENABLED=0", "GOWORK=off")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			return fmt.Errorf("build backendstore: %v: %s", err, out)
+		}
+	}
+	if b, err := exec.CommandContext(ctx, "docker", "cp", bin, s.rig.name+":/tmp/backendstore").CombinedOutput(); err != nil {
+		return fmt.Errorf("docker cp backendstore: %v: %s", err, b)
+	}
+	pid := "/tmp/backendstore-" + n.stubPort + ".pid"
+	script := fmt.Sprintf("/tmp/backendstore stub -listen 0.0.0.0:%s > /tmp/backendstore-%s.log 2>&1 & echo $! > %s; wait", n.stubPort, n.stubPort, pid)
+	if _, err := s.dockerExec(ctx, true, "sh", "-c", script); err != nil {
+		return err
+	}
+	if err := s.waitContainer(ctx, "ss -ltn | grep -q ':"+n.stubPort+" '"); err != nil {
+		return fmt.Errorf("backend stub not listening on %s: %v", n.stubPort, err)
+	}
+	*undo = append(*undo, func() error {
+		_, err := s.dockerExec(ctx, false, "sh", "-c", "kill $(cat "+pid+")")
+		return err
+	})
 	return nil
 }
