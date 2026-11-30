@@ -1,0 +1,5 @@
+wait 1500
+text What time is it?
+key ENTER
+wait-for turn 1 done
+screenshot turn

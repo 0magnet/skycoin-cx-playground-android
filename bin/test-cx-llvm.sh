@@ -22,4 +22,22 @@ for agent in femtoclaw mimiclaw zclaw; do
 	(cd "$run" && "./$agent" ++mode=replay ++tape=tape.txt > out.txt 2> err.txt)
 	resultReport "$agent/llvm" $? "$run/out.txt" "$expected" "$run/err.txt" || failed=1
 done
+# cx-tui, the TUI of the CX Playground app, built natively from the same
+# CX source. Each agent build replays as bin/test-cx-tui.sh does.
+for agent in femtoclaw mimiclaw zclaw; do
+	run=$work/cxtui-$agent
+	rm -rf "$run"
+	sh "$root/cxtui-cx.tools/compose.sh" "$agent" "$run" || exit 1
+	cp "$root/$agent-cx.test/replay-determinism.tape.txt" "$run/tape.txt"
+	awk -F'\t' '$1 == "inbound" { print $NF }' "$run/tape.txt" > "$run/typed.txt"
+	echo "/run squares.cx.txt" >> "$run/typed.txt"
+	expected=$root/cxtui-cx.test/$agent-replay.expected-output.txt
+	(cd "$run" && "$cx" build --target llvm --enable=file,net,osproc,compiler,cxir . -o "$run/cxtui" > build.txt 2>&1)
+	if [ $? -ne 0 ]; then
+		echo "SKIP cxtui/$agent/llvm: $(firstError "$run/build.txt")"
+		continue
+	fi
+	(cd "$run" && ./cxtui ++mode=replay ++tape=tape.txt < typed.txt > out.txt 2> err.txt)
+	resultReport "cxtui/$agent/llvm" $? "$run/out.txt" "$expected" "$run/err.txt" || failed=1
+done
 exit $failed

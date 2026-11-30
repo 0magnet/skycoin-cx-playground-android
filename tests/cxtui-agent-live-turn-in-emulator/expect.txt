@@ -1,0 +1,9 @@
+# The stub asks for get_current_time when the message mentions the time.
+term you> What time is it?
+model request bytes=
+model reply status=200
+term   . model round 1: status 200, tool_use
+term     tool get_current_time {}
+term   . model round 2: status 200, end_turn
+term Stub
+term turn 1 done after 2 model rounds

@@ -36,6 +36,7 @@ import (
 	"github.com/skycoin/skycoin-cx-playground-android/apprun"
 	"github.com/skycoin/skycoin-cx-playground-android/cxrun"
 	"github.com/skycoin/skycoin-cx-playground-android/manifest"
+	"github.com/skycoin/skycoin-cx-playground-android/modelbackend"
 	"github.com/skycoin/skycoin-cx-playground-android/programblocks"
 	"github.com/skycoin/skycoin-cx-playground-android/programloader"
 	"github.com/skycoin/skycoin-cx-playground-android/store"
@@ -87,18 +88,21 @@ type ui struct {
 	runID int
 
 	// Set while a program is selected.
-	cur      *store.App
-	bench    *benchmarkScreen // set instead of host for a benchmark app
-	programs *programsScreen  // the program loader of a programs app, kept while one of its programs runs
-	host     *host
-	out      *console
-	done     chan struct{}
-	result   string
-	started  time.Time
-	canvas   int // event tag
-	focused  bool
-	edit     []rune // what the IME believes the text field holds
-	leaveReq bool
+	cur          *store.App
+	bench        *benchmarkScreen // set instead of host for a benchmark app
+	programs     *programsScreen  // the program loader of a programs app, kept while one of its programs runs
+	term         *terminalSession // the terminal view of a terminal app
+	settings     *settingsScreen  // set while the model backend settings are open
+	settingsOpen widget.Clickable
+	host         *host
+	out          *console
+	done         chan struct{}
+	result       string
+	started      time.Time
+	canvas       int // event tag
+	focused      bool
+	edit         []rune // what the IME believes the text field holds
+	leaveReq     bool
 
 	// The signer question of the program being prepared, see confirmSigner.
 	askMu     sync.Mutex
@@ -155,7 +159,9 @@ func run(w *app.Window) error {
 		case app.FrameEvent:
 			gtx := app.NewContext(&ops, e)
 			paint.Fill(gtx.Ops, bg)
-			if u.cur == nil {
+			if u.settings != nil {
+				u.layoutSettings(gtx)
+			} else if u.cur == nil {
 				u.layoutList(gtx)
 			} else {
 				u.layoutRun(gtx)
@@ -204,6 +210,11 @@ var (
 )
 
 func (u *ui) layoutList(gtx layout.Context) {
+	if u.settingsOpen.Clicked(gtx) {
+		u.settings = newSettingsScreen()
+		u.trace.printf("settings open")
+		u.w.Invalidate()
+	}
 	for i := range u.rows {
 		if u.rows[i].Clicked(gtx) {
 			u.start(&u.apps[i])
@@ -217,7 +228,16 @@ func (u *ui) layoutList(gtx layout.Context) {
 					s += fmt.Sprintf(", %d failed verification", len(u.errs))
 				}
 				return row.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-					return u.line(gtx, span{fg, "CX Playground"}, span{dim, s})
+					return layout.Flex{}.Layout(gtx,
+						layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+							return u.line(gtx, span{fg, "CX Playground"}, span{dim, s})
+						}),
+						layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+							return u.settingsOpen.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+								return u.text(gtx, link, "  settings", false)
+							})
+						}),
+					)
 				})
 			}),
 			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
@@ -309,30 +329,46 @@ func (u *ui) launch(a *store.App, prepare func(out io.Writer) (*preparedProgram,
 	u.cur, u.result, u.leaveReq, u.focused, u.edit = a, "", false, false, nil
 	u.host = newHost(u.w.Invalidate, u.trace)
 	u.out = &console{invalidate: u.w.Invalidate, trace: u.trace}
+	var programOutput io.Writer = u.out
+	var modelRequest func(body string) (int32, string)
+	var modelSettings modelbackend.Settings
+	u.term = nil
+	if a.Manifest.Kind == terminalKind {
+		modelSettings = modelSettingsLoad(u.test)
+		log.Printf("cxplayground: model backend %s", modelSettings.Summary())
+		u.term, modelRequest = terminalSessionStart(modelSettings, u.trace, u.w.Invalidate)
+		programOutput = u.term.grid
+	}
+	term := u.term
 	u.drawn, u.tracedFrame, u.tracedTexts = programFrame{}, 0, ""
 	u.trace.printf("start app=%q hash=%s", a.Manifest.Name, a.Hash)
 	u.done = make(chan struct{})
 	u.started = time.Now()
-	h, out, done := u.host, u.out, u.done
+	h, done := u.host, u.done
 	go func() {
 		defer close(done)
 		defer u.w.Invalidate()
-		p, err := prepare(out)
+		p, err := prepare(programOutput)
 		if err != nil {
-			fmt.Fprintf(out, "%v\n", err)
+			fmt.Fprintf(programOutput, "%v\n", err)
 			u.trace.printf("finished app=%q err=%v", a.Manifest.Name, err)
 			return
 		}
-		opts := cxrun.Options{Args: p.app.Args, Stderr: out, Libraries: p.libraries}
+		opts := cxrun.Options{Args: p.app.Args, Stderr: programOutput, Libraries: p.libraries}
+		if term != nil {
+			opts.Args = append(append([]string(nil), p.app.Args...), terminalBackendArgument(modelSettings))
+			opts.Stdin, opts.ModelRequest = term.input.reader, modelRequest
+			opts.Stderr = &terminalWarningFilter{out: term.grid}
+		}
 		if opts.Dir, err = writeDataFiles(*a, p.files); err != nil {
-			fmt.Fprintf(out, "data files: %v\n", err)
+			fmt.Fprintf(programOutput, "data files: %v\n", err)
 			return
 		}
 		log.Printf("cxplayground: running %s (%s)", a.Manifest.Name, a.Hash)
 		var stdout bytes.Buffer
-		err = apprun.Run(p.app, p.files, opts, h, io.MultiWriter(out, &stdout))
+		err = apprun.Run(p.app, p.files, opts, h, io.MultiWriter(programOutput, &stdout))
 		if err != nil {
-			fmt.Fprintf(out, "error: %v\n", err)
+			fmt.Fprintf(programOutput, "error: %v\n", err)
 		}
 		if u.trace != nil {
 			saveTestStdout(u.trace, stdout.Bytes())
@@ -355,6 +391,9 @@ func (u *ui) finished() bool {
 func (u *ui) leave() {
 	u.leaveReq = true
 	u.answerSigner(false)
+	if u.term != nil {
+		u.term.stop()
+	}
 	if u.host != nil {
 		u.host.closed.Store(true)
 	}
@@ -394,7 +433,7 @@ func (u *ui) layoutRun(gtx layout.Context) {
 			u.layoutPrograms(gtx)
 			return
 		}
-		u.cur, u.host = nil, nil
+		u.cur, u.host, u.term = nil, nil, nil
 		u.w.Invalidate()
 		u.layoutList(gtx)
 		return
@@ -412,6 +451,9 @@ func (u *ui) layoutRun(gtx layout.Context) {
 		}),
 		layout.Rigid(u.layoutSignerQuestion),
 		layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+			if u.term != nil {
+				return u.layoutTerminal(gtx, !done)
+			}
 			if gfx || (u.cur.Manifest.Kind == "gfx" && !done) {
 				return u.layoutCanvas(gtx, cmds)
 			}
@@ -437,6 +479,23 @@ func (u *ui) topBar(gtx layout.Context, done bool) layout.Dimensions {
 		state = u.result
 	} else if u.leaveReq {
 		state = "stopping when the program returns"
+	}
+	if u.term != nil {
+		// The terminal view keeps the screen for the grid: one line.
+		return page.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			return row.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				return layout.Flex{}.Layout(gtx,
+					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+						return u.back.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+							return u.text(gtx, link, "< apps  ", false)
+						})
+					}),
+					layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+						return u.line(gtx, span{fg, m.Name + "  "}, span{dim, state})
+					}),
+				)
+			})
+		})
 	}
 	return page.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 		return layout.Flex{Axis: layout.Vertical}.Layout(gtx,

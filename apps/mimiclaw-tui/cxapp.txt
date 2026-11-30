@@ -1,0 +1,19 @@
+; CX app, text form.
+[app]
+name = Mimiclaw TUI
+description = cx-tui: chat with the mimiclaw agent and run CX programs
+kind = terminal
+entry = 104-main.cx
+
+[args]
+++mode=live
+++inbound=tui-inbound-none.txt
+
+[include]
+../../mimiclaw-cx
+../../cxtui-cx
+../../cxtui-cx.programs
+
+[override]
+../../cxtui-cx.mimiclaw
+../../mimiclaw-cx.app

@@ -1,0 +1,8 @@
+package main
+
+import "sys/string"
+
+// tuiPrint writes text in the color of code and resets the color after it.
+func tuiPrint(code str, text str) { global TuiCodeReset
+	string.PrintLine(joinStrings([]str{code, text, TuiCodeReset}))
+}

@@ -207,6 +207,7 @@ package with `import "sys/app"`.
 | `app.NetClose(conn i32)` | closes it, as the end of the program does |
 | `app.ProgramFile(path str, data []ui8) (accepted bool)` | a loader hands one verified file of the program to run next, refused outside a `loader` app |
 | `app.ProgramSigner(key str, trusted bool) (run bool)` | a loader names the signer of the program it verified, and the app answers whether it runs, asking the user when `trusted` is false (D27) |
+| `app.ModelRequest(body str) (status i32, reply str)` | one model request with an Anthropic Messages body, sent by the app to the model backend of its settings; status 0 when it failed |
 
 The `app.Net*` calls run on the batched runtime of the CX net library,
 skycoin-cx `t1-netbatch` (skycoin-cx#508, #37). Sockets are read in the
@@ -288,6 +289,8 @@ the comparison. `suite -update-references` writes the captured regions to
 | `timeout <seconds>` | for `wait-for` and the checks, 10 by default |
 | `input untimed` | sends the `input.txt` events without timing them, for a screen of the app that is not a program canvas |
 | `echo-server <port>` | runs `net-echo-server` on that TCP and UDP port in the rig container, which the emulator reaches as 10.0.2.2 |
+| `backend-stub <port>` | runs `backendstore stub`, the deterministic model, on that TCP port in the rig container, for the terminal apps at `http://10.0.2.2:<port>` |
+| `reverse <port>` | `adb reverse`: the device's 127.0.0.1:`<port>` reaches the same port on the host, for a server run by hand there |
 | `program-server <port> <dir> <seed>` | runs `programblocks serve` on that UDP port in the rig container for the program directories under `<dir>` of the test folder, signed with the key derived from `<seed>` |
 | `program-nodes <port> <count> <dir> <seed>` | runs `count` `programnetwork` nodes on UDP ports `port` and up in the rig container: the first publishes the program directories under `<dir>` of the test folder, signed with the key derived from `<seed>` and dated 2026-11-24, each other subscribes to the one before and requests what it reads in its have queue, and the app starts once the last node holds every program |
 | `program-node-type <type>` | the nodes' `-type`, `medium` or `super`, super by default |
@@ -399,6 +402,55 @@ round and harness in `scripted-stub.metrics.tsv` and its charts in
 holds the shared tools and `run-tests.cx`, the test runner in CX. See
 [microagents-cx.tools/README.md](microagents-cx.tools/README.md). `bin/` has one script per form cx runs
 the suite in, see [docs/Testing.md](docs/Testing.md).
+
+### Micro agents on the phone, cx-tui
+
+cx-tui is a TUI written in CX, in `cxtui-cx/`, that drives a micro agent.
+It shows the conversation, reads each typed line with the terminal
+library (`os.InputLineRead`, D142), hands it to the agent as its next
+inbound message, shows each model round and tool call as it happens, and
+reports the end of the turn. `/run FILE` and `/cx` compile a CX program
+with the compiler library and run it, `/programs` lists the examples of
+`cxtui-cx.programs/`, and `/help` lists the rest. The TUI writes plain ANSI
+codes, so the same source runs in a PC terminal:
+
+```
+build/microagents/backendstore stub -listen 127.0.0.1:18080 &
+cxtui-cx.tools/run.sh femtoclaw
+```
+
+Each agent has a TUI build: its port, the TUI files, and
+`cxtui-cx.AGENT/`, which replaces the agent's `main` (the TUI loop instead
+of the inbound file) and its `netPost` (the same wrapper plus the activity
+line). `cxtui-cx.tools/compose.sh` puts that file set in one folder. The
+app bundles it as the apps `Femtoclaw TUI`, `Mimiclaw TUI` and `Zclaw TUI`
+of kind `terminal`, with the `[override]` section of `cxapp.txt`, which
+replaces included files of the same name and fails when one replaces
+nothing. They are CX apps like the others in the list, which the
+in-app interpreter runs, so a new TUI is a new bundle, not new app code. The phone build also takes `AGENT-cx.app/`: the model request goes
+through `app.ModelRequest`, the directory listing through
+`os.DirectoryList`, and mimiclaw's HTTP HEAD clock answers that it failed,
+since a phone cannot start `backendstore`. On the PC the ports are
+unchanged, so every replay test keeps its bytes.
+
+A `terminal` app runs in the terminal view: a character grid in the app
+font that draws what the program prints, with the clear, cursor, erase and
+color codes of the TUI, echoes what is typed at the cursor and hands each
+line to the program's terminal input. Record and replay work in the TUI as
+in the ports, since each typed message goes through the inbound wrapper.
+
+`settings` on the app list sets where the model requests go (D137):
+
+- `backend`, a `backendstore serve` run on another machine, which keeps the
+  API key there. The URL is that server, `http://HOST:18080`.
+- `anthropic`, `openai` or `openrouter` directly, with a model name and an
+  API key. The key is stored only in the app's private files dir, in
+  `model-settings.txt` with mode 0600, never logged and never shown again,
+  only its length. OpenRouter uses `https://openrouter.ai/api/v1/chat/completions`,
+  the URL zclaw-c has, with `qwen/qwen3.8-27b` by default.
+
+`backendstore serve -provider openrouter` forwards to OpenRouter the same
+way, with the key from `OPENROUTER_API_KEY`.
 
 ## Test programs
 
@@ -546,6 +598,12 @@ A key sent to the home screen does not work for this, as its window may not
 know that the display is in touch mode. Keys sent before the app's window has
 focus in its own process, or while SystemUI relaunches every app after a
 boot, are dropped too, which the driver's waits cover.
+
+cx-tui reads whole lines: the terminal library has no raw key reads, no
+screen size and no cursor or color operations, so the TUI writes ANSI codes
+and the terminal view handles the line editing. `/run` and `/cx` run only a
+program that lowers to the vm, since the compiler library builds a vm
+image, so a program with slices does not run there yet.
 
 ## Look
 

@@ -1,0 +1,12 @@
+package main
+
+// tuiHelp lists what the TUI takes.
+func tuiHelp() { global TuiCodeDim
+	tuiPrint(TuiCodeDim, "Enter a message for the agent, or a command:")
+	tuiPrint(TuiCodeDim, "  /run FILE   compile and run the CX program in FILE")
+	tuiPrint(TuiCodeDim, "  /programs   list the example programs, the files ending in .cx.txt")
+	tuiPrint(TuiCodeDim, "  /cx         enter a CX program, then a line with a single . to run it")
+	tuiPrint(TuiCodeDim, "  /clear      clear the screen")
+	tuiPrint(TuiCodeDim, "  /help       this list")
+	tuiPrint(TuiCodeDim, "  /quit       end the session")
+}

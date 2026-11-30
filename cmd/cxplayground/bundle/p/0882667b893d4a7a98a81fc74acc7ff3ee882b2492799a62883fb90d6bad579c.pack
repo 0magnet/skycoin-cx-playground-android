@@ -1,0 +1,3510 @@
+package main
+
+// Port of config.h for the anthropic backend with its default model, and of
+// the parts of nvs_keys.h, memory_keys.h, tools_gpio.c, mock_memory.c and
+// mock_system_diag_deps.c the port uses.
+
+var ZclawApiUrl str = "https://api.anthropic.com/v1/messages"
+var ZclawModel str = "claude-sonnet-4-6"
+var ZclawMaxTokens i32 = 1024
+var ZclawResponseBufferSize i32 = 16384
+var ZclawChannelReceiveBufferSize i32 = 512
+var ZclawChannelSendBufferSize i32 = 1024
+var ZclawToolResultBufferSize i32 = 512
+var ZclawMaxHistoryMessages i32 = 24
+var ZclawMaxMessageLength i32 = 1024
+var ZclawToolIdLength i32 = 64
+var ZclawToolNameLength i32 = 32
+var ZclawMaxToolRounds i32 = 5
+var ZclawTelegramMaxMessageLength i32 = 4096
+var ZclawStartCooldownMs i64 = 30000L
+var ZclawMessageReplayCooldownMs i64 = 20000L
+var ZclawLlmMaxRetries i32 = 3
+var ZclawRateLimitMaxPerHour i32 = 100
+var ZclawRateLimitMaxPerDay i32 = 1000
+var ZclawSystemPromptBufferSize i32 = 2048
+var ZclawSystemPrompt str = "You are zclaw, an AI agent running on an ESP32 with 400KB RAM and FreeRTOS. You run on the device, not in a cloud session. Be concise. Return plain text only, never markdown. Use tools to control hardware, memory, schedules, personas, and custom tools. When asked for multiple GPIO states, prefer one gpio_read_all call. Use persona tools only when the user explicitly asks to view, set, or reset persona. Do not change persona from casual wording. When asked what is saved or set on the device, verify with tools. When a custom tool returns an action, carry it out with built-in tools."
+var ZclawDeviceTarget str = "esp32-family"
+var ZclawGpioMinPin i32 = 2
+var ZclawGpioMaxPin i32 = 10
+var ZclawNvsMaxKeyLength i32 = 15
+var ZclawNvsMaxValueLength i32 = 512
+var ZclawUserMemoryKeyPrefix str = "u_"
+var ZclawMemorySlots i32 = 16
+var ZclawMemoryKeyLength i32 = 31
+var ZclawMemoryValueLength i32 = 511
+var ZclawSourceChannel str = "channel"
+var ZclawSourceTelegram str = "telegram"
+var ZclawDelayMaxMs i32 = 60000
+var ZclawMaxDynamicTools i32 = 8
+var ZclawToolNameMaxLength i32 = 24
+var ZclawToolDescriptionMaxLength i32 = 128
+var ZclawCronMaxActionLength i32 = 256
+var ZclawMockVersion str = "test-version"
+package main
+
+import "sys/string"
+
+// joinStrings concatenates parts. The port builds text with it rather than
+// with sprintf, whose %s expands backslash escapes inside its arguments.
+func joinStrings(parts []str) (joined str) {
+	joined = ""
+	for i := 0; i < len(parts); i++ {
+		joined = string.Concatenation(joined, parts[i])
+	}
+}
+package main
+
+// How every file, network, clock and inbound operation is served, chosen at
+// start by ++mode=live|record|replay.
+
+var WrapperModeLive i32 = 0
+var WrapperModeRecord i32 = 1
+var WrapperModeReplay i32 = 2
+package main
+
+type WrapperState struct {
+	mode i32
+	byteStrings []str
+	tapePath str
+	tapeLines []str
+	tapePosition i32
+	recordedTape str
+	inboundLines []str
+	inboundPosition i32
+	clientCommand str
+	backendUrl str
+	clockLines []str
+	clockPosition i32
+}
+package main
+
+var gWrapperState WrapperState
+package main
+
+// The 256 one byte strings in byte order. CX has no byte to str conversion,
+// and its lexer rejects \x escapes, so the table uses octal escapes.
+
+func byteTable() (table []str) {
+	table = []str{
+		"\000",
+		"\001",
+		"\002",
+		"\003",
+		"\004",
+		"\005",
+		"\006",
+		"\007",
+		"\010",
+		"\011",
+		"\012",
+		"\013",
+		"\014",
+		"\015",
+		"\016",
+		"\017",
+		"\020",
+		"\021",
+		"\022",
+		"\023",
+		"\024",
+		"\025",
+		"\026",
+		"\027",
+		"\030",
+		"\031",
+		"\032",
+		"\033",
+		"\034",
+		"\035",
+		"\036",
+		"\037",
+		"\040",
+		"\041",
+		"\042",
+		"\043",
+		"\044",
+		"\045",
+		"\046",
+		"\047",
+		"\050",
+		"\051",
+		"\052",
+		"\053",
+		"\054",
+		"\055",
+		"\056",
+		"\057",
+		"\060",
+		"\061",
+		"\062",
+		"\063",
+		"\064",
+		"\065",
+		"\066",
+		"\067",
+		"\070",
+		"\071",
+		"\072",
+		"\073",
+		"\074",
+		"\075",
+		"\076",
+		"\077",
+		"\100",
+		"\101",
+		"\102",
+		"\103",
+		"\104",
+		"\105",
+		"\106",
+		"\107",
+		"\110",
+		"\111",
+		"\112",
+		"\113",
+		"\114",
+		"\115",
+		"\116",
+		"\117",
+		"\120",
+		"\121",
+		"\122",
+		"\123",
+		"\124",
+		"\125",
+		"\126",
+		"\127",
+		"\130",
+		"\131",
+		"\132",
+		"\133",
+		"\134",
+		"\135",
+		"\136",
+		"\137",
+		"\140",
+		"\141",
+		"\142",
+		"\143",
+		"\144",
+		"\145",
+		"\146",
+		"\147",
+		"\150",
+		"\151",
+		"\152",
+		"\153",
+		"\154",
+		"\155",
+		"\156",
+		"\157",
+		"\160",
+		"\161",
+		"\162",
+		"\163",
+		"\164",
+		"\165",
+		"\166",
+		"\167",
+		"\170",
+		"\171",
+		"\172",
+		"\173",
+		"\174",
+		"\175",
+		"\176",
+		"\177",
+		"\200",
+		"\201",
+		"\202",
+		"\203",
+		"\204",
+		"\205",
+		"\206",
+		"\207",
+		"\210",
+		"\211",
+		"\212",
+		"\213",
+		"\214",
+		"\215",
+		"\216",
+		"\217",
+		"\220",
+		"\221",
+		"\222",
+		"\223",
+		"\224",
+		"\225",
+		"\226",
+		"\227",
+		"\230",
+		"\231",
+		"\232",
+		"\233",
+		"\234",
+		"\235",
+		"\236",
+		"\237",
+		"\240",
+		"\241",
+		"\242",
+		"\243",
+		"\244",
+		"\245",
+		"\246",
+		"\247",
+		"\250",
+		"\251",
+		"\252",
+		"\253",
+		"\254",
+		"\255",
+		"\256",
+		"\257",
+		"\260",
+		"\261",
+		"\262",
+		"\263",
+		"\264",
+		"\265",
+		"\266",
+		"\267",
+		"\270",
+		"\271",
+		"\272",
+		"\273",
+		"\274",
+		"\275",
+		"\276",
+		"\277",
+		"\300",
+		"\301",
+		"\302",
+		"\303",
+		"\304",
+		"\305",
+		"\306",
+		"\307",
+		"\310",
+		"\311",
+		"\312",
+		"\313",
+		"\314",
+		"\315",
+		"\316",
+		"\317",
+		"\320",
+		"\321",
+		"\322",
+		"\323",
+		"\324",
+		"\325",
+		"\326",
+		"\327",
+		"\330",
+		"\331",
+		"\332",
+		"\333",
+		"\334",
+		"\335",
+		"\336",
+		"\337",
+		"\340",
+		"\341",
+		"\342",
+		"\343",
+		"\344",
+		"\345",
+		"\346",
+		"\347",
+		"\350",
+		"\351",
+		"\352",
+		"\353",
+		"\354",
+		"\355",
+		"\356",
+		"\357",
+		"\360",
+		"\361",
+		"\362",
+		"\363",
+		"\364",
+		"\365",
+		"\366",
+		"\367",
+		"\370",
+		"\371",
+		"\372",
+		"\373",
+		"\374",
+		"\375",
+		"\376",
+		"\377"}
+}
+package main
+
+import "sys/string"
+
+// byteValue returns the value of the one byte string c.
+func byteValue(c str) (value i32) { global gWrapperState
+	var low i32 = 0
+	var high i32 = 255
+	for low < high {
+		var middle i32 = (low + high) / 2
+		if string.OrderingByByteValue(gWrapperState.byteStrings[middle], c) < 0 {
+			low = middle + 1
+		} else {
+			high = middle
+		}
+	}
+	value = low
+}
+package main
+
+import "sys/string"
+
+func stringToBytes(s str) (bytes []ui8) {
+	var count i32 = string.ByteLength(s)
+	for i := 0; i < count; i++ {
+		bytes = append(bytes, i32.ui8(byteValue(string.SubstringByByteRange(s, i, i + 1))))
+	}
+}
+package main
+
+import "sys/string"
+import "sys/os"
+
+// fatalStop ends the run when a replay no longer matches its tape.
+func fatalStop(reason str) {
+	string.PrintLine(string.Concatenation("FATAL ", reason))
+	os.Exit(3)
+}
+package main
+
+import "sys/string"
+
+// tapeEscape makes s fit one tab separated field of one tape line.
+func tapeEscape(s str) (escaped str) {
+	var count i32 = string.ByteLength(s)
+	var runStart i32 = 0
+	escaped = ""
+	for i := 0; i < count; i++ {
+		var c str = string.SubstringByByteRange(s, i, i + 1)
+		var replacement str = ""
+		if string.EqualityByByteValue(c, "\\") {
+			replacement = "\\\\"
+		} else if string.EqualityByByteValue(c, "\n") {
+			replacement = "\\n"
+		} else if string.EqualityByByteValue(c, "\t") {
+			replacement = "\\t"
+		} else if string.EqualityByByteValue(c, "\r") {
+			replacement = "\\r"
+		}
+		if string.ByteLength(replacement) > 0 {
+			escaped = string.Concatenation(escaped, string.SubstringByByteRange(s, runStart, i))
+			escaped = string.Concatenation(escaped, replacement)
+			runStart = i + 1
+		}
+	}
+	escaped = string.Concatenation(escaped, string.SubstringByByteRange(s, runStart, count))
+}
+package main
+
+import "sys/string"
+
+func tapeUnescape(s str) (plain str) {
+	plain = ""
+	var rest str = s
+	var slash i32 = string.ByteIndexOfFirstSubstring(rest, "\\")
+	for slash >= 0 {
+		plain = string.Concatenation(plain, string.SubstringByByteRange(rest, 0, slash))
+		var code str = string.SubstringByByteRange(rest, slash + 1, slash + 2)
+		if string.EqualityByByteValue(code, "n") {
+			plain = string.Concatenation(plain, "\n")
+		} else if string.EqualityByByteValue(code, "t") {
+			plain = string.Concatenation(plain, "\t")
+		} else if string.EqualityByByteValue(code, "r") {
+			plain = string.Concatenation(plain, "\r")
+		} else {
+			plain = string.Concatenation(plain, code)
+		}
+		rest = string.SubstringByByteRange(rest, slash + 2, string.ByteLength(rest))
+		slash = string.ByteIndexOfFirstSubstring(rest, "\\")
+	}
+	plain = string.Concatenation(plain, rest)
+}
+package main
+
+import "sys/string"
+
+// tapeSplitFields splits one tape line at its tabs and unescapes each field.
+func tapeSplitFields(line str) (fields []str) {
+	var rest str = line
+	var tab i32 = string.ByteIndexOfFirstSubstring(rest, "\t")
+	for tab >= 0 {
+		fields = append(fields, tapeUnescape(string.SubstringByByteRange(rest, 0, tab)))
+		rest = string.SubstringByByteRange(rest, tab + 1, string.ByteLength(rest))
+		tab = string.ByteIndexOfFirstSubstring(rest, "\t")
+	}
+	fields = append(fields, tapeUnescape(rest))
+}
+package main
+
+import "sys/string"
+
+// splitLines splits text at newlines and drops empty lines.
+func splitLines(text str) (lines []str) {
+	var rest str = text
+	var newline i32 = string.ByteIndexOfFirstSubstring(rest, "\n")
+	for newline >= 0 {
+		if newline > 0 {
+			lines = append(lines, string.SubstringByByteRange(rest, 0, newline))
+		}
+		rest = string.SubstringByByteRange(rest, newline + 1, string.ByteLength(rest))
+		newline = string.ByteIndexOfFirstSubstring(rest, "\n")
+	}
+	if string.ByteLength(rest) > 0 {
+		lines = append(lines, rest)
+	}
+}
+package main
+
+// Port of channel_msg_t of messages.h, with the uptime at which the message
+// arrived, which esp_timer_get_time returns while it is processed.
+type InboundMessage struct {
+	source str
+	chatId i64
+	uptimeUs i64
+	text str
+}
+package main
+
+import "sys/os"
+
+// liveFileWrite writes content as raw bytes. os.WriteStr would add a length
+// prefix, so the bytes go through os.WriteUI8Slice.
+func liveFileWrite(path str, content str) (written bool) {
+	written = false
+	var handle i32 = os.Create(path)
+	if handle < 0 {
+		return
+	}
+	var bytes []ui8 = stringToBytes(content)
+	written = true
+	if len(bytes) > 0 {
+		written = os.WriteUI8Slice(handle, bytes)
+	}
+	var closed bool = os.Close(handle)
+	written = written && closed
+}
+package main
+
+// The file that portReport writes, and how many lines it wrote this run.
+var PortReportPath str = "port-report.txt"
+var gPortReportCount i32 = 0
+package main
+
+import "sys/string"
+import "sys/os"
+
+// portReport adds a line to port-report.txt in the working folder. It is
+// where the port reports what C passes over without a word, as cx cannot
+// write to stderr; stdout stays the agent's output. The first report of a
+// run starts the file again.
+func portReport(line str) { global PortReportPath, gPortReportCount
+	var existing str = ""
+	if gPortReportCount > 0 {
+		text, found := os.ReadAllText(PortReportPath)
+		if found {
+			existing = text
+		}
+	}
+	gPortReportCount++
+	var handle i32 = os.Create(PortReportPath)
+	if handle < 0 {
+		return
+	}
+	var written bool = os.WriteUI8Slice(handle, string.BytesOfString(joinStrings([]str{existing, line, "\n"})))
+	var closed bool = os.Close(handle)
+}
+package main
+
+import "sys/string"
+
+func tapeRecord(fields []str) { global gWrapperState
+	var line str = ""
+	for i := 0; i < len(fields); i++ {
+		if i > 0 {
+			line = string.Concatenation(line, "\t")
+		}
+		line = string.Concatenation(line, tapeEscape(fields[i]))
+	}
+	gWrapperState.recordedTape = string.Concatenation(gWrapperState.recordedTape, string.Concatenation(line, "\n"))
+}
+package main
+
+import "sys/string"
+
+// tapePeekKind returns the kind of the next unread tape record, or "" at the end.
+func tapePeekKind() (kind str) { global gWrapperState
+	kind = ""
+	if gWrapperState.tapePosition < len(gWrapperState.tapeLines) {
+		var line str = gWrapperState.tapeLines[gWrapperState.tapePosition]
+		var tab i32 = string.ByteIndexOfFirstSubstring(line, "\t")
+		kind = line
+		if tab >= 0 {
+			kind = string.SubstringByByteRange(line, 0, tab)
+		}
+	}
+}
+package main
+
+import "sys/string"
+
+// tapeNext reads the next tape record, which must be of the given kind and
+// field count. Anything else means the replay diverged from the recording.
+func tapeNext(kind str, fieldCount i32) (fields []str) { global gWrapperState
+	var found str = tapePeekKind()
+	if !string.EqualityByByteValue(found, kind) {
+		fatalStop(joinStrings([]str{"tape record ", i32.str(gWrapperState.tapePosition + 1), " is '", found, "', the port asked for '", kind, "'"}))
+	}
+	fields = tapeSplitFields(gWrapperState.tapeLines[gWrapperState.tapePosition])
+	if len(fields) != fieldCount {
+		fatalStop(joinStrings([]str{"tape record ", i32.str(gWrapperState.tapePosition + 1), " has ", i32.str(len(fields)), " fields, want ", i32.str(fieldCount)}))
+	}
+	gWrapperState.tapePosition = gWrapperState.tapePosition + 1
+}
+package main
+
+import "sys/string"
+import "sys/os"
+
+// wrapperArgument returns the value of ++name=value on the command line.
+func wrapperArgument(name str, fallback str) (value str) { global os.Args
+	value = fallback
+	var prefix str = string.Concatenation(string.Concatenation("++", name), "=")
+	var prefixLength i32 = string.ByteLength(prefix)
+	for a := 0; a < len(os.Args); a++ {
+		var argument str = os.Args[a]
+		if string.ByteIndexOfFirstSubstring(argument, prefix) == 0 {
+			value = string.SubstringByByteRange(argument, prefixLength, string.ByteLength(argument))
+		}
+	}
+}
+package main
+
+import "sys/string"
+import "sys/os"
+
+// wrapperInit chooses the wrapper implementation from the command line:
+// ++mode=live|record|replay, ++tape=FILE, ++inbound=FILE, ++client=COMMAND
+// and ++backend=URL. In record and live mode ++clock=FILE gives the clock
+// values, one per line, read in turn and the last one again when used up,
+// so a test can set the clock.
+func wrapperInit() { global gWrapperState, WrapperModeReplay, WrapperModeRecord, WrapperModeLive
+	gWrapperState.byteStrings = byteTable()
+	var mode str = wrapperArgument("mode", "replay")
+	gWrapperState.tapePath = wrapperArgument("tape", "tape.txt")
+	gWrapperState.clientCommand = wrapperArgument("client", "backendstore")
+	gWrapperState.backendUrl = wrapperArgument("backend", "http://127.0.0.1:18080")
+	gWrapperState.recordedTape = ""
+	if string.EqualityByByteValue(mode, "replay") {
+		gWrapperState.mode = WrapperModeReplay
+		tapeText, tapeFound := os.ReadAllText(gWrapperState.tapePath)
+		if !tapeFound {
+			fatalStop(joinStrings([]str{"cannot read tape ", gWrapperState.tapePath}))
+		}
+		gWrapperState.tapeLines = splitLines(tapeText)
+		return
+	}
+	if string.EqualityByByteValue(mode, "record") {
+		gWrapperState.mode = WrapperModeRecord
+	} else if string.EqualityByByteValue(mode, "live") {
+		gWrapperState.mode = WrapperModeLive
+	} else {
+		fatalStop(joinStrings([]str{"unknown mode ", mode}))
+	}
+	var clockPath str = wrapperArgument("clock", "")
+	if string.ByteLength(clockPath) > 0 {
+		clockText, clockFound := os.ReadAllText(clockPath)
+		if !clockFound {
+			fatalStop(joinStrings([]str{"cannot read clock values ", clockPath}))
+		}
+		gWrapperState.clockLines = splitLines(clockText)
+	}
+	var inboundPath str = wrapperArgument("inbound", "inbound.txt")
+	inboundText, inboundFound := os.ReadAllText(inboundPath)
+	if !inboundFound {
+		fatalStop(joinStrings([]str{"cannot read inbound messages ", inboundPath}))
+	}
+	gWrapperState.inboundLines = splitLines(inboundText)
+}
+package main
+
+// wrapperFinish writes the recorded tape, or checks that a replay read all of it.
+func wrapperFinish() { global gWrapperState, WrapperModeRecord, WrapperModeReplay
+	if gWrapperState.mode == WrapperModeRecord {
+		if !liveFileWrite(gWrapperState.tapePath, gWrapperState.recordedTape) {
+			fatalStop(joinStrings([]str{"cannot write tape ", gWrapperState.tapePath}))
+		}
+	}
+	if gWrapperState.mode == WrapperModeReplay {
+		if gWrapperState.tapePosition != len(gWrapperState.tapeLines) {
+			fatalStop(joinStrings([]str{"replay read ", i32.str(gWrapperState.tapePosition), " of ", i32.str(len(gWrapperState.tapeLines)), " tape records"}))
+		}
+	}
+}
+package main
+
+import "sys/string"
+import "sys/time"
+
+// clockNow is the clock wrapper, the port of time(NULL). The ++clock values stand in for
+// the clock when given.
+func clockNow() (epoch i64) { global gWrapperState, WrapperModeReplay, WrapperModeRecord
+	if gWrapperState.mode == WrapperModeReplay {
+		var fields []str = tapeNext("clock", 2)
+		epoch = string.ParseDecimalI64(fields[1])
+		return
+	}
+	epoch = time.UnixMilli() / 1000L
+	var clockCount i32 = len(gWrapperState.clockLines)
+	if clockCount > 0 {
+		var line i32 = gWrapperState.clockPosition
+		if line >= clockCount {
+			line = clockCount - 1
+		}
+		epoch = string.ParseDecimalI64(gWrapperState.clockLines[line])
+		gWrapperState.clockPosition = gWrapperState.clockPosition + 1
+	}
+	if gWrapperState.mode == WrapperModeRecord {
+		tapeRecord([]str{"clock", i64.str(epoch)})
+	}
+}
+package main
+
+import "sys/string"
+
+// urlPath returns the path of url, from the first slash after the host.
+func urlPath(url str) (path str) {
+	var rest str = url
+	var scheme i32 = string.ByteIndexOfFirstSubstring(rest, "://")
+	if scheme >= 0 {
+		rest = string.SubstringByByteRange(rest, scheme + 3, string.ByteLength(rest))
+	}
+	var slash i32 = string.ByteIndexOfFirstSubstring(rest, "/")
+	path = "/"
+	if slash >= 0 {
+		path = string.SubstringByByteRange(rest, slash, string.ByteLength(rest))
+	}
+}
+package main
+
+import "sys/app"
+
+// liveNetPost sends one model request through app.ModelRequest, which the
+// CX Playground app provides: it posts the body to the model backend of its
+// settings. A phone cannot start backendstore post, which the port uses on
+// the PC, and url is the URL the tape records.
+func liveNetPost(url str, body str) (status i32, reply str) {
+	status, reply = app.ModelRequest(body)
+}
+package main
+
+import "sys/string"
+
+// netPost is the network wrapper for one HTTP POST to the model backend.
+// A replay checks that the request is byte for byte the recorded one.
+// The cx-tui build also shows each round with tuiActivityShow.
+func netPost(url str, body str) (status i32, reply str) { global gWrapperState, WrapperModeReplay, WrapperModeRecord
+	if gWrapperState.mode == WrapperModeReplay {
+		var request []str = tapeNext("net-request", 3)
+		if !string.EqualityByByteValue(request[1], url) {
+			fatalStop(joinStrings([]str{"net-request to '", url, "', the tape has '", request[1], "'"}))
+		}
+		if !string.EqualityByByteValue(request[2], body) {
+			fatalStop(joinStrings([]str{"net-request body of ", i32.str(string.ByteLength(body)), " bytes differs from the ", i32.str(string.ByteLength(request[2])), " recorded bytes"}))
+		}
+		var response []str = tapeNext("net-reply", 3)
+		status = string.ParseDecimalI32(response[1])
+		reply = response[2]
+		tuiActivityShow(status, reply)
+		return
+	}
+	status, reply = liveNetPost(url, body)
+	if gWrapperState.mode == WrapperModeRecord {
+		tapeRecord([]str{"net-request", url, body})
+		tapeRecord([]str{"net-reply", i32.str(status), reply})
+	}
+	tuiActivityShow(status, reply)
+}
+package main
+
+import "sys/string"
+
+// inboundNext is the wrapper for the input queue that agent_task reads.
+// Live messages come from the ++inbound file, one per line as source
+// (telegram or channel), chat id, arrival uptime in milliseconds and text,
+// separated by tabs. The uptime is an input of the message: the agent's
+// clock does not move while it processes one.
+func inboundNext() (message InboundMessage, found bool) { global gWrapperState, WrapperModeReplay, WrapperModeRecord
+	found = false
+	if gWrapperState.mode == WrapperModeReplay {
+		var kind str = tapePeekKind()
+		if string.EqualityByByteValue(kind, "inbound-end") {
+			var end []str = tapeNext("inbound-end", 1)
+			return
+		}
+		var fields []str = tapeNext("inbound", 5)
+		message = InboundMessage{source: fields[1], chatId: string.ParseDecimalI64(fields[2]), uptimeUs: string.ParseDecimalI64(fields[3]), text: fields[4]}
+		found = true
+		return
+	}
+	if gWrapperState.inboundPosition >= len(gWrapperState.inboundLines) {
+		if gWrapperState.mode == WrapperModeRecord {
+			tapeRecord([]str{"inbound-end"})
+		}
+		return
+	}
+	var fields []str = tapeSplitFields(gWrapperState.inboundLines[gWrapperState.inboundPosition])
+	gWrapperState.inboundPosition = gWrapperState.inboundPosition + 1
+	if len(fields) != 4 {
+		fatalStop(joinStrings([]str{"inbound line ", i32.str(gWrapperState.inboundPosition), " needs source, chat id, uptime and text"}))
+	}
+	message = InboundMessage{source: fields[0], chatId: string.ParseDecimalI64(fields[1]), uptimeUs: string.ParseDecimalI64(fields[2]) * 1000L, text: fields[3]}
+	found = true
+	if gWrapperState.mode == WrapperModeRecord {
+		tapeRecord([]str{"inbound", message.source, i64.str(message.chatId), i64.str(message.uptimeUs), message.text})
+	}
+}
+package main
+
+// hexDigit returns the lower case hex digit of value 0 to 15.
+func hexDigit(value i32) (digit str) {
+	var digits []str = []str{"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f"}
+	digit = digits[value]
+}
+package main
+
+import "sys/string"
+
+// utf8Encode returns the UTF-8 bytes of a code point.
+func utf8Encode(code i32) (encoded str) { global gWrapperState
+	var table []str = gWrapperState.byteStrings
+	if code < 128 {
+		encoded = table[code]
+	} else if code < 2048 {
+		encoded = string.Concatenation(table[192 + code / 64], table[128 + code % 64])
+	} else if code < 65536 {
+		encoded = string.Concatenation(table[224 + code / 4096], string.Concatenation(table[128 + (code / 64) % 64], table[128 + code % 64]))
+	} else {
+		encoded = string.Concatenation(table[240 + code / 262144], table[128 + (code / 4096) % 64])
+		encoded = string.Concatenation(encoded, string.Concatenation(table[128 + (code / 64) % 64], table[128 + code % 64]))
+	}
+}
+package main
+
+// The node kinds of a JSON tree, with the values of the cJSON type flags.
+var JsonKindFalse i32 = 1
+var JsonKindTrue i32 = 2
+var JsonKindNull i32 = 4
+var JsonKindNumber i32 = 8
+var JsonKindString i32 = 16
+var JsonKindArray i32 = 32
+var JsonKindObject i32 = 64
+package main
+
+// JsonNode is one node of a parsed JSON text, as a cJSON item is: its kind,
+// its member name in an object, its string value cut at the first NUL like
+// valuestring, its valuedouble and valueint, the number as the text wrote
+// it, and the indexes of its first child and next sibling in the tree, or -1.
+type JsonNode struct {
+	kind i32
+	key str
+	text str
+	number f64
+	numberInt i32
+	numberText str
+	child i32
+	next i32
+}
+package main
+
+// JsonTree holds the nodes of one parsed JSON text. root is the index of
+// the top node, and parsed is false where cJSON_Parse returns NULL. context
+// names the text in the reports of the parser.
+type JsonTree struct {
+	nodes []JsonNode
+	root i32
+	parsed bool
+	context str
+}
+package main
+
+// jsonReport reports a problem with the JSON text named context: a text
+// cJSON rejects, one RFC 8259 calls invalid that cJSON accepts, or a field
+// the agent asked for that is missing or of another type.
+func jsonReport(context str, message str) {
+	portReport(joinStrings([]str{"json ", context, ": ", message}))
+}
+package main
+
+import "sys/string"
+
+// jsonKeyEqualFold compares two object keys ignoring ASCII case, as the
+// case_insensitive_strcmp behind cJSON_GetObjectItem does.
+func jsonKeyEqualFold(a str, b str) (equal bool) {
+	var count i32 = string.ByteLength(a)
+	equal = count == string.ByteLength(b)
+	var upper str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	var lower str = "abcdefghijklmnopqrstuvwxyz"
+	for i := 0; equal && i < count; i++ {
+		var x str = string.SubstringByByteRange(a, i, i + 1)
+		var y str = string.SubstringByByteRange(b, i, i + 1)
+		var xUpper i32 = string.ByteIndexOfFirstSubstring(upper, x)
+		if xUpper >= 0 {
+			x = string.SubstringByByteRange(lower, xUpper, xUpper + 1)
+		}
+		var yUpper i32 = string.ByteIndexOfFirstSubstring(upper, y)
+		if yUpper >= 0 {
+			y = string.SubstringByByteRange(lower, yUpper, yUpper + 1)
+		}
+		equal = string.EqualityByByteValue(x, y)
+	}
+}
+package main
+
+// jsonUtf8Length returns the length of the well formed UTF-8 sequence that
+// starts at position, as RFC 3629 section 4 defines it, or 0.
+func jsonUtf8Length(bytes []ui8, position i32) (length i32) {
+	var count i32 = len(bytes)
+	var lead i32 = ui8.i32(bytes[position])
+	length = 0
+	var low i32 = 128
+	var high i32 = 191
+	var needed i32 = 0
+	if lead < 128 {
+		length = 1
+		return
+	} else if lead >= 194 && lead <= 223 {
+		needed = 1
+	} else if lead == 224 {
+		needed = 2
+		low = 160
+	} else if (lead >= 225 && lead <= 236) || lead == 238 || lead == 239 {
+		needed = 2
+	} else if lead == 237 {
+		needed = 2
+		high = 159
+	} else if lead == 240 {
+		needed = 3
+		low = 144
+	} else if lead >= 241 && lead <= 243 {
+		needed = 3
+	} else if lead == 244 {
+		needed = 3
+		high = 143
+	} else {
+		return
+	}
+	if position + needed >= count {
+		return
+	}
+	for k := 1; k <= needed; k++ {
+		var c i32 = ui8.i32(bytes[position + k])
+		if k == 1 && (c < low || c > high) {
+			return
+		}
+		if k > 1 && (c < 128 || c > 191) {
+			return
+		}
+	}
+	length = needed + 1
+}
+package main
+
+import "sys/string"
+
+// jsonEscapeString quotes s the way cJSON_PrintUnformatted does: it escapes
+// quote, backslash and the bytes below 32 and copies every other byte. RFC
+// 8259 section 8.1 wants UTF-8, so bytes that are not, which cJSON copies
+// too, are reported.
+func jsonEscapeString(s str) (quoted str) {
+	var bytes []ui8 = string.BytesOfString(s)
+	var count i32 = len(bytes)
+	var runStart i32 = 0
+	var badUtf8 i32 = -1
+	quoted = "\""
+	var i i32 = 0
+	for i < count {
+		var code i32 = ui8.i32(bytes[i])
+		var replacement str = ""
+		var step i32 = 1
+		if code == 34 {
+			replacement = "\\\""
+		} else if code == 92 {
+			replacement = "\\\\"
+		} else if code < 32 {
+			if code == 8 {
+				replacement = "\\b"
+			} else if code == 12 {
+				replacement = "\\f"
+			} else if code == 10 {
+				replacement = "\\n"
+			} else if code == 13 {
+				replacement = "\\r"
+			} else if code == 9 {
+				replacement = "\\t"
+			} else {
+				replacement = string.Concatenation("\\u00", string.Concatenation(hexDigit(code / 16), hexDigit(code % 16)))
+			}
+		} else if code >= 128 {
+			step = jsonUtf8Length(bytes, i)
+			if step == 0 {
+				step = 1
+				if badUtf8 < 0 {
+					badUtf8 = i
+				}
+			}
+		}
+		if string.ByteLength(replacement) > 0 {
+			quoted = string.Concatenation(quoted, string.SubstringByByteRange(s, runStart, i))
+			quoted = string.Concatenation(quoted, replacement)
+			runStart = i + 1
+		}
+		i = i + step
+	}
+	quoted = string.Concatenation(quoted, string.SubstringByByteRange(s, runStart, count))
+	quoted = string.Concatenation(quoted, "\"")
+	if badUtf8 >= 0 {
+		jsonReport("output", joinStrings([]str{"a string of ", i32.str(count), " bytes is not UTF-8 at byte ", i32.str(badUtf8), ", copied as C does"}))
+	}
+}
+package main
+
+// jsonWhitespaceSkip returns the first position from position on whose byte
+// is above 32, as buffer_skip_whitespace of cJSON skips every byte up to 32.
+// RFC 8259 section 2 allows only space, tab, line feed and carriage return.
+func jsonWhitespaceSkip(bytes []ui8, position i32, context str) (next i32) {
+	next = position
+	for next < len(bytes) && ui8.i32(bytes[next]) <= 32 {
+		var code i32 = ui8.i32(bytes[next])
+		if code != 32 && code != 9 && code != 10 && code != 13 {
+			jsonReport(context, joinStrings([]str{"byte ", i32.str(code), " at ", i32.str(next), " is white space to cJSON, not to RFC 8259"}))
+		}
+		next++
+	}
+}
+package main
+
+import "sys/string"
+
+// f64DecimalDigits returns the exact decimal digits of value, which is
+// positive and finite, without leading or trailing zeros. value equals
+// 0.digits times 10 to the power pointPosition. The digits come from the
+// mantissa times a power of 2 or 5 in base 10^9 limbs.
+func f64DecimalDigits(value f64) (digits str, pointPosition i32) {
+	var scaled f64 = value
+	var exponent i32 = 0
+	for scaled >= 9007199254740992.0D {
+		scaled = scaled / 2.0D
+		exponent++
+	}
+	for scaled < 4503599627370496.0D {
+		scaled = scaled * 2.0D
+		exponent--
+	}
+	var mantissa i64 = f64.i64(scaled)
+	var limbs []i64
+	limbs = append(limbs, mantissa % 1000000000L)
+	limbs = append(limbs, mantissa / 1000000000L)
+	var remaining i32 = exponent
+	var chunk i64 = 1073741824L
+	var chunkPower i32 = 30
+	var base i64 = 2L
+	if exponent < 0 {
+		remaining = 0 - exponent
+		chunk = 1220703125L
+		chunkPower = 13
+		base = 5L
+	}
+	for remaining > 0 {
+		var factor i64 = chunk
+		var power i32 = chunkPower
+		if remaining < chunkPower {
+			factor = 1L
+			for p := 0; p < remaining; p++ {
+				factor = factor * base
+			}
+			power = remaining
+		}
+		var carry i64 = 0L
+		for i := 0; i < len(limbs); i++ {
+			var product i64 = limbs[i] * factor + carry
+			limbs[i] = product % 1000000000L
+			carry = product / 1000000000L
+		}
+		for carry > 0L {
+			limbs = append(limbs, carry % 1000000000L)
+			carry = carry / 1000000000L
+		}
+		remaining = remaining - power
+	}
+	var top i32 = len(limbs) - 1
+	for top > 0 && limbs[top] == 0L {
+		top--
+	}
+	digits = i64.str(limbs[top])
+	for i := top - 1; i >= 0; i-- {
+		var limb str = i64.str(limbs[i])
+		for string.ByteLength(limb) < 9 {
+			limb = string.Concatenation("0", limb)
+		}
+		digits = string.Concatenation(digits, limb)
+	}
+	pointPosition = string.ByteLength(digits)
+	if exponent < 0 {
+		pointPosition = pointPosition + exponent
+	}
+	var length i32 = string.ByteLength(digits)
+	for length > 1 && string.EqualityByByteValue(string.SubstringByByteRange(digits, length - 1, length), "0") {
+		length--
+	}
+	digits = string.SubstringByByteRange(digits, 0, length)
+}
+package main
+
+import "sys/string"
+
+// f64FormatG is printf "%1.<precision>g" of value, which is finite and not
+// zero, rounded from its exact digits half to even as glibc does.
+func f64FormatG(value f64, precision i32) (formatted str) {
+	var numerals str = "0123456789"
+	var magnitude f64 = value
+	var sign str = ""
+	if value < 0.0D {
+		magnitude = 0.0D - value
+		sign = "-"
+	}
+	digits, pointPosition := f64DecimalDigits(magnitude)
+	var count i32 = string.ByteLength(digits)
+	var kept str = digits
+	if count > precision {
+		kept = string.SubstringByByteRange(digits, 0, precision)
+		var next i32 = string.ByteIndexOfFirstSubstring(numerals, string.SubstringByByteRange(digits, precision, precision + 1))
+		var last i32 = string.ByteIndexOfFirstSubstring(numerals, string.SubstringByByteRange(kept, precision - 1, precision))
+		var roundUp bool = next > 5
+		if next == 5 {
+			roundUp = count > precision + 1 || last % 2 == 1
+		}
+		if roundUp {
+			var i i32 = precision - 1
+			var carrying bool = true
+			for carrying && i >= 0 {
+				var digit i32 = string.ByteIndexOfFirstSubstring(numerals, string.SubstringByByteRange(kept, i, i + 1))
+				var replacement str = "0"
+				carrying = digit == 9
+				if !carrying {
+					replacement = string.SubstringByByteRange(numerals, digit + 1, digit + 2)
+				}
+				kept = joinStrings([]str{string.SubstringByByteRange(kept, 0, i), replacement, string.SubstringByByteRange(kept, i + 1, precision)})
+				i--
+			}
+			if carrying {
+				kept = string.Concatenation("1", string.SubstringByByteRange(kept, 0, precision - 1))
+				pointPosition++
+			}
+		}
+	}
+	var length i32 = string.ByteLength(kept)
+	for length > 1 && string.EqualityByByteValue(string.SubstringByByteRange(kept, length - 1, length), "0") {
+		length--
+	}
+	kept = string.SubstringByByteRange(kept, 0, length)
+	var exponent i32 = pointPosition - 1
+	if exponent < -4 || exponent >= precision {
+		formatted = string.Concatenation(sign, string.SubstringByByteRange(kept, 0, 1))
+		if length > 1 {
+			formatted = joinStrings([]str{formatted, ".", string.SubstringByByteRange(kept, 1, length)})
+		}
+		var exponentSign str = "+"
+		var exponentSize i32 = exponent
+		if exponent < 0 {
+			exponentSign = "-"
+			exponentSize = 0 - exponent
+		}
+		var exponentText str = i32.str(exponentSize)
+		if exponentSize < 10 {
+			exponentText = string.Concatenation("0", exponentText)
+		}
+		formatted = joinStrings([]str{formatted, "e", exponentSign, exponentText})
+		return
+	}
+	if exponent < 0 {
+		var zeros str = ""
+		for i := 0; i < 0 - exponent - 1; i++ {
+			zeros = string.Concatenation(zeros, "0")
+		}
+		formatted = joinStrings([]str{sign, "0.", zeros, kept})
+		return
+	}
+	var integerPart str = kept
+	var fraction str = ""
+	if length > exponent + 1 {
+		integerPart = string.SubstringByByteRange(kept, 0, exponent + 1)
+		fraction = string.SubstringByByteRange(kept, exponent + 1, length)
+	}
+	for string.ByteLength(integerPart) < exponent + 1 {
+		integerPart = string.Concatenation(integerPart, "0")
+	}
+	formatted = string.Concatenation(sign, integerPart)
+	if string.ByteLength(fraction) > 0 {
+		formatted = joinStrings([]str{formatted, ".", fraction})
+	}
+}
+package main
+
+import "sys/string"
+
+// jsonNumberOverflows reports whether strtod of text, a number in its
+// syntax, rounds to infinity: the value is at least 2^1024 - 2^970, the
+// midpoint between DBL_MAX and 2^1024.
+func jsonNumberOverflows(text str) (overflows bool) {
+	var numerals str = "0123456789"
+	var count i32 = string.ByteLength(text)
+	var i i32 = 0
+	if i < count && string.ByteIndexOfFirstSubstring("+-", string.SubstringByByteRange(text, i, i + 1)) >= 0 {
+		i++
+	}
+	var mantissa str = ""
+	var integerDigits i32 = 0
+	var inFraction bool = false
+	var scanning bool = true
+	for scanning && i < count {
+		var c str = string.SubstringByByteRange(text, i, i + 1)
+		if string.ByteIndexOfFirstSubstring(numerals, c) >= 0 {
+			mantissa = string.Concatenation(mantissa, c)
+			if !inFraction {
+				integerDigits++
+			}
+			i++
+		} else if string.EqualityByByteValue(c, ".") && !inFraction {
+			inFraction = true
+			i++
+		} else {
+			scanning = false
+		}
+	}
+	var exponent i32 = 0
+	if i < count {
+		i++
+		var exponentNegative bool = string.EqualityByByteValue(string.SubstringByByteRange(text, i, i + 1), "-")
+		if exponentNegative || string.EqualityByByteValue(string.SubstringByByteRange(text, i, i + 1), "+") {
+			i++
+		}
+		for i < count {
+			if exponent < 100000 {
+				exponent = exponent * 10 + string.ByteIndexOfFirstSubstring(numerals, string.SubstringByByteRange(text, i, i + 1))
+			}
+			i++
+		}
+		if exponentNegative {
+			exponent = 0 - exponent
+		}
+	}
+	overflows = false
+	var length i32 = string.ByteLength(mantissa)
+	var first i32 = 0
+	for first < length && string.EqualityByByteValue(string.SubstringByByteRange(mantissa, first, first + 1), "0") {
+		first++
+	}
+	if first == length {
+		return
+	}
+	var scientific i32 = integerDigits - 1 - first + exponent
+	if scientific != 308 {
+		overflows = scientific > 308
+		return
+	}
+	var limit str = "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497792"
+	var significant str = string.SubstringByByteRange(mantissa, first, length)
+	var limitLength i32 = string.ByteLength(limit)
+	var significantLength i32 = length - first
+	var deciding bool = true
+	overflows = true
+	for k := 0; deciding && k < limitLength; k++ {
+		var digit str = "0"
+		if k < significantLength {
+			digit = string.SubstringByByteRange(significant, k, k + 1)
+		}
+		var order i32 = string.OrderingByByteValue(digit, string.SubstringByByteRange(limit, k, k + 1))
+		if order != 0 {
+			overflows = order > 0
+			deciding = false
+		}
+	}
+}
+package main
+
+import "sys/string"
+
+// jsonStrtod is strtod of text, a number in its syntax. infinity is 1 or
+// -1 when the value rounds to plus or minus infinity, where
+// string.ParseFloatF64 would stop the program.
+func jsonStrtod(text str) (value f64, infinity i32) {
+	value = 0.0D
+	infinity = 0
+	if jsonNumberOverflows(text) {
+		infinity = 1
+		if string.EqualityByByteValue(string.SubstringByByteRange(text, 0, 1), "-") {
+			infinity = -1
+		}
+		return
+	}
+	value = string.ParseFloatF64(text)
+}
+package main
+
+// jsonNumberPrint is print_number of cJSON for a finite value: the int it
+// keeps in valueint when that equals the value, else "%1.15g", or "%1.17g"
+// when the 15 digits do not read back as the value within DBL_EPSILON.
+// 15 digits that read back as infinity pass that check in C.
+func jsonNumberPrint(value f64) (printed str) {
+	var valueInt i64 = 0L
+	if value >= 2147483647.0D {
+		valueInt = 2147483647L
+	} else if value <= -2147483648.0D {
+		valueInt = -2147483648L
+	} else {
+		valueInt = f64.i64(value)
+	}
+	if value == i64.f64(valueInt) {
+		printed = i64.str(valueInt)
+		return
+	}
+	printed = f64FormatG(value, 15)
+	test, infinity := jsonStrtod(printed)
+	if infinity != 0 {
+		return
+	}
+	var testSize f64 = test
+	if test < 0.0D {
+		testSize = 0.0D - test
+	}
+	var valueSize f64 = value
+	if value < 0.0D {
+		valueSize = 0.0D - value
+	}
+	var largest f64 = testSize
+	if valueSize > largest {
+		largest = valueSize
+	}
+	var difference f64 = test - value
+	if difference < 0.0D {
+		difference = 0.0D - difference
+	}
+	if difference > largest * (1.0D / 4503599627370496.0D) {
+		printed = f64FormatG(value, 17)
+	}
+}
+package main
+
+// jsonStrtodLength returns how many bytes strtod reads from the number at
+// position, or 0 when it reads none. cJSON copies the run of bytes from
+// "0123456789+-eE." and lets strtod read what it can of it.
+func jsonStrtodLength(bytes []ui8, position i32) (length i32) {
+	var count i32 = len(bytes)
+	var i i32 = position
+	if i < count && (ui8.i32(bytes[i]) == 45 || ui8.i32(bytes[i]) == 43) {
+		i++
+	}
+	var digits i32 = 0
+	for i < count && ui8.i32(bytes[i]) >= 48 && ui8.i32(bytes[i]) <= 57 {
+		i++
+		digits++
+	}
+	if i < count && ui8.i32(bytes[i]) == 46 {
+		i++
+		for i < count && ui8.i32(bytes[i]) >= 48 && ui8.i32(bytes[i]) <= 57 {
+			i++
+			digits++
+		}
+	}
+	length = 0
+	if digits == 0 {
+		return
+	}
+	if i < count && (ui8.i32(bytes[i]) == 101 || ui8.i32(bytes[i]) == 69) {
+		var j i32 = i + 1
+		if j < count && (ui8.i32(bytes[j]) == 45 || ui8.i32(bytes[j]) == 43) {
+			j++
+		}
+		if j < count && ui8.i32(bytes[j]) >= 48 && ui8.i32(bytes[j]) <= 57 {
+			for j < count && ui8.i32(bytes[j]) >= 48 && ui8.i32(bytes[j]) <= 57 {
+				j++
+			}
+			i = j
+		}
+	}
+	length = i - position
+}
+package main
+
+import "sys/string"
+
+// jsonNumberRfc reports whether text, what strtod read of a number, has the
+// form of RFC 8259 section 6: a minus, no leading zero, a fraction with
+// digits after the point, and an exponent with digits.
+func jsonNumberRfc(text str) (valid bool) {
+	var bytes []ui8 = string.BytesOfString(text)
+	var count i32 = len(bytes)
+	var i i32 = 0
+	valid = false
+	if i < count && ui8.i32(bytes[i]) == 45 {
+		i++
+	}
+	if i >= count {
+		return
+	}
+	if ui8.i32(bytes[i]) == 48 {
+		i++
+	} else if ui8.i32(bytes[i]) >= 49 && ui8.i32(bytes[i]) <= 57 {
+		for i < count && ui8.i32(bytes[i]) >= 48 && ui8.i32(bytes[i]) <= 57 {
+			i++
+		}
+	} else {
+		return
+	}
+	if i < count && ui8.i32(bytes[i]) == 46 {
+		i++
+		var fraction i32 = i
+		for i < count && ui8.i32(bytes[i]) >= 48 && ui8.i32(bytes[i]) <= 57 {
+			i++
+		}
+		if i == fraction {
+			return
+		}
+	}
+	if i < count && (ui8.i32(bytes[i]) == 101 || ui8.i32(bytes[i]) == 69) {
+		i++
+		if i < count && (ui8.i32(bytes[i]) == 43 || ui8.i32(bytes[i]) == 45) {
+			i++
+		}
+		var exponent i32 = i
+		for i < count && ui8.i32(bytes[i]) >= 48 && ui8.i32(bytes[i]) <= 57 {
+			i++
+		}
+		if i == exponent {
+			return
+		}
+	}
+	valid = i == count
+}
+package main
+
+// jsonHexFourOrZero is parse_hex4 of cJSON: the value of the four hex
+// digits at position, or 0 when one of them is not a hex digit.
+func jsonHexFourOrZero(bytes []ui8, position i32) (code i32) {
+	code = 0
+	for i := 0; i < 4; i++ {
+		var c i32 = ui8.i32(bytes[position + i])
+		var digit i32 = -1
+		if c >= 48 && c <= 57 {
+			digit = c - 48
+		} else if c >= 65 && c <= 70 {
+			digit = c - 55
+		} else if c >= 97 && c <= 102 {
+			digit = c - 87
+		}
+		if digit < 0 {
+			code = 0
+			return
+		}
+		code = code * 16 + digit
+	}
+}
+package main
+
+import "sys/string"
+
+// jsonParseString is parse_string of cJSON for the quote at position: the
+// string must end, each escape must be one cJSON knows, and a \u surrogate
+// must come in a pair. value stops at the first NUL, like the C string. What
+// cJSON takes that RFC 8259 section 7 does not, a byte below 32, a \u with a
+// bad hex digit read as 0, or bytes that are not UTF-8, is reported, and so
+// is a value cut at a NUL.
+func jsonParseString(s str, bytes []ui8, position i32, context str) (value str, next i32, parsed bool) {
+	var count i32 = len(bytes)
+	value = ""
+	next = position
+	parsed = false
+	var end i32 = position + 1
+	for end < count && ui8.i32(bytes[end]) != 34 {
+		if ui8.i32(bytes[end]) == 92 {
+			if end + 1 >= count {
+				jsonReport(context, joinStrings([]str{"the string at ", i32.str(position), " ends in a backslash, cJSON rejects it"}))
+				return
+			}
+			end++
+		}
+		end++
+	}
+	if end >= count {
+		jsonReport(context, joinStrings([]str{"the string at ", i32.str(position), " has no closing quote, cJSON rejects it"}))
+		return
+	}
+	var cut bool = false
+	var i i32 = position + 1
+	var runStart i32 = i
+	for i < end {
+		var c i32 = ui8.i32(bytes[i])
+		if c != 92 {
+			if c < 32 {
+				jsonReport(context, joinStrings([]str{"byte ", i32.str(c), " at ", i32.str(i), " is raw in a string, cJSON keeps it, RFC 8259 needs an escape"}))
+				i++
+			} else if c >= 128 {
+				var length i32 = jsonUtf8Length(bytes, i)
+				if length == 0 {
+					jsonReport(context, joinStrings([]str{"byte ", i32.str(c), " at ", i32.str(i), " is not UTF-8, cJSON keeps it"}))
+					length = 1
+				}
+				i = i + length
+			} else {
+				i++
+			}
+		} else {
+			if !cut {
+				value = string.Concatenation(value, string.SubstringByByteRange(s, runStart, i))
+			}
+			var escape i32 = ui8.i32(bytes[i + 1])
+			var length i32 = 2
+			var piece str = ""
+			if escape == 98 {
+				piece = "\010"
+			} else if escape == 102 {
+				piece = "\014"
+			} else if escape == 110 {
+				piece = "\n"
+			} else if escape == 114 {
+				piece = "\r"
+			} else if escape == 116 {
+				piece = "\t"
+			} else if escape == 34 || escape == 92 || escape == 47 {
+				piece = string.SubstringByByteRange(s, i + 1, i + 2)
+			} else if escape == 117 {
+				if end - i < 6 {
+					jsonReport(context, joinStrings([]str{"the \\u escape at ", i32.str(i), " is short, cJSON rejects it"}))
+					return
+				}
+				var code i32 = jsonHexFourOrZero(bytes, i + 2)
+				if code == 0 && !string.EqualityByByteValue(string.SubstringByByteRange(s, i + 2, i + 6), "0000") {
+					jsonReport(context, joinStrings([]str{"the \\u escape at ", i32.str(i), " has a bad hex digit, cJSON reads it as 0"}))
+				}
+				if code >= 56320 && code <= 57343 {
+					jsonReport(context, joinStrings([]str{"the \\u escape at ", i32.str(i), " is a lone low surrogate, cJSON rejects it"}))
+					return
+				}
+				length = 6
+				if code >= 55296 && code <= 56319 {
+					if end - (i + 6) < 6 || ui8.i32(bytes[i + 6]) != 92 || ui8.i32(bytes[i + 7]) != 117 {
+						jsonReport(context, joinStrings([]str{"the \\u escape at ", i32.str(i), " is a high surrogate without its pair, cJSON rejects it"}))
+						return
+					}
+					var low i32 = jsonHexFourOrZero(bytes, i + 8)
+					if low < 56320 || low > 57343 {
+						jsonReport(context, joinStrings([]str{"the \\u escape at ", i32.str(i), " is a high surrogate without its pair, cJSON rejects it"}))
+						return
+					}
+					code = 65536 + (code - 55296) * 1024 + (low - 56320)
+					length = 12
+				}
+				if code == 0 {
+					if !cut {
+						jsonReport(context, joinStrings([]str{"the string at ", i32.str(position), " holds a NUL, cJSON cuts the value there"}))
+					}
+					cut = true
+				} else {
+					piece = utf8Encode(code)
+				}
+			} else {
+				jsonReport(context, joinStrings([]str{"the escape at ", i32.str(i), " is not one JSON has, cJSON rejects it"}))
+				return
+			}
+			if !cut {
+				value = string.Concatenation(value, piece)
+			}
+			i = i + length
+			runStart = i
+		}
+	}
+	if !cut {
+		value = string.Concatenation(value, string.SubstringByByteRange(s, runStart, end))
+	}
+	next = end + 1
+	parsed = true
+}
+package main
+
+import "sys/string"
+
+// jsonParseValue is parse_value of cJSON at position. It adds the value as
+// a node named key to tree, its children after it, and returns the tree,
+// the index of the node and the position after the value. Arrays and
+// objects nest at most 1000 deep, CJSON_NESTING_LIMIT. Numbers RFC 8259
+// does not allow, numbers past the double range, and member names that
+// cJSON_GetObjectItem cannot tell apart are reported.
+func jsonParseValue(tree JsonTree, s str, bytes []ui8, position i32, depth i32, key str) (grown JsonTree, index i32, next i32, parsed bool) { global JsonKindFalse, JsonKindTrue, JsonKindNull, JsonKindNumber, JsonKindString, JsonKindArray, JsonKindObject
+	var count i32 = len(bytes)
+	grown = tree
+	index = -1
+	next = position
+	parsed = false
+	if position >= count {
+		jsonReport(tree.context, joinStrings([]str{"the text ends at ", i32.str(position), " where a value should be, cJSON rejects it"}))
+		return
+	}
+	var node JsonNode
+	node.kind = 0
+	node.key = key
+	node.text = ""
+	node.number = 0.0D
+	node.numberInt = 0
+	node.numberText = ""
+	node.child = -1
+	node.next = -1
+	var c i32 = ui8.i32(bytes[position])
+	var literals []str = []str{"null", "false", "true"}
+	var literalKinds []i32 = []i32{JsonKindNull, JsonKindFalse, JsonKindTrue}
+	for l := 0; l < len(literals); l++ {
+		var literalLength i32 = string.ByteLength(literals[l])
+		if position + literalLength <= count && string.EqualityByByteValue(string.SubstringByByteRange(s, position, position + literalLength), literals[l]) {
+			node.kind = literalKinds[l]
+			next = position + literalLength
+		}
+	}
+	if node.kind == 0 && c == 34 {
+		value, afterString, stringParsed := jsonParseString(s, bytes, position, tree.context)
+		if !stringParsed {
+			return
+		}
+		node.kind = JsonKindString
+		node.text = value
+		next = afterString
+	}
+	if node.kind == 0 && (c == 45 || (c >= 48 && c <= 57)) {
+		var length i32 = jsonStrtodLength(bytes, position)
+		if length == 0 {
+			jsonReport(tree.context, joinStrings([]str{"the number at ", i32.str(position), " has no digits, cJSON rejects it"}))
+			return
+		}
+		var text str = string.SubstringByByteRange(s, position, position + length)
+		if !jsonNumberRfc(text) {
+			jsonReport(tree.context, joinStrings([]str{"the number ", text, " at ", i32.str(position), " is not in the form of RFC 8259, cJSON reads it with strtod"}))
+		}
+		value, infinity := jsonStrtod(text)
+		node.kind = JsonKindNumber
+		node.numberText = text
+		node.number = value
+		if infinity > 0 || value >= 2147483647.0D {
+			node.numberInt = 2147483647
+		} else if infinity < 0 || value <= -2147483648.0D {
+			node.numberInt = -2147483647 - 1
+		} else {
+			node.numberInt = f64.i32(value)
+		}
+		if infinity != 0 {
+			jsonReport(tree.context, joinStrings([]str{"the number ", text, " at ", i32.str(position), " is past the double range, cJSON keeps infinity and prints null"}))
+		}
+		next = position + length
+	}
+	if node.kind != 0 {
+		index = len(grown.nodes)
+		grown.nodes = append(grown.nodes, node)
+		parsed = true
+		return
+	}
+	if c != 91 && c != 123 {
+		jsonReport(tree.context, joinStrings([]str{"byte ", i32.str(c), " at ", i32.str(position), " starts no JSON value, cJSON rejects it"}))
+		return
+	}
+	if depth >= 1000 {
+		jsonReport(tree.context, joinStrings([]str{"the value at ", i32.str(position), " nests deeper than 1000, cJSON rejects it"}))
+		return
+	}
+	var object bool = c == 123
+	var closing i32 = 93
+	node.kind = JsonKindArray
+	if object {
+		closing = 125
+		node.kind = JsonKindObject
+	}
+	index = len(grown.nodes)
+	grown.nodes = append(grown.nodes, node)
+	var i i32 = jsonWhitespaceSkip(bytes, position + 1, tree.context)
+	if i < count && ui8.i32(bytes[i]) == closing {
+		next = i + 1
+		parsed = true
+		return
+	}
+	var previous i32 = -1
+	var keys []str
+	var more bool = true
+	for more {
+		i = jsonWhitespaceSkip(bytes, i, tree.context)
+		var memberKey str = ""
+		if object {
+			if i >= count || ui8.i32(bytes[i]) != 34 {
+				jsonReport(tree.context, joinStrings([]str{"the object at ", i32.str(position), " has no member name at ", i32.str(i), ", cJSON rejects it"}))
+				return
+			}
+			name, afterKey, keyParsed := jsonParseString(s, bytes, i, tree.context)
+			if !keyParsed {
+				return
+			}
+			for k := 0; k < len(keys); k++ {
+				if jsonKeyEqualFold(keys[k], name) {
+					jsonReport(tree.context, joinStrings([]str{"the object at ", i32.str(position), " has the member name ", jsonEscapeString(name), " twice, ignoring case, cJSON_GetObjectItem finds the first"}))
+				}
+			}
+			keys = append(keys, name)
+			memberKey = name
+			i = jsonWhitespaceSkip(bytes, afterKey, tree.context)
+			if i >= count || ui8.i32(bytes[i]) != 58 {
+				jsonReport(tree.context, joinStrings([]str{"the member at ", i32.str(i), " has no colon, cJSON rejects it"}))
+				return
+			}
+			i = jsonWhitespaceSkip(bytes, i + 1, tree.context)
+		}
+		withChild, child, afterChild, childParsed := jsonParseValue(grown, s, bytes, i, depth + 1, memberKey)
+		grown = withChild
+		if !childParsed {
+			return
+		}
+		if previous < 0 {
+			var parent JsonNode = grown.nodes[index]
+			parent.child = child
+			grown.nodes[index] = parent
+		} else {
+			var sibling JsonNode = grown.nodes[previous]
+			sibling.next = child
+			grown.nodes[previous] = sibling
+		}
+		previous = child
+		i = jsonWhitespaceSkip(bytes, afterChild, tree.context)
+		more = i < count && ui8.i32(bytes[i]) == 44
+		if more {
+			i++
+		}
+	}
+	if i >= count || ui8.i32(bytes[i]) != closing {
+		jsonReport(tree.context, joinStrings([]str{"the value at ", i32.str(position), " does not close at ", i32.str(i), ", cJSON rejects it"}))
+		return
+	}
+	next = i + 1
+	parsed = true
+}
+package main
+
+import "sys/string"
+
+// jsonParse is cJSON_Parse of s into a tree, with context naming s in the
+// reports. s ends at its first NUL as a C string does, and a UTF-8 byte
+// order mark at its start is skipped. Text after the value is ignored, as
+// cJSON_Parse does not require the end. RFC 8259 allows neither the mark
+// (section 8.1) nor the text after the value (section 2), so both are
+// reported, and so is a text cJSON rejects.
+func jsonParse(s str, context str) (tree JsonTree) {
+	tree.root = -1
+	tree.parsed = false
+	tree.context = context
+	var text str = s
+	var nul i32 = string.ByteIndexOfFirstSubstring(text, "\000")
+	if nul >= 0 {
+		jsonReport(context, joinStrings([]str{"a NUL byte at ", i32.str(nul), " ends the text for cJSON"}))
+		text = string.SubstringByByteRange(text, 0, nul)
+	}
+	var bytes []ui8 = string.BytesOfString(text)
+	var position i32 = 0
+	if len(bytes) >= 4 && ui8.i32(bytes[0]) == 239 && ui8.i32(bytes[1]) == 187 && ui8.i32(bytes[2]) == 191 {
+		jsonReport(context, "the text starts with a byte order mark, cJSON skips it")
+		position = 3
+	}
+	grown, root, after, parsed := jsonParseValue(tree, text, bytes, jsonWhitespaceSkip(bytes, position, context), 0, "")
+	tree = grown
+	if !parsed {
+		jsonReport(context, "cJSON_Parse rejects the text")
+		return
+	}
+	tree.root = root
+	tree.parsed = true
+	var end i32 = jsonWhitespaceSkip(bytes, after, context)
+	if end < len(bytes) {
+		jsonReport(context, joinStrings([]str{i32.str(len(bytes) - end), " bytes follow the value at ", i32.str(end), ", cJSON_Parse ignores them"}))
+	}
+}
+package main
+
+import "sys/string"
+
+// jsonPrint is cJSON_PrintUnformatted of the node index of tree. With
+// numbersAsWritten a number keeps the text strtod read.
+func jsonPrint(tree JsonTree, index i32, numbersAsWritten bool) (printed str) { global JsonKindFalse, JsonKindTrue, JsonKindNull, JsonKindNumber, JsonKindString, JsonKindObject
+	var node JsonNode = tree.nodes[index]
+	if node.kind == JsonKindNull {
+		printed = "null"
+	} else if node.kind == JsonKindFalse {
+		printed = "false"
+	} else if node.kind == JsonKindTrue {
+		printed = "true"
+	} else if node.kind == JsonKindString {
+		printed = jsonEscapeString(node.text)
+	} else if node.kind == JsonKindNumber {
+		printed = node.numberText
+		if !numbersAsWritten {
+			value, infinity := jsonStrtod(node.numberText)
+			if infinity != 0 {
+				printed = "null"
+			} else {
+				printed = jsonNumberPrint(node.number)
+			}
+		}
+	} else {
+		var object bool = node.kind == JsonKindObject
+		printed = "["
+		if object {
+			printed = "{"
+		}
+		var child i32 = node.child
+		var first bool = true
+		for child >= 0 {
+			if !first {
+				printed = string.Concatenation(printed, ",")
+			}
+			first = false
+			if object {
+				printed = joinStrings([]str{printed, jsonEscapeString(tree.nodes[child].key), ":"})
+			}
+			printed = string.Concatenation(printed, jsonPrint(tree, child, numbersAsWritten))
+			child = tree.nodes[child].next
+		}
+		if object {
+			printed = string.Concatenation(printed, "}")
+		} else {
+			printed = string.Concatenation(printed, "]")
+		}
+	}
+}
+package main
+
+// jsonItem is cJSON_GetObjectItem: the first member of the object node
+// index named name, ignoring ASCII case, or -1. A node that is not an object
+// has no members.
+func jsonItem(tree JsonTree, index i32, name str) (member i32) { global JsonKindObject
+	member = -1
+	if index < 0 || tree.nodes[index].kind != JsonKindObject {
+		return
+	}
+	var child i32 = tree.nodes[index].child
+	for child >= 0 {
+		if jsonKeyEqualFold(tree.nodes[child].key, name) {
+			member = child
+			return
+		}
+		child = tree.nodes[child].next
+	}
+}
+package main
+
+// jsonMemberString is cJSON_GetObjectItem followed by cJSON_IsString. A
+// member of another kind is reported, and a missing one too when required,
+// since the agent answers it without saying why or not at all.
+func jsonMemberString(tree JsonTree, index i32, name str, required bool) (value str, found bool) { global JsonKindString
+	value = ""
+	found = false
+	var member i32 = jsonItem(tree, index, name)
+	if member < 0 {
+		if required {
+			jsonReport(tree.context, joinStrings([]str{"no member ", name}))
+		}
+		return
+	}
+	if tree.nodes[member].kind != JsonKindString {
+		jsonReport(tree.context, joinStrings([]str{"the member ", name, " is not a string"}))
+		return
+	}
+	value = tree.nodes[member].text
+	found = true
+}
+package main
+
+// jsonMemberNumberInt is cJSON_GetObjectItem followed by cJSON_IsNumber and
+// valueint. A member that is missing or of another kind is reported.
+func jsonMemberNumberInt(tree JsonTree, index i32, name str) (value i32, found bool) { global JsonKindNumber
+	value = 0
+	found = false
+	var member i32 = jsonItem(tree, index, name)
+	if member < 0 {
+		jsonReport(tree.context, joinStrings([]str{"no member ", name}))
+		return
+	}
+	if tree.nodes[member].kind != JsonKindNumber {
+		jsonReport(tree.context, joinStrings([]str{"the member ", name, " is not a number"}))
+		return
+	}
+	value = tree.nodes[member].numberInt
+	found = true
+}
+package main
+
+// dateInt32 wraps seconds to int32 unix time, as the agents hold time: past
+// 2038 the clock wraps to 1901. See docs/DateFormat.md.
+func dateInt32(seconds i64) (unixTime i32) {
+	unixTime = i64.i32(seconds)
+}
+package main
+
+// dateDaysFromCivil returns the days since 1970-01-01 of a date. Algorithm
+// from https://howardhinnant.github.io/date_algorithms.html#days_from_civil
+func dateDaysFromCivil(year i64, month i64, day i64) (days i64) {
+	var y i64 = year
+	if month <= 2L {
+		y = y - 1L
+	}
+	var era i64 = y / 400L
+	if y < 0L {
+		era = (y - 399L) / 400L
+	}
+	var yearOfEra i64 = y - era * 400L
+	var monthIndex i64 = month - 3L
+	if month <= 2L {
+		monthIndex = month + 9L
+	}
+	var dayOfYear i64 = (153L * monthIndex + 2L) / 5L + day - 1L
+	var dayOfEra i64 = yearOfEra * 365L + yearOfEra / 4L - yearOfEra / 100L + dayOfYear
+	days = era * 146097L + dayOfEra - 719468L
+}
+package main
+
+// dateCivil splits unixTime, int32 unix seconds, into its UTC date and time of
+// day, as gmtime_r does, for times before 1970 too. Algorithm from
+// https://howardhinnant.github.io/date_algorithms.html#civil_from_days
+func dateCivil(unixTime i32) (year i64, month i64, day i64, hour i64, minute i64, second i64) {
+	var seconds i64 = i32.i64(unixTime)
+	var days i64 = seconds / 86400L
+	var rest i64 = seconds % 86400L
+	if rest < 0L {
+		rest = rest + 86400L
+		days = days - 1L
+	}
+	hour = rest / 3600L
+	minute = (rest / 60L) % 60L
+	second = rest % 60L
+	var z i64 = days + 719468L
+	var era i64 = z / 146097L
+	if z < 0L {
+		era = (z - 146096L) / 146097L
+	}
+	var dayOfEra i64 = z - era * 146097L
+	var yearOfEra i64 = (dayOfEra - dayOfEra / 1460L + dayOfEra / 36524L - dayOfEra / 146096L) / 365L
+	var dayOfYear i64 = dayOfEra - (365L * yearOfEra + yearOfEra / 4L - yearOfEra / 100L)
+	var monthIndex i64 = (5L * dayOfYear + 2L) / 153L
+	day = dayOfYear - (153L * monthIndex + 2L) / 5L + 1L
+	month = monthIndex + 3L
+	if monthIndex >= 10L {
+		month = monthIndex - 9L
+	}
+	year = yearOfEra + era * 400L
+	if month <= 2L {
+		year = year + 1L
+	}
+}
+package main
+
+import "sys/string"
+
+// dateTwoDigits prints value, 0 to 99, as two digits, as %02d does.
+func dateTwoDigits(value i64) (digits str) {
+	digits = i64.str(value)
+	if value < 10L {
+		digits = string.Concatenation("0", digits)
+	}
+}
+package main
+
+// dateFormat prints the UTC date of unixTime as yymmdd, the one date format of
+// the agents. See docs/DateFormat.md.
+func dateFormat(unixTime i32) (date str) {
+	year, month, day, hour, minute, second := dateCivil(unixTime)
+	date = joinStrings([]str{dateTwoDigits(year % 100L), dateTwoDigits(month), dateTwoDigits(day)})
+}
+package main
+
+// dateFormatTimestamp prints unixTime in UTC as yymmdd hhmmss, the one
+// timestamp format of the agents. See docs/DateFormat.md.
+func dateFormatTimestamp(unixTime i32) (timestamp str) {
+	year, month, day, hour, minute, second := dateCivil(unixTime)
+	timestamp = joinStrings([]str{dateFormat(unixTime), " ", dateTwoDigits(hour), dateTwoDigits(minute), dateTwoDigits(second)})
+}
+package main
+
+import "sys/string"
+
+// dateParseHttp reads an HTTP Date header, which must be the IMF-fixdate of
+// RFC 9110 section 5.6.7, "Sun, 06 Nov 1994 08:49:37 GMT", into int32 unix
+// seconds, as date_parse_http of date_format.h does. It is the one other
+// date form the agents read. Any other text is reported and not parsed.
+func dateParseHttp(text str) (unixTime i32, parsed bool) {
+	unixTime = 0
+	parsed = false
+	var shape str = "www, dd mmm yyyy hh:mm:ss GMT"
+	var numerals str = "0123456789"
+	var reason str = ""
+	if string.ByteLength(text) != 29 {
+		reason = joinStrings([]str{"it has ", i32.str(string.ByteLength(text)), " bytes, an IMF-fixdate has 29"})
+	}
+	for k := 0; string.ByteLength(reason) == 0 && k < 29; k++ {
+		var want str = string.SubstringByByteRange(shape, k, k + 1)
+		var c str = string.SubstringByByteRange(text, k, k + 1)
+		var digit bool = string.EqualityByByteValue(want, "d") || string.EqualityByByteValue(want, "y") || string.EqualityByByteValue(want, "h") || string.EqualityByByteValue(want, "s") || (string.EqualityByByteValue(want, "m") && (k == 20 || k == 21))
+		var letter bool = string.EqualityByByteValue(want, "w") || string.EqualityByByteValue(want, "m")
+		if digit {
+			if string.ByteIndexOfFirstSubstring(numerals, c) < 0 {
+				reason = joinStrings([]str{"byte ", i32.str(k), " is not a digit"})
+			}
+		} else if !letter && !string.EqualityByByteValue(c, want) {
+			reason = joinStrings([]str{"byte ", i32.str(k), " is not ", want})
+		}
+	}
+	var weekday i32 = -1
+	var month i64 = -1L
+	if string.ByteLength(reason) == 0 {
+		var days []str = []str{"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}
+		var months []str = []str{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
+		for k := 0; k < 7; k++ {
+			if string.EqualityByByteValue(string.SubstringByByteRange(text, 0, 3), days[k]) {
+				weekday = k
+			}
+		}
+		for k := 0; k < 12; k++ {
+			if string.EqualityByByteValue(string.SubstringByByteRange(text, 8, 11), months[k]) {
+				month = i32.i64(k + 1)
+			}
+		}
+		if weekday < 0 {
+			reason = "the weekday is not a name"
+		} else if month < 0L {
+			reason = "the month is not a name"
+		}
+	}
+	var day i64 = 0L
+	var year i64 = 0L
+	var hour i64 = 0L
+	var minute i64 = 0L
+	var second i64 = 0L
+	if string.ByteLength(reason) == 0 {
+		day = string.ParseDecimalI64(string.SubstringByByteRange(text, 5, 7))
+		year = string.ParseDecimalI64(string.SubstringByByteRange(text, 12, 16))
+		hour = string.ParseDecimalI64(string.SubstringByByteRange(text, 17, 19))
+		minute = string.ParseDecimalI64(string.SubstringByByteRange(text, 20, 22))
+		second = string.ParseDecimalI64(string.SubstringByByteRange(text, 23, 25))
+		var monthDays []i64 = []i64{31L, 29L, 31L, 30L, 31L, 30L, 31L, 31L, 30L, 31L, 30L, 31L}
+		var leap bool = (year % 4L == 0L && year % 100L != 0L) || year % 400L == 0L
+		if day < 1L || day > monthDays[i64.i32(month) - 1] || (month == 2L && day == 29L && !leap) {
+			reason = "the day is not in the month"
+		} else if hour > 23L || minute > 59L || second > 60L {
+			reason = "the time of day is out of range"
+		}
+	}
+	if string.ByteLength(reason) > 0 {
+		portReport(joinStrings([]str{"date: the HTTP Date '", text, "' is not an IMF-fixdate: ", reason}))
+		return
+	}
+	unixTime = dateInt32(dateDaysFromCivil(year, month, day) * 86400L + hour * 3600L + minute * 60L + second)
+	parsed = true
+}
+package main
+
+import "sys/string"
+
+// truncateBytes keeps the first limit bytes of s, as strncpy or snprintf
+// into a buffer of limit + 1 bytes does. It may cut a UTF-8 sequence, as C does.
+func truncateBytes(s str, limit i32) (kept str) {
+	kept = s
+	if string.ByteLength(s) > limit {
+		kept = string.SubstringByByteRange(s, 0, limit)
+	}
+}
+package main
+
+// Port of conversation_msg_t of json_util.h. truncated is set when content
+// was cut to fit, which makes the tool input of a tool_use message invalid
+// JSON for cJSON_Parse.
+type ConversationMessage struct {
+	role str
+	content str
+	truncated bool
+	toolUse bool
+	toolResult bool
+	toolId str
+	toolName str
+}
+package main
+
+// The static state of agent.c and ratelimit.c, and the key value store of
+// memory.c and the user tools of user_tools.c as the host mocks keep them.
+type AgentState struct {
+	history []ConversationMessage
+	persona str
+	paused bool
+	lastStartResponseUs i64
+	lastNonCommandResponseUs i64
+	lastNonCommandText str
+	requestsThisHour i32
+	requestsToday i32
+	lastHour i64
+	lastDay i64
+	lastYear i64
+	memoryKeys []str
+	memoryValues []str
+	userToolNames []str
+	userToolDescriptions []str
+	userToolActions []str
+}
+package main
+
+var gAgentState AgentState
+package main
+
+import "sys/string"
+
+// memoryFind returns the index of key in the store, or -1.
+func memoryFind(key str) (index i32) { global gAgentState
+	index = -1
+	for i := 0; i < len(gAgentState.memoryKeys); i++ {
+		if string.EqualityByByteValue(gAgentState.memoryKeys[i], key) {
+			index = i
+			return
+		}
+	}
+}
+package main
+
+import "sys/string"
+
+// Port of memory_get of memory.h, as test/host/mock_memory.c implements it.
+func memoryGet(key str) (value str, found bool) { global gAgentState
+	value = ""
+	found = false
+	if string.ByteLength(key) == 0 {
+		return
+	}
+	var index i32 = memoryFind(key)
+	if index < 0 {
+		return
+	}
+	value = gAgentState.memoryValues[index]
+	found = true
+}
+package main
+
+import "sys/string"
+
+// Port of memory_set of memory.h, as test/host/mock_memory.c implements it:
+// 16 entries with keys of up to 31 bytes and values of up to 511 bytes. A
+// full store drops the value and still reports success, like the mock.
+func memorySet(key str, value str) (stored bool) { global gAgentState, ZclawMemoryValueLength, ZclawMemorySlots, ZclawMemoryKeyLength
+	stored = false
+	if string.ByteLength(key) == 0 {
+		return
+	}
+	stored = true
+	var index i32 = memoryFind(key)
+	if index >= 0 {
+		gAgentState.memoryValues[index] = truncateBytes(value, ZclawMemoryValueLength)
+		return
+	}
+	if len(gAgentState.memoryKeys) >= ZclawMemorySlots {
+		return
+	}
+	gAgentState.memoryKeys = append(gAgentState.memoryKeys, truncateBytes(key, ZclawMemoryKeyLength))
+	gAgentState.memoryValues = append(gAgentState.memoryValues, truncateBytes(value, ZclawMemoryValueLength))
+}
+package main
+
+// Port of memory_delete of memory.h, as test/host/mock_memory.c implements it.
+func memoryDelete(key str) (deleted bool) { global gAgentState
+	deleted = false
+	var index i32 = memoryFind(key)
+	if index < 0 {
+		return
+	}
+	var keys []str
+	var values []str
+	for i := 0; i < len(gAgentState.memoryKeys); i++ {
+		if i != index {
+			keys = append(keys, gAgentState.memoryKeys[i])
+			values = append(values, gAgentState.memoryValues[i])
+		}
+	}
+	gAgentState.memoryKeys = keys
+	gAgentState.memoryValues = values
+	deleted = true
+}
+package main
+
+import "sys/string"
+
+// Port of is_whitespace_char of agent_commands.c for the one byte string c.
+func agentIsWhitespace(c str) (whitespace bool) {
+	whitespace = string.EqualityByByteValue(c, " ") || string.EqualityByByteValue(c, "\t") || string.EqualityByByteValue(c, "\r") || string.EqualityByByteValue(c, "\n")
+}
+package main
+
+import "sys/string"
+
+// agentSkipWhitespace returns message without its leading white space, the
+// while loop that starts each function of agent_commands.c.
+func agentSkipWhitespace(message str) (rest str) {
+	var count i32 = string.ByteLength(message)
+	var i i32 = 0
+	for i < count && agentIsWhitespace(string.SubstringByByteRange(message, i, i + 1)) {
+		i++
+	}
+	rest = string.SubstringByByteRange(message, i, count)
+}
+package main
+
+import "sys/string"
+
+// Port of agent_is_command of agent_commands.c: "/<name>", "/<name> payload"
+// and "/<name>@bot payload".
+func agentIsCommand(message str, name str) (command bool) {
+	command = false
+	var rest str = agentSkipWhitespace(message)
+	var count i32 = string.ByteLength(rest)
+	var nameLength i32 = string.ByteLength(name)
+	if nameLength == 0 || count == 0 || !string.EqualityByByteValue(string.SubstringByByteRange(rest, 0, 1), "/") {
+		return
+	}
+	if count < 1 + nameLength || !string.EqualityByByteValue(string.SubstringByByteRange(rest, 1, 1 + nameLength), name) {
+		return
+	}
+	var cursor i32 = 1 + nameLength
+	if cursor == count {
+		command = true
+		return
+	}
+	var next str = string.SubstringByByteRange(rest, cursor, cursor + 1)
+	if agentIsWhitespace(next) {
+		command = true
+		return
+	}
+	command = string.EqualityByByteValue(next, "@") && cursor + 1 < count
+}
+package main
+
+import "sys/string"
+
+// Port of agent_is_slash_command of agent_commands.c.
+func agentIsSlashCommand(message str) (slash bool) {
+	var rest str = agentSkipWhitespace(message)
+	slash = string.ByteLength(rest) > 0 && string.EqualityByByteValue(string.SubstringByByteRange(rest, 0, 1), "/")
+}
+package main
+
+import "sys/string"
+
+// Port of agent_is_cron_trigger_message of agent_commands.c.
+func agentIsCronTrigger(message str) (trigger bool) {
+	trigger = string.ByteIndexOfFirstSubstring(agentSkipWhitespace(message), "[CRON ") == 0
+}
+package main
+
+// Port of is_local_admin_command of agent.c and local_admin_is_command of
+// local_admin.c.
+func localAdminIsCommand(message str) (command bool) {
+	command = agentIsCommand(message, "gpio") || agentIsCommand(message, "diag") || agentIsCommand(message, "reboot") || agentIsCommand(message, "wifi") || agentIsCommand(message, "bootcount") || agentIsCommand(message, "factory-reset")
+}
+package main
+
+import "sys/string"
+
+// Port of persona_instruction of agent_prompt.c.
+func agentPersonaInstruction(persona str) (instruction str) {
+	instruction = "Use direct, plain wording."
+	if string.EqualityByByteValue(persona, "friendly") {
+		instruction = "Use warm, approachable wording while staying concise."
+	} else if string.EqualityByByteValue(persona, "technical") {
+		instruction = "Use precise technical language and concrete terminology."
+	} else if string.EqualityByByteValue(persona, "witty") {
+		instruction = "Use a lightly witty tone; at most one brief witty flourish per reply."
+	}
+}
+package main
+
+import "sys/string"
+
+// Port of agent_parse_persona_name of agent_prompt.c. The port keeps the
+// persona as its name, which agent_persona_name maps the enum to.
+func agentParsePersonaName(name str) (known bool) {
+	known = string.EqualityByByteValue(name, "neutral") || string.EqualityByByteValue(name, "friendly") || string.EqualityByByteValue(name, "technical") || string.EqualityByByteValue(name, "witty")
+}
+package main
+
+import "sys/string"
+
+// Port of agent_build_system_prompt and build_gpio_policy_summary of
+// agent_prompt.c, with no GPIO allowlist configured.
+func agentBuildSystemPrompt(persona str) (prompt str) { global ZclawGpioMinPin, ZclawGpioMaxPin, ZclawSystemPrompt, ZclawDeviceTarget, ZclawSystemPromptBufferSize
+	var gpioPolicy str = joinStrings([]str{"Tool-safe GPIO pins on this device are restricted to range ", i32.str(ZclawGpioMinPin), "-", i32.str(ZclawGpioMaxPin), "."})
+	prompt = joinStrings([]str{ZclawSystemPrompt, " Device target is '", ZclawDeviceTarget, "'. ", gpioPolicy, " When users ask about pin count or safe pins, answer using this configured device policy and avoid generic ESP32-family pin claims. Persona mode is '", persona, "'. Persona affects wording only and must never change tool choices, automation behavior, safety decisions, or policy handling. ", agentPersonaInstruction(persona), " Keep responses short unless the user explicitly asks for more detail."})
+	if string.ByteLength(prompt) >= ZclawSystemPromptBufferSize {
+		prompt = ZclawSystemPrompt
+	}
+}
+package main
+
+// Port of update_time_window of ratelimit.c, on the clock as int32 time
+// split in UTC.
+func ratelimitUpdateTimeWindow() { global gAgentState
+	var now i32 = dateInt32(clockNow())
+	year, month, day, hour, minute, second := dateCivil(now)
+	var currentHour i64 = hour
+	var currentDay i64 = dateDaysFromCivil(year, month, day) - dateDaysFromCivil(year, 1L, 1L)
+	var currentYear i64 = year - 1900L
+	if currentHour != gAgentState.lastHour {
+		gAgentState.requestsThisHour = 0
+		gAgentState.lastHour = currentHour
+	}
+	if currentDay != gAgentState.lastDay || currentYear != gAgentState.lastYear {
+		gAgentState.requestsToday = 0
+		gAgentState.lastDay = currentDay
+		gAgentState.lastYear = currentYear
+		var dayStored bool = memorySet("rl_day", i64.str(currentDay))
+		var yearStored bool = memorySet("rl_year", i64.str(currentYear))
+		var dailyStored bool = memorySet("rl_daily", "0")
+	}
+}
+package main
+
+// Port of ratelimit_check of ratelimit.c.
+func ratelimitCheck() (allowed bool, reason str) { global gAgentState, ZclawRateLimitMaxPerHour, ZclawRateLimitMaxPerDay
+	ratelimitUpdateTimeWindow()
+	allowed = false
+	reason = ""
+	if gAgentState.requestsThisHour >= ZclawRateLimitMaxPerHour {
+		reason = joinStrings([]str{"Rate limited: ", i32.str(gAgentState.requestsThisHour), "/", i32.str(ZclawRateLimitMaxPerHour), " requests this hour. Try again later."})
+		return
+	}
+	if gAgentState.requestsToday >= ZclawRateLimitMaxPerDay {
+		reason = joinStrings([]str{"Daily limit reached: ", i32.str(gAgentState.requestsToday), "/", i32.str(ZclawRateLimitMaxPerDay), " requests today. Resets at midnight."})
+		return
+	}
+	allowed = true
+}
+package main
+
+// Port of ratelimit_record_request of ratelimit.c.
+func ratelimitRecordRequest() { global gAgentState
+	ratelimitUpdateTimeWindow()
+	gAgentState.requestsThisHour = gAgentState.requestsThisHour + 1
+	gAgentState.requestsToday = gAgentState.requestsToday + 1
+	var stored bool = memorySet("rl_daily", i32.str(gAgentState.requestsToday))
+}
+package main
+
+import "sys/string"
+
+// Port of history_add of agent.c. A full history drops its oldest message,
+// and every field is cut to its C buffer.
+func historyAdd(role str, content str, toolUse bool, toolResult bool, toolId str, toolName str) { global gAgentState, ZclawMaxHistoryMessages, ZclawMaxMessageLength, ZclawToolIdLength, ZclawToolNameLength
+	var history []ConversationMessage
+	var first i32 = 0
+	if len(gAgentState.history) >= ZclawMaxHistoryMessages {
+		first = 1
+	}
+	for i := first; i < len(gAgentState.history); i++ {
+		history = append(history, gAgentState.history[i])
+	}
+	var message ConversationMessage
+	message.role = truncateBytes(role, 15)
+	message.content = truncateBytes(content, ZclawMaxMessageLength - 1)
+	message.truncated = string.ByteLength(content) > ZclawMaxMessageLength - 1
+	message.toolUse = toolUse
+	message.toolResult = toolResult
+	message.toolId = truncateBytes(toolId, ZclawToolIdLength - 1)
+	message.toolName = truncateBytes(toolName, ZclawToolNameLength - 1)
+	history = append(history, message)
+	gAgentState.history = history
+}
+package main
+
+// Port of history_rollback_to of agent.c.
+func historyRollback(marker i32) { global gAgentState
+	if marker < 0 || marker >= len(gAgentState.history) {
+		return
+	}
+	var history []ConversationMessage
+	for i := 0; i < marker; i++ {
+		history = append(history, gAgentState.history[i])
+	}
+	gAgentState.history = history
+}
+package main
+
+import "sys/string"
+
+// Port of history_has_prior_tool_use of json_util.c. The field goes through
+// a local, since CX gets `s.flag && f()` wrong when flag is a struct field.
+func historyHasPriorToolUse(history []ConversationMessage, index i32, toolId str) (found bool) {
+	found = false
+	if string.ByteLength(toolId) == 0 {
+		return
+	}
+	for i := 0; i < index; i++ {
+		var toolUse bool = history[i].toolUse
+		if toolUse && string.EqualityByByteValue(history[i].toolId, toolId) {
+			found = true
+			return
+		}
+	}
+}
+package main
+
+// Port of tool_def_t of tools.h, without the execute pointer.
+type ToolDefinition struct {
+	name str
+	description str
+	inputSchemaJson str
+}
+package main
+
+// The built-in tools of builtin_tools.def, in table order.
+func toolDefinitions() (definitions []ToolDefinition) {
+	definitions = append(definitions, ToolDefinition{name: "gpio_write", description: "Set an allowed GPIO HIGH or LOW.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"pin\":{\"type\":\"integer\"},\"state\":{\"type\":\"integer\"}},\"required\":[\"pin\",\"state\"]}"})
+	definitions = append(definitions, ToolDefinition{name: "gpio_read", description: "Read an allowed GPIO.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"pin\":{\"type\":\"integer\"}},\"required\":[\"pin\"]}"})
+	definitions = append(definitions, ToolDefinition{name: "gpio_read_all", description: "Read all allowed GPIO states.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{}}"})
+	definitions = append(definitions, ToolDefinition{name: "delay", description: "Wait in milliseconds.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"milliseconds\":{\"type\":\"integer\"}},\"required\":[\"milliseconds\"]}"})
+	definitions = append(definitions, ToolDefinition{name: "i2c_scan", description: "Scan an I2C bus for devices.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"sda_pin\":{\"type\":\"integer\"},\"scl_pin\":{\"type\":\"integer\"},\"frequency_hz\":{\"type\":\"integer\"}},\"required\":[\"sda_pin\",\"scl_pin\"]}"})
+	definitions = append(definitions, ToolDefinition{name: "i2c_write", description: "Write hex bytes to an I2C address.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"sda_pin\":{\"type\":\"integer\"},\"scl_pin\":{\"type\":\"integer\"},\"address\":{\"type\":\"integer\"},\"data_hex\":{\"type\":\"string\"},\"frequency_hz\":{\"type\":\"integer\"}},\"required\":[\"sda_pin\",\"scl_pin\",\"address\",\"data_hex\"]}"})
+	definitions = append(definitions, ToolDefinition{name: "i2c_read", description: "Read bytes from an I2C address.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"sda_pin\":{\"type\":\"integer\"},\"scl_pin\":{\"type\":\"integer\"},\"address\":{\"type\":\"integer\"},\"read_length\":{\"type\":\"integer\"},\"frequency_hz\":{\"type\":\"integer\"}},\"required\":[\"sda_pin\",\"scl_pin\",\"address\",\"read_length\"]}"})
+	definitions = append(definitions, ToolDefinition{name: "i2c_write_read", description: "Write hex bytes, then read from the same I2C address.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"sda_pin\":{\"type\":\"integer\"},\"scl_pin\":{\"type\":\"integer\"},\"address\":{\"type\":\"integer\"},\"write_hex\":{\"type\":\"string\"},\"read_length\":{\"type\":\"integer\"},\"frequency_hz\":{\"type\":\"integer\"}},\"required\":[\"sda_pin\",\"scl_pin\",\"address\",\"write_hex\",\"read_length\"]}"})
+	definitions = append(definitions, ToolDefinition{name: "dht_read", description: "Read a DHT11 or DHT22 sensor.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"pin\":{\"type\":\"integer\"},\"model\":{\"type\":\"string\",\"enum\":[\"dht11\",\"dht22\"]},\"retries\":{\"type\":\"integer\"}},\"required\":[\"pin\",\"model\"]}"})
+	definitions = append(definitions, ToolDefinition{name: "memory_set", description: "Store a user memory value.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"key\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"}},\"required\":[\"key\",\"value\"]}"})
+	definitions = append(definitions, ToolDefinition{name: "memory_get", description: "Read a user memory value.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"key\":{\"type\":\"string\"}},\"required\":[\"key\"]}"})
+	definitions = append(definitions, ToolDefinition{name: "memory_list", description: "List user memory keys.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{}}"})
+	definitions = append(definitions, ToolDefinition{name: "memory_delete", description: "Delete a user memory key.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"key\":{\"type\":\"string\"}},\"required\":[\"key\"]}"})
+	definitions = append(definitions, ToolDefinition{name: "set_persona", description: "Set the assistant persona when the user explicitly asks.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"persona\":{\"type\":\"string\",\"enum\":[\"neutral\",\"friendly\",\"technical\",\"witty\"]}},\"required\":[\"persona\"]}"})
+	definitions = append(definitions, ToolDefinition{name: "get_persona", description: "Get the current assistant persona.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{}}"})
+	definitions = append(definitions, ToolDefinition{name: "reset_persona", description: "Reset the assistant persona to neutral.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{}}"})
+	definitions = append(definitions, ToolDefinition{name: "cron_set", description: "Create a scheduled task.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"type\":{\"type\":\"string\",\"enum\":[\"periodic\",\"daily\",\"once\"]},\"interval_minutes\":{\"type\":\"integer\"},\"delay_minutes\":{\"type\":\"integer\"},\"hour\":{\"type\":\"integer\"},\"minute\":{\"type\":\"integer\"},\"action\":{\"type\":\"string\"}},\"required\":[\"type\",\"action\"]}"})
+	definitions = append(definitions, ToolDefinition{name: "cron_list", description: "List scheduled tasks.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{}}"})
+	definitions = append(definitions, ToolDefinition{name: "cron_delete", description: "Delete a scheduled task.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\"}},\"required\":[\"id\"]}"})
+	definitions = append(definitions, ToolDefinition{name: "get_time", description: "Get local device time.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{}}"})
+	definitions = append(definitions, ToolDefinition{name: "set_timezone", description: "Set the device timezone.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"timezone\":{\"type\":\"string\"}},\"required\":[\"timezone\"]}"})
+	definitions = append(definitions, ToolDefinition{name: "get_timezone", description: "Get the device timezone.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{}}"})
+	definitions = append(definitions, ToolDefinition{name: "get_version", description: "Get firmware version.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{}}"})
+	definitions = append(definitions, ToolDefinition{name: "get_health", description: "Get device health.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{}}"})
+	definitions = append(definitions, ToolDefinition{name: "get_diagnostics", description: "Get runtime diagnostics.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"scope\":{\"type\":\"string\",\"enum\":[\"quick\",\"runtime\",\"memory\",\"rates\",\"time\",\"all\"]},\"verbose\":{\"type\":\"boolean\"}}}"})
+	definitions = append(definitions, ToolDefinition{name: "create_tool", description: "Create a user tool.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"action\":{\"type\":\"string\"}},\"required\":[\"name\",\"description\",\"action\"]}"})
+	definitions = append(definitions, ToolDefinition{name: "list_user_tools", description: "List user-created tools.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{}}"})
+	definitions = append(definitions, ToolDefinition{name: "delete_user_tool", description: "Delete a user-created tool.", inputSchemaJson: "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"}},\"required\":[\"name\"]}"})
+}
+package main
+
+import "sys/string"
+
+// Port of build_anthropic_request of json_util.c, printed as
+// cJSON_PrintUnformatted prints it. The user message is already in the
+// history. The user tools of the host mock follow the built-in tools. A tool_use input that cJSON_Parse
+// rejects, because history_add cut it, is sent as {}.
+func jsonBuildRequest(systemPrompt str, history []ConversationMessage, tools []ToolDefinition) (request str) { global ZclawModel, ZclawMaxTokens, gAgentState
+	request = joinStrings([]str{"{\"model\":", jsonEscapeString(ZclawModel), ",\"max_tokens\":", i32.str(ZclawMaxTokens), ",\"system\":", jsonEscapeString(systemPrompt), ",\"messages\":["})
+	var written i32 = 0
+	for i := 0; i < len(history); i++ {
+		var message ConversationMessage = history[i]
+		var text str = ""
+		if message.toolUse {
+			var input str = "{}"
+			var stored JsonTree = jsonParse(message.content, "history tool input")
+			if stored.parsed {
+				input = jsonPrint(stored, stored.root, false)
+			} else {
+				jsonReport(stored.context, "C sends {} for an input history_add cut")
+			}
+			text = joinStrings([]str{"{\"role\":", jsonEscapeString(message.role), ",\"content\":[{\"type\":\"tool_use\",\"id\":", jsonEscapeString(message.toolId), ",\"name\":", jsonEscapeString(message.toolName), ",\"input\":", input, "}]}"})
+		} else if message.toolResult {
+			if historyHasPriorToolUse(history, i, message.toolId) {
+				text = joinStrings([]str{"{\"role\":", jsonEscapeString(message.role), ",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":", jsonEscapeString(message.toolId), ",\"content\":", jsonEscapeString(message.content), "}]}"})
+			}
+		} else {
+			text = joinStrings([]str{"{\"role\":", jsonEscapeString(message.role), ",\"content\":", jsonEscapeString(message.content), "}"})
+		}
+		if string.ByteLength(text) > 0 {
+			if written > 0 {
+				request = string.Concatenation(request, ",")
+			}
+			request = string.Concatenation(request, text)
+			written++
+		}
+	}
+	request = string.Concatenation(request, "],\"tools\":[")
+	for i := 0; i < len(tools); i++ {
+		if i > 0 {
+			request = string.Concatenation(request, ",")
+		}
+		request = string.Concatenation(request, joinStrings([]str{"{\"name\":", jsonEscapeString(tools[i].name), ",\"description\":", jsonEscapeString(tools[i].description), ",\"input_schema\":", tools[i].inputSchemaJson, "}"}))
+	}
+	for i := 0; i < len(gAgentState.userToolNames); i++ {
+		request = string.Concatenation(request, joinStrings([]str{",{\"name\":", jsonEscapeString(gAgentState.userToolNames[i]), ",\"description\":", jsonEscapeString(gAgentState.userToolDescriptions[i]), ",\"input_schema\":{\"type\":\"object\",\"properties\":{}}}"}))
+	}
+	request = string.Concatenation(request, "]}")
+}
+package main
+
+// The outputs of json_parse_response of json_util.c. toolInput is the
+// printed input of the tool_use block, or "" where the C code holds NULL.
+// tree is the parsed reply and toolInputNode the node of that input, which
+// the tool reads as C hands it the cJSON item, or -1.
+type ParsedResponse struct {
+	parsed bool
+	text str
+	toolName str
+	toolId str
+	toolInput str
+	tree JsonTree
+	toolInputNode i32
+}
+package main
+
+import "sys/string"
+
+// Port of json_parse_response and parse_anthropic_response of json_util.c.
+// A reply cJSON_Parse rejects is not parsed. The last text block and the
+// last tool_use block win, as each overwrites the output buffers. Text,
+// name and id are cut to their C buffers. What C passes over without a
+// word, a block without a string type and an error without a message, is
+// reported.
+func jsonParseResponse(response str) (result ParsedResponse) { global ZclawMaxMessageLength, ZclawToolNameLength, ZclawToolIdLength, JsonKindArray
+	result.parsed = false
+	result.text = ""
+	result.toolName = ""
+	result.toolId = ""
+	result.toolInput = ""
+	result.toolInputNode = -1
+	var tree JsonTree = jsonParse(response, "model reply")
+	result.tree = tree
+	if !tree.parsed {
+		return
+	}
+	var errorNode i32 = jsonItem(tree, tree.root, "error")
+	if errorNode >= 0 {
+		message, messageFound := jsonMemberString(tree, errorNode, "message", true)
+		result.text = "API Error (unknown)"
+		if messageFound {
+			result.text = truncateBytes(string.Concatenation("API Error: ", message), ZclawMaxMessageLength - 1)
+		}
+		result.parsed = true
+		return
+	}
+	var content i32 = jsonItem(tree, tree.root, "content")
+	if content < 0 || tree.nodes[content].kind != JsonKindArray {
+		jsonReport(tree.context, "no content array, zclaw answers that it cannot parse the reply")
+		return
+	}
+	var block i32 = tree.nodes[content].child
+	for block >= 0 {
+		blockType, typeFound := jsonMemberString(tree, block, "type", true)
+		if typeFound && string.EqualityByByteValue(blockType, "text") {
+			text, textFound := jsonMemberString(tree, block, "text", true)
+			if textFound {
+				result.text = truncateBytes(text, ZclawMaxMessageLength - 1)
+			}
+		} else if typeFound && string.EqualityByByteValue(blockType, "tool_use") {
+			name, nameFound := jsonMemberString(tree, block, "name", true)
+			if nameFound {
+				result.toolName = truncateBytes(name, ZclawToolNameLength - 1)
+			}
+			id, idFound := jsonMemberString(tree, block, "id", true)
+			if idFound {
+				result.toolId = truncateBytes(id, ZclawToolIdLength - 1)
+			}
+			var input i32 = jsonItem(tree, block, "input")
+			if input >= 0 {
+				result.toolInput = jsonPrint(tree, input, false)
+				result.toolInputNode = input
+			}
+		}
+		block = tree.nodes[block].next
+	}
+	result.parsed = true
+}
+package main
+
+import "sys/string"
+
+// Port of llm_request of llm.c for the anthropic backend, the part after
+// the HTTP exchange: a status other than 200 fails, and a response that
+// does not fit the response buffer fails as truncated.
+func llmRequest(request str) (succeeded bool, response str) { global ZclawApiUrl, ZclawResponseBufferSize
+	status, reply := netPost(ZclawApiUrl, request)
+	response = truncateBytes(reply, ZclawResponseBufferSize - 1)
+	succeeded = status == 200 && string.ByteLength(reply) <= ZclawResponseBufferSize - 1
+}
+package main
+
+import "sys/string"
+
+// Port of tools_validate_string_input of tools_common.c. It returns "" for
+// valid input, else the error. C compares a plain char with 0x20, and char
+// is signed on the x86 host the harness runs on, so every byte from 0x80 up
+// is an invalid character there, as it is here.
+func toolsValidateStringInput(s str, maxLength i32) (problem str) {
+	problem = ""
+	var count i32 = string.ByteLength(s)
+	if count > maxLength {
+		problem = joinStrings([]str{"Error: string too long (max ", i32.str(maxLength), " chars)"})
+		return
+	}
+	for i := 0; i < count; i++ {
+		var code i32 = byteValue(string.SubstringByByteRange(s, i, i + 1))
+		if (code < 32 || code >= 128) && code != 10 && code != 9 && code != 13 {
+			problem = "Error: invalid character in input"
+			return
+		}
+	}
+}
+package main
+
+import "sys/string"
+
+// Port of tools_validate_nvs_key and tools_validate_user_memory_key of
+// tools_common.c. It returns "" for a valid key, else the error.
+func toolsValidateNvsKey(key str) (problem str) { global ZclawNvsMaxKeyLength, ZclawUserMemoryKeyPrefix
+	problem = ""
+	var count i32 = string.ByteLength(key)
+	if count == 0 {
+		problem = "Error: empty key"
+		return
+	}
+	if count > ZclawNvsMaxKeyLength {
+		problem = joinStrings([]str{"Error: key max ", i32.str(ZclawNvsMaxKeyLength), " chars"})
+		return
+	}
+	for i := 0; i < count; i++ {
+		var code i32 = byteValue(string.SubstringByByteRange(key, i, i + 1))
+		if !((code >= 97 && code <= 122) || (code >= 65 && code <= 90) || (code >= 48 && code <= 57) || code == 95) {
+			problem = "Error: key must be alphanumeric/underscore"
+			return
+		}
+	}
+	if string.ByteIndexOfFirstSubstring(key, ZclawUserMemoryKeyPrefix) != 0 {
+		problem = joinStrings([]str{"Error: key must start with '", ZclawUserMemoryKeyPrefix, "' (user memory only)"})
+	}
+}
+package main
+
+import "sys/string"
+
+// Port of memory_keys_is_sensitive of memory_keys.c.
+func memoryKeysIsSensitive(key str) (sensitive bool) {
+	var keys []str = []str{"api_key", "tg_token", "tg_chat_id", "tg_chat_ids", "wifi_pass", "llm_backend", "llm_model", "llm_api_url", "wifi_ssid"}
+	sensitive = false
+	for i := 0; i < len(keys); i++ {
+		if string.EqualityByByteValue(key, keys[i]) {
+			sensitive = true
+		}
+	}
+}
+package main
+
+import "sys/string"
+
+// toolKeyCheck checks the key of a memory tool, the steps tools_memory.c
+// repeats in each handler after it reads the key. It returns "" when the key
+// is usable, else the error.
+func toolKeyCheck(key str, verb str) (problem str) {
+	problem = toolsValidateNvsKey(key)
+	if string.ByteLength(problem) > 0 {
+		return
+	}
+	if memoryKeysIsSensitive(key) {
+		problem = joinStrings([]str{"Error: cannot ", verb, " system key '", key, "'"})
+	}
+}
+package main
+
+import "sys/string"
+
+// Port of tools_memory_set_handler of tools_memory.c.
+func toolMemorySet(tree JsonTree, input i32) (ok bool, result str) { global ZclawNvsMaxValueLength
+	ok = false
+	key, keyFound := jsonMemberString(tree, input, "key", true)
+	if !keyFound {
+		result = "Error: 'key' required (string)"
+		return
+	}
+	value, valueFound := jsonMemberString(tree, input, "value", true)
+	if !valueFound {
+		result = "Error: 'value' required (string)"
+		return
+	}
+	result = toolKeyCheck(key, "modify")
+	if string.ByteLength(result) > 0 {
+		return
+	}
+	result = toolsValidateStringInput(value, ZclawNvsMaxValueLength)
+	if string.ByteLength(result) > 0 {
+		return
+	}
+	var stored bool = memorySet(key, value)
+	result = joinStrings([]str{"Saved: ", key, " = ", value})
+	ok = true
+}
+package main
+
+import "sys/string"
+
+// Port of tools_memory_get_handler of tools_memory.c.
+func toolMemoryGet(tree JsonTree, input i32) (ok bool, result str) {
+	ok = false
+	key, keyFound := jsonMemberString(tree, input, "key", true)
+	if !keyFound {
+		result = "Error: 'key' required (string)"
+		return
+	}
+	result = toolKeyCheck(key, "access")
+	if string.ByteLength(result) > 0 {
+		return
+	}
+	value, found := memoryGet(key)
+	if found {
+		result = joinStrings([]str{key, " = ", value})
+	} else {
+		result = joinStrings([]str{"Key '", key, "' not found"})
+	}
+	ok = true
+}
+package main
+
+import "sys/string"
+
+// Port of tools_memory_delete_handler of tools_memory.c.
+func toolMemoryDelete(tree JsonTree, input i32) (ok bool, result str) {
+	ok = false
+	key, keyFound := jsonMemberString(tree, input, "key", true)
+	if !keyFound {
+		result = "Error: 'key' required (string)"
+		return
+	}
+	result = toolKeyCheck(key, "delete")
+	if string.ByteLength(result) > 0 {
+		return
+	}
+	ok = true
+	if memoryDelete(key) {
+		result = joinStrings([]str{"Deleted: ", key})
+	} else {
+		result = joinStrings([]str{"Key not found: ", key})
+	}
+}
+package main
+
+import "sys/string"
+
+// Port of canonicalize_persona_name of tools_persona.c: the first 23 bytes
+// lower cased with ASCII tolower, then one of the four names or nothing.
+func canonicalizePersonaName(input str) (canonical str, known bool) { global gWrapperState
+	var lowered str = ""
+	var count i32 = string.ByteLength(input)
+	if count > 23 {
+		count = 23
+	}
+	for i := 0; i < count; i++ {
+		var code i32 = byteValue(string.SubstringByByteRange(input, i, i + 1))
+		if code >= 65 && code <= 90 {
+			code = code + 32
+		}
+		lowered = string.Concatenation(lowered, gWrapperState.byteStrings[code])
+	}
+	canonical = lowered
+	known = agentParsePersonaName(lowered)
+}
+package main
+
+// Port of tools_set_persona_handler of tools_persona.c.
+func toolSetPersona(tree JsonTree, input i32) (ok bool, result str) {
+	ok = false
+	persona, found := jsonMemberString(tree, input, "persona", true)
+	if !found {
+		result = "Error: 'persona' required (string)"
+		return
+	}
+	canonical, known := canonicalizePersonaName(persona)
+	if !known {
+		result = joinStrings([]str{"Error: unknown persona '", persona, "' (use neutral, friendly, technical, witty)"})
+		return
+	}
+	var stored bool = memorySet("persona", canonical)
+	result = joinStrings([]str{"Persona set to ", canonical, "."})
+	ok = true
+}
+package main
+
+// Port of tools_get_persona_handler and load_current_persona of
+// tools_persona.c. memory_get fills a 24 byte buffer.
+func toolGetPersona(tree JsonTree, input i32) (ok bool, result str) {
+	var current str = "neutral"
+	stored, found := memoryGet("persona")
+	if found {
+		canonical, known := canonicalizePersonaName(truncateBytes(stored, 23))
+		if known {
+			current = canonical
+		}
+	}
+	result = joinStrings([]str{"Current persona: ", current, ". Available: neutral, friendly, technical, witty."})
+	ok = true
+}
+package main
+
+// Port of tools_reset_persona_handler of tools_persona.c.
+func toolResetPersona(tree JsonTree, input i32) (ok bool, result str) {
+	var stored bool = memorySet("persona", "neutral")
+	result = "Persona reset to neutral."
+	ok = true
+}
+package main
+
+// Port of tools_delay_handler of tools_gpio.c. vTaskDelay of the host mock
+// only counts the delay, so no time passes.
+func toolDelay(tree JsonTree, input i32) (ok bool, result str) { global ZclawDelayMaxMs
+	ok = false
+	milliseconds, isNumber := jsonMemberNumberInt(tree, input, "milliseconds")
+	if !isNumber {
+		result = "Error: 'milliseconds' required (number)"
+		return
+	}
+	if milliseconds <= 0 {
+		result = "Error: milliseconds must be positive"
+		return
+	}
+	if milliseconds > ZclawDelayMaxMs {
+		result = joinStrings([]str{"Error: max delay is ", i32.str(ZclawDelayMaxMs), " ms (got ", i32.str(milliseconds), ")"})
+		return
+	}
+	result = joinStrings([]str{"Waited ", i32.str(milliseconds), " ms"})
+	ok = true
+}
+package main
+
+import "sys/string"
+
+// Port of tools_get_version_handler of tools_system.c, with the version
+// ota_get_version of the host mock returns.
+func toolGetVersion(tree JsonTree, input i32) (ok bool, result str) { global ZclawMockVersion
+	result = string.Concatenation("zclaw v", ZclawMockVersion)
+	ok = true
+}
+package main
+
+// Port of tools_get_health_handler of tools_system.c. A TEST_BUILD reports
+// 0 bytes of heap, and the host mock of cron says the clock is synced in UTC.
+func toolGetHealth(tree JsonTree, input i32) (ok bool, result str) { global gAgentState, ZclawMockVersion
+	result = joinStrings([]str{"Health: OK | Heap: 0 free, 0 min | Requests: ", i32.str(gAgentState.requestsThisHour), "/hr, ", i32.str(gAgentState.requestsToday), "/day | Time: synced | TZ: UTC0 (UTC) | Version: ", ZclawMockVersion})
+	ok = true
+}
+package main
+
+import "sys/string"
+
+// Port of tools_create_tool_handler of tools_system.c with user_tools_create
+// of the host mock, which keeps up to MAX_DYNAMIC_TOOLS tools, cut to their
+// buffers, and does not check for duplicates.
+func toolCreateTool(tree JsonTree, input i32) (ok bool, result str) { global gAgentState, ZclawMaxDynamicTools, ZclawToolNameMaxLength, ZclawToolDescriptionMaxLength, ZclawCronMaxActionLength
+	ok = false
+	name, nameFound := jsonMemberString(tree, input, "name", true)
+	description, descriptionFound := jsonMemberString(tree, input, "description", true)
+	action, actionFound := jsonMemberString(tree, input, "action", true)
+	if !nameFound {
+		result = "Error: 'name' required (string, no spaces)"
+		return
+	}
+	if !descriptionFound {
+		result = "Error: 'description' required (short description)"
+		return
+	}
+	if !actionFound {
+		result = "Error: 'action' required (what to do when called)"
+		return
+	}
+	var allowed str = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
+	for i := 0; i < string.ByteLength(name); i++ {
+		if string.ByteIndexOfFirstSubstring(allowed, string.SubstringByByteRange(name, i, i + 1)) < 0 {
+			result = "Error: name must be alphanumeric/underscore, no spaces"
+			return
+		}
+	}
+	if len(gAgentState.userToolNames) >= ZclawMaxDynamicTools {
+		result = "Error: failed to create tool (duplicate or limit reached)"
+		return
+	}
+	gAgentState.userToolNames = append(gAgentState.userToolNames, truncateBytes(name, ZclawToolNameMaxLength - 1))
+	gAgentState.userToolDescriptions = append(gAgentState.userToolDescriptions, truncateBytes(description, ZclawToolDescriptionMaxLength - 1))
+	gAgentState.userToolActions = append(gAgentState.userToolActions, truncateBytes(action, ZclawCronMaxActionLength - 1))
+	result = joinStrings([]str{"Created tool '", name, "': ", description})
+	ok = true
+}
+package main
+
+// Port of tools_list_user_tools_handler of tools_system.c with
+// user_tools_list of the host mock, which only counts the tools.
+func toolListUserTools(tree JsonTree, input i32) (ok bool, result str) { global gAgentState
+	result = joinStrings([]str{"Mock: ", i32.str(len(gAgentState.userToolNames)), " user tools"})
+	ok = true
+}
+package main
+
+// Port of tools_delete_user_tool_handler of tools_system.c with
+// user_tools_delete of the host mock, which finds no tool to delete.
+func toolDeleteUserTool(tree JsonTree, input i32) (ok bool, result str) {
+	ok = false
+	name, nameFound := jsonMemberString(tree, input, "name", true)
+	if !nameFound {
+		result = "Error: 'name' required"
+		return
+	}
+	result = joinStrings([]str{"Tool '", name, "' not found"})
+	ok = true
+}
+package main
+
+// The result of a built-in tool that the port does not implement. The host
+// harness of the reference links handlers that print the same text.
+func toolUnavailable(name str) (ok bool, result str) {
+	ok = false
+	result = joinStrings([]str{"Error: tool '", name, "' is not available in the host build"})
+}
+package main
+
+import "sys/string"
+
+// Port of tools_execute of tools.c. The handler writes into a result
+// buffer of TOOL_RESULT_BUF_SIZE bytes.
+func toolsExecute(name str, tree JsonTree, input i32) (ok bool, result str) { global ZclawToolResultBufferSize
+	var definitions []ToolDefinition = toolDefinitions()
+	for i := 0; i < len(definitions); i++ {
+		if string.EqualityByByteValue(definitions[i].name, name) {
+			if string.EqualityByByteValue(name, "memory_set") {
+				ok, result = toolMemorySet(tree, input)
+			} else if string.EqualityByByteValue(name, "memory_get") {
+				ok, result = toolMemoryGet(tree, input)
+			} else if string.EqualityByByteValue(name, "memory_delete") {
+				ok, result = toolMemoryDelete(tree, input)
+			} else if string.EqualityByByteValue(name, "set_persona") {
+				ok, result = toolSetPersona(tree, input)
+			} else if string.EqualityByByteValue(name, "get_persona") {
+				ok, result = toolGetPersona(tree, input)
+			} else if string.EqualityByByteValue(name, "reset_persona") {
+				ok, result = toolResetPersona(tree, input)
+			} else if string.EqualityByByteValue(name, "delay") {
+				ok, result = toolDelay(tree, input)
+			} else if string.EqualityByByteValue(name, "get_version") {
+				ok, result = toolGetVersion(tree, input)
+			} else if string.EqualityByByteValue(name, "get_health") {
+				ok, result = toolGetHealth(tree, input)
+			} else if string.EqualityByByteValue(name, "create_tool") {
+				ok, result = toolCreateTool(tree, input)
+			} else if string.EqualityByByteValue(name, "list_user_tools") {
+				ok, result = toolListUserTools(tree, input)
+			} else if string.EqualityByByteValue(name, "delete_user_tool") {
+				ok, result = toolDeleteUserTool(tree, input)
+			} else {
+				ok, result = toolUnavailable(name)
+			}
+			result = truncateBytes(result, ZclawToolResultBufferSize - 1)
+			return
+		}
+	}
+	ok = false
+	result = truncateBytes(string.Concatenation("Unknown tool: ", name), ZclawToolResultBufferSize - 1)
+}
+package main
+
+import "sys/string"
+
+// Port of send_response of agent.c with the queues the host harness drains
+// after each message: the channel queue gets the text cut to its buffer,
+// the Telegram queue the text and the chat id. Each queued message is
+// printed, and the printed text is the agent's output.
+func sendResponse(text str, chatId i64) { global ZclawChannelSendBufferSize, ZclawTelegramMaxMessageLength
+	var channelText str = truncateBytes(text, ZclawChannelSendBufferSize - 1)
+	var telegramText str = truncateBytes(text, ZclawTelegramMaxMessageLength - 1)
+	string.PrintLine(joinStrings([]str{"--- channel bytes=", i32.str(string.ByteLength(channelText))}))
+	string.PrintLine(channelText)
+	string.PrintLine(joinStrings([]str{"--- telegram chat_id=", i64.str(chatId), " bytes=", i32.str(string.ByteLength(telegramText))}))
+	string.PrintLine(telegramText)
+}
+package main
+
+// Port of handle_start_command of agent.c.
+func handleStartCommand(chatId i64) {
+	sendResponse("zclaw online.\n\nTalk to me in normal language. You do not need command syntax.\n\nExamples:\n- what are all GPIO states\n- turn GPIO 5 on\n- remind me daily at 8:15 to water plants\n- remember that GPIO 4 controls the arcade machine\n- create a tool called arcade_on that turns GPIO 4 on\n- turn the arcade on in 10 minutes\n- switch to witty persona\n\nChat commands:\n- /help (show this message)\n- /settings (show status)\n- /stop (pause intake)\n- /resume (resume)\n\nUSB local admin commands:\n- /gpio [all|pin|pin high|pin low]\n- /diag [scope] [verbose]\n- /reboot\n- /wifi [status|scan]\n- /bootcount\n- /factory-reset confirm", chatId)
+}
+package main
+
+// Port of handle_settings_command of agent.c, cut to its 384 byte buffer.
+func handleSettingsCommand(chatId i64) { global gAgentState
+	var intake str = "active"
+	if gAgentState.paused {
+		intake = "paused"
+	}
+	var text str = joinStrings([]str{"zclaw settings:\n- Message intake: ", intake, "\n- Persona: ", gAgentState.persona, "\n- Chat commands: /start, /help, /settings, /stop, /resume\n- USB local admin: /gpio, /diag, /reboot, /wifi, /bootcount, /factory-reset\n- /gpio supports reads and writes (e.g. /gpio 9 low)\n- Persona changes: ask in normal chat (handled via tool calls)\n- Device settings are global (e.g., timezone <name>)"})
+	sendResponse(truncateBytes(text, 383), chatId)
+}
+package main
+
+import "sys/string"
+
+// The tool step of the round loop of process_message of agent.c: run the
+// tool the model asked for and keep the persona in step with it.
+// user_tools_find of the host mock finds no user tool, and cron_set is
+// refused during a cron triggered turn.
+func agentToolResult(response ParsedResponse, cronTrigger bool) (result str) { global gAgentState
+	if cronTrigger && string.EqualityByByteValue(response.toolName, "cron_set") {
+		result = "Error: cron_set is not allowed during scheduled task execution. Execute the scheduled action now instead of creating a new schedule."
+		return
+	}
+	var input JsonTree = response.tree
+	input.context = string.Concatenation(response.toolName, " input")
+	ok, output := toolsExecute(response.toolName, input, response.toolInputNode)
+	result = output
+	if ok && string.EqualityByByteValue(response.toolName, "set_persona") {
+		persona, found := jsonMemberString(input, response.toolInputNode, "persona", true)
+		if found && agentParsePersonaName(persona) {
+			gAgentState.persona = persona
+		}
+	} else if ok && string.EqualityByByteValue(response.toolName, "reset_persona") {
+		gAgentState.persona = "neutral"
+	}
+}
+package main
+
+import "sys/string"
+
+// The model part of process_message of agent.c: add the message to the
+// history, then up to MAX_TOOL_ROUNDS rounds of request, retry, parse and
+// tool call. It returns false when the turn ended early with an error.
+func agentRunTurn(message InboundMessage, chatId i64) (completed bool) { global gAgentState, ZclawMaxToolRounds, ZclawLlmMaxRetries
+	completed = false
+	var turnStart i32 = len(gAgentState.history)
+	var cronTrigger bool = agentIsCronTrigger(message.text)
+	var tools []ToolDefinition = toolDefinitions()
+	historyAdd("user", message.text, false, false, "", "")
+	var rounds i32 = 0
+	var done bool = false
+	for !done && rounds < ZclawMaxToolRounds {
+		rounds++
+		var request str = jsonBuildRequest(agentBuildSystemPrompt(gAgentState.persona), gAgentState.history, tools)
+		allowed, reason := ratelimitCheck()
+		if !allowed {
+			historyRollback(turnStart)
+			sendResponse(reason, chatId)
+			return
+		}
+		var succeeded bool = false
+		var response str = ""
+		for attempt := 0; attempt < ZclawLlmMaxRetries && !succeeded; attempt++ {
+			succeeded, response = llmRequest(request)
+		}
+		if !succeeded {
+			historyRollback(turnStart)
+			sendResponse("Error: Failed to contact LLM API after retries", chatId)
+			return
+		}
+		ratelimitRecordRequest()
+		var parsed ParsedResponse = jsonParseResponse(response)
+		if !parsed.parsed {
+			historyRollback(turnStart)
+			sendResponse("Error: Failed to parse LLM response", chatId)
+			return
+		}
+		if string.ByteLength(parsed.toolName) > 0 && string.ByteLength(parsed.toolInput) > 0 {
+			historyAdd("assistant", parsed.toolInput, true, false, parsed.toolId, parsed.toolName)
+			var result str = agentToolResult(parsed, cronTrigger)
+			historyAdd("user", result, false, true, parsed.toolId, "")
+		} else {
+			var text str = parsed.text
+			if string.ByteLength(text) == 0 {
+				text = "(No response from Claude)"
+			}
+			historyAdd("assistant", text, false, false, "", "")
+			sendResponse(text, chatId)
+			done = true
+		}
+	}
+	if !done {
+		historyAdd("assistant", "(Reached max tool iterations)", false, false, "", "")
+		sendResponse("(Reached max tool iterations)", chatId)
+		return
+	}
+	completed = true
+}
+package main
+
+import "sys/string"
+
+// Port of process_message of agent.c, with the reply chat id of
+// response_chat_id_for_source. Local admin commands on the serial console
+// (/gpio, /diag, /reboot, /wifi, /bootcount, /factory-reset) drive the
+// hardware and are not ported; from Telegram they are refused, as in C.
+func processMessage(message InboundMessage) { global ZclawSourceTelegram, gAgentState, ZclawSourceChannel, ZclawStartCooldownMs, ZclawMessageReplayCooldownMs, ZclawChannelReceiveBufferSize
+	var text str = message.text
+	var chatId i64 = 0L
+	if string.EqualityByByteValue(message.source, ZclawSourceTelegram) {
+		chatId = message.chatId
+	}
+	var nonCommand bool = !agentIsSlashCommand(text)
+	if agentIsCommand(text, "resume") {
+		if !gAgentState.paused {
+			sendResponse("zclaw is already active.", chatId)
+			return
+		}
+		gAgentState.paused = false
+		sendResponse("zclaw resumed. Send /start for command help.", chatId)
+		return
+	}
+	if agentIsCommand(text, "settings") {
+		handleSettingsCommand(chatId)
+		return
+	}
+	if localAdminIsCommand(text) {
+		if !string.EqualityByByteValue(message.source, ZclawSourceChannel) {
+			sendResponse("Error: local admin commands are only available on the USB serial console.", chatId)
+			return
+		}
+		fatalStop("local admin commands on the serial console are not ported")
+	}
+	if gAgentState.paused {
+		return
+	}
+	if agentIsCommand(text, "help") {
+		handleStartCommand(chatId)
+		return
+	}
+	if agentIsCommand(text, "stop") {
+		gAgentState.paused = true
+		sendResponse("zclaw paused. I will ignore new messages until /resume.", chatId)
+		return
+	}
+	var now i64 = message.uptimeUs
+	if agentIsCommand(text, "start") {
+		var sinceLastStartMs i64 = 0L
+		if gAgentState.lastStartResponseUs > 0L && now > gAgentState.lastStartResponseUs {
+			sinceLastStartMs = (now - gAgentState.lastStartResponseUs) / 1000L
+		}
+		if gAgentState.lastStartResponseUs > 0L && sinceLastStartMs < ZclawStartCooldownMs {
+			return
+		}
+		gAgentState.lastStartResponseUs = now
+		handleStartCommand(chatId)
+		return
+	}
+	if nonCommand {
+		var sinceLastMs i64 = 0L
+		if gAgentState.lastNonCommandResponseUs > 0L && now > gAgentState.lastNonCommandResponseUs {
+			sinceLastMs = (now - gAgentState.lastNonCommandResponseUs) / 1000L
+		}
+		if string.ByteLength(gAgentState.lastNonCommandText) > 0 && string.EqualityByByteValue(text, gAgentState.lastNonCommandText) && gAgentState.lastNonCommandResponseUs > 0L && sinceLastMs < ZclawMessageReplayCooldownMs {
+			return
+		}
+	}
+	if !agentRunTurn(message, chatId) {
+		return
+	}
+	if nonCommand {
+		gAgentState.lastNonCommandText = truncateBytes(text, ZclawChannelReceiveBufferSize - 1)
+		gAgentState.lastNonCommandResponseUs = now
+	}
+}
+package main
+
+// Port of agent_task of agent.c, with the state agent_test_reset and the
+// static initializers of agent.c and ratelimit.c give. It returns when the
+// input queue is empty instead of blocking.
+func agentLoopRun() { global gAgentState
+	gAgentState.persona = "neutral"
+	gAgentState.paused = false
+	gAgentState.lastStartResponseUs = 0L
+	gAgentState.lastNonCommandResponseUs = 0L
+	gAgentState.lastNonCommandText = ""
+	gAgentState.requestsThisHour = 0
+	gAgentState.requestsToday = 0
+	gAgentState.lastHour = -1L
+	gAgentState.lastDay = -1L
+	gAgentState.lastYear = -1L
+	message, found := inboundNext()
+	for found {
+		processMessage(message)
+		message, found = inboundNext()
+	}
+}
+package main
+
+import "sys/time"
+
+// The main of the cx-tui build of zclaw. The TUI reads each message from
+// the terminal and hands it to the agent instead of the agent loop reading
+// the inbound file. The state is the one agentLoopRun sets before its loop.
+func main() { global gAgentState
+	wrapperInit()
+	gAgentState.persona = "neutral"
+	gAgentState.paused = false
+	gAgentState.lastStartResponseUs = 0L
+	gAgentState.lastNonCommandResponseUs = 0L
+	gAgentState.lastNonCommandText = ""
+	gAgentState.requestsThisHour = 0
+	gAgentState.requestsToday = 0
+	gAgentState.lastHour = -1L
+	gAgentState.lastDay = -1L
+	gAgentState.lastYear = -1L
+	tuiRun("zclaw")
+	wrapperFinish()
+}
+
+// tuiAgentInboundPrefix is the source, chat id and arrival uptime in
+// milliseconds of a typed message, in the inbound line form of inboundNext.
+// The uptime counts from the start of the TUI.
+func tuiAgentInboundPrefix() (prefix str) { global gTuiState, ZclawSourceTelegram
+	var uptimeMs i64 = (time.UnixNano() - gTuiState.startNano) / 1000000L
+	prefix = joinStrings([]str{ZclawSourceTelegram, "\t1\t", i64.str(uptimeMs), "\t"})
+}
+
+// tuiAgentProcess is one pass of agentLoopRun.
+func tuiAgentProcess(message InboundMessage) {
+	processMessage(message)
+}
+; CX app, text form.
+[app]
+name = Zclaw TUI
+description = cx-tui: chat with the zclaw agent and run CX programs
+kind = terminal
+entry = 115-main.cx
+
+[args]
+++mode=live
+++inbound=tui-inbound-none.txt
+package main
+
+import "sys/os"
+
+func main() {
+	var name [64]ui8
+	printf("your name? ")
+	var length i32 = os.InputLineRead(name)
+	printf("hello, %d letters long name\n", length)
+}
+package main
+
+func main() {
+	var i i32
+	for i = 1; i <= 5; i++ {
+		printf("%d squared is %d\n", i, i * i)
+	}
+}
+package main
+
+// The ANSI codes the TUI writes. The terminal library has no cursor, clear
+// or color operations, so the TUI writes these escape sequences, which a PC
+// terminal and the terminal view of the app both understand.
+
+var TuiCodeClear str = "\033[2J\033[H"
+var TuiCodeDim str = "\033[2m"
+var TuiCodeBold str = "\033[1m"
+var TuiCodeCyan str = "\033[36m"
+var TuiCodeGreen str = "\033[32m"
+var TuiCodeRed str = "\033[31m"
+var TuiCodeReset str = "\033[0m"
+package main
+
+// TuiState is the state of the TUI between lines.
+type TuiState struct {
+	agentName str
+	turns i32
+	modelRounds i32
+	turnModelRounds i32
+	startNano i64
+}
+package main
+
+var gTuiState TuiState
+package main
+
+import "sys/os"
+import "sys/string"
+
+// tuiLineRead reads one line of the terminal with the terminal library.
+// found is false at the end of the input.
+func tuiLineRead() (line str, found bool) {
+	var buffer [4096]ui8
+	var length i32 = os.InputLineRead(buffer)
+	line = ""
+	found = length >= 0
+	var bytes []ui8
+	for i := 0; i < length; i++ {
+		bytes = append(bytes, buffer[i])
+	}
+	if length > 0 {
+		line = string.StringOfBytes(bytes)
+	}
+}
+package main
+
+import "sys/string"
+
+// tuiPrint writes text in the color of code and resets the color after it.
+func tuiPrint(code str, text str) { global TuiCodeReset
+	string.PrintLine(joinStrings([]str{code, text, TuiCodeReset}))
+}
+package main
+
+// tuiPrompt writes the prompt before a line is typed, without a new line.
+func tuiPrompt(prompt str) { global TuiCodeBold, TuiCodeGreen, TuiCodeReset
+	printf("%s%s%s%s ", TuiCodeBold, TuiCodeGreen, prompt, TuiCodeReset)
+}
+package main
+
+// tuiHelp lists what the TUI takes.
+func tuiHelp() { global TuiCodeDim
+	tuiPrint(TuiCodeDim, "Enter a message for the agent, or a command:")
+	tuiPrint(TuiCodeDim, "  /run FILE   compile and run the CX program in FILE")
+	tuiPrint(TuiCodeDim, "  /programs   list the example programs, the files ending in .cx.txt")
+	tuiPrint(TuiCodeDim, "  /cx         enter a CX program, then a line with a single . to run it")
+	tuiPrint(TuiCodeDim, "  /clear      clear the screen")
+	tuiPrint(TuiCodeDim, "  /help       this list")
+	tuiPrint(TuiCodeDim, "  /quit       end the session")
+}
+package main
+
+import "sys/string"
+
+// tuiActivityShow writes one line about a model round: its status, the
+// reason the model stopped and each tool it asked for. netPost of the TUI
+// build calls it after every model request, live or replayed.
+func tuiActivityShow(status i32, reply str) { global gTuiState, TuiCodeCyan, JsonKindArray
+	gTuiState.modelRounds = gTuiState.modelRounds + 1
+	gTuiState.turnModelRounds = gTuiState.turnModelRounds + 1
+	var prefix str = joinStrings([]str{"  . model round ", i32.str(gTuiState.turnModelRounds), ": status ", i32.str(status)})
+	if status != 200 {
+		tuiPrint(TuiCodeCyan, prefix)
+		return
+	}
+	var tree JsonTree = jsonParse(reply, "tui activity")
+	if !tree.parsed {
+		tuiPrint(TuiCodeCyan, string.Concatenation(prefix, ", a reply that is not JSON"))
+		return
+	}
+	stopReason, stopFound := jsonMemberString(tree, tree.root, "stop_reason", false)
+	if stopFound {
+		prefix = string.Concatenation(string.Concatenation(prefix, ", "), stopReason)
+	}
+	tuiPrint(TuiCodeCyan, prefix)
+	var content i32 = jsonItem(tree, tree.root, "content")
+	if content < 0 || tree.nodes[content].kind != JsonKindArray {
+		return
+	}
+	var block i32 = tree.nodes[content].child
+	for block >= 0 {
+		blockType, typeFound := jsonMemberString(tree, block, "type", false)
+		if typeFound && string.EqualityByByteValue(blockType, "tool_use") {
+			name, nameFound := jsonMemberString(tree, block, "name", false)
+			var input str = ""
+			var inputNode i32 = jsonItem(tree, block, "input")
+			if inputNode >= 0 {
+				input = jsonPrint(tree, inputNode, false)
+			}
+			if string.ByteLength(input) > 120 {
+				input = string.Concatenation(string.SubstringByByteRange(input, 0, 117), "...")
+			}
+			tuiPrint(TuiCodeCyan, joinStrings([]str{"    tool ", name, " ", input}))
+		}
+		block = tree.nodes[block].next
+	}
+}
+package main
+
+import "sys/string"
+
+// tuiBytesText returns the first length bytes of buffer as text.
+func tuiBytesText(buffer [1024]ui8, length i32) (text str) {
+	var bytes []ui8
+	for i := 0; i < length; i++ {
+		bytes = append(bytes, buffer[i])
+	}
+	text = ""
+	if length > 0 {
+		text = string.StringOfBytes(bytes)
+	}
+}
+package main
+
+import "sys/compiler"
+import "sys/cxir"
+import "sys/string"
+
+// tuiSourceRun compiles source, named name, with the compiler library and
+// runs the image on the vm. Its output goes to the terminal, and it reads
+// the terminal with the terminal library like the TUI does.
+func tuiSourceRun(name str, source str) { global TuiCodeDim, TuiCodeRed
+	var sourceBytes []ui8 = string.BytesOfString(source)
+	var nameBytes []ui8 = string.BytesOfString(name)
+	if len(sourceBytes) > 65535 || len(nameBytes) > 255 {
+		tuiPrint(TuiCodeRed, "the program or its name is too long, at most 65535 and 255 bytes")
+		return
+	}
+	var sourceArray [65536]ui8
+	for i := 0; i < len(sourceBytes); i++ {
+		sourceArray[i] = sourceBytes[i]
+	}
+	var nameArray [256]ui8
+	for n := 0; n < len(nameBytes); n++ {
+		nameArray[n] = nameBytes[n]
+	}
+	var file i32 = compiler.CxCompilerSourceFileAppend(cxir.CxStringPoolTextAppend(nameArray, len(nameBytes)), sourceArray, len(sourceBytes))
+	var image i64 = compiler.CxCompilerProgramCompile()
+	var errors i32 = compiler.CxCompilerErrorCountGet()
+	if image <= 0L || errors > 0 {
+		tuiPrint(TuiCodeRed, joinStrings([]str{name, " does not compile, ", i32.str(errors), " errors"}))
+		var message [1024]ui8
+		for e := 0; e < errors; e++ {
+			var length i32 = compiler.CxCompilerErrorMessageRead(e, message)
+			tuiPrint(TuiCodeRed, joinStrings([]str{"  line ", i32.str(compiler.CxCompilerErrorSourceLineGet(e)), ": ", tuiBytesText(message, length)}))
+		}
+		return
+	}
+	tuiPrint(TuiCodeDim, joinStrings([]str{"running ", name}))
+	var code i32 = cxir.CxProgramImageRun(image)
+	tuiPrint(TuiCodeDim, joinStrings([]str{name, " ended with code ", i32.str(code)}))
+	var released i32 = cxir.CxProgramImageRelease(image)
+}
+package main
+
+import "sys/os"
+
+// tuiFileRun runs the CX program in the sandbox file path.
+func tuiFileRun(path str) { global TuiCodeRed
+	source, found := os.ReadAllText(path)
+	if !found {
+		tuiPrint(TuiCodeRed, joinStrings([]str{"cannot read ", path}))
+		return
+	}
+	tuiSourceRun(path, source)
+}
+package main
+
+import "sys/os"
+import "sys/string"
+
+// tuiProgramsList lists the example programs, the files of the sandbox
+// root whose names end in .cx.txt.
+func tuiProgramsList() { global TuiCodeDim
+	listing, listed := os.DirectoryList(".")
+	var lines []str = splitLines(listing)
+	var count i32 = 0
+	for i := 0; i < len(lines); i++ {
+		var name str = lines[i]
+		var length i32 = string.ByteLength(name)
+		if length > 7 && string.EqualityByByteValue(string.SubstringByByteRange(name, length - 7, length), ".cx.txt") {
+			tuiPrint(TuiCodeDim, string.Concatenation("  /run ", name))
+			count = count + 1
+		}
+	}
+	if count == 0 {
+		tuiPrint(TuiCodeDim, "  no example programs here")
+	}
+}
+package main
+
+import "sys/string"
+
+// tuiSourceType reads the lines of a typed program up to a line holding a
+// single . and runs it.
+func tuiSourceType() { global TuiCodeDim
+	tuiPrint(TuiCodeDim, "enter the program, then a line with a single . to run it")
+	var source str = ""
+	tuiPrompt("cx|")
+	line, found := tuiLineRead()
+	for found && !string.EqualityByByteValue(line, ".") {
+		source = joinStrings([]str{source, line, "\n"})
+		tuiPrompt("cx|")
+		line, found = tuiLineRead()
+	}
+	tuiSourceRun("typed.cx", source)
+}
+package main
+
+import "sys/string"
+
+// tuiAgentTurn hands one typed message to the agent through its inbound
+// wrapper, so record and replay keep working: live and record take the
+// message, and replay takes the recorded one instead.
+func tuiAgentTurn(text str) { global gTuiState, gWrapperState, TuiCodeDim
+	gTuiState.turns = gTuiState.turns + 1
+	gTuiState.turnModelRounds = 0
+	gWrapperState.inboundLines = []str{string.Concatenation(tuiAgentInboundPrefix(), tapeEscape(text))}
+	gWrapperState.inboundPosition = 0
+	message, found := inboundNext()
+	if !found {
+		tuiPrint(TuiCodeDim, "the tape holds no further message")
+		return
+	}
+	tuiAgentProcess(message)
+	tuiPrint(TuiCodeDim, joinStrings([]str{"turn ", i32.str(gTuiState.turns), " done after ", i32.str(gTuiState.turnModelRounds), " model rounds"}))
+}
+package main
+
+// tuiAgentEnd ends the inbound queue the way the agent loop does, so a
+// recorded tape ends in inbound-end and a replay reads it.
+func tuiAgentEnd() { global gWrapperState
+	var none []str
+	gWrapperState.inboundLines = none
+	gWrapperState.inboundPosition = 0
+	message, found := inboundNext()
+}
+package main
+
+import "sys/string"
+import "sys/time"
+
+// tuiRun is the TUI: it shows the conversation, reads each typed line and
+// hands it to the agent or runs the command it names, until /quit or the
+// end of the input.
+func tuiRun(agentName str) { global gTuiState, TuiCodeBold, TuiCodeDim, TuiCodeClear
+	gTuiState.agentName = agentName
+	gTuiState.startNano = time.UnixNano()
+	tuiPrint(TuiCodeBold, joinStrings([]str{"cx-tui, chatting with ", agentName}))
+	tuiPrint(TuiCodeDim, "enter a message, or /help")
+	tuiPrompt("you>")
+	line, found := tuiLineRead()
+	for found && !string.EqualityByByteValue(line, "/quit") {
+		if string.EqualityByByteValue(line, "/help") {
+			tuiHelp()
+		} else if string.EqualityByByteValue(line, "/clear") {
+			printf("%s", TuiCodeClear)
+		} else if string.EqualityByByteValue(line, "/programs") {
+			tuiProgramsList()
+		} else if string.EqualityByByteValue(line, "/cx") {
+			tuiSourceType()
+		} else if string.ByteIndexOfFirstSubstring(line, "/run ") == 0 {
+			tuiFileRun(string.TrimSurroundingWhitespace(string.SubstringByByteRange(line, 5, string.ByteLength(line))))
+		} else if string.ByteLength(string.TrimSurroundingWhitespace(line)) > 0 {
+			tuiAgentTurn(line)
+		}
+		tuiPrompt("you>")
+		line, found = tuiLineRead()
+	}
+	tuiAgentEnd()
+	tuiPrint(TuiCodeDim, joinStrings([]str{"\nsession ended after ", i32.str(gTuiState.turns), " turns and ", i32.str(gTuiState.modelRounds), " model rounds"}))
+}

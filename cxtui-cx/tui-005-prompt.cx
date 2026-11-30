@@ -1,0 +1,6 @@
+package main
+
+// tuiPrompt writes the prompt before a line is typed, without a new line.
+func tuiPrompt(prompt str) { global TuiCodeBold, TuiCodeGreen, TuiCodeReset
+	printf("%s%s%s%s ", TuiCodeBold, TuiCodeGreen, prompt, TuiCodeReset)
+}

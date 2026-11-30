@@ -1,0 +1,10 @@
+package main
+
+import "sys/os"
+
+func main() {
+	var name [64]ui8
+	printf("your name? ")
+	var length i32 = os.InputLineRead(name)
+	printf("hello, %d letters long name\n", length)
+}

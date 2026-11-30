@@ -9,9 +9,10 @@ did not run as passed.
 |---|---|---|---|
 | `bin/test-cx-interpreted.sh` | the old loop, the CX interpreter | Go, a C compiler, libcjson | every test passes, see the counts below |
 | `bin/test-cx-wasm.sh` | cx built for js/wasm, under Node | Go, Node, a C compiler, libcjson | the same, with the three providers tests skipped |
-| `bin/test-cx-ir.sh` | the flat vm (`--executor=vm`) and the vm image (`cx build --target image`) | Go | SKIP for every port, see below |
-| `bin/test-cx-llvm.sh` | native code (`cx build --target llvm`) | Go, clang | SKIP for every port, see below |
-| `bin/test-android.sh` | the app on the headless Android emulator | Go, docker, a usable `/dev/kvm` | the emulator tests of `tests/`, among them `femtoclaw-replay-in-emulator` |
+| `bin/test-cx-ir.sh` | the flat vm (`--executor=vm`) and the vm image (`cx build --target image`) | Go | SKIP for every port and every cx-tui build, see below |
+| `bin/test-cx-llvm.sh` | native code (`cx build --target llvm`) | Go, clang | SKIP for every port and every cx-tui build, see below |
+| `bin/test-cx-tui.sh` | cx-tui on the old loop, each agent build replaying its tape through the TUI | Go | 3 PASS |
+| `bin/test-android.sh` | the app on the headless Android emulator | Go, docker, a usable `/dev/kvm` | the emulator tests of `tests/`, among them `femtoclaw-replay-in-emulator` and the three `cxtui-` tests |
 
 cx comes from `CX`, or is built from the skycoin-cx checkout in
 `SKYCOIN_CX_DIR`, or is installed with `go install` at
@@ -39,9 +40,10 @@ program that reads no environment, so `run-tests.sh` hands it `CX`,
 |---|---|---|---|---|---|
 | interpreted | 66 | 54 | 173 | go-test, 3 generated-tests checks, 3 providers tests, 154 codingbench tests, one per run, agent and task | 454 PASS |
 | wasm | 66 | 54 | 173 | the same, the 3 providers tests skipped | 451 PASS, 3 SKIP |
-| ir | vm and image SKIP | vm and image SKIP | vm and image SKIP | | 6 SKIP |
-| llvm | SKIP | SKIP | SKIP | | 3 SKIP |
-| android | `femtoclaw-replay-in-emulator` | not on the phone | not on the phone | the other 37 emulator tests of `tests/` | 38 PASS |
+| ir | vm and image SKIP | vm and image SKIP | vm and image SKIP | cx-tui of each agent, vm and image SKIP | 12 SKIP |
+| llvm | SKIP | SKIP | SKIP | cx-tui of each agent, SKIP | 6 SKIP |
+| android | `femtoclaw-replay-in-emulator`, `cxtui-agent-live-turn-in-emulator` | `cxtui-run-program-in-emulator` | `cxtui-chat-turn-in-emulator` | the other 37 emulator tests of `tests/` | 41 PASS |
+| cx-tui | replay through the TUI | the same | the same | | 3 PASS |
 
 An agent's count holds its port-layout check and its tests in
 `AGENT-cx.test/`, the generated tests included.
@@ -94,3 +96,32 @@ file and osproc libraries. The flat vm does not lower slices, so `cx
 the vm and, for llvm, calls no system library. The scripts try each port
 for real and print what cx answers. They turn into PASS lines once cx
 lowers what the ports use.
+
+cx-tui is one CX source for the app, which interprets it, and for these
+native forms, which take the same file set from
+`cxtui-cx.tools/compose.sh`. Its builds hold the agent ports, so they stop
+at the same place, `len` of a slice in `joinStrings`. The TUI files use
+slices and string operations too (`append` of `[]ui8`, `[]str` literals,
+`string.StringOfBytes`), so they need the same vm lowering. The scripts
+turn these lines into PASS lines too once cx builds them.
+
+## cx-tui and the live model on the phone
+
+`bin/test-cx-tui.sh` replays each agent's `replay-determinism` tape
+through cx-tui on the PC: the typed lines are the tape's messages, then
+`/run squares.cx.txt`. `tests/cxtui-in-app-runtime` runs the bundled TUI
+apps through store and cxrun as the app does, with `app.ModelRequest`
+answered in Go, including a turn with a tool call, `/run`, `/cx` and two
+apps one after the other.
+
+On the emulator, `backend-stub PORT` in a test's `emulator.txt` runs
+`backendstore stub` in the rig container, and the property
+`debug.cxplayground.model.backend` points the terminal apps at it as
+`http://10.0.2.2:PORT` instead of the saved settings. That keeps the live
+model turns deterministic:
+
+| Test | Shows |
+|---|---|
+| `cxtui-agent-live-turn-in-emulator` | Femtoclaw TUI, one live turn with a `get_current_time` call, two model requests through `app.ModelRequest` |
+| `cxtui-run-program-in-emulator` | Mimiclaw TUI, `/programs` and `/run squares.cx.txt` with the compiler library |
+| `cxtui-chat-turn-in-emulator` | Zclaw TUI, a chat turn and `/quit` ending the program |

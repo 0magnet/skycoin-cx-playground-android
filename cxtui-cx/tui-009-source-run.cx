@@ -1,0 +1,41 @@
+package main
+
+import "sys/compiler"
+import "sys/cxir"
+import "sys/string"
+
+// tuiSourceRun compiles source, named name, with the compiler library and
+// runs the image on the vm. Its output goes to the terminal, and it reads
+// the terminal with the terminal library like the TUI does.
+func tuiSourceRun(name str, source str) { global TuiCodeDim, TuiCodeRed
+	var sourceBytes []ui8 = string.BytesOfString(source)
+	var nameBytes []ui8 = string.BytesOfString(name)
+	if len(sourceBytes) > 65535 || len(nameBytes) > 255 {
+		tuiPrint(TuiCodeRed, "the program or its name is too long, at most 65535 and 255 bytes")
+		return
+	}
+	var sourceArray [65536]ui8
+	for i := 0; i < len(sourceBytes); i++ {
+		sourceArray[i] = sourceBytes[i]
+	}
+	var nameArray [256]ui8
+	for n := 0; n < len(nameBytes); n++ {
+		nameArray[n] = nameBytes[n]
+	}
+	var file i32 = compiler.CxCompilerSourceFileAppend(cxir.CxStringPoolTextAppend(nameArray, len(nameBytes)), sourceArray, len(sourceBytes))
+	var image i64 = compiler.CxCompilerProgramCompile()
+	var errors i32 = compiler.CxCompilerErrorCountGet()
+	if image <= 0L || errors > 0 {
+		tuiPrint(TuiCodeRed, joinStrings([]str{name, " does not compile, ", i32.str(errors), " errors"}))
+		var message [1024]ui8
+		for e := 0; e < errors; e++ {
+			var length i32 = compiler.CxCompilerErrorMessageRead(e, message)
+			tuiPrint(TuiCodeRed, joinStrings([]str{"  line ", i32.str(compiler.CxCompilerErrorSourceLineGet(e)), ": ", tuiBytesText(message, length)}))
+		}
+		return
+	}
+	tuiPrint(TuiCodeDim, joinStrings([]str{"running ", name}))
+	var code i32 = cxir.CxProgramImageRun(image)
+	tuiPrint(TuiCodeDim, joinStrings([]str{name, " ended with code ", i32.str(code)}))
+	var released i32 = cxir.CxProgramImageRelease(image)
+}

@@ -1,0 +1,18 @@
+package main
+
+import "sys/string"
+
+// tuiSourceType reads the lines of a typed program up to a line holding a
+// single . and runs it.
+func tuiSourceType() { global TuiCodeDim
+	tuiPrint(TuiCodeDim, "enter the program, then a line with a single . to run it")
+	var source str = ""
+	tuiPrompt("cx|")
+	line, found := tuiLineRead()
+	for found && !string.EqualityByByteValue(line, ".") {
+		source = joinStrings([]str{source, line, "\n"})
+		tuiPrompt("cx|")
+		line, found = tuiLineRead()
+	}
+	tuiSourceRun("typed.cx", source)
+}

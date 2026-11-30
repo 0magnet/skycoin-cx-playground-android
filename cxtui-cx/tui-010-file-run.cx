@@ -1,0 +1,13 @@
+package main
+
+import "sys/os"
+
+// tuiFileRun runs the CX program in the sandbox file path.
+func tuiFileRun(path str) { global TuiCodeRed
+	source, found := os.ReadAllText(path)
+	if !found {
+		tuiPrint(TuiCodeRed, joinStrings([]str{"cannot read ", path}))
+		return
+	}
+	tuiSourceRun(path, source)
+}

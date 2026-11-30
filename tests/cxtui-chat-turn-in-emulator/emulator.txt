@@ -1,0 +1,8 @@
+# A chat turn with the Zclaw TUI against backendstore stub on the host,
+# then /quit, which ends the session and the program.
+app Zclaw TUI
+backend-stub 18080
+setprop debug.cxplayground.model.backend http://10.0.2.2:18080
+ready term enter a message
+input untimed
+timeout 90

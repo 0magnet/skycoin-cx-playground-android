@@ -1,0 +1,8 @@
+wait 1500
+text hello zclaw
+key ENTER
+wait-for turn 1 done
+text /quit
+key ENTER
+wait-for finished app=
+screenshot chat

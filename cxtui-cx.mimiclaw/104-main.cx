@@ -1,0 +1,21 @@
+package main
+
+// The main of the cx-tui build of mimiclaw. The TUI reads each message
+// from the terminal and hands it to the agent instead of the agent loop
+// reading the inbound file.
+func main() {
+	wrapperInit()
+	tuiRun("mimiclaw")
+	wrapperFinish()
+}
+
+// tuiAgentInboundPrefix is the channel and chat id of a typed message, in
+// the inbound line form of inboundNext.
+func tuiAgentInboundPrefix() (prefix str) { global MimiChannelTelegram
+	prefix = joinStrings([]str{MimiChannelTelegram, "\t1\t"})
+}
+
+// tuiAgentProcess is one pass of agentLoopRun.
+func tuiAgentProcess(message InboundMessage) {
+	agentProcessMessage(inboundMessageFit(message), toolsJson(toolDefinitions()))
+}
