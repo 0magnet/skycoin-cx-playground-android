@@ -97,6 +97,9 @@ type Meta struct {
 	// Include lists files and directories outside the app directory, relative
 	// to it, whose regular files BuildDir adds under their base names.
 	Include []string
+	// Override lists files and directories like Include whose files replace
+	// the files of the same base name, each of which must exist.
+	Override []string
 	// CXIRExample names a cx-forth cxir.Examples program. cxmanifest writes
 	// its Forth translation to main.fs of a FormForth app.
 	CXIRExample string
@@ -114,8 +117,8 @@ func Build(fsys fs.FS, chunkSize int) (*Manifest, map[Hash][]byte, error) {
 		if err != nil {
 			return nil, nil, err
 		}
-		if len(meta.Include) > 0 {
-			return nil, nil, errors.New(MetaFile + ": include needs BuildDir")
+		if len(meta.Include) > 0 || len(meta.Override) > 0 {
+			return nil, nil, errors.New(MetaFile + ": include and override need BuildDir")
 		}
 		m.Name, m.Description, m.Kind, m.Form, m.Args = meta.Name, meta.Description, meta.Kind, meta.Form, meta.Args
 		if meta.Entry != "" {

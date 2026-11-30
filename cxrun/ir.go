@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 	"time"
 
 	"github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
@@ -46,8 +47,8 @@ func RunIRWith(program []byte, executor Executor, opts Options, h Host, out io.W
 		return 0, err
 	}
 	defer restore()
-	host, cmds = h, cmds[:0]
-	defer func() { host = nil; netRunStop() }()
+	host, cmds, modelRequest = h, cmds[:0], opts.ModelRequest
+	defer func() { host, modelRequest = nil, nil; netRunStop() }()
 	defer func() {
 		if r := recover(); r != nil {
 			err = fmt.Errorf("cx panic: %v", r)
@@ -61,6 +62,11 @@ func RunIRWith(program []byte, executor Executor, opts Options, h Host, out io.W
 	}
 	printer.CompileErrorsRegister(prgrm)
 	actions.AST = prgrm
+	stdin := opts.Stdin
+	if stdin == nil {
+		stdin = strings.NewReader("")
+	}
+	prgrm.ProgramStdinInit(stdin)
 	// The serialized program carries the libraries enabled when it was
 	// built. The run decides instead.
 	if prgrm.ProgramLibrariesEnabled, err = librariesEnabled(opts.Libraries); err != nil {

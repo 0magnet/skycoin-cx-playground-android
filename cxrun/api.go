@@ -53,6 +53,7 @@ func register(p *cxast.CXProgram) {
 	fn("NetClose", opNetClose, in(i32), nil)
 	fn("ProgramFile", opProgramFile, in(str, cxast.Slice(types.UI8)), in(boolean))
 	fn("ProgramSigner", opProgramSigner, in(str, boolean), in(boolean))
+	fn("ModelRequest", opModelRequest, in(str), in(i32, str))
 
 	for i, c := range []struct {
 		name string
@@ -248,4 +249,20 @@ func opProgramSigner(p *cxast.CXProgram, in []cxast.CXValue, out []cxast.CXValue
 		run = programSigner(in[0].StrGet(p), trusted)
 	}
 	out[0].BoolSet(p, run)
+}
+
+// modelRequest answers app.ModelRequest during a run, Options.ModelRequest.
+var modelRequest func(body string) (status int32, reply string)
+
+// opModelRequest is app.ModelRequest(body str) (status i32, reply str): one
+// model request with an Anthropic Messages body, which the host sends to the
+// backend the user set. Status 0 means it failed or the run has no host for it.
+func opModelRequest(p *cxast.CXProgram, in []cxast.CXValue, out []cxast.CXValue) {
+	var status int32
+	reply := ""
+	if modelRequest != nil {
+		status, reply = modelRequest(in[0].StrGet(p))
+	}
+	out[0].I32Set(p, status)
+	out[1].StrSet(p, reply)
 }

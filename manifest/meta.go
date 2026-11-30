@@ -10,7 +10,7 @@ import (
 var metaKeys = []string{"name", "description", "kind", "form", "entry", "cxir_example"}
 
 // ParseMeta reads MetaFile in the text form (#38): an [app] section of
-// key = value lines, and optional [args] and [include] sections with one
+// key = value lines, and optional [args], [include] and [override] sections with one
 // entry per line.
 func ParseMeta(b []byte) (Meta, error) {
 	var m Meta
@@ -18,7 +18,7 @@ func ParseMeta(b []byte) (Meta, error) {
 	if err != nil {
 		return m, fmt.Errorf("%s: %w", MetaFile, err)
 	}
-	if err := d.Only("app", "args", "include"); err != nil {
+	if err := d.Only("app", "args", "include", "override"); err != nil {
 		return m, fmt.Errorf("%s: %w", MetaFile, err)
 	}
 	s, ok := d.Section("app")
@@ -36,6 +36,9 @@ func ParseMeta(b []byte) (Meta, error) {
 	if s, ok := d.Section("include"); ok {
 		m.Include = s.Lines
 	}
+	if s, ok := d.Section("override"); ok {
+		m.Override = s.Lines
+	}
 	return m, nil
 }
 
@@ -52,7 +55,7 @@ func (m Meta) Encode() []byte {
 	for _, list := range []struct {
 		name  string
 		lines []string
-	}{{"args", m.Args}, {"include", m.Include}} {
+	}{{"args", m.Args}, {"include", m.Include}, {"override", m.Override}} {
 		if len(list.lines) == 0 {
 			continue
 		}
