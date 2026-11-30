@@ -19,12 +19,16 @@ import (
 const (
 	ProviderAnthropic = "anthropic"
 	ProviderOpenAI    = "openai"
+	// ProviderOpenRouter is OpenRouter, an OpenAI chat completions API for
+	// many models. zclaw-c/main-config.h has the same URL.
+	ProviderOpenRouter = "openrouter"
 )
 
 // ProviderDefaultUpstream is the URL of each provider's hosted API.
 var ProviderDefaultUpstream = map[string]string{
-	ProviderAnthropic: "https://api.anthropic.com/v1/messages",
-	ProviderOpenAI:    "https://api.openai.com/v1/chat/completions",
+	ProviderAnthropic:  "https://api.anthropic.com/v1/messages",
+	ProviderOpenAI:     "https://api.openai.com/v1/chat/completions",
+	ProviderOpenRouter: "https://openrouter.ai/api/v1/chat/completions",
 }
 
 // StoreKey is the key of a request in the store: the hex SHA-256 of the
@@ -112,7 +116,7 @@ func providerForward(provider, upstream, apiKey, apiVersion string, body []byte)
 		return 0, nil, errors.New("a live request with no upstream")
 	}
 	outgoing := body
-	if provider == ProviderOpenAI {
+	if providerOpenAIFormat(provider) {
 		var err error
 		if outgoing, err = OpenAIRequestFromAnthropic(body); err != nil {
 			return 0, nil, err
@@ -129,7 +133,7 @@ func providerForward(provider, upstream, apiKey, apiVersion string, body []byte)
 		if apiKey != "" {
 			req.Header.Set("x-api-key", apiKey)
 		}
-	case ProviderOpenAI:
+	case ProviderOpenAI, ProviderOpenRouter:
 		if apiKey != "" {
 			req.Header.Set("Authorization", "Bearer "+apiKey)
 		}
@@ -145,7 +149,7 @@ func providerForward(provider, upstream, apiKey, apiVersion string, body []byte)
 	if err != nil {
 		return 0, nil, err
 	}
-	if provider == ProviderOpenAI {
+	if providerOpenAIFormat(provider) {
 		return AnthropicReplyFromOpenAI(resp.StatusCode, reply)
 	}
 	return resp.StatusCode, reply, nil
@@ -486,7 +490,7 @@ func OpenAIReplyFromAnthropic(status int, body []byte) (int, []byte, error) {
 // OpenAI request is translated to the Anthropic request the stub reads, and
 // the stub's reply back to an OpenAI reply.
 func StubReplyInFormat(format string, body []byte) (int, []byte, error) {
-	if format != ProviderOpenAI {
+	if !providerOpenAIFormat(format) {
 		return StubReplyFor(body)
 	}
 	request, err := AnthropicRequestFromOpenAI(body)
@@ -498,4 +502,10 @@ func StubReplyInFormat(format string, body []byte) (int, []byte, error) {
 		return 0, nil, err
 	}
 	return OpenAIReplyFromAnthropic(status, reply)
+}
+
+// providerOpenAIFormat reports whether provider speaks OpenAI chat
+// completions.
+func providerOpenAIFormat(provider string) bool {
+	return provider == ProviderOpenAI || provider == ProviderOpenRouter
 }
