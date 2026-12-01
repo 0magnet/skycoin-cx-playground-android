@@ -1,0 +1,7 @@
+I created `/spiffs/primes.cx`. It computes the primes below 30 with a trial-division `isPrime` function and builds the output line with `string.Concatenation`. Running it prints:
+
+```
+2 3 5 7 11 13 17 19 23 29
+```
+
+The first `run_cx` call reported that the file did not exist, but the retry succeeded and `ls` shows the file, so I didn't change anything for that.

@@ -1,0 +1,3 @@
+I created `/spiffs/primes.cx`. It tests each number from 2 to 29 by trial division up to its square root, and appends the primes to a line separated by single spaces. It then prints that line once with `string.PrintLine`.
+
+I haven't run it, because I have no tool to execute `cx` here. You can check it with `cx /spiffs/primes.cx`; the expected output is `2 3 5 7 11 13 17 19 23 29`.

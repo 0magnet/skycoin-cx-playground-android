@@ -1,0 +1,11 @@
+I created `/spiffs/errors.cx`. It reads `log.txt` from the folder it runs in, prints each line containing `ERROR` as `N: line`, and then prints `errors: N`.
+
+I haven't run it, since I have no way to execute CX here. It is written only against the language reference you gave.
+
+How it works:
+- It reads the file with `os.ReadAllText("log.txt")`. If the file can't be read, it prints `cannot read log.txt` and stops.
+- It splits the text on `\n` by hand, using `ByteIndexOfFirstSubstring` and `SubstringByByteRange`. Because the file ends with a newline, no phantom empty last line is counted.
+- Line numbers start at 1 and count every line, including those without `ERROR`.
+- A line counts as an error if it contains `ERROR` anywhere, matching your spec.
+
+A line ending in `\r\n` (CRLF) would keep the `\r` in its printed output. I didn't strip it because your spec didn't mention CRLF files.

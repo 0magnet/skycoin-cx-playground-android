@@ -1,0 +1,11 @@
+I fixed `/spiffs/main.cx`. The cause was a typo on line 8: `nmae` was used where the variable is named `name`.
+
+The log reported `identifier 'nmae' does not exist`. The second error, about `string.Concatenation` expecting a `str`, came from the same bad identifier, so it went away once the name was corrected.
+
+The changed line is now:
+
+```
+string.PrintLine(string.Concatenation(name, " stopped"))
+```
+
+With this change the program should print `sensor ready` and then `sensor stopped`. I couldn't run `cx main.cx` from here, so this is based on reading the code and log.

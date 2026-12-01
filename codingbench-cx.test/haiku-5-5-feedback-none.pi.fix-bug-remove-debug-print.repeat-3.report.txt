@@ -1,0 +1,1 @@
+Removed the `DEBUG` print from `/spiffs/main.cx`. The `var name str = "Ana"` line and the `Hi` greeting print are unchanged.

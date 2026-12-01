@@ -1,0 +1,1 @@
+Fixed the typo in `/spiffs/greet.cx`: `"Helo, world"` is now `"Hello, world"`. The program still uses `string.PrintLine`, so it will print `Hello, world` followed by a newline. I haven't run it.

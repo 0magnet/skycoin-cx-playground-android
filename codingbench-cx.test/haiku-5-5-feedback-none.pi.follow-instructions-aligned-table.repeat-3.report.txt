@@ -1,0 +1,16 @@
+I wrote `/spiffs/table.cx`. It loops n from 1 to 10. For each n it left-pads n to 2 characters and n*n to 3 characters, then joins them with " | " and prints the line.
+
+The source doesn't contain the literal `100`; the 3-character padding check uses `10*10` instead. I haven't run it, since I have no way to execute CX here. The expected output is:
+
+```
+ 1 |   1
+ 2 |   4
+ 3 |   9
+ 4 |  16
+ 5 |  25
+ 6 |  36
+ 7 |  49
+ 8 |  64
+ 9 |  81
+10 | 100
+```

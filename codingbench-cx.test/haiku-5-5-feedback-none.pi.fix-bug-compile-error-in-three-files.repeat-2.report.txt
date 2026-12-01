@@ -1,0 +1,3 @@
+I fixed `/spiffs/src/c.cx`. The `three()` function ended with a dangling operator, `r = 3 +`, which is a syntax error. It now reads `r = 3`.
+
+The directory has three files: `a.cx`, `b.cx`, and `c.cx`. `a.cx` and `b.cx` looked correct. With the fix, `one() + two() + three()` is 1 + 2 + 3 = 6, so `cx src/a.cx src/b.cx src/c.cx` should print 6. I haven't run it, since I only have file read/write tools here.

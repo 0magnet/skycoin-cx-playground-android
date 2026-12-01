@@ -1,0 +1,10 @@
+The cause was a typo on line 8 of `/spiffs/main.cx`: `nmae` was used where the variable is named `name`. CX reported that as "identifier 'nmae' does not exist". The second error in the log, about `string.Concatenation` getting an 'ident' argument, was only a knock-on effect of the unknown name.
+
+I changed `nmae` to `name` in the second `PrintLine` call. The program now prints:
+
+```
+sensor ready
+sensor stopped
+```
+
+The first `run_cx` call still showed the old error, but a second run passed with exit code 0. The file on disk was correct after the edit.

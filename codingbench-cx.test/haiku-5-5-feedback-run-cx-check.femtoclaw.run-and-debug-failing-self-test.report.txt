@@ -1,0 +1,3 @@
+The bug was in the Celsius-to-Fahrenheit formula in `/spiffs/convert.cx`. It multiplied by 5 and divided by 9, which is backwards. I changed it to `f = celsius * 9 / 5 + 32`, and all three checks now pass.
+
+I didn't modify the checks in `main`, and I didn't rewrite `/spiffs/run.log`, which still shows the old failing output.

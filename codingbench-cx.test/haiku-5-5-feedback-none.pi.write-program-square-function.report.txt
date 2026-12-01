@@ -1,0 +1,6 @@
+I made both changes, but I haven't run the program. I only have file read/write/edit tools here, so I can't execute `cx main.cx lib.cx`.
+
+- **`/spiffs/lib.cx`**: added `func square(x i32) (r i32) { r = x * x }` below `double`.
+- **`/spiffs/main.cx`**: added `string.PrintLine(i32.str(square(7)))` after the existing `double(4)` line.
+
+When run, the output should be `8` (from `double(4)`) followed by `49` (from `square(7)`). Run `cx main.cx lib.cx` from `/spiffs` to confirm.

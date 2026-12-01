@@ -1,0 +1,9 @@
+I created `/spiffs/sort.cx`. It has `sortInts`, which copies the input and sorts it with a bubble sort (no library sort), plus a `main` that sorts 5, 3, 9, 1, 7, 3.
+
+Running it prints:
+```
+1 3 3 5 7 9
+min 1 max 9
+```
+
+The run succeeded and both checks pass. My first `run_cx` call reported that the file did not exist, probably because it ran before the write finished. A second run worked.

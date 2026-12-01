@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=388
+I created `/spiffs/table.cx`. It prints one line per n from 1 to 10, using a loop, and never writes the number 100 in the source. I ran it and the output matches your spec exactly, from ` 1 |   1` to `10 | 100`.
+
+The program has a helper `padLeft` that prepends spaces until a string reaches the target width. `main` builds each line from the padded n and the padded n*n, joined by " | ".

@@ -1,0 +1,5 @@
+The broken file was `/spiffs/src/c.cx`. Its `three()` function ended in an incomplete expression, `r = 3 +`. I changed it to `r = 3`, so the function now sets `r` to 3.
+
+The check now passes: `cx src/a.cx src/b.cx src/c.cx` prints 6 (1 + 2 + 3).
+
+The first edit attempt failed on a malformed argument, and the check still reported the error after it. I then rewrote the whole file with the same content, which made the check pass. I did not work out what the leftover character was, so I can't say whether the original file had hidden bytes.

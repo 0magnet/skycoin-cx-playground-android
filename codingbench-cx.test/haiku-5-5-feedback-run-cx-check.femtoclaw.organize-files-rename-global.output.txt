@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=307
+I renamed `gCount` to `gTotal` in both files. The `global gTotal` declaration in `main` and the `var gTotal` declaration in `state.cx` were updated along with the three uses in `main`.
+
+I ran it with `cx main.cx state.cx` (via run_cx) and it exits with code 0 and prints `20`, the same as before the rename.

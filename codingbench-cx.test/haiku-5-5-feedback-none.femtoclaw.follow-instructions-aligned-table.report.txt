@@ -1,0 +1,3 @@
+I wrote `/spiffs/table.cx` and read it back to confirm the contents. I can't run CX from here, so the output is untested.
+
+The program loops `n` from 1 to 10. For each value it right-aligns `n` in 2 characters and `n*n` in 3 characters using a small `pad` helper, joins them with `" | "`, and prints the line. The literal 100 does not appear in the source; it comes from computing `10*10`.

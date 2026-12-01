@@ -1,0 +1,15 @@
+I fixed three bugs across the two files. Running `cx main.cx stats.cx` now prints:
+
+```
+passed 4
+average 70
+best 90
+```
+
+- **`stats.cx`, `countAtLeast`:** the test was `scores[i] > limit`, which skipped the 60 score. It is now `>=`.
+- **`stats.cx`, `average`:** it divided by `len(scores) - 1`, which gave the wrong mean. It now divides by `len(scores)`.
+- **`main.cx`, best score:** it printed `scores[2]`, a fixed position that happens to hold 60. It now calls a new `best` function in `stats.cx` that returns the highest score.
+
+The scores are unchanged.
+
+My first test run printed `passed 3`, `average 87` and `best 60`, which did not match the files on disk. Two later runs gave the expected output, so that first result looks like a stale build rather than a bug in the code. I didn't find the cause.

@@ -1,0 +1,5 @@
+I created `/spiffs/sum.cx`. It reads `scores.csv` from the folder it runs in, skips the header, and prints one `NAME TOTAL` line per name in first-appearance order, followed by `total T`.
+
+I haven't compiled or run it. The one assumption I couldn't check against the reference is that `string.ParseDecimalI64` returns a single i64 value. If the compiler reports otherwise, that call is the place to fix.
+
+I also made a stray second write attempt to `/spiffs/memory/daily/placeholder.md`, which was unnecessary. It failed and nothing was written.

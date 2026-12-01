@@ -1,0 +1,10 @@
+I created `/spiffs/sort.cx`. It runs and prints:
+
+```
+1 3 3 5 7 9
+min 1 max 9
+```
+
+`sortInts` copies its input and then uses an insertion sort, so the caller's slice is left unchanged. `main` builds the space-separated line with `string.Concatenation` and takes min and max from the ends of the sorted slice.
+
+The first `run_cx` call reported that the file did not exist, even though the write had succeeded. A second run worked, so the first call probably ran before the write finished.

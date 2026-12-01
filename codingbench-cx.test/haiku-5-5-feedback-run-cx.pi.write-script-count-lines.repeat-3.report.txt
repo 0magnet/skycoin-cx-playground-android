@@ -1,0 +1,5 @@
+I created `/spiffs/count.cx`. It reads `data.txt` from the run folder with `os.ReadAllText` and prints the number of lines.
+
+The count is the number of newline characters, which matches the line count because every line ends with a newline. It repeatedly finds `"\n"` with `string.ByteIndexOfFirstSubstring` and trims the text after each match, so it works for any file. If `data.txt` is missing, it prints `0`.
+
+I ran it against `/spiffs/data.txt` (three lines: apple, banana, cherry) and it printed `3`, with exit code 0.

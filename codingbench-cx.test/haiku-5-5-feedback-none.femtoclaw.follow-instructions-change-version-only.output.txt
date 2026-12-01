@@ -1,0 +1,4 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=208
+I changed the version in `/spiffs/app.cx` from `"1.0"` to `"1.1"` in the `var Version str = ...` line. Nothing else was touched, so the comment, the `Name` variable, and the rest of the file are as they were.

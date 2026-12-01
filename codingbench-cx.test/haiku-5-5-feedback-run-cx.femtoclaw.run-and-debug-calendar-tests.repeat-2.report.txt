@@ -1,0 +1,6 @@
+I fixed two bugs in `/spiffs/calendar.cx`, and the tests now print `0 failed`.
+
+1. **`leapYear` missed the 400-year rule.** It returned true only for years divisible by 4 and not by 100. It now also accepts years divisible by 400, so 2000 is a leap year.
+2. **`daysInMonth` had the wrong 30-day months.** It listed October instead of November. It now uses April, June, September, and November.
+
+I didn't change `tests.cx`. The log's three failures were all caused by these two bugs. I also ran the tests against the updated file, and they passed.

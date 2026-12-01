@@ -1,0 +1,4 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=270
+I created `/spiffs/hello.cx`. It's a CX program that imports `sys/string` and calls `string.PrintLine("hello")` inside `func main()`, so it prints `hello` and a newline. I haven't run it, since I have no tool that executes CX programs. You can run it with `cx hello.cx`.

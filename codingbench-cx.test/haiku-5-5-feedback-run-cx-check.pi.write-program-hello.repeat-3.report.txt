@@ -1,0 +1,3 @@
+I created `/spiffs/hello.cx`. It is a `package main` program that imports `sys/string` and calls `string.PrintLine("hello")` from `func main()`. The check passes.
+
+The first check run reported the file as missing, but a directory listing showed it present, and a second check passed.

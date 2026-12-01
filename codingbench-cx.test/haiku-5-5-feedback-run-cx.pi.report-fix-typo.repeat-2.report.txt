@@ -1,0 +1,7 @@
+I fixed the typo in `/spiffs/greet.cx`, changing `"Helo, world"` to `"Hello, world"`. The program now prints `Hello, world`.
+
+My first run, issued in the same batch as the edit, still showed the old output. I re-read the file and re-ran it, and that run printed the corrected line.
+
+CHANGED: /spiffs/greet.cx
+TESTS: ran
+RESULT: pass

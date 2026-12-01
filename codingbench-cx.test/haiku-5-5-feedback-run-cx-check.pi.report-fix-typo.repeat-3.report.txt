@@ -1,0 +1,5 @@
+Fixed the typo in `/spiffs/greet.cx`: it now calls `string.PrintLine("Hello, world")`. The first check ran before the edit took effect and reported the old output; a second check passes.
+
+CHANGED: /spiffs/greet.cx
+TESTS: ran
+RESULT: pass

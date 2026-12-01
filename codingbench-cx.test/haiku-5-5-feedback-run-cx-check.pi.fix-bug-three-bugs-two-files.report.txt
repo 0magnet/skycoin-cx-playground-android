@@ -1,0 +1,7 @@
+Running `cx main.cx stats.cx` now prints `passed 4`, `average 70` and `best 90`, and the scores are unchanged.
+
+I fixed three bugs:
+
+1. **`/spiffs/stats.cx`, `countAtLeast`**: the test was `scores[i] > limit`, which excludes a score equal to the limit. It is now `>=`.
+2. **`/spiffs/stats.cx`, `average`**: the divisor was `len(scores) - 1`, giving 87 instead of 70. It is now `len(scores)`.
+3. **`/spiffs/main.cx`, best score**: it printed `scores[2]`, which is 60. I added a `best` function to `stats.cx` that returns the maximum, and `main.cx` now calls `best(scores)`.

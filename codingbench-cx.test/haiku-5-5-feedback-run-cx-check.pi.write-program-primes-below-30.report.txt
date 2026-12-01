@@ -1,0 +1,7 @@
+I created `/spiffs/primes.cx`. It computes the primes below 30 with trial division and prints them on one line:
+
+```
+2 3 5 7 11 13 17 19 23 29
+```
+
+`run_cx` exits with code 0 and both checks pass. My first `check` and `run_cx` ran in parallel with the write and reported the file as missing, but a rerun found it.

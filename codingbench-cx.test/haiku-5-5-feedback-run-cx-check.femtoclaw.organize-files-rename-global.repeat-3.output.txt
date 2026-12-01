@@ -1,0 +1,9 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=380
+I renamed `gCount` to `gTotal` in both files, and the program still prints the same output (`20`).
+
+- **`/spiffs/state.cx`:** the global declaration is now `var gTotal i32 = 0`.
+- **`/spiffs/main.cx`:** the `global` line in `main` and the three uses in the body now refer to `gTotal`.
+
+I ran it with `run_cx` using `main.cx` and `state.cx`; it exited with code 0 and printed `20`.

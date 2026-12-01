@@ -1,0 +1,3 @@
+I created `/spiffs/table.cx`. It prints one line for each n from 1 to 10, with n right-aligned in 2 characters, then " | ", then n*n right-aligned in 3 characters. I ran it and the output matches your examples, starting with " 1 |   1" and ending with "10 | 100".
+
+The program uses a `for` loop and a small `padLeft` helper that pads with spaces. The source never contains the literal 100.

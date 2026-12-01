@@ -1,0 +1,9 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=688
+I found and fixed two bugs in `/spiffs/calendar.cx`. The tests now print only "0 failed", and `tests.cx` is unchanged.
+
+1. **`leapYear` missed the 400-year rule.** It returned true only for years divisible by 4 and not by 100. It now also accepts years divisible by 400, so 2000 is a leap year and 1900 is not.
+2. **`daysInMonth` had the wrong 30-day months.** It listed October (10) instead of November (11), so October returned 30 days and November returned 31. The list is now April, June, September, November.
+
+The log showed three failures, and both fixes address them. `check` passes both checks, and `run_cx` on `tests.cx` and `calendar.cx` exits with code 0 and prints "0 failed".

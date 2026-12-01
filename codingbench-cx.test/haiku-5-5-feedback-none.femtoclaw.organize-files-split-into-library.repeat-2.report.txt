@@ -1,0 +1,7 @@
+I split the program into a library. I couldn't run `cx` from here, so the three-line output is untested. Working through the arithmetic, `square(4)`, `area(3, 5)` and `perimeter(3, 5)` give 16, 15 and 16, which matches the expected output.
+
+- **`/spiffs/main.cx`** now holds only `main`, which calls `shapeLabel` with `square`, `area` and `perimeter`. It keeps `import "sys/string"` because it calls `string.PrintLine`.
+- **`/spiffs/lib/math.cx`** holds `square`, `area` and `perimeter`.
+- **`/spiffs/lib/text.cx`** holds `shapeLabel`, the renamed `label`. It has its own `import "sys/string"` because it uses `string.Concatenation`.
+
+`/spiffs/lib/` contains only `math.cx` and `text.cx`. Run it with `cx main.cx lib/math.cx lib/text.cx`.

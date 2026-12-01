@@ -1,0 +1,5 @@
+I found the broken file and fixed it: `/spiffs/src/c.cx`. Its `three()` function had an unfinished expression, `r = 3 +`, with nothing after the `+`. I changed it to `r = 3`.
+
+The other files were already fine. `a.cx` calls `one() + two() + three()` and prints the result, `b.cx` defines `one()` returning 1 and `two()` returning 2, and `c.cx` now defines `three()` returning 3. So `cx src/a.cx src/b.cx src/c.cx` should print `6`.
+
+I can't run the `cx` command from here, so I checked the fix by reading the files rather than by running the program.

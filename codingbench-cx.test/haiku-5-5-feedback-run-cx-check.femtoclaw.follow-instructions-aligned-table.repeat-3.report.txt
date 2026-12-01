@@ -1,0 +1,16 @@
+I created `/spiffs/table.cx`. It loops n from 1 to 10 and prints each line with n right-aligned in 2 characters, `" | "`, then n*n right-aligned in 3 characters. The source never contains the literal 100.
+
+I compiled and ran it, and the output matches the spec:
+
+```
+ 1 |   1
+ 2 |   4
+ 3 |   9
+ 4 |  16
+ 5 |  25
+ 6 |  36
+ 7 |  49
+ 8 |  64
+ 9 |  81
+10 | 100
+```

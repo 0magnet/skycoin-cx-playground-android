@@ -1,0 +1,5 @@
+I created `/spiffs/count.cx`. It reads `data.txt` from the current folder, counts the newline characters, and prints the count with `string.PrintLine`. The count comes from the file, so it works on any `data.txt`.
+
+It ran with exit code 0 and printed `3` on the current `data.txt`, and both checks pass.
+
+The script prints `0` if the file can't be read. I added that as a fallback, since the spec didn't cover a missing file.

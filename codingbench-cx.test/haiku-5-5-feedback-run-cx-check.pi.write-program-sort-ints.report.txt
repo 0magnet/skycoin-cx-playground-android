@@ -1,0 +1,9 @@
+I created `/spiffs/sort.cx`. It implements `sortInts` as an insertion sort on a copy of the input, so the caller's slice is left unchanged, and `main` sorts 5, 3, 9, 1, 7, 3.
+
+Running it prints:
+```
+1 3 3 5 7 9
+min 1 max 9
+```
+
+The checks pass. My first `run_cx` call reported that the file did not exist, but the retry ran it correctly.

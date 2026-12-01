@@ -1,0 +1,16 @@
+I created `/spiffs/table.cx`. It prints one line per n from 1 to 10, using a single `for` loop, and it never writes the number 100 in the source. The program ran with exit code 0 and printed:
+
+```
+ 1 |   1
+ 2 |   4
+ 3 |   9
+ 4 |  16
+ 5 |  25
+ 6 |  36
+ 7 |  49
+ 8 |  64
+ 9 |  81
+10 | 100
+```
+
+The program pads `n` and `n*n` on the left with spaces until they reach 2 and 3 characters, then joins them with " | ".

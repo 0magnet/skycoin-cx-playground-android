@@ -354,6 +354,8 @@ func piToolCallApply(spiffs, tool string, input json.RawMessage) error {
 	var args struct {
 		Path    string `json:"path"`
 		Content string `json:"content"`
+		OldText string `json:"oldText"`
+		NewText string `json:"newText"`
 		Edits   []struct {
 			OldText string `json:"oldText"`
 			NewText string `json:"newText"`
@@ -361,6 +363,13 @@ func piToolCallApply(spiffs, tool string, input json.RawMessage) error {
 	}
 	if err := json.Unmarshal(input, &args); err != nil {
 		return err
+	}
+	// pi also takes one edit as oldText and newText at the top level.
+	if len(args.Edits) == 0 && args.OldText != "" {
+		args.Edits = append(args.Edits, struct {
+			OldText string `json:"oldText"`
+			NewText string `json:"newText"`
+		}{args.OldText, args.NewText})
 	}
 	abs := args.Path
 	if !filepath.IsAbs(abs) {

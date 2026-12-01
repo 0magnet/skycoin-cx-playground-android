@@ -1,0 +1,3 @@
+The cause was a typo on line 8 of `/spiffs/main.cx`: the variable was written `nmae` instead of `name`. The compiler reported it as an undefined identifier, and the follow-on "expected 'str' but 'ident' was provided" error came from the same bad name.
+
+I changed that line to `string.PrintLine(string.Concatenation(name, " stopped"))`. Running the program now prints `sensor ready` and then `sensor stopped`, with exit code 0.

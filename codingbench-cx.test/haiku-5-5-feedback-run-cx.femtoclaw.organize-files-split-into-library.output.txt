@@ -1,0 +1,16 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=603
+The split is done and the program prints the same three lines as before:
+
+```
+square: 16
+area: 15
+perimeter: 16
+```
+
+- **`/spiffs/main.cx`** now contains only `main`, which calls `shapeLabel(...)` around `square`, `area`, and `perimeter`.
+- **`/spiffs/lib/math.cx`** holds `square`, `area`, and `perimeter`.
+- **`/spiffs/lib/text.cx`** is new and holds `shapeLabel`, formerly `label`. Its `import "sys/string"` moved with it.
+
+I ran it with `cx main.cx lib/math.cx lib/text.cx` (as `run_cx` with the three `/spiffs` paths) and it exited with code 0. `/spiffs/lib/` contains only `math.cx` and `text.cx`.

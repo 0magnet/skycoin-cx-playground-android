@@ -38,8 +38,8 @@ program that reads no environment, so `run-tests.sh` hands it `CX`,
 
 | Form | femtoclaw | mimiclaw | zclaw | Other | All |
 |---|---|---|---|---|---|
-| interpreted | 66 | 54 | 173 | go-test, 3 generated-tests checks, 3 providers tests, 383 codingbench tests, one per run, agent and task | 683 PASS |
-| wasm | 66 | 54 | 173 | the same, the 3 providers tests skipped | 680 PASS, 3 SKIP |
+| interpreted | 66 | 54 | 173 | go-test, 3 generated-tests checks, 3 providers tests, 662 codingbench tests, one per run, agent and task | 962 PASS |
+| wasm | 66 | 54 | 173 | the same, the 3 providers tests skipped | 959 PASS, 3 SKIP |
 | ir | vm and image SKIP | vm and image SKIP | vm and image SKIP | cx-tui of each agent, vm and image SKIP | 12 SKIP |
 | llvm | SKIP | SKIP | SKIP | cx-tui of each agent, SKIP | 6 SKIP |
 | android | `femtoclaw-replay-in-emulator`, `cxtui-agent-live-turn-in-emulator` | `cxtui-run-program-in-emulator` | `cxtui-chat-turn-in-emulator` | the other 37 emulator tests of `tests/` | 41 PASS |
@@ -88,6 +88,13 @@ run_cx and check. Each solution gains a run_cx and a check call, and the
 replay checks that the port and the C reference take the same tool outputs
 from the tape and send byte identical requests. It adds 93 tests, see
 [microagents-cx.tools/README.md](../microagents-cx.tools/README.md).
+
+The runs `haiku-5-5-feedback-none`, `haiku-5-5-feedback-run-cx` and
+`haiku-5-5-feedback-run-cx-check`, recorded on 2026-11-30 with
+claude-haiku-5-5, replay the same way, 93 tests each. The two runs with
+code tools replay every run_cx and check call from the tape, and the port
+and the C reference agree on each. `codingbench -mode conditions` compares
+them in `codingbench-cx.test/haiku-5-5-feedback.conditions.md`.
 
 ## Which test groups need the network
 

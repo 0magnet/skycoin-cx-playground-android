@@ -1,0 +1,6 @@
+I renamed `gCount` to `gTotal` in both files, but I could not run the program. I have no tool that executes `cx`, so I haven't confirmed the output.
+
+- **`/spiffs/state.cx`**: the declaration is now `var gTotal i32 = 0`.
+- **`/spiffs/main.cx`**: the `global` line and both assignments now use `gTotal`. The `PrintLine` call is unchanged.
+
+The logic is the same, so it should still print `20`: (0 + 2) × 10. To run it yourself, use `cx main.cx state.cx` from the folder containing both files.

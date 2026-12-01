@@ -1,0 +1,7 @@
+I fixed the cause in `/spiffs/main.cx`: line 8 used `nmae`, a typo for the variable `name`, so the compiler reported that the identifier did not exist.
+
+I changed that line to `string.PrintLine(string.Concatenation(name, " stopped"))`. Running the program now exits with code 0 and prints `sensor ready` then `sensor stopped`.
+
+The second error in the log, about the wrong argument type, was a side effect of the unknown identifier and did not need a separate fix.
+
+The `check` tool still reported the old error after the edit. The file on disk is correct and `run_cx` passes, so the check result appears to be stale; you may want to re-run it.

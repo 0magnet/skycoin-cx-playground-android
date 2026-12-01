@@ -1,0 +1,16 @@
+I added `clamp` to `/spiffs/lib.cx`, after `double`:
+
+```cx
+func clamp(x i32, low i32, high i32) (r i32) {
+	r = x
+	if x < low {
+		r = low
+	} else if x > high {
+		r = high
+	}
+}
+```
+
+It starts with `r = x` and overrides it with `low` or `high` when `x` falls outside the range. `double` and `/spiffs/main.cx` are unchanged.
+
+I couldn't run `cx main.cx lib.cx` because I have no command-execution tool here. For `main.cx`, the expected output is `0`, `5`, `10`, one per line, which I checked by reading the code.

@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=335
+I wrote `/spiffs/primes.cx`. It computes the primes from 2 to 29 with a trial-division check (`isPrime`) and joins them with single spaces into one line, so the expected output is:
+
+```
+2 3 5 7 11 13 17 19 23 29
+```
+
+I couldn't run it here because I only have file tools, so this output is from reading the code, not from executing it.

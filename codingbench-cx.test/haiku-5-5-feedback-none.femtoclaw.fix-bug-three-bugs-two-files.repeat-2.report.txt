@@ -1,0 +1,13 @@
+I fixed both files. I couldn't run `cx` here, so I checked the output by hand against the scores `50, 90, 60, 80, 70`:
+
+- **passed 4**: the scores at or above 60 are 90, 60, 80 and 70.
+- **average 70**: the total is 350, and 350 / 5 = 70.
+- **best 90**: the highest score is 90.
+
+The bugs I fixed:
+
+1. **`/spiffs/stats.cx`, `countAtLeast`**: it used `>` instead of `>=`, so a score of exactly 60 was not counted. It now uses `>=`. This gives 3 instead of 4 before the fix.
+2. **`/spiffs/stats.cx`, `average`**: it divided by `len(scores) - 1`, which is 4, giving 87 instead of 70. It now divides by `len(scores)`.
+3. **`/spiffs/main.cx`, "best" line**: it printed `scores[2]`, which is 60, not the highest score. I added a `highest` function to `stats.cx` that finds the maximum, and `main.cx` now calls it.
+
+The scores are unchanged.

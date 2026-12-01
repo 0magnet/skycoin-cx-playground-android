@@ -1,0 +1,17 @@
+I wrote `/spiffs/table.cx`. I could not run it, since I have no execution tool here, so it is untested.
+
+The program loops n from 1 to 10. For each n it right-aligns `n` in 2 characters and `n*n` in 3 characters using a `pad` helper that prepends spaces until the string reaches the target width. It then joins the parts with `" | "` and prints each line. The source never contains the literal 100, because padding is computed from the string length rather than from a threshold.
+
+Expected output:
+```
+ 1 |   1
+ 2 |   4
+ 3 |   9
+ 4 |  16
+ 5 |  25
+ 6 |  36
+ 7 |  49
+ 8 |  64
+ 9 |  81
+10 | 100
+```

@@ -1,0 +1,8 @@
+I fixed `largest` in `/spiffs/max.cx`. It now starts from the first element instead of 0:
+
+```cx
+max = values[0]
+for i := 1; i < len(values); i++ {
+```
+
+Running the program now prints `11` and `-2`. My first run came back with `0` for the negative list because I ran it in the same batch as the edit, so it likely executed before the change was saved. The rerun confirmed the fix.

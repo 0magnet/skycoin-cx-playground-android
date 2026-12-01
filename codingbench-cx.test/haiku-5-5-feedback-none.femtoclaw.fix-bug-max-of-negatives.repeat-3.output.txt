@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=442
+I fixed `largest` in `/spiffs/max.cx`. It was starting `max` at 0, so any list of all-negative numbers returned 0. It now starts from the first element, `max = values[0]`, and the loop begins at index 1.
+
+I haven't run the program. By my reading, `largest([]i32{-8, -2, -5})` now returns -2, and `largest([]i32{4, 11, 7})` still returns 11. The function assumes a non-empty list, as you specified, so an empty slice would fail on `values[0]`.

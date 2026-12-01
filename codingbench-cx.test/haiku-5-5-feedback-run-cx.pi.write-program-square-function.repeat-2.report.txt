@@ -1,0 +1,9 @@
+I added `square` to `/spiffs/lib.cx` and made `/spiffs/main.cx` print `square(7)` after the existing line.
+
+Running `cx main.cx lib.cx` prints:
+```
+8
+49
+```
+
+The first run printed only `8`. The second run printed both lines, and the files were unchanged between them, so I can't say why the first one dropped the line.

@@ -1,0 +1,5 @@
+I created `/spiffs/table.cx`. It prints the ten lines from `" 1 |   1"` through `"10 | 100"`, and both checks pass.
+
+The program uses a `pad` helper that left-pads a string with spaces to a given width. `main` loops n from 1 to 10, builds each line, and prints it. The source never writes the number 100; it's computed as `n*n`.
+
+The first check run reported `table.cx is missing` even though the file was there. A second run passed, and `run_cx` printed the expected output.

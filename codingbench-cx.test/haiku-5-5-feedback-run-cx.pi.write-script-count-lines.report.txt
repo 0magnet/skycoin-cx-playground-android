@@ -1,0 +1,5 @@
+I created `/spiffs/count.cx`. It reads `data.txt` from the current folder, counts the newline characters, and prints the total as a number on one line. Running it on the existing `data.txt` prints `3`, which matches its three lines.
+
+The script walks the text one byte at a time with a C-style `for` loop. The first version used `for {` and then `for condition {`, but the CX parser rejected both, so I switched to the documented form. That approach is simple but slow on very large files, since each byte becomes a new substring.
+
+If `data.txt` is missing, it prints `error: cannot read data.txt` instead of a count.

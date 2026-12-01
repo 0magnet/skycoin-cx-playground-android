@@ -1,0 +1,16 @@
+I fixed the bug in `/spiffs/main.cx`. On line 8, the variable was misspelled as `nmae`, so the compiler couldn't find it. The second error in the log ("expected input argument of type 'str'; 'ident' was provided") was a knock-on effect: the unknown identifier left the `string.Concatenation` call without a valid argument.
+
+I changed `nmae` to `name`:
+
+```cx
+string.PrintLine(string.Concatenation(name, " stopped"))
+```
+
+The program should now print:
+
+```
+sensor ready
+sensor stopped
+```
+
+I haven't run it, since I can only read and edit files on the device. Running `cx main.cx` should confirm it.

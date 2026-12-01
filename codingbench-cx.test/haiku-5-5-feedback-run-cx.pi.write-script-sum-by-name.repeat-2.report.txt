@@ -1,0 +1,12 @@
+I created `/spiffs/sum.cx`. Running it on the current `scores.csv` prints:
+
+```
+ana 15
+bo 8
+cy 3
+total 26
+```
+
+It reads `scores.csv` from the current folder, skips the header, and totals each name in first-appearance order. It also handles a final line with no trailing newline, skips blank lines, and trims spaces around names and numbers. If the file can't be read, it prints nothing.
+
+I hit one quirk: `var total i64 = 0L` failed to compile because the literal was typed as i32, so the script declares `var total i64` and relies on the zero value.

@@ -1,0 +1,9 @@
+I created `/spiffs/primes.cx`. It checks each number from 2 to 29 with a trial-division `isPrime` function and builds the output line from those results, then prints it with `string.PrintLine`.
+
+The expected output is:
+
+```
+2 3 5 7 11 13 17 19 23 29
+```
+
+I couldn't run it because I have no tool to execute `cx` here, and `/spiffs` contains no other CX examples to check against. Run `cx /spiffs/primes.cx` to confirm.

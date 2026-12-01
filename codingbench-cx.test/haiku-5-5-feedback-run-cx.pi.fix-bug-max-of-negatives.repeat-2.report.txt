@@ -1,0 +1,7 @@
+`largest` in `/spiffs/max.cx` now returns the correct maximum for both lists: 11 and -2.
+
+There were two problems:
+- **Starting value:** it started from `0`, so an all-negative list never beat it. It now starts from `values[0]` and loops from index 1, so it works for any non-empty list.
+- **Variable name:** renaming the result from `max` to `best` was also needed. With the name `max`, the function still printed 0 even after the starting-value fix. I didn't dig into why; I only confirmed that the rename fixes it. The reason is probably that `max` clashes with a built-in in CX, but that's a guess.
+
+I used a scratch file, `/spiffs/t.cx`, to test this. It's still on disk, and I can delete it if you want.

@@ -1,0 +1,10 @@
+I created `/spiffs/errors.cx`. It reads `log.txt` from the current folder, splits it on newlines, and prints each line containing `ERROR` as `N: line`, followed by `errors: N`.
+
+On the current `log.txt` it prints:
+```
+2: ERROR disk full
+5: ERROR timeout
+errors: 2
+```
+
+Both checks pass. If `log.txt` is missing, the script prints `errors: 0`. I chose that rather than printing an error message, since the spec didn't cover that case.

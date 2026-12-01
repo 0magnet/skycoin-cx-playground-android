@@ -1,0 +1,18 @@
+I made both changes, but I haven't run the program. I only have file read/write/edit tools here and no shell, so I couldn't execute `cx main.cx lib.cx`.
+
+**`/spiffs/lib.cx`** now has `square` alongside `double`:
+```go
+func square(x i32) (r i32) {
+	r = x * x
+}
+```
+
+**`/spiffs/main.cx`** prints `square(7)` after the existing output:
+```go
+func main() {
+	string.PrintLine(i32.str(double(4)))
+	string.PrintLine(i32.str(square(7)))
+}
+```
+
+Running `cx main.cx lib.cx` from `/spiffs` should print `8` then `49`. Run it yourself to confirm.

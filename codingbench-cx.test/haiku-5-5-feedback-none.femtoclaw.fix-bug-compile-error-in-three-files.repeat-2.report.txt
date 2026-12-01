@@ -1,0 +1,5 @@
+I found the broken file and fixed it: `/spiffs/src/c.cx`.
+
+The function `three()` had an unfinished expression, `r = 3 +`, with nothing after the `+`. I removed the dangling `+`, so it now reads `r = 3`.
+
+`a.cx` and `b.cx` looked correct, and `a.cx` computes `one() + two() + three()`, which is 1 + 2 + 3 = 6. I haven't run `cx src/a.cx src/b.cx src/c.cx` because I can only read and write files here, so the output of 6 is what the code should produce, not something I've confirmed.

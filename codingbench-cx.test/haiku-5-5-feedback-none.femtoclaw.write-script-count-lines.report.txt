@@ -1,0 +1,26 @@
+I created `/spiffs/count.cx`. It reads `data.txt` from the directory it runs in, counts the newline characters, and prints the total as a number on one line.
+
+```cx
+package main
+
+import "sys/os"
+import "sys/string"
+
+func main() {
+	text, found := os.ReadAllText("data.txt")
+	if !found {
+		string.PrintLine("error: data.txt not found")
+	} else {
+		lines := 0
+		n := string.ByteLength(text)
+		for i := 0; i < n; i++ {
+			if string.EqualityByByteValue(string.SubstringByByteRange(text, i, i+1), "\n") {
+				lines++
+			}
+		}
+		string.PrintLine(i32.str(lines))
+	}
+}
+```
+
+Because every line ends with a newline, counting `\n` characters gives the line count. An empty file prints `0`. I haven't run the script, since I have no CX runtime here, so it's untested. You can check it with `cx count.cx` in a folder that contains a `data.txt`.

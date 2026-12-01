@@ -1,0 +1,1 @@
+I moved `greeting` into a new file, `/spiffs/util.cx`, and removed it from `/spiffs/main.cx`. `main.cx` still imports `sys/string` because `main` uses `string.PrintLine`. All three checks pass, including the one that runs `cx main.cx util.cx` and compares the output.

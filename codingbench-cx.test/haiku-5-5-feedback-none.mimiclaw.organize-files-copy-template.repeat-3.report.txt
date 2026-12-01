@@ -1,0 +1,13 @@
+I copied `/spiffs/template.cx` to `/spiffs/app.cx` and changed the printed message from `TEMPLATE` to `app ready`. The file now reads:
+
+```
+package main
+
+import "sys/string"
+
+func main() {
+	string.PrintLine("app ready")
+}
+```
+
+`template.cx` is unchanged.

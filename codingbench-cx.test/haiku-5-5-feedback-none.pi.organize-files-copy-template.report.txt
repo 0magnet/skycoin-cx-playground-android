@@ -1,0 +1,3 @@
+I copied `/spiffs/template.cx` to `/spiffs/app.cx` and changed the printed message from `TEMPLATE` to `app ready`. `/spiffs/template.cx` is unchanged.
+
+I haven't run the program.

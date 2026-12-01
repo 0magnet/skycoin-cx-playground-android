@@ -1,0 +1,5 @@
+I created `/spiffs/sum.cx`. It reads `scores.csv` from the current folder and prints one `NAME TOTAL` line per name in first-appearance order, then `total T`. On the current file it prints `ana 15`, `bo 8`, `cy 3`, `total 26`, and both checks pass.
+
+It skips the header, trims whitespace around names and numbers, and handles a file with no trailing newline. If `scores.csv` can't be read, it prints an error line instead.
+
+I also left a scratch file, `/spiffs/probe.cx`, from checking the `ParseDecimalI64` signature. I have no delete tool, so you'll need to remove it yourself.

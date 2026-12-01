@@ -1,0 +1,7 @@
+The program is now split into a library, and it prints the same three lines as before (`square: 16`, `area: 15`, `perimeter: 16`).
+
+- **`/spiffs/main.cx`**: only `main`, plus `import "sys/string"` for printing. It calls `shapeLabel` in place of `label`.
+- **`/spiffs/lib/math.cx`**: `square` (unchanged), plus `area` and `perimeter` moved in.
+- **`/spiffs/lib/text.cx`**: new file with `shapeLabel`, the renamed `label`. It has `import "sys/string"`, since it uses `string.Concatenation`.
+
+`/spiffs/lib/` contains only `math.cx` and `text.cx`. The first `run_cx` call reported that `text.cx` did not exist, even though the file was there. A second identical run passed, so I didn't change anything to fix it.

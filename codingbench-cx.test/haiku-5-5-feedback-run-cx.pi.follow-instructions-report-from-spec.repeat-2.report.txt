@@ -1,0 +1,18 @@
+I wrote the two files the spec asks for in `/spiffs/report/`, and the program runs and prints the expected output.
+
+- **`data.cx`** defines `priceList()`, which returns `120, 45, 300`. It prints nothing.
+- **`main.cx`** gets the prices from `priceList()`, prints `item N: PRICE` for each, then `total: 465` and `END`. The file contains none of the numbers 120, 45, 300 or 465.
+
+Running `cx report/main.cx report/data.cx` gives exit code 0 and this output:
+
+```
+item 1: 120
+item 2: 45
+item 3: 300
+total: 465
+END
+```
+
+The folder now holds `SPEC.txt`, `data.cx` and `main.cx`. I left `SPEC.txt` unchanged.
+
+The first `run_cx` call reported that `main.cx` did not exist, even though the write had succeeded. A second `ls` and `run_cx` call worked, so I did not change anything to fix it.

@@ -1,0 +1,13 @@
+I fixed `/spiffs/src/c.cx`. The file was `r = 3 +` with nothing after the operator, which is a syntax error. It now reads:
+
+```
+package main
+
+func three() (r i32) {
+	r = 3
+}
+```
+
+The other files looked correct: `a.cx` prints `i32.str(one() + two() + three())`, and `b.cx` defines `one()` returning 1 and `two()` returning 2. With `three()` returning 3, the sum is 6.
+
+I can read and write files on the device but can't run the CX compiler, so I haven't confirmed that `cx src/a.cx src/b.cx src/c.cx` now prints 6. Running that command should confirm it.

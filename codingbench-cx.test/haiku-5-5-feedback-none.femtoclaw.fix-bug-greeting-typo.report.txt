@@ -1,0 +1,1 @@
+I fixed the typo in `/spiffs/greet.cx`. It now reads `string.PrintLine("Hello, world")`, so it will print "Hello, world". The rest of the file is unchanged.

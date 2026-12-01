@@ -1,0 +1,3 @@
+I moved `greeting` into a new file, `/spiffs/util.cx`, and removed it from `/spiffs/main.cx`. `main` still calls `greeting("Ana")`, so `cx main.cx util.cx` should print the same line as before. I haven't run it, since I can only read and write files here.
+
+`util.cx` has `package main`, its own `import "sys/string"` (needed for `string.Concatenation`), and the unchanged `greeting` function. `main.cx` keeps its `import "sys/string"` for `PrintLine`.

@@ -1,0 +1,3 @@
+I created `/spiffs/errors.cx`. It reads `log.txt` from the folder it runs in, prints each line containing `ERROR` as `N: line` with its 1-based line number, then prints `errors: N`. Both checks pass.
+
+The script reads the file with `os.ReadAllText` and splits it on newlines, so it works on any `log.txt`. If the file can't be read, it prints `cannot read log.txt` and exits.

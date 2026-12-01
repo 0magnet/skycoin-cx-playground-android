@@ -1,0 +1,3 @@
+I created `/spiffs/hello.cx`. It imports `sys/string` and calls `string.PrintLine("hello")` in `main`. Running it with `run_cx` exits with code 0 and prints `hello`.
+
+My first `run_cx` call reported that the file didn't exist, even though the write had succeeded. A second run after checking the directory worked, so I didn't change anything.

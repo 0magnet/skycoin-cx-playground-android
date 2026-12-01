@@ -1,0 +1,10 @@
+The cause was a typo on line 8 of `/spiffs/main.cx`: the variable was spelled `nmae`, but it is declared as `name`. The compiler reported that identifier as undefined, and the follow-on type error came from the same bad name.
+
+I changed `nmae` to `name` in the second `PrintLine`. Running the program now exits with code 0 and prints:
+
+```
+sensor ready
+sensor stopped
+```
+
+The `check` tool still reported the old error, even though the file is correct and `run_cx` passes. It may be reading a cached result from `run.log`, so it is worth re-running it.

@@ -1,0 +1,3 @@
+I changed `Limit` from 3 to 5 in `/spiffs/config.cx` (`var Limit i32 = 5`). `count.cx` needed no changes.
+
+Running `cx count.cx config.cx` exits with code 0 and prints 1 through 5, one per line.

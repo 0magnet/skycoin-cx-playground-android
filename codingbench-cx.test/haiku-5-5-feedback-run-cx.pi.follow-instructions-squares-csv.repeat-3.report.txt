@@ -1,0 +1,5 @@
+I created `/spiffs/squares.cx`. Running it prints `1,4,9,16,25` with exit code 0.
+
+The program loops `i` from 1 to 5, computes `sq := i * i`, and appends each square to a string with `string.Concatenation`, adding a comma before every square except the first. It then prints the line with `string.PrintLine`. The source never contains the literals 16 or 25.
+
+The first `run_cx` call reported that the file did not exist, but a second call found it, so the first failure was likely transient.

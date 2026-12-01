@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=635
+I wrote the script to `/spiffs/errors.cx`. I haven't run it, since I can only write files on the device.
+
+It reads `log.txt` from the current folder with `os.ReadAllText` and splits it on newlines. Each line containing `ERROR` prints as `N: <line>`, counting from 1. At the end it prints `errors: N`. If the file can't be read, it prints `cannot read log.txt` instead.
+
+The file ends with a newline, so the loop stops after the last real line and doesn't count an extra empty one. The script uses `"\n"` as an escape in a string literal. I assumed CX supports that, but the reference didn't list it, so check it if the first run fails.

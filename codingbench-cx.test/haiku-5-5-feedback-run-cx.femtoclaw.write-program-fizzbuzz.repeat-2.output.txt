@@ -1,0 +1,22 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=209
+I created `/spiffs/fizzbuzz.cx` and ran it. It exits with code 0 and prints the numbers 1 to 15 with Fizz, Buzz and FizzBuzz where they apply:
+
+```
+1
+2
+Fizz
+4
+Buzz
+Fizz
+7
+8
+Fizz
+Buzz
+11
+Fizz
+13
+14
+FizzBuzz
+```

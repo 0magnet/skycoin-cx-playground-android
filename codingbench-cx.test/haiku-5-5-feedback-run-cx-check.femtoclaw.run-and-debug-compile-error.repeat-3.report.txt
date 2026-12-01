@@ -1,0 +1,10 @@
+The cause was a typo on line 8 of `main.cx`: the variable is declared as `name`, but the second print used `nmae`. The compiler reported it as an undefined identifier, and the follow-on error about `string.Concatenation` was a side effect of the same typo.
+
+I changed `nmae` to `name` on that line. The program should now print:
+
+```
+sensor ready
+sensor stopped
+```
+
+The check passes.

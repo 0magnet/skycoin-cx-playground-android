@@ -1,0 +1,10 @@
+The cause was a typo on line 8 of `/spiffs/main.cx`: the variable is `name`, but the second print used `nmae`. The log's second error ("expected input argument of type 'str'; 'ident' was provided") was a knock-on effect, since the unknown identifier couldn't be typed.
+
+I changed `nmae` to `name` on that line. The program should now print:
+
+```
+sensor ready
+sensor stopped
+```
+
+The check passes.

@@ -1,0 +1,3 @@
+I created `/spiffs/count.cx`. It reads `data.txt` from the working folder with `os.ReadAllText`, counts the newline characters, and prints the count with `string.PrintLine`. Both checks pass, and it prints `3` for the existing `data.txt`.
+
+It loops over each byte and compares it to `"\n"`, so the count is based on the file contents, not a fixed number. If `data.txt` is missing, it prints `0`; the spec didn't cover that case, so I chose that behavior.

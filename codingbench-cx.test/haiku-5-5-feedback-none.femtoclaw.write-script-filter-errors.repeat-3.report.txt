@@ -1,0 +1,11 @@
+I wrote the script to `/spiffs/errors.cx` and read it back to confirm the contents. I can't run CX from here, so it is untested.
+
+How it works:
+- It reads `log.txt` with `os.ReadAllText("log.txt")`, so it works on any log file in the folder it runs from.
+- It walks the text one line at a time, splitting on `"\n"`, and numbers lines from 1.
+- Each line containing `ERROR` is printed as `N: <line>`.
+- It finishes with `errors: N`.
+
+Two things to check when you run it:
+- It uses the `"\n"` escape in a string literal. If CX doesn't support that escape, the split will fail, and the fix is to use the actual newline character value that CX provides.
+- If `log.txt` can't be read, the script prints `errors: cannot read log.txt` instead of failing silently. You didn't specify this case, so change it if you want different behaviour.

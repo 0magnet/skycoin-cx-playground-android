@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=274
+I fixed the bug in `/spiffs/names.cx`. The loop condition was `i <= len(names)`, so on the last pass it read `names[3]`, one past the end of the three-element slice. I changed it to `i < len(names)`.
+
+The program now runs with exit code 0 and prints:
+
+```
+Ana
+Bo
+Cy
+done
+```

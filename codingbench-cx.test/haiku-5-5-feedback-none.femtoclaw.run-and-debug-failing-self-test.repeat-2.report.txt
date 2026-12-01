@@ -1,0 +1,8 @@
+I changed the formula in `fahrenheit` from `celsius * 5 / 9 + 32` to `celsius * 9 / 5 + 32`, the correct Celsius-to-Fahrenheit conversion. I left the checks in `main` alone.
+
+I can't run `cx convert.cx` from here, so I checked the three cases by hand:
+- `fahrenheit(0)`: 0 × 9 / 5 + 32 = 32, matches the expected 32.
+- `fahrenheit(100)`: 900 / 5 + 32 = 212, matches 212. The old code gave 87.
+- `fahrenheit(-40)`: −360 / 5 + 32 = −40, matches −40. The old code gave 10.
+
+All three should print PASS on the next run. The `-40` case divides exactly, so it doesn't depend on how CX rounds negative integer division.

@@ -1,0 +1,28 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=687
+I created `/spiffs/sum.cx`. It compiled and ran with exit code 0 and gave the expected output on a test file.
+
+It reads `scores.csv` from the folder it runs in, skips the header, and sums points per name in first-appearance order. It prints one `NAME TOTAL` line per name, then `total T`. Blank lines are ignored. If `scores.csv` is missing, it prints an error message instead.
+
+For the test I also wrote `/spiffs/scores.csv` with these rows:
+
+```
+name,points
+alice,10
+bob,5
+alice,7
+carol,3
+bob,20
+```
+
+The output was:
+
+```
+alice 17
+bob 25
+carol 3
+total 45
+```
+
+That test file is still on SPIFFS. Replace it with your own `scores.csv` or delete it before running the script on real data.

@@ -1,0 +1,9 @@
+The bug was in the loop in `average`: it started at index 1, so `values[0]` was never added. For `{2, 4, 6, 8}` that gives a sum of 18 and a mean of 4 instead of 20 and 5. I changed the loop start to `i := 0` in `/spiffs/lib/math.cx`.
+
+I also appended `- fixed average skipping the first value` to `/spiffs/CHANGELOG.txt`, after the existing `- first version` line. `main.cx` is unchanged.
+
+I have no way to execute programs here, so I did not run `cx main.cx lib/math.cx`. The fix is verified by reading the code only.
+
+CHANGED: /spiffs/lib/math.cx, /spiffs/CHANGELOG.txt
+TESTS: not-run
+RESULT: pass

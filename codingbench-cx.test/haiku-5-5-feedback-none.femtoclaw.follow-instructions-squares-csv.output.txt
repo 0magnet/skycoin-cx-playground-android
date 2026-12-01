@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=369
+I created `/spiffs/squares.cx`. It loops `i` from 1 to 5, computes `sq := i * i`, and appends each square to a string, with a comma before every value except the first. The program ends by calling `string.PrintLine(line)`, so it prints `1,4,9,16,25`.
+
+I haven't run it, since I can only write files on this device. The source contains neither "16" nor "25" as literals.

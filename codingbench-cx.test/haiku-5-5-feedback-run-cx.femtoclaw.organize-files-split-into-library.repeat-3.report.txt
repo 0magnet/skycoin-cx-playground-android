@@ -1,0 +1,7 @@
+The program is split into a library, and running it prints the same three lines as before: `square: 16`, `area: 15`, `perimeter: 16`.
+
+- **`/spiffs/lib/math.cx`** now holds `square`, `area` and `perimeter`.
+- **`/spiffs/lib/text.cx`** is new and holds `shapeLabel`, which was `label` before. The rename is applied in `main.cx` too.
+- **`/spiffs/main.cx`** contains only `main`.
+
+`/spiffs/lib/` contains only `math.cx` and `text.cx`.

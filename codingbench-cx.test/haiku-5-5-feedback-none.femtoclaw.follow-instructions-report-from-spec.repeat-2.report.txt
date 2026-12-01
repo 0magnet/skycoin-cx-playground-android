@@ -1,0 +1,15 @@
+I wrote the two files to `/spiffs/report/`, and nothing else in that folder was changed.
+
+**data.cx** defines `priceList() (prices []i32)`, which returns `{120, 45, 300}`. It prints nothing.
+
+**main.cx** imports `sys/string`, loops over `priceList()`, and prints `item N: PRICE` for each entry with N starting at 1. It adds up the prices as it goes, then prints `total: SUM` and `END`. The only literals it uses are `0` and `1`, so none of 120, 45, 300 or 465 appear in it. The total comes from the loop.
+
+I couldn't run the program on the device, so it's untested. Running `cx report/main.cx report/data.cx` should print:
+
+```
+item 1: 120
+item 2: 45
+item 3: 300
+total: 465
+END
+```

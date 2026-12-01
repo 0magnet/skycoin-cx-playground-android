@@ -1,0 +1,18 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=584
+The program now prints the expected output:
+
+```
+passed 4
+average 70
+best 90
+```
+
+I made three fixes, not four as I said earlier:
+
+1. **`stats.cx`, `countAtLeast`:** the comparison was `>`, so it skipped scores equal to the limit. It now uses `>=`.
+2. **`stats.cx`, `average`:** it divided by `len(scores) - 1` instead of `len(scores)`. It now divides by `len(scores)`.
+3. **`main.cx`, best score:** it printed `scores[2]` (60), which is not the maximum. I added a `highest` function to `stats.cx` that returns the largest score, and `main.cx` now calls it.
+
+The scores are unchanged.

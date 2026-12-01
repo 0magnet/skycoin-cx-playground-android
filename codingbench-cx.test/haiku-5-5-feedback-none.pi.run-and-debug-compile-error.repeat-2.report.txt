@@ -1,0 +1,10 @@
+The cause was a typo in `/spiffs/main.cx` on line 8: `nmae` was used where the variable is `name`. CX reported `identifier 'nmae' does not exist`, and the second log error ("'ident' was provided") was a follow-on from that unknown identifier.
+
+I changed `nmae` to `name` on line 8. The program should now print:
+
+```
+sensor ready
+sensor stopped
+```
+
+I haven't re-run it, since I only have file read and edit tools here.

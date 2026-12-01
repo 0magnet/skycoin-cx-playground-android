@@ -1,0 +1,5 @@
+I created `/spiffs/squares.cx`. Running it prints `1,4,9,16,25` with exit code 0.
+
+The program loops `i` from 1 to 5, computes `i * i` for each value, and appends it to a string with a comma before every item except the first. The source never contains the literals 16 or 25.
+
+The first `run_cx` call reported that the file did not exist, even though the write had succeeded. A second run, after listing the directory, found the file and ran it correctly.

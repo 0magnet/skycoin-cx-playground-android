@@ -1,0 +1,11 @@
+The bug was in `fahrenheit` in `/spiffs/convert.cx`. It computed `celsius * 5 / 9 + 32`, but the correct conversion is `celsius * 9 / 5 + 32`. I changed it to that. Running `cx convert.cx` now prints all three checks as PASS:
+
+```
+PASS fahrenheit(0)
+PASS fahrenheit(100)
+PASS fahrenheit(-40)
+```
+
+The `main` checks are unchanged. I also used a scratch file `/spiffs/t.cx` while debugging. I can't delete files with these tools, so I emptied it to a minimal `package main` program. You can remove it yourself.
+
+`/spiffs/run.log` still holds the old failing output because I didn't regenerate it.

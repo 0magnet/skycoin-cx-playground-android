@@ -1,0 +1,3 @@
+I created `/spiffs/squares.cx`. It prints `1,4,9,16,25`, and all 4 checks pass.
+
+The program loops `i` from 1 to 5, computes `i * i` each time, and joins the results with commas using `string.Concatenation`. The source never contains the literals 16 or 25.

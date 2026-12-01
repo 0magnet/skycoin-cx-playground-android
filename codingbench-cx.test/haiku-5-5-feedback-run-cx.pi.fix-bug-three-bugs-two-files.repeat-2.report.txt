@@ -1,0 +1,9 @@
+Running `cx main.cx stats.cx` now prints `passed 4`, `average 70`, `best 90`.
+
+Bugs fixed, all in `/spiffs/stats.cx` except the last:
+
+1. **`countAtLeast`**: the test was `scores[i] > limit`, so a score of exactly 60 was not counted. Changed to `>=`.
+2. **`average`**: divided by `len(scores) - 1` (giving 87). Changed to `len(scores)`.
+3. **`best`**: `main.cx` printed `scores[2]`, which is 60, not the best score. I added a `best` function to `stats.cx` that returns the maximum, and `main.cx` now calls `best(scores)`.
+
+The scores are unchanged. The first test run after my edits showed stale output, so I re-ran the program to confirm the result. I also created a scratch file, `/spiffs/probe.cx`, for debugging. I have no delete tool, so you'll need to remove it yourself.

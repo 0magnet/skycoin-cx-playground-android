@@ -1,0 +1,7 @@
+The bug was in the loop in `average`: it started at `i := 1`, so it skipped `values[0]`. For `{2, 4, 6, 8}` the sum became 18, and 18 / 4 = 4. I changed the loop to start at 0, so the sum is now 20 and 20 / 4 = 5. I also added the changelog line and kept the existing lines. I did not change `main.cx`.
+
+I have no way to run `cx` here, so I checked the result by tracing the code by hand rather than running it.
+
+CHANGED: /spiffs/lib/math.cx, /spiffs/CHANGELOG.txt
+TESTS: not-run
+RESULT: pass

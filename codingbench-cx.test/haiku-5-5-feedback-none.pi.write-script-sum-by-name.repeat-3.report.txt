@@ -1,0 +1,14 @@
+I wrote `/spiffs/sum.cx`. I couldn't run it: there's no CX toolchain or CX docs on this machine, so it's untested.
+
+The script reads `scores.csv` from the working folder, skips the header, and keeps names in first-appearance order with a running total for each. It prints one `NAME TOTAL` line per name, then `total T`. Blank lines are ignored, and a line with no comma is skipped.
+
+One assumption to check: I used `string.ParseDecimalI64(s)` as a single-return call (`pts := string.ParseDecimalI64(digits)`). If your library returns a second value such as a success flag, that line needs `pts, ok := ...`.
+
+For your `scores.csv`, the output should be:
+
+```
+ana 15
+bo 8
+cy 3
+total 26
+```

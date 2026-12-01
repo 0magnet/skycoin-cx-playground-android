@@ -1,0 +1,36 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=1027
+I created `/spiffs/count.cx`. It reads `data.txt` from the current folder, counts the newline characters, and prints the count as a number on one line. If the file is missing, it prints an error message instead.
+
+```cx
+package main
+
+import "sys/os"
+import "sys/string"
+
+func main() {
+	text, found := os.ReadAllText("data.txt")
+	if !found {
+		string.PrintLine("error: data.txt not found")
+		return
+	}
+
+	// Every line ends with a newline, so the number of lines
+	// equals the number of newline characters in the file.
+	count := 0
+	rest := text
+	for string.ByteLength(rest) > 0 {
+		idx := string.ByteIndexOfFirstSubstring(rest, "\n")
+		if idx < 0 {
+			break
+		}
+		count++
+		rest = string.SubstringByByteRange(rest, idx+1, string.ByteLength(rest))
+	}
+
+	string.PrintLine(i32.str(count))
+}
+```
+
+I couldn't compile or run it because I have no `cx` runtime here. The script relies on `"\n"` being read as a newline escape in string literals, which the reference doesn't explicitly confirm. If the output is always 0, check that first.
