@@ -1,0 +1,5 @@
+Fixed `price.cx` — it applied `discounted` twice in `main`; removed the second application. It now prints `810`, and the task check passes.
+
+CHANGED: price.cx
+TESTS: ran
+RESULT: pass

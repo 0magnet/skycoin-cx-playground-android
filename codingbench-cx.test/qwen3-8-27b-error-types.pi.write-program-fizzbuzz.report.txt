@@ -1,0 +1,13 @@
+Created `/spiffs/fizzbuzz.cx`. It loops 1–15 and prints the number via `i32.str(i)`, with `FizzBuzz` checked first for multiples of both, then `Fizz`, then `Buzz`. Output verified:
+
+```
+1
+2
+Fizz
+4
+Buzz
+...
+FizzBuzz
+```
+
+Check passes.

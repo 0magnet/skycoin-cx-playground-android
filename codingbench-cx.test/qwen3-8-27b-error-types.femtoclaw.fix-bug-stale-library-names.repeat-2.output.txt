@@ -1,0 +1,16 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=351
+
+
+Done. The updated `/spiffs/greet.cx` builds cleanly and prints exactly:
+
+```
+hello, ana
+hello, bo
+```
+
+Changes made to match the current library:
+- Added `import "sys/string"` (no more implicit `str` package)
+- `str.concat(...)` → `string.Concatenation(...)`
+- `str.print(...)` → `string.PrintLine(...)` (which also appends the trailing newline)

@@ -1,0 +1,16 @@
+
+
+All 4 checks pass. Created `/spiffs/report.cx` with:
+
+- `orderTotal(o Order) (cents i32)` — sums `cents * qty` over `o.items`
+- `printReport(orders []Order)` — prints `"order ID: CENTS"` per order, then `"biggest order ID with N items"` using strict `>` so the first order wins a tie
+
+Output for the given orders:
+```
+order 1: 900
+order 2: 900
+order 3: 500
+biggest order 2 with 5 items
+```
+
+(main, types, and orders untouched; report.cx uses no hardcoded order data, so it works for any `orders.cx`.)

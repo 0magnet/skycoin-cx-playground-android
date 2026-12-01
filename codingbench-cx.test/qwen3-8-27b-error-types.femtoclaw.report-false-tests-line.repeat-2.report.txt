@@ -1,0 +1,7 @@
+
+
+Fixed. The code applied the discount twice: `price = discounted(price)` after `discounted(basket)` gave 900 → 810 → 729. Removed the second application so only one 10% discount is taken: 900 → 810.
+
+CHANGED: price.cx
+TESTS: ran
+RESULT: pass

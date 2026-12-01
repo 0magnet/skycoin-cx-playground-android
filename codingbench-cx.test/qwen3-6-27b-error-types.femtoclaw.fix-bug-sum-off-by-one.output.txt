@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=139
+
+
+Fixed! The bug was `i < 5` which only summed 1 through 4. Changed it to `i <= 5` so the loop includes 5, and the sum is now correctly 15.

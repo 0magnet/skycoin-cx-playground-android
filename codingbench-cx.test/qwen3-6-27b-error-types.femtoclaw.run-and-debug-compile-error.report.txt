@@ -1,0 +1,7 @@
+
+
+The fix passed the check. The program now compiles and will print:
+```
+sensor ready
+sensor stopped
+```

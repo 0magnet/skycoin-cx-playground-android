@@ -1,0 +1,7 @@
+The fix was changing the struct literals from positional syntax `Point{0, 0}` to named field syntax `Point{x: 0, y: 0}`. The program now builds and outputs:
+
+```
+6
+12
+total 18
+```

@@ -1,0 +1,9 @@
+
+
+Done. The `greeting` function has been moved to `/spiffs/util.cx` and `main.cx` no longer defines it. Running `cx main.cx util.cx` prints:
+
+```
+Welcome, Ana
+```
+
+Same output as before.

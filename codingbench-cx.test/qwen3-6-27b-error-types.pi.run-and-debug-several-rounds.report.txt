@@ -1,0 +1,7 @@
+
+
+All checks pass. The three bugs fixed:
+
+1. **Typo**: `leter` → `letter`
+2. **Grade thresholds**: `> 90/80/70` → `>= 90/80/70` (so scores of exactly 90 get A, 80 get B, 70 get C)
+3. **Loop bound**: `i <= len(names)` → `i < len(names)` (prevents out-of-bounds access)

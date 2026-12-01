@@ -1,0 +1,1 @@
+Both checks pass — Limit is 5 and the program prints 1 to 5.

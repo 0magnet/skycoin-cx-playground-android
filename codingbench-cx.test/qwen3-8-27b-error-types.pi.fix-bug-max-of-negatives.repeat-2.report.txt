@@ -1,0 +1,3 @@
+
+
+Fixed. The bug was `max = 0` — a starting value that any all-negative list would fail to beat. Now `largest` initializes `max = values[0]` and starts the loop at index 1, so it works for any non-empty list, including lists of negative numbers. Output is now `11` and `-2` as expected.

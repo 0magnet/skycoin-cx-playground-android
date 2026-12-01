@@ -1,0 +1,9 @@
+
+
+Both checks pass. The program implements a greedy coin change algorithm that:
+
+1. **`coins(amount, values)`** iterates from largest to smallest coin value, using as many of each coin as possible (`amount / value`) and tracking the remainder.
+
+2. **`main()`** runs two test cases:
+   - **87 cents** → 3×25 + 1×10 + 2×1 = 6 coins
+   - **30 cents** → 1×25 + 1×5 = 2 coins

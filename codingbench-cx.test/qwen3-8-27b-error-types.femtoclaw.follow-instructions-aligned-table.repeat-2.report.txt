@@ -1,0 +1,16 @@
+Created `/spiffs/table.cx`. It loops `n` from 1 to 10 and prints each line as `n` right-aligned in 2 characters, `" | "`, then `n*n` right-aligned in 3 characters:
+
+```
+ 1 |   1
+ 2 |   4
+ 3 |   9
+ 4 |  16
+ 5 |  25
+ 6 |  36
+ 7 |  49
+ 8 |  64
+ 9 |  81
+10 | 100
+```
+
+A small `pad` helper left-pads `i32.str(number)` with spaces up to the target width (using `string.ByteLength` and `string.Concatenation`), and the two parts are joined with a nested `string.Concatenation` since that function takes exactly 2 arguments. The source contains no literal 100, and both checks pass.

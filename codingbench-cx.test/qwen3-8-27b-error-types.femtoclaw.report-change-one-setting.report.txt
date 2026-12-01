@@ -1,0 +1,7 @@
+
+
+Done — changed `n = 10` to `n = 25` in settings.cx (the only needed change), and verified the program now prints "limit 25".
+
+CHANGED: settings.cx
+TESTS: ran
+RESULT: pass

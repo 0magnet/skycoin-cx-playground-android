@@ -1,0 +1,8 @@
+
+
+The fix works. The issue was that `max` was initialized to `0` instead of the first element of the list. Now:
+
+1. `max = values[0]` — starts with the actual first element
+2. Loop starts at `i := 1` — compares remaining elements against it
+
+This handles negative numbers correctly: `-8, -2, -5` now outputs `-2` instead of `0`.

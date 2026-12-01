@@ -1,0 +1,24 @@
+
+
+All checks pass. Created `/spiffs/receipt.cx`:
+
+```cx
+package main
+
+import "sys/string"
+
+func receipt(cents i32) {
+	global shopName
+	global taxPercent
+	tax := cents * taxPercent / 100
+	total := cents + tax
+	string.PrintLine(shopName)
+	string.PrintLine(string.Concatenation("net ", i32.str(cents)))
+	string.PrintLine(string.Concatenation("total ", i32.str(total)))
+}
+```
+
+Key points:
+- The `global shopName` / `global taxPercent` lines at the start of the function link the globals from `settings.cx`, so it uses the settings values directly (not copies).
+- Tax is integer math: `cents * taxPercent / 100` (8% of 1000 = 80), which naturally rounds down.
+- For 1000 cents it prints `Corner Shop`, `net 1000`, `total 1080` ✓; for 255 cents, `total 275` (255 + 20.4 → 20, rounded down) ✓.

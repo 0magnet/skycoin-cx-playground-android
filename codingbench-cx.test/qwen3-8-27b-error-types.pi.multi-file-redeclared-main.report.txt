@@ -1,0 +1,10 @@
+
+
+Done. Created `/spiffs/stats.cx` with `func mean(values []i32) (m i32)` that sums the slice and divides by its length (integer division truncates toward zero, which is floor for these positive values). Running `cx main.cx stats.cx` prints:
+
+```
+mean 4
+mean 10
+```
+
+Both checks pass, and `main.cx` is unchanged.

@@ -1,0 +1,17 @@
+
+
+Done. Set `Limit` to 5 in `config.cx`:
+
+```cx
+var Limit i32 = 5
+```
+
+Running `cx count.cx config.cx` now outputs:
+
+```
+1
+2
+3
+4
+5
+```

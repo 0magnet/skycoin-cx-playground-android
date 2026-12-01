@@ -1,0 +1,20 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=704
+
+
+Fixed. Three bugs in `grades.cx`:
+
+1. **Typo**: the call was `leter(scores[i])` — renamed to `letter`, which is what compiled the error in run.log.
+2. **Off-by-one loop**: `for i := 0; i <= len(names)` ran one index too far (and would read past the slices); changed to `i < len(names)`.
+3. **Grade boundaries**: the thresholds used `>` instead of `>=`, so exactly 90 and 80 got the lower grade. Now `score >= 90` → A, `>= 80` → B, `>= 70` → C, else F — so bo (80) is a B and dee (90) is an A.
+
+Scores were kept unchanged, and `total / len(scores)` (336/4 = 84, i32 division truncates) gives the floor of the average. Output now matches exactly:
+
+```
+ana A
+bo B
+cy C
+dee A
+class average 84
+```

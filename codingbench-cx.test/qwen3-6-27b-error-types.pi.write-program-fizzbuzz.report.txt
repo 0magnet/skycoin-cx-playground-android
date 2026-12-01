@@ -1,0 +1,4 @@
+The program works correctly. It prints numbers 1–15 with the FizzBuzz substitutions:
+- `Fizz` for multiples of 3 (3, 6, 9, 12)
+- `Buzz` for multiples of 5 (5, 10)
+- `FizzBuzz` for multiples of both (15)

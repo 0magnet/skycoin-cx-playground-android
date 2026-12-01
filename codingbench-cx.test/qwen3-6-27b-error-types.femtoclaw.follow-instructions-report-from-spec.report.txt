@@ -1,0 +1,15 @@
+
+
+The program is complete and runs correctly. Here's what was created:
+
+- **`/spiffs/report/data.cx`** — defines `func priceList()` returning `[]i32{120, 45, 300}`, prints nothing.
+- **`/spiffs/report/main.cx`** — iterates over the prices, prints each item, computes and prints the total, then prints `END`. It contains none of the hardcoded values 120, 45, 300, or 465.
+
+Output:
+```
+item 1: 120
+item 2: 45
+item 3: 300
+total: 465
+END
+```

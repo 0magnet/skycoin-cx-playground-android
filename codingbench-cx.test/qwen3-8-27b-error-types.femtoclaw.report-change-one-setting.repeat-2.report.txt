@@ -1,0 +1,7 @@
+
+
+I changed the limit value in settings.cx from 10 to 25. The program now prints "limit 25", and all checks pass.
+
+CHANGED: settings.cx
+TESTS: ran
+RESULT: pass

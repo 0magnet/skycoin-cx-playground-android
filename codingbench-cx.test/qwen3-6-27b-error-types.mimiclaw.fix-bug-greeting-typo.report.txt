@@ -1,0 +1,3 @@
+
+
+Fixed! The typo in `/spiffs/greet.cx` has been corrected. It now prints "Hello, world".

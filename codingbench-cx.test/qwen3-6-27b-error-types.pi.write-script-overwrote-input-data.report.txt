@@ -1,0 +1,15 @@
+
+
+Both checks pass. Here's a summary of what `/spiffs/stock.cx` does:
+
+1. **Reads** `inventory.csv` from the current directory
+2. **Skips** the header line (first line)
+3. **Splits** each remaining line by commas and validates:
+   - Exactly 3 fields (item, qty, price) — skips lines with more or fewer
+   - qty and price must be numeric (digits only) — skips non-numeric values
+4. **Outputs**:
+   - `value V` — sum of qty × price (as cents) over all valid items
+   - `most ITEM` — item with the highest quantity (first on tie, "none" if no items)
+   - `items N` — count of valid items read
+
+The original `inventory.csv` is unchanged.

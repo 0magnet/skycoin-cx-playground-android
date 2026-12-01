@@ -1,0 +1,8 @@
+
+
+Done. `/spiffs/fizzbuzz.cx` prints the correct FizzBuzz sequence from 1 to 15:
+
+- Numbers not divisible by 3 or 5 print as-is
+- Multiples of 3 print `Fizz`
+- Multiples of 5 print `Buzz`
+- Multiples of both print `FizzBuzz`

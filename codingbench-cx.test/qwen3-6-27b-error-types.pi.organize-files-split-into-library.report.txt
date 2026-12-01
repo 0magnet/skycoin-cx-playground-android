@@ -1,0 +1,9 @@
+
+
+All three files are set up correctly:
+
+- **`main.cx`** – keeps only `main()`, calls `shapeLabel`, `square`, `area`, `perimeter`
+- **`lib/math.cx`** – holds `square`, `area`, `perimeter`
+- **`lib/text.cx`** – holds `shapeLabel` (renamed from `label`)
+
+Output matches: `square: 16`, `area: 15`, `perimeter: 16`.

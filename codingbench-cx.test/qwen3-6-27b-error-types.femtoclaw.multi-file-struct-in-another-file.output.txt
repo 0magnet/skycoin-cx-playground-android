@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=187
+
+
+All 4 checks pass. The fix was that "biggest order" is determined by the total number of items (sum of quantities), not by total monetary value — with ties broken by first occurrence.

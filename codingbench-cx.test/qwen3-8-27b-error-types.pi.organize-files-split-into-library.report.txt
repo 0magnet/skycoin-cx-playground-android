@@ -1,0 +1,14 @@
+
+
+All 11 checks pass. Summary of the split:
+
+- **`/spiffs/main.cx`** — only `func main()`, keeping `import "sys/string"` for its `string.PrintLine` calls, with `label(...)` renamed to `shapeLabel(...)`
+- **`/spiffs/lib/math.cx`** — `square` (existing), plus `area` and `perimeter` moved from main
+- **`/spiffs/lib/text.cx`** — `shapeLabel` (renamed from `label`), with its `import "sys/string"`
+
+Output is unchanged:
+```
+square: 16
+area: 15
+perimeter: 16
+```

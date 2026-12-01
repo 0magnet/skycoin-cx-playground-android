@@ -1,0 +1,8 @@
+
+
+The fix worked. The issue was simply a missing `import "sys/string"` at the top of the file. Now `report.cx` correctly prints:
+
+```
+items 3
+last pear
+```

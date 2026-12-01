@@ -1,0 +1,6 @@
+
+
+Done. The program prints:
+
+- `8` — `double(4)`
+- `49` — `square(7)`

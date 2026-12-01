@@ -1,0 +1,3 @@
+
+
+The program now works correctly. The issue was a typo: `nmae` should have been `name`.

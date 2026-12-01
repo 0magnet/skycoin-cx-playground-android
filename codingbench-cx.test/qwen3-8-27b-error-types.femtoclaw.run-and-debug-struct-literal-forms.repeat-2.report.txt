@@ -1,0 +1,21 @@
+
+
+Fixed. The build error was at line 20: CX struct literals require field names, not positional values. Changed
+
+```
+Rect{Point{0, 0}, Point{2, 3}}
+```
+
+to
+
+```
+Rect{min: Point{x: 0, y: 0}, max: Point{x: 2, y: 3}}
+```
+
+(same for the second rectangle). The `Point` and `Rect` structs, the two rectangles, and the program logic are unchanged. It now builds and prints:
+
+```
+6
+12
+total 18
+```

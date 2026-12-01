@@ -1,0 +1,8 @@
+
+
+Fixed. The log showed `identifier 'nmae' does not exist` — a typo on line 8. I changed `nmae` to `name` in `main.cx`, and the program now prints:
+
+```
+sensor ready
+sensor stopped
+```

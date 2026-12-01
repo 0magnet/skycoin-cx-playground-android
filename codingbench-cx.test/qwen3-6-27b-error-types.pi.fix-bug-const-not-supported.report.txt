@@ -1,0 +1,9 @@
+
+
+Fixed. The file used `const`, which CX doesn't support. Replaced it with a global `var maxLen i32 = 5` and added `global maxLen` in the `cut` function that references it. Output:
+
+```
+Alexa
+Bo
+Chris
+```

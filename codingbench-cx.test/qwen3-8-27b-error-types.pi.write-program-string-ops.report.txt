@@ -1,0 +1,16 @@
+
+
+Done. Created `/spiffs/unique.cx`:
+
+- Reads `names.txt` from the running folder via `os.ReadAllText`
+- Splits on `"\n"` with `string.ByteIndexOfFirstSubstring` / `string.SubstringByByteRange`, trims each line, skips empty lines
+- Keeps only first-occurrence names in a `[]str` slice (checked with a `contains` helper using `string.EqualityByByteValue`)
+- Prints them joined by `", "` on one line, then `unique N`
+
+For the sample `names.txt` it prints:
+```
+ana, bo, cy
+unique 3
+```
+
+Both checks pass, and `names.txt` is unchanged.

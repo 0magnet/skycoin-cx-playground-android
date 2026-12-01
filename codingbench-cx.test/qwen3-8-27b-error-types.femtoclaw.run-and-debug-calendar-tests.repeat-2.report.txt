@@ -1,0 +1,8 @@
+
+
+Both bugs fixed, and the run now prints `0 failed`:
+
+1. **`leapYear`**: the 400-year exception was missing — `2000` is divisible by 400, so it must count as a leap year. Fixed to `year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)`.
+2. **`daysInMonth`**: October (31 days) was mistakenly in the 30-day month list, while November (30 days) was missing. Fixed the list to `4, 6, 9, 11`.
+
+`tests.cx` was left untouched, and both task checks pass.

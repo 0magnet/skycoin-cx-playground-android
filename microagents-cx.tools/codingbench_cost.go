@@ -147,3 +147,12 @@ func tapeCostUSD(rounds []tapeRound, fallback string) (float64, error) {
 	}
 	return total, nil
 }
+
+// modelPriceLoad makes sure model has a price for a report, loading the
+// OpenRouter list at url for an OpenRouter model ID such as qwen/qwen3.8-27b.
+func modelPriceLoad(model, url string) error {
+	if _, found := modelPriceFind(model); found || !strings.Contains(model, "/") {
+		return nil
+	}
+	return modelPricesOpenRouterLoad(url)
+}

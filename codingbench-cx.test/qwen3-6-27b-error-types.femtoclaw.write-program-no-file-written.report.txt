@@ -1,0 +1,1 @@
+Done! `/spiffs/change.cx` is written and passes all checks. The `coins` function takes an amount and sorted coin values (largest first), greedily divides the amount by each value to find the fewest coins needed, and returns a slice of counts in the same order. `main` tests it with 87 and 30 cents using values [25, 10, 5, 1].

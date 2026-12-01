@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=273
+
+
+Done. I added `square(x i32) (r i32)` to `/spiffs/lib.cx` and added `string.PrintLine(i32.str(square(7)))` after the existing print in `/spiffs/main.cx`.
+
+Running `cx main.cx lib.cx` succeeded:
+```
+8
+49
+```
+The program now prints 8 (double(4)) followed by 49 (square(7)).

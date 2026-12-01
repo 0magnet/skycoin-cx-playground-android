@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=218
+
+
+The program is ready. It uses a trial division `isPrime` function to check each number from 2 to 29, collects the primes into a slice, joins them with spaces, and prints the result:
+
+```
+2 3 5 7 11 13 17 19 23 29
+```

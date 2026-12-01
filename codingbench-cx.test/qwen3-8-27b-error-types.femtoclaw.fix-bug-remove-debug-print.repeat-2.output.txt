@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=146
+
+
+Done. Removed the `string.PrintLine("DEBUG name set")` line from `/spiffs/main.cx`. The rest is unchanged — the program still prints `Hi Ana`.

@@ -1,0 +1,7 @@
+Created `/spiffs/stats.cx` with:
+
+```cx
+func mean(values []i32) (m i32)
+```
+
+It sums the values and divides by `len(values)` using i32 division, which truncates toward zero — for positive values that's rounding down. Both checks pass: output is `mean 4` then `mean 10`, and `main.cx` is unchanged.

@@ -1,0 +1,21 @@
+
+
+All 12 checks pass. `/spiffs/times.cx` is created:
+
+```cx
+package main
+
+import "sys/string"
+
+func main() {
+    for n := 1; n <= 12; n++ {
+        p := 7 * n
+        line := string.Concatenation("7 x ", i32.str(n))
+        line = string.Concatenation(line, " = ")
+        line = string.Concatenation(line, i32.str(p))
+        string.PrintLine(line)
+    }
+}
+```
+
+It computes each product in a loop (`p := 7 * n`) and builds each line with `string.Concatenation`, printing exactly the required 12 lines from `7 x 1 = 7` to `7 x 12 = 84`. The only numeric literals in the source are 1, 7, and 12.

@@ -1,0 +1,3 @@
+
+
+Done. `/spiffs/squares.cx` computes and prints the squares of 1 through 5 as `1,4,9,16,25`, using a `for` loop with no hardcoded 16 or 25.

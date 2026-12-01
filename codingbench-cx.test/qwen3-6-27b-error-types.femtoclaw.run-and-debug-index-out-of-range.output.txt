@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=244
+
+
+Fixed! The issue was `i <= len(names)` which caused an off-by-one error, trying to access `names[3]` (out of bounds). Changed it to `i < len(names)`. 
+
+The program now correctly prints each name once followed by "done", and exits with code 0.

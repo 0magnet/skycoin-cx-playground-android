@@ -1,0 +1,3 @@
+
+
+Fixed! The bug was `i < 5` which only summed 1 through 4. Changed it to `i <= 5` so the loop includes 5, and the sum is now correctly 15.

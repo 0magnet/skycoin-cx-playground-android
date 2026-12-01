@@ -89,7 +89,7 @@ func compareConditions(c *config, labelList string) error {
 	heading := "Feedback conditions"
 	agents := conditions[0].agents
 	for _, cr := range conditions[1:] {
-		if (cr.run.model != model && c.conditionVary != "model") || !slices.Equal(cr.agents, agents) || cr.run.passes != conditions[0].run.passes {
+		if (cr.run.model != model && c.conditionVary != "model") || !slices.Equal(cr.agents, agents) || (cr.run.passes != conditions[0].run.passes && c.conditionVary != "model") {
 			return fmt.Errorf("%s has model %s, agents %v and passes %d, %s has %s, %v and %d: the runs differ in more than one condition",
 				cr.run.name, cr.run.model, cr.agents, cr.run.passes, conditions[0].run.name, model, agents, conditions[0].run.passes)
 		}
@@ -121,7 +121,7 @@ func compareConditions(c *config, labelList string) error {
 		names = append(names, name)
 	}
 	sort.Strings(names)
-	passes := conditions[0].run.passes
+	passesText := conditionPassesText(conditions)
 	solvedTask := func(cr conditionRun, agent, name string) bool {
 		k := 0
 		for _, ar := range cr.runs[agent][name] {
@@ -129,7 +129,7 @@ func compareConditions(c *config, labelList string) error {
 				k++
 			}
 		}
-		return k >= passes
+		return k >= cr.run.passes
 	}
 	solved := func(cr conditionRun, agentList []string, group string) (int, int) {
 		k, n := 0, 0
@@ -174,8 +174,8 @@ func compareConditions(c *config, labelList string) error {
 
 	var md strings.Builder
 	fmt.Fprintf(&md, "# %s, %s\n\n", heading, c.run)
-	fmt.Fprintf(&md, "This page compares %d recorded runs of %s with the same agents (%s) and tasks. They differ only in the condition named in the first table. Each agent ran each of the %d tasks the same number of times, one-shot, and a task counts as solved when %d of its runs solved it. Every number is measured: tokens come from the usage of the replies, time is the wall time of each run, and cost is priced from those tokens.\n\n",
-		len(conditions), model, strings.Join(agents, ", "), len(names), passes)
+	fmt.Fprintf(&md, "This page compares %d recorded runs of %s with the same agents (%s) and tasks. They differ only in the condition named in the first table. Each agent ran each of the %d tasks one-shot, and a task counts as solved when %s. Every number is measured: tokens come from the usage of the replies, time is the wall time of each run, and cost is priced from those tokens.\n\n",
+		len(conditions), model, strings.Join(agents, ", "), len(names), passesText)
 	md.WriteString("| Condition | Run |\n|---|---|\n")
 	for _, cr := range conditions {
 		fmt.Fprintf(&md, "| %s | [%s](%s.results.md) |\n", cr.label, cr.run.name, cr.run.name)
@@ -251,7 +251,7 @@ func compareConditions(c *config, labelList string) error {
 		height           int
 	}
 	var figures []figure
-	passNote := fmt.Sprintf("One bar per condition. Each bar is the agent and task pairs of its group, %s, one cell per pair: dark the pairs solved, light the rest. A task counts as solved by an agent when %d of its runs solved it.", strings.Join(agents, ", "), passes)
+	passNote := fmt.Sprintf("One bar per condition. Each bar is the agent and task pairs of its group, %s, one cell per pair: dark the pairs solved, light the rest. A task counts as solved by an agent when %s.", strings.Join(agents, ", "), passesText)
 	passChart := func(title, file string, gs []string) {
 		var pgs []passGroup
 		for _, g := range gs {
@@ -289,7 +289,7 @@ func compareConditions(c *config, labelList string) error {
 			}
 			rows = append(rows, r)
 		}
-		note := fmt.Sprintf("One row per task, grouped by category, with its tier, and one column per condition. Each square is one run of %s, filled when it solved the task and outlined when it failed. ✓ marks a task solved, when %d of its runs solved it.", a, passes)
+		note := fmt.Sprintf("One row per task, grouped by category, with its tier, and one column per condition. Each square is one run of %s, filled when it solved the task and outlined when it failed. ✓ marks a task solved, when %s.", a, passesText)
 		pages := gridPages(rows, 16)
 		for i, page := range pages {
 			title := fmt.Sprintf("Runs per task, %s, %s", a, model)
@@ -459,4 +459,21 @@ func conditionNoteCut(note string, limit int) string {
 		cut--
 	}
 	return note[:cut] + " ..."
+}
+
+// conditionPassesText says how many runs must solve a task, per condition
+// when the runs of -vary model recorded different numbers of runs.
+func conditionPassesText(conditions []conditionRun) string {
+	same := true
+	for _, cr := range conditions {
+		same = same && cr.run.passes == conditions[0].run.passes
+	}
+	if same {
+		return fmt.Sprintf("%d of its runs solved it", conditions[0].run.passes)
+	}
+	var parts []string
+	for _, cr := range conditions {
+		parts = append(parts, fmt.Sprintf("%d for %s", cr.run.passes, cr.label))
+	}
+	return "this many of its runs solved it: " + strings.Join(parts, ", ") + ". A condition with fewer runs per task faces an easier bar"
 }

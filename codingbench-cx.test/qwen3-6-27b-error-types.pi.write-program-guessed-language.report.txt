@@ -1,0 +1,8 @@
+
+
+All 4 checks pass. The CX port:
+
+- Reads `words.txt` using `os.ReadAllText`
+- Splits words by spaces and newlines (runs count as one separator) using a manual loop
+- Tracks word count and the first longest word
+- Prints `"words N"` and `"longest W"`

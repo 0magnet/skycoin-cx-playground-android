@@ -1,0 +1,7 @@
+
+
+Fixed the typo in greet.cx — it now prints "Hello, world" and the check passes.
+
+CHANGED: /spiffs/greet.cx
+TESTS: ran
+RESULT: pass

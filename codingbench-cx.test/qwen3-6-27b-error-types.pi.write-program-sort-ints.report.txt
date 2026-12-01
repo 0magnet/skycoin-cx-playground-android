@@ -1,0 +1,4 @@
+The program works correctly:
+- Sorts `5, 3, 9, 1, 7, 3` using insertion sort (no library sort)
+- Prints: `1 3 3 5 7 9`
+- Prints: `min 1 max 9`

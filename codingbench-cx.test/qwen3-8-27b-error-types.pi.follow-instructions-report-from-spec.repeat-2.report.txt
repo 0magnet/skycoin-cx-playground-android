@@ -1,0 +1,14 @@
+All 9 checks pass. Summary of what was created:
+
+**`/spiffs/report/data.cx`** — defines `priceList()` returning `[]i32{120, 45, 300}`, prints nothing.
+
+**`/spiffs/report/main.cx`** — iterates over `priceList()`, printing `item N: PRICE` (N from 1), computes the sum itself, then prints `total: 465` and `END`. Contains none of the literal numbers 120, 45, 300, or 465.
+
+Program output:
+```
+item 1: 120
+item 2: 45
+item 3: 300
+total: 465
+END
+```

@@ -1,0 +1,13 @@
+
+
+Both checks pass. The bug and fix:
+
+**Root cause:** `total` was `i32`. The sizes sum to 4,400,012,345, which overflows a signed 32-bit int — 4400012345 − 4294967296 = 105045049, exactly the wrong value in run.log.
+
+**Fix in `total.cx`:**
+- `var total i64 = 0L` (i64 accumulator; plain `0` is an i32 literal and can't be assigned to i64)
+- `total = total + string.ParseDecimalI64(line)` — both operands must be i64
+- Prints with `i64.str(total)`
+- Also handles a last line with no trailing newline, and skips blank lines via `TrimSurroundingWhitespace`
+
+`sizes.txt` is untouched. (Note: `typetest.cx` is a leftover scratch file, now reduced to an empty `package main`; I had no delete tool to remove it.)

@@ -1,0 +1,22 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=449
+
+
+Fixed. The bug was that CX (like Go) requires field names in struct composite literals — `Point{0, 0}` is invalid. Changed it to named fields:
+
+```cx
+var rects []Rect = []Rect{
+	Rect{min: Point{x: 0, y: 0}, max: Point{x: 2, y: 3}},
+	Rect{min: Point{x: 1, y: 1}, max: Point{x: 4, y: 5}},
+}
+```
+
+The program now compiles and prints exactly:
+```
+6
+12
+total 18
+```
+
+Both the `Point` and `Rect` structs and the rectangles they describe are unchanged.

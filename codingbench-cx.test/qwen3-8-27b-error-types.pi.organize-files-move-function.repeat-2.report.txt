@@ -1,0 +1,8 @@
+
+
+Done. Moved `greeting` from `/spiffs/main.cx` to a new `/spiffs/util.cx`:
+
+- **/spiffs/util.cx** — `package main`, imports `sys/string`, defines `greeting(name str) (text str)`
+- **/spiffs/main.cx** — now only `package main`, the `sys/string` import, and `main()` which prints `greeting("Ana")`
+
+Verified `cx main.cx util.cx` prints `Welcome, Ana` (exit 0), and all 3 checks pass.

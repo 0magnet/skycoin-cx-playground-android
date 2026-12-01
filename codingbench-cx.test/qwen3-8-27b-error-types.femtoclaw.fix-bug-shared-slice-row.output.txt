@@ -1,0 +1,28 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=784
+
+
+Fixed. The problem was a classic slice-aliasing bug: `var row []i32` was declared **outside** the row loop, so `append(grid, row)` added the *same* underlying slice three times. All three rows of `grid` aliased that one slice, so the final values (the 3×C row) showed up in every row when printing.
+
+The fix moves the row slice declaration **inside** the loop, so each iteration builds a fresh `[]i32` before appending it to `grid`:
+
+```cx
+var grid [][]i32
+for r := 0; r < 3; r++ {
+    var row []i32 = []i32{0, 0, 0, 0}
+    for c := 0; c < 4; c++ {
+        row[c] = (r + 1) * (c + 1)
+    }
+    grid = append(grid, row)
+}
+```
+
+Output now matches exactly:
+```
+1 2 3 4
+2 4 6 8
+3 6 9 12
+sum 60
+```
+Both checks pass — the grid is still built in `var grid [][]i32` and printed from it.

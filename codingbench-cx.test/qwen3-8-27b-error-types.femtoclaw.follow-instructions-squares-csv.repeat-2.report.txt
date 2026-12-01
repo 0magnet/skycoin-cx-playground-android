@@ -1,0 +1,23 @@
+
+
+Created /spiffs/squares.cx and verified it — it prints exactly `1,4,9,16,25`.
+
+```cx
+package main
+
+import "sys/string"
+
+func main() {
+	var line str = ""
+	for i := 1; i <= 5; i++ {
+		s := i32.str(i * i)
+		if i > 1 {
+			line = string.Concatenation(line, ",")
+		}
+		line = string.Concatenation(line, s)
+	}
+	string.PrintLine(line)
+}
+```
+
+The loop computes each square as `i * i` and only prepends a comma after the first element, so the output has no spaces and no trailing comma. The literals 16 and 25 never appear in the source.

@@ -1,0 +1,3 @@
+
+
+Fixed. The bug was that `max` started at `0`, so with an all-negative list nothing ever beat it. I initialized `max = values[0]` and started the loop at index `1`, which works for any non-empty list. Verified: output is now `11` and `-2`, and both checks pass.

@@ -1,0 +1,11 @@
+Fixed and verified.
+
+**Cause:** A typo on line 8 — `nmae` instead of `name`, causing the compile error `identifier 'nmae' does not exist` (the "expected str, got ident" error was just a cascade from that).
+
+**Fix:** Changed `string.Concatenation(nmae, " stopped")` to `string.Concatenation(name, " stopped")` in `/spiffs/main.cx`.
+
+The program now runs cleanly and prints:
+```
+sensor ready
+sensor stopped
+```

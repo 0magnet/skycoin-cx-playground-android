@@ -1,0 +1,14 @@
+
+
+Done. Summary:
+
+- `/spiffs/lib.cx`: added `func square(x i32) (r i32) { r = x * x }`
+- `/spiffs/main.cx`: added `string.PrintLine(i32.str(square(7)))` after the existing print
+
+Running `cx main.cx lib.cx` exits 0 and prints:
+```
+8
+49
+```
+
+Both checks pass.

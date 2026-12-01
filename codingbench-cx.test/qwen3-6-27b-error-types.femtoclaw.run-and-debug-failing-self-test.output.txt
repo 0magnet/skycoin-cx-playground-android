@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=175
+
+
+All three checks now print **PASS**. The bug was a flipped fraction in the Fahrenheit conversion formula: it was `celsius * 5 / 9 + 32` but should be `celsius * 9 / 5 + 32`.

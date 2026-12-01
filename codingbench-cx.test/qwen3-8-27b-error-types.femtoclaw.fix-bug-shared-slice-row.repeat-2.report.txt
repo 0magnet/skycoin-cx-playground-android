@@ -1,0 +1,17 @@
+
+
+Done. The bug was a classic **shared-slice reference** bug: the single `row` slice was allocated once before the loop and reused for every row, so each iteration overwrote the same backing array — and since all grid rows pointed to that same array, all rows ended up printed as the final row's values.
+
+**Fix:**
+- Moved the `var row []i32` declaration **inside** the row loop so each row gets a fresh, independent slice.
+- Changed `row[c] = (r + 1) * (c + 1)` to `row = append(row, (r + 1) * (c + 1))`, since the fresh slice is built up by appending rather than pre-allocated.
+
+Verified output:
+```
+1 2 3 4
+2 4 6 8
+3 6 9 12
+sum 60
+```
+
+The grid is still built in the `var grid [][]i32` variable and printed from it. Both checks pass.

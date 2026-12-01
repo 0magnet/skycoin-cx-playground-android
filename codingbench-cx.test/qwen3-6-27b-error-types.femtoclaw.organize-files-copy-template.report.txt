@@ -1,0 +1,5 @@
+
+
+Done. Both files are ready:
+- `template.cx` remains unchanged (prints "TEMPLATE")
+- `app.cx` is the new copy (prints "app ready")

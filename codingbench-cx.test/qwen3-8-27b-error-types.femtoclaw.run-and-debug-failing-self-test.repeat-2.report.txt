@@ -1,0 +1,9 @@
+
+
+Fixed. The bug was in `fahrenheit`: the formula had the ratio inverted (`celsius * 5 / 9 + 32` instead of `celsius * 9 / 5 + 32`), so 100°C gave 87 instead of 212. After swapping to `celsius * 9 / 5 + 32`, all three checks pass:
+
+```
+PASS fahrenheit(0)
+PASS fahrenheit(100)
+PASS fahrenheit(-40)
+```

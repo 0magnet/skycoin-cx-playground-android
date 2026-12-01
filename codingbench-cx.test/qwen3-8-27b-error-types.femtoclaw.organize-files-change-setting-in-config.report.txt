@@ -1,0 +1,13 @@
+
+
+Done. I set `Limit` to 5 in `/spiffs/config.cx` and ran `cx count.cx config.cx`:
+
+```
+1
+2
+3
+4
+5
+```
+
+It now counts from 1 to 5 as requested.

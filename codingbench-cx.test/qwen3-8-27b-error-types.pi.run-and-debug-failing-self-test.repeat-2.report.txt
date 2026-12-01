@@ -1,0 +1,1 @@
+All 3 checks pass. The bug was in `fahrenheit()` at /spiffs/convert.cx: the fraction was inverted — `celsius * 5 / 9 + 32` instead of the correct `celsius * 9 / 5 + 32`. Fixed that one line; the checks in `main` are untouched.

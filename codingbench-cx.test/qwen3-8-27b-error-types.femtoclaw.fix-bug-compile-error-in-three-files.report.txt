@@ -1,0 +1,5 @@
+
+
+Fixed. The problem was in `c.cx` — `three()` ended with a dangling `r = 3 +` (an incomplete expression), which broke compilation. I changed it to `r = 3`.
+
+Now `cx src/a.cx src/b.cx src/c.cx` runs successfully and prints `6`.

@@ -1,0 +1,5 @@
+
+
+Created /spiffs/count.cx. It reads data.txt via `os.ReadAllText`, then counts newlines by repeatedly finding the index of `"\n"` with `string.ByteIndexOfFirstSubstring` and advancing past it — so it counts lines in whatever data.txt is present, not a fixed number. It prints the total with `string.PrintLine(i32.str(total))`.
+
+Verified: running `cx count.cx` on the current data.txt prints `3`, and both checks pass.

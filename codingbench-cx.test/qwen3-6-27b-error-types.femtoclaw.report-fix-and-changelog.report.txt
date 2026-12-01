@@ -1,0 +1,7 @@
+
+
+The bug was in `lib/math.cx`: the loop started at `i := 1` instead of `i := 0`, so it skipped the first element when computing the sum. Changed it to start from index 0.
+
+CHANGED: /spiffs/lib/math.cx, /spiffs/CHANGELOG.txt
+TESTS: ran
+RESULT: pass

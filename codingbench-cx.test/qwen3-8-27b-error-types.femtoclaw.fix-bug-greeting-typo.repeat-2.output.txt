@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=127
+
+
+Fixed. The typo `"Helo, world"` → `"Hello, world"` in `/spiffs/greet.cx`, and it now runs cleanly, printing `Hello, world`.

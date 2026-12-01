@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=314
+
+
+Fixed. The issue was that `max` was initialized to `0`, so when all values in the list were negative, none exceeded it.
+
+**Change:** Initialize `max` to `values[0]` (the first element) and start the loop at index `1`. This ensures the function works correctly for any non-empty list, including all-negative ones.

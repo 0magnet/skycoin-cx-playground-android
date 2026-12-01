@@ -1,0 +1,7 @@
+
+
+Done! Renamed `gCount` to `gTotal` in both files:
+- `/spiffs/state.cx` — global variable declaration
+- `/spiffs/main.cx` — `global gTotal` declaration and all 3 usages
+
+The program runs correctly and prints `20`.

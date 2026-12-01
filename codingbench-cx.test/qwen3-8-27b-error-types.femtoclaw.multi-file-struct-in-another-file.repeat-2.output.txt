@@ -1,0 +1,21 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=881
+
+
+Done. Created `/spiffs/report.cx` with the two required functions; all 4 checks pass.
+
+**Implementation notes:**
+- `orderTotal(o Order) (cents i32)` — iterates `o.items` accumulating `cents * qty` per item (e.g. order 1: 250×2 + 400×1 = 900).
+- `printReport(orders []Order)` — prints each `order ID: CENTS` line, then tracks the max total quantity (initializing on the first order so a tie goes to the first).
+
+Output for the current orders.cx:
+```
+order 1: 900
+order 2: 900
+order 3: 500
+biggest order 2 with 5 items
+```
+(Order 2 and order 3 both total 5 items; first order wins the tie.)
+
+One CX gotcha hit during development: `string.Concatenation` only takes two arguments, so lines are built with nested concatenation calls. No changes were made to main.cx, types.cx, or orders.cx, and report.cx depends only on the `Item`/`Order` types, so it works with any orders.cx.

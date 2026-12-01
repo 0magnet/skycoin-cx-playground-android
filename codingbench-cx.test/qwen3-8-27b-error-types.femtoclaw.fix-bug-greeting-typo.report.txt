@@ -1,0 +1,7 @@
+
+
+Fixed — I changed `"Helo, world"` to `"Hello, world"` in /spiffs/greet.cx. Verified it now prints:
+
+```
+Hello, world
+```

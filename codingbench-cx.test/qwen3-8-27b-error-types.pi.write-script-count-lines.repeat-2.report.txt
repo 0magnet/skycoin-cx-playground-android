@@ -1,0 +1,7 @@
+Done. Created `/spiffs/count.cx`:
+
+- Reads `data.txt` with `os.ReadAllText` (importing `sys/os`)
+- Counts lines by scanning the text byte-by-byte and counting `\n` characters (every line ends with a newline, so this equals the line count) — works for any file, not a fixed number
+- Prints the count as a number on one line via `string.PrintLine(i32.str(count))`
+
+Verified: outputs `3` for the current 3-line `data.txt`, and all 2 checks pass.

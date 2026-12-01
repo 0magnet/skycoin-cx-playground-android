@@ -1,0 +1,20 @@
+
+
+Done. `/spiffs/change.cx` is written and passes both checks.
+
+- `coins(amount i32, values []i32) (counts []i32)` — greedy from largest value: `n = amount / values[i]`, accumulate `amount % values[i]`, append each count so the result matches the order of `values`.
+- `report` prints `"AMOUNT cents:"`, one `"VALUE x COUNT"` line per coin value actually used (largest first), then `"coins N"` with the total.
+- `main` uses values `{25, 10, 5, 1}` for 87 and 30 cents.
+
+Output:
+```
+87 cents:
+25 x 3
+10 x 1
+1 x 2
+coins 6
+30 cents:
+25 x 1
+5 x 1
+coins 2
+```

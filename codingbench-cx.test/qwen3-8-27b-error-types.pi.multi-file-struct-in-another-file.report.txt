@@ -1,0 +1,16 @@
+
+
+All 4 checks pass. Created `/spiffs/report.cx` with:
+
+- **`orderTotal(o Order) (cents i32)`** — sums `cents * qty` across `o.items`.
+- **`printReport(orders []Order)`** — prints `"order ID: CENTS"` per order in order, then scans for the max total quantity (strict `>`, so the first order wins a tie) and prints `"biggest order ID with N items"`.
+
+Output for the given data:
+```
+order 1: 900
+order 2: 900
+order 3: 500
+biggest order 2 with 5 items
+```
+
+(Only quirk of CX that bit me: `string.Concatenation` takes exactly 2 args, so I nested the calls.)

@@ -1,0 +1,6 @@
+
+
+Done. Moved `greeting` into `/spiffs/util.cx` (package main, with its own `import "sys/string"`), removed it from `/spiffs/main.cx`.
+
+- `cx main.cx util.cx` prints `Welcome, Ana` — same as before
+- All 3 checks pass

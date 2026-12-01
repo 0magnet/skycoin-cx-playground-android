@@ -1106,3 +1106,53 @@ report now has a table of the error type tasks with the agents whose runs
 failed them, and every failed run with the judge's note:
 [models-5-5-error-types.conditions.md](../codingbench-cx.test/models-5-5-error-types.conditions.md),
 [haiku-5-5-error-types.agents.md](../codingbench-cx.test/haiku-5-5-error-types.agents.md).
+
+### Error type tasks on two Qwen models through OpenRouter
+
+Two runs on 2026-12-01 measure the same 53 tasks, code tools and agents on
+qwen/qwen3.8-27b, the newest Qwen of about 27B, and qwen/qwen3.6-27b
+through OpenRouter, cx at skycoin-cx main 23768ed0 as for Haiku. qwen3.8
+ran each task twice. qwen3.6 costs about five times as much per input
+token, so it ran each task once to stay inside a $4 limit for both:
+
+```
+build/microagents/codingbench -mode record -run qwen3-8-27b-error-types -provider openrouter -upstream https://openrouter.ai/api/v1/chat/completions -model qwen/qwen3.8-27b -api-key-env OPENROUTER_API_KEY -api-key-file KEY_FILE -max-cost-usd 1.7 -repeats 2 -code-tools run_cx,check -agents femtoclaw,mimiclaw,pi -pi PI_DIR -cx CX -backendstore BACKENDSTORE
+build/microagents/codingbench -mode record -run qwen3-6-27b-error-types -model qwen/qwen3.6-27b -max-cost-usd 2.2 -repeats 1 ...
+build/microagents/codingbench -mode conditions -vary model -run models-qwen-error-types -compare haiku-5-5-error-types,qwen3-8-27b-error-types,qwen3-6-27b-error-types -labels 'claude-haiku-5-5|qwen3.8-27b|qwen3.6-27b'
+build/microagents/codingbench -mode conditions -vary model -run models-qwen-sonnet-error-types -compare haiku-5-5-error-types,sonnet-5-5-error-types,qwen3-8-27b-error-types,qwen3-6-27b-error-types -labels 'claude-haiku-5-5|claude-sonnet-5-5|qwen3.8-27b|qwen3.6-27b'
+```
+
+| Run | Tasks | Agent and task pairs solved | femtoclaw | mimiclaw | pi | Runs solved | Cost |
+|---|---|---|---|---|---|---|---|
+| haiku-5-5-error-types | all 53 | 148 of 159 | 49 of 53 | 49 of 53 | 50 of 53 | 303 of 318 | $0.4160 |
+| qwen3-8-27b-error-types | all 53 | 135 of 159 | 46 of 53 | 44 of 53 | 45 of 53 | 278 of 318 | $1.5346 |
+| qwen3-6-27b-error-types, 1 run per task | all 53 | 138 of 159 | 47 of 53 | 44 of 53 | 47 of 53 | 138 of 159 | $2.1423 |
+| sonnet-5-5-error-types | 11 new tasks | 30 of 33 | 11 of 11 | 8 of 11 | 11 of 11 | 62 of 66 | $2.1429 |
+| qwen3-8-27b-error-types | the 11 Sonnet ran | 19 of 33 | 7 of 11 | 6 of 11 | 6 of 11 | 41 of 66 | $0.5380 |
+| qwen3-6-27b-error-types, 1 run per task | the 11 Sonnet ran | 25 of 33 | 9 of 11 | 7 of 11 | 9 of 11 | 25 of 33 | $0.9066 |
+
+The costs are the bench's own, priced from the usage of the replies with
+OpenRouter's model list. OpenRouter billed $3.15 for both runs and the
+smoke runs together, less than the $3.68 the bench priced. A task with one
+run is solved when that run solves it, an easier bar than two runs of two,
+so the runs solved compare the models more fairly than the pairs.
+
+Both Qwen models solve every fix-bug, run-and-debug, organize-files and
+follow-instructions pair, as Haiku does. They lose on write-script, 4 and
+5 of 18 pairs against 12 for Haiku. 34 of the 40 failed qwen3.8 runs are
+replies cut at the agents' 4096 token reply limit, 31 of them with no text
+and no tool call, most likely spent on reasoning that the translation does
+not keep. qwen3.6 has no cut reply. Its 21 failed runs are 13 wrong
+programs, 7 runs that overwrote the task's input data and 1 empty reply,
+see [models-qwen-error-types.audit.md](../codingbench-cx.test/models-qwen-error-types.audit.md).
+
+pi's first request through OpenRouter failed with a 502, because serve's
+OpenAI translation read the system prompt only as a string and pi sends
+text blocks. serve now takes both. `-mode conditions -vary model` now
+compares runs with different numbers of runs per task and names the bar of
+each, and the agents and conditions reports load OpenRouter prices, which
+they priced at $0 before. Reports:
+[models-qwen-error-types.conditions.md](../codingbench-cx.test/models-qwen-error-types.conditions.md),
+[models-qwen-sonnet-error-types.conditions.md](../codingbench-cx.test/models-qwen-sonnet-error-types.conditions.md),
+[qwen3-8-27b-error-types.agents.md](../codingbench-cx.test/qwen3-8-27b-error-types.agents.md),
+[qwen3-6-27b-error-types.agents.md](../codingbench-cx.test/qwen3-6-27b-error-types.agents.md).

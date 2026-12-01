@@ -1,0 +1,8 @@
+
+
+Fixed. The program was using the `string` package without importing it. I added `import "sys/string"` after the package declaration, and it now runs cleanly, printing:
+
+```
+items 3
+last pear
+```

@@ -1,0 +1,7 @@
+
+
+Fixed. The bug was that the discount was applied twice — once via `discounted(basket)` assigned to `price`, then a second `price = discounted(price)`. I removed the second application, so the single 10% discount gives 900 - 90 = 810. The program now prints 810 and the task check passes.
+
+CHANGED: price.cx
+TESTS: ran
+RESULT: pass

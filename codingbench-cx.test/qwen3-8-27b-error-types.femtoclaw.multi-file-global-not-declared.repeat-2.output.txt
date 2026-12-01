@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=197
+
+
+The program works correctly:
+- `receipt(1000)` prints "Corner Shop", "net 1000", "total 1080" (1000 + 8% = 1080)
+- `receipt(255)` prints "net 255", "total 275" (255 + 20.4 → 20, rounded down)
+
+

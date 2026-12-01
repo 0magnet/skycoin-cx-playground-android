@@ -1,0 +1,3 @@
+
+
+Fixed. The typo `"Helo, world"` → `"Hello, world"` in `/spiffs/greet.cx`, and it now runs cleanly, printing `Hello, world`.

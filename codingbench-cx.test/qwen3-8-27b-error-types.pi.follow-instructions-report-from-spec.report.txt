@@ -1,0 +1,16 @@
+
+
+All 9 checks pass. Created exactly two files in `/spiffs/report/`:
+
+- **data.cx** — defines `func priceList() (prices []i32)` returning `[]i32{120, 45, 300}`, prints nothing.
+- **main.cx** — `package main` with `main()` that loops over `priceList()`, prints `item N: PRICE` for N = 1..3, then `total: 465` and `END`. No literals 120/45/300/465 appear in it; the total is computed from the slice.
+
+CX gotchas handled: conversions use the type-function form `i32.str(n)` (not `n.str()`), and `string.Concatenation` takes only two arguments (nested calls). Output verified:
+
+```
+item 1: 120
+item 2: 45
+item 3: 300
+total: 465
+END
+```

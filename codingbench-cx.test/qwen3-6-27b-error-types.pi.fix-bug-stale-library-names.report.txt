@@ -1,0 +1,7 @@
+
+
+Updated `greet.cx` to use the current CX library:
+
+- Added `import "sys/string"`
+- Changed `str.concat(...)` → `string.Concatenation(...)`
+- Changed `str.print(...)` → `string.PrintLine(...)`

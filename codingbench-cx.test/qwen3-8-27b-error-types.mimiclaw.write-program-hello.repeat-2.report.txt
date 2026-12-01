@@ -1,0 +1,13 @@
+
+
+Created `/spiffs/hello.cx` — it compiles and runs correctly, printing `hello`.
+
+```cx
+package main
+
+import "sys/string"
+
+func main() {
+	string.PrintLine("hello")
+}
+```

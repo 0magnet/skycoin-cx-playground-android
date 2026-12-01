@@ -1,0 +1,60 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=1474
+
+
+Done. Created `/spiffs/errors.cx` and verified it works:
+
+```
+package main
+
+import "sys/os"
+import "sys/string"
+
+func main() {
+    text, found := os.ReadAllText("log.txt")
+
+    var lineNo i32 = 1
+    var count i32 = 0
+    var cur str = ""
+
+    if found {
+        var i i32 = 0
+        var n i32 = string.ByteLength(text)
+        for i < n {
+            ch := string.SubstringByByteRange(text, i, i + 1)
+            if string.EqualityByByteValue(ch, "\n") {
+                if string.ByteIndexOfFirstSubstring(cur, "ERROR") != -1 {
+                    out := string.Concatenation(i32.str(lineNo), ": ")
+                    out = string.Concatenation(out, cur)
+                    string.PrintLine(out)
+                    count++
+                }
+                cur = ""
+                lineNo++
+            } else {
+                cur = string.Concatenation(cur, ch)
+            }
+            i++
+        }
+    }
+
+    total := string.Concatenation("errors: ", i32.str(count))
+    string.PrintLine(total)
+}
+```
+
+How it works:
+- Reads `log.txt` with `os.ReadAllText` (relative to the run folder), so it adapts to whatever log file is present.
+- Walks the text byte-by-byte, accumulating each line until a newline, tracking line numbers starting at 1.
+- For each line containing "ERROR", prints `lineNo: line`, and counts them.
+- Finishes with `errors: N`.
+
+Test run on the current log.txt produced:
+```
+2: ERROR disk full
+5: ERROR timeout
+errors: 2
+```
+
+Both checks pass.

@@ -1,0 +1,3 @@
+
+
+The program prints `0`, `5`, and `10` as expected. The `clamp` function was added to `/spiffs/lib.cx` alongside the existing `double` function.

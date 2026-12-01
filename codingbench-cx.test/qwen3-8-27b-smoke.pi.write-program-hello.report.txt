@@ -1,0 +1,1 @@
+Created /spiffs/hello.cx — prints `hello` and runs cleanly (exit 0).

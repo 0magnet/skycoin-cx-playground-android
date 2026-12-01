@@ -1,0 +1,6 @@
+
+
+Created `/spiffs/hello.cx`. It compiles and runs correctly, printing:
+```
+hello
+```

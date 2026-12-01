@@ -1,0 +1,17 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=431
+
+
+Done. The split is complete and all 11 checks pass:
+
+- **`/spiffs/main.cx`** — now contains only `main()`, which calls `shapeLabel`, `square`, `area`, and `perimeter`.
+- **`/spiffs/lib/math.cx`** — holds `square` plus the moved `area` and `perimeter`.
+- **`/spiffs/lib/text.cx`** — new file with `label` renamed to `shapeLabel` (kept its `sys/string` import).
+
+Output is unchanged:
+```
+square: 16
+area: 15
+perimeter: 16
+```

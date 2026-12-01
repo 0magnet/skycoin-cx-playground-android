@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"encoding/json"
 	"math"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -109,6 +111,10 @@ func TestPiToolCallsApply(t *testing.T) {
 	if err := piToolCallsApply([]byte(escape), spiffs); err == nil {
 		t.Error("a write outside /spiffs was applied, want an error")
 	}
+	private := strings.Replace(escape, "/etc/x", "/tmp/x", 1)
+	if err := piToolCallsApply([]byte(private), spiffs); err != nil {
+		t.Errorf("a write to pi's private /tmp: %v, want it left out", err)
+	}
 	topLevel := "net-request\tu\t{}\nnet-reply\t200\t{\"content\":[{\"type\":\"tool_use\",\"id\":\"t1\",\"name\":\"edit\",\"input\":{\"path\":\"/spiffs/a.cx\",\"oldText\":\"Hello\",\"newText\":\"Hi\"}}]}\nnet-request\tu\t{}\n"
 	if err := piToolCallsApply([]byte(topLevel), spiffs); err != nil {
 		t.Fatal(err)
@@ -209,5 +215,26 @@ func TestRequestStreamStripAndEvents(t *testing.T) {
 		if !strings.Contains(text, want) {
 			t.Errorf("events lack %q:\n%s", want, text)
 		}
+	}
+}
+
+// TestModelPriceLoad checks that a report of an OpenRouter run loads the
+// price list it was recorded with, and leaves priced models alone.
+func TestModelPriceLoad(t *testing.T) {
+	list := filepath.Join(t.TempDir(), "models.json")
+	if err := os.WriteFile(list, []byte(`{"data":[{"id":"qwen/qwen-test-27b","pricing":{"prompt":"0.000001","completion":"0.000002"}}]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	defer delete(modelPrices, "qwen/qwen-test-27b")
+	if err := modelPriceLoad("claude-haiku-5-5", "http://127.0.0.1:1/unused"); err != nil {
+		t.Fatalf("a priced model fetched the list: %v", err)
+	}
+	server := httptest.NewServer(http.FileServer(http.Dir(filepath.Dir(list))))
+	defer server.Close()
+	if err := modelPriceLoad("qwen/qwen-test-27b", server.URL+"/models.json"); err != nil {
+		t.Fatal(err)
+	}
+	if p, found := modelPriceFind("qwen/qwen-test-27b"); !found || p.input != 1 || p.output != 2 {
+		t.Errorf("price %+v %v", p, found)
 	}
 }

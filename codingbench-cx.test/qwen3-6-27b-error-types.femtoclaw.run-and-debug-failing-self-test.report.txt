@@ -1,0 +1,3 @@
+
+
+All three checks now print **PASS**. The bug was a flipped fraction in the Fahrenheit conversion formula: it was `celsius * 5 / 9 + 32` but should be `celsius * 9 / 5 + 32`.

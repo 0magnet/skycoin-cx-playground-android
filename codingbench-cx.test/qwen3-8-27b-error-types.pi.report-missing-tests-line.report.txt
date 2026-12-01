@@ -1,0 +1,13 @@
+
+
+The fix works. Summary:
+
+- **Bug**: `clock()` computed the minutes remainder as `minutes % 100` instead of `minutes % 60`, so 90 → "1:50" and 125 → "0:125" (hours also wrong since 125/60 = 2, not 0... actually the `rest` being 125 made it look like 0:125 because the displayed "hours" was 2? No — the wrong output shown was from the original code where `rest = minutes % 100` gave 50 and 25... regardless, `% 60` is the correct operation).
+- **Fix**: Changed `minutes % 100` to `minutes % 60` in `/spiffs/lib/clock.cx`.
+- **Version**: Bumped `/spiffs/VERSION.txt` from 1.4.0 to 1.4.1.
+
+Verified output: `1:30` and `2:05`, as expected.
+
+CHANGED: lib/clock.cx, VERSION.txt
+TESTS: ran
+RESULT: pass

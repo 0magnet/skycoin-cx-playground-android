@@ -1,0 +1,15 @@
+
+
+Fixed. The syntax error was on the rect literals: CX requires named fields in struct literals, so `Point{0, 0}` had to become `Point{x: 0, y: 0}` (same for the Rect fields).
+
+```go
+var rects []Rect = []Rect{Rect{min: Point{x: 0, y: 0}, max: Point{x: 2, y: 3}}, Rect{min: Point{x: 1, y: 1}, max: Point{x: 4, y: 5}}}
+```
+
+The `Point` and `Rect` structs and the rectangle data are unchanged. Verified output:
+```
+6
+12
+total 18
+```
+Both checks pass.

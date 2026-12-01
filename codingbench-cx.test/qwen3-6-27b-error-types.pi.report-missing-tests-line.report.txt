@@ -1,0 +1,7 @@
+
+
+Output is now `1:30` and `2:05`, which is correct.
+
+CHANGED: lib/clock.cx, VERSION.txt
+TESTS: ran
+RESULT: pass

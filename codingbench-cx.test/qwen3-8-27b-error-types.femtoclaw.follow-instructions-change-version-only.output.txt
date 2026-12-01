@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=197
+
+
+Done. I changed only the version in `/spiffs/app.cx` from `1.0` to `1.1`:
+
+```
+var Version str = "1.1"
+```
+
+Everything else — imports, whitespace, comments, and all other code — is untouched.

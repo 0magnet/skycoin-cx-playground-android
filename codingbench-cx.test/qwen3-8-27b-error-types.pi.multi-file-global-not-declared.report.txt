@@ -1,0 +1,20 @@
+
+
+Done. Created /spiffs/receipt.cx:
+
+```cx
+package main
+
+import "sys/string"
+
+func receipt(cents i32) {
+	global shopName
+	global taxPercent
+	total := cents + cents * taxPercent / 100
+	string.PrintLine(shopName)
+	string.PrintLine(string.Concatenation("net ", i32.str(cents)))
+	string.PrintLine(string.Concatenation("total ", i32.str(total)))
+}
+```
+
+It declares `shopName` and `taxPercent` as globals inside the function body (required syntax there — top-level `global` is not valid) so it reads the live values from settings.cx, and computes the total as `cents + cents * taxPercent / 100`, with i32 division rounding down. Running the program prints `Corner Shop` / `net 1000` / `total 1080` for the first call, and `net 255` / `total 275` for the second. main.cx and settings.cx were left untouched.

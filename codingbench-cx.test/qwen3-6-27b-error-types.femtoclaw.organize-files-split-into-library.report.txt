@@ -1,0 +1,14 @@
+
+
+Done. The program is now split into three files:
+
+- **`main.cx`** — only `main()`
+- **`lib/math.cx`** — `square`, `area`, `perimeter`
+- **`lib/text.cx`** — `shapeLabel` (renamed from `label`)
+
+Output verified:
+```
+square: 16
+area: 15
+perimeter: 16
+```

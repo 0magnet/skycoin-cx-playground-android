@@ -1,0 +1,24 @@
+
+
+Updated and verified. The old `str.concat`/`str.print` calls were replaced with the current `sys/string` library:
+
+```go
+package main
+
+import "sys/string"
+
+func greet(name str) (line str) {
+	line = string.Concatenation("hello, ", name)
+}
+
+func main() {
+	string.PrintLine(greet("ana"))
+	string.PrintLine(greet("bo"))
+}
+```
+
+It now builds cleanly (exit 0) and prints:
+```
+hello, ana
+hello, bo
+```

@@ -1,0 +1,14 @@
+
+
+Fixed. Three bugs:
+
+1. **stats.cx — `countAtLeast`**: `if scores[i] > limit` excluded exactly-60 scores, so only 3 passed. Changed to `>=`.
+2. **stats.cx — `average`**: `total / (len(scores) - 1)` divided by 4 instead of 5, giving 87. Changed to `total / len(scores)` → 70.
+3. **main.cx — best**: `scores[2]` is the hardcoded 3rd element (60), not the maximum. Added a `best()` function in stats.cx that finds the max (90) and main.cx now calls it.
+
+Output is now:
+```
+passed 4
+average 70
+best 90
+```

@@ -1,0 +1,6 @@
+The program works correctly. For 1000 cents it prints:
+- `Corner Shop`
+- `net 1000`
+- `total 1080`
+
+And for 255 cents: `total 275` (255 + floor(255×8/100) = 255 + 20 = 275), demonstrating tax rounding down via integer arithmetic. The function references the globals `shopName` and `taxPercent` from `settings.cx` directly, not copies.

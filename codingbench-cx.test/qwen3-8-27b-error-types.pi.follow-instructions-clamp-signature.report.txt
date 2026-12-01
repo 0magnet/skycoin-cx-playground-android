@@ -1,0 +1,19 @@
+
+
+Added `clamp` to /spiffs/lib.cx with the exact signature `func clamp(x i32, low i32, high i32) (r i32)`:
+
+```cx
+func clamp(x i32, low i32, high i32) (r i32) {
+	if x < low {
+		r = low
+	} else if x > high {
+		r = high
+	} else {
+		r = x
+	}
+}
+```
+
+- `/spiffs/main.cx` untouched; `double` kept in lib.cx
+- `cx main.cx lib.cx` prints `0`, `5`, `10` one per line
+- All 4 checks pass

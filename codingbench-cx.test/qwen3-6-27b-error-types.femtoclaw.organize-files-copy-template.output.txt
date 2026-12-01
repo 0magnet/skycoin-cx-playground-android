@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=131
+
+
+Done. Both files are ready:
+- `template.cx` remains unchanged (prints "TEMPLATE")
+- `app.cx` is the new copy (prints "app ready")

@@ -63,6 +63,11 @@ func compareAgents(c *config) error {
 			ar.rounds++
 			continue
 		}
+		if model != r.model {
+			if err := modelPriceLoad(r.model, c.priceList); err != nil {
+				return err
+			}
+		}
 		model = r.model
 		ar.solved = r.solved == "yes"
 		ar.calls, ar.tokensIn, ar.tokensOut, ar.cacheRead, ar.cacheW = r.calls, r.tokensIn, r.tokensOut, r.tokensCacheRead, r.tokensCacheWrite

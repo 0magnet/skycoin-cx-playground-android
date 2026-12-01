@@ -1,0 +1,31 @@
+
+
+Done. Created `/spiffs/count.cx` which reads `data.txt` relative to the run folder and prints the line count:
+
+```cx
+package main
+
+import "sys/os"
+import "sys/string"
+
+func main() {
+    text, found := os.ReadAllText("data.txt")
+    total := 0
+    if found {
+        length := string.ByteLength(text)
+        pos := 0
+        for pos < length {
+            rest := string.SubstringByByteRange(text, pos, length)
+            idx := string.ByteIndexOfFirstSubstring(rest, "\n")
+            if idx < 0 {
+                break
+            }
+            total++
+            pos = pos + idx + 1
+        }
+    }
+    string.PrintLine(i32.str(total))
+}
+```
+
+It counts newline occurrences (scanning for the next `"\n"` after each one), so it works for any `data.txt`, not just the current one. Verified: on the current data.txt (3 lines) it prints `3`, and both checks pass.

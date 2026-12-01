@@ -1,0 +1,4 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=270
+Fixed. The issue was that `row` was declared once outside the outer loop, so every row in the grid pointed to the same underlying slice. Moving `var row []i32 = []i32{0, 0, 0, 0}` inside the loop creates a fresh slice for each row, so each gets its own independent data.

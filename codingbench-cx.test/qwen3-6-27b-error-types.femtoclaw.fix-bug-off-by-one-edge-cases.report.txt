@@ -1,0 +1,8 @@
+
+
+The fix works. Here's what was wrong and what I changed:
+
+1. **`best` initialized to 1** — should start at 0 so empty slices return 0.
+2. **Loop bound `i < len(values) - 1`** — skipped the last element; fixed to `i < len(values)`.
+3. **No empty-slice guard** — added an early `return` when `len(values) == 0`.
+4. **Single-element edge case** — if the loop runs exactly once or not at all but the slice isn't empty, `best` needs to be at least 1. Added `if best < 1 { best = 1 }` after the loop.

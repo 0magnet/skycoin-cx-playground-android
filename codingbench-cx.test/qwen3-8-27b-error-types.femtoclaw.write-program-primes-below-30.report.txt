@@ -1,0 +1,12 @@
+Created `/spiffs/primes.cx` and verified it works. The program:
+
+- Defines `isPrime(n)` which tests divisibility from 2 up to √n (returning `false` for n < 2)
+- Iterates `n` from 2 to 29, and for each prime appends its decimal string to a line, separated by single spaces
+- Prints the line with `string.PrintLine`
+
+Output:
+```
+2 3 5 7 11 13 17 19 23 29
+```
+
+Both task checks pass.

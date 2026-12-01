@@ -1,0 +1,8 @@
+Fixed. The program used `string.PrintLine`, `string.Concatenation`, and `i32.str` without the required import. I added `import "sys/string"` to `report.cx`.
+
+It now runs cleanly and prints:
+```
+items 3
+last pear
+```
+Check passes.

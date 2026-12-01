@@ -1,0 +1,7 @@
+
+
+All tests pass now. Here's a summary of the 2 bugs I fixed:
+
+1. **`leapYear` missing 400-year rule** — Years divisible by 400 (like 2000) are leap years, but the function didn't account for that. Added `|| year % 400 == 0`.
+
+2. **Wrong month in the 30-day list** — October (month 10) has 31 days, not 30. November (month 11) has 30 days. Changed `month == 10` to `month == 11`.

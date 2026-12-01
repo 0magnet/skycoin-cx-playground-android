@@ -1,0 +1,7 @@
+
+
+Output matches expected. All three bugs fixed:
+
+1. **`countAtLeast`** (`stats.cx`): Changed `>` to `>=` — "at least 60" means including 60 itself.
+2. **`average`** (`stats.cx`): Changed `len(scores) - 1` to `len(scores)` — average divides by the count, not count minus one.
+3. **`main.cx`**: Replaced hardcoded `scores[2]` with a call to a new `best()` function that finds the maximum score.

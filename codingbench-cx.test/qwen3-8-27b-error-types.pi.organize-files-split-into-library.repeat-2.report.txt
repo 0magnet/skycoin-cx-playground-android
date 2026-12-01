@@ -1,0 +1,14 @@
+
+
+All 11 checks pass. The split:
+
+- **/spiffs/main.cx** — only `main`, which prints via `shapeLabel`
+- **/spiffs/lib/math.cx** — `square` (pre-existing), plus `area` and `perimeter` moved from main
+- **/spiffs/lib/text.cx** — new file with `shapeLabel` (the former `label`, renamed everywhere, including its call sites in `main`)
+
+`cx main.cx lib/math.cx lib/text.cx` prints the expected output:
+```
+square: 16
+area: 15
+perimeter: 16
+```

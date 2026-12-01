@@ -1,0 +1,3 @@
+
+
+Fixed. The issue was that `row` was declared outside the loop, so the same slice was appended to `grid` three times. Each iteration overwrote the same backing data, causing all rows to show the last computed values. Moving `row`'s declaration inside the loop creates a fresh slice for each row.

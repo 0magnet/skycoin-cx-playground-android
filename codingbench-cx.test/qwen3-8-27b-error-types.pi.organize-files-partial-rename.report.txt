@@ -1,0 +1,12 @@
+
+
+Done. Renamed `calc` → `invoiceTotal` in all three files:
+
+- `/spiffs/lib/money.cx` — function definition
+- `/spiffs/main.cx` — call in `main()`
+- `/spiffs/tests.cx` — three test calls
+
+Verified:
+- `cx main.cx lib/money.cx` → `invoice 1500` (exit 0)
+- `cx tests.cx lib/money.cx` → all 3 tests PASS (exit 0)
+- All 7 checks pass

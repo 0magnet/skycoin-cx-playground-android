@@ -1,0 +1,9 @@
+
+
+Done. Renamed `calc` → `invoiceTotal` in all three files:
+
+- **`/spiffs/lib/money.cx`** — function definition is now `func invoiceTotal(cents []i32, taxPercent i32) (total i32)`
+- **`/spiffs/main.cx`** — the single call updated
+- **`/spiffs/tests.cx`** — all three `expect(...)` calls updated
+
+Verified both programs: `cx main.cx lib/money.cx` prints `invoice 1500` and `cx tests.cx lib/money.cx` passes all three tests (no tax, tax, empty). All 7 task checks pass.

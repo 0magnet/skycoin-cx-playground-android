@@ -1,0 +1,11 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=229
+Fixed. The program used `string.PrintLine`, `string.Concatenation`, and `i32.str` without the required import. I added `import "sys/string"` to `report.cx`.
+
+It now runs cleanly and prints:
+```
+items 3
+last pear
+```
+Check passes.

@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=204
+
+
+Fixed! The bug was in `/spiffs/src/c.cx` where `r = 3 +` had a dangling `+` with no right-hand operand. Changed it to `r = 3`.
+
+Now `cx src/a.cx src/b.cx src/c.cx` compiles and prints **6** as expected.

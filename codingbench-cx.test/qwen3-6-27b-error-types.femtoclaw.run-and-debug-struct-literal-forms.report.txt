@@ -1,0 +1,8 @@
+
+
+The issue was that CX doesn't support composite literals with nested structs like `Rect{Point{0, 0}, Point{2, 3}}`. I fixed it by explicitly constructing each `Point` and `Rect` step by step, then placing them in the slice. 
+
+The program now correctly:
+- Builds 6 (2×3 rectangle)
+- Builds 12 (3×4 rectangle)
+- Total: 18

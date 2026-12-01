@@ -39,6 +39,18 @@ func TestOpenAIRequestFromAnthropic(t *testing.T) {
 	}
 }
 
+func TestOpenAIRequestFromAnthropicSystemBlocks(t *testing.T) {
+	body := `{"model":"m","system":[{"type":"text","text":"You are terse."},{"type":"text","text":"Be brief."}],"messages":[{"role":"user","content":"hi"}]}`
+	got, err := OpenAIRequestFromAnthropic([]byte(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `{"model":"m","messages":[{"role":"system","content":"You are terse.\n\nBe brief."},{"role":"user","content":"hi"}]}`
+	if string(got) != want {
+		t.Fatalf("got\n%s\nwant\n%s", got, want)
+	}
+}
+
 func TestAnthropicRequestThroughOpenAIRoundTrip(t *testing.T) {
 	openai, err := OpenAIRequestFromAnthropic([]byte(providerTestRequest))
 	if err != nil {

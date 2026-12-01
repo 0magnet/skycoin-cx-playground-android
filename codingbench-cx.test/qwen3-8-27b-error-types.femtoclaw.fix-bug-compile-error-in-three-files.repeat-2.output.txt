@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=199
+
+
+The broken file was `c.cx` — its `three()` function had an unfinished expression (`r = 3 +`). I fixed it to `r = 3`, and `cx src/a.cx src/b.cx src/c.cx` now compiles and prints **6** (1 + 2 + 3).

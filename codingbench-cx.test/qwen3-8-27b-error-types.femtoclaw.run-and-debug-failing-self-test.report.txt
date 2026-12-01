@@ -1,0 +1,3 @@
+Fixed. **The bug:** the formula in `fahrenheit` was `celsius * 5 / 9 + 32` — the fraction was inverted. In CX, integer arithmetic truncates, so `100 * 5 / 9` gives 55 (should be 180), yielding 87 instead of 212.
+
+**The fix:** changed it to `f = celsius * 9 / 5 + 32`, the correct C→F conversion. All three checks now print PASS (fahrenheit(0)=32, fahrenheit(100)=212, fahrenheit(-40)=-40), and I didn't touch any of the checks in `main`.

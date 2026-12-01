@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=180
+Done:
+- `/spiffs/app.cx` created with the message changed to `app ready` (verified: it runs and prints `app ready`)
+- `/spiffs/template.cx` left unchanged (still prints `TEMPLATE`)

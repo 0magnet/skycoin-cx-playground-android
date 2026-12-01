@@ -1,0 +1,9 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=85
+
+
+Created `/spiffs/hello.cx`. It compiles and runs correctly, printing:
+```
+hello
+```

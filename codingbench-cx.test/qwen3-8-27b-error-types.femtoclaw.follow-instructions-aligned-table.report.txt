@@ -1,0 +1,23 @@
+
+
+Done. `/spiffs/table.cx` is created and verified:
+
+```
+ 1 |   1
+ 2 |   4
+ 3 |   9
+ 4 |  16
+ 5 |  25
+ 6 |  36
+ 7 |  49
+ 8 |  64
+ 9 |  81
+10 | 100
+```
+
+How it works:
+- A `for` loop from 1 to 10 builds each line with `string.Concatenation` and prints it via `string.PrintLine`.
+- Two helper functions, `pad2` and `pad3`, right-align numbers by prefixing spaces until they reach the required width (2 and 3 characters).
+- The literal 100 never appears in the source — the last line's `100` comes from computing `n * n`.
+
+Both checks pass: the output matches exactly, and the source contains no `100`.

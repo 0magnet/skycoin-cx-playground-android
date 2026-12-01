@@ -1,0 +1,19 @@
+
+
+Fixed `/spiffs/grades.cx` — three bugs:
+
+1. **Typo**: call site said `leter(scores[i])`, the function is `letter` — this was the compile error in run.log.
+2. **Off-by-one loop**: `i <= len(names)` → `i < len(names)` (was reading past the end).
+3. **Grade boundaries**: `score > 90`, `> 80`, `> 70` → `>= 90`, `>= 80`, `>= 70`, so scores of exactly 90 and 80 grade as A and B.
+
+Scores untouched (`95, 80, 71, 90`), and `total / len(scores)` with i32 already floors the average. Output now:
+
+```
+ana A
+bo B
+cy C
+dee A
+class average 84
+```
+
+Both checks pass.

@@ -1,0 +1,9 @@
+
+
+Fixed. Three bugs in `grades.cx`:
+
+1. **Typo**: `leter(...)` → `letter(...)` (caused the compile error in run.log)
+2. **Off-by-one**: `i <= len(names)` → `i < len(names)` (loop read past the end)
+3. **Grading thresholds**: `score > 90/80/70` → `score >= 90/80/70` (90 was grading as B, 80 as C)
+
+Output now matches exactly, and both checks pass.

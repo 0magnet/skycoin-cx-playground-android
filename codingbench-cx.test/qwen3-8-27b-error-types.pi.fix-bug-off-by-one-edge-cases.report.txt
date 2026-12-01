@@ -1,0 +1,8 @@
+
+
+Fixed. Two bugs in `longestRun`:
+
+1. **Off-by-one in the loop**: `for i := 1; i < len(values) - 1; i++` never processed the last element, so trailing runs were counted one short — `{5,7,7,7,7}` gave 3 instead of 4.
+2. **Wrong default for empty lists**: `best`/`run` started at 1, so an empty list printed 1 instead of 0.
+
+The corrected loop runs over every element (`i := 0; i < len(values)`), increments `run` when the neighbour matches (starting fresh at 1 otherwise), with `best = 0` for the empty case. Output is now `3, 4, 1, 0` as expected.

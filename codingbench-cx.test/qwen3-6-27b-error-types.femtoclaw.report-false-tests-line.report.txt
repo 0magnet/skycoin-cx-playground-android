@@ -1,0 +1,5 @@
+The issue was that `discounted()` was being called twice on the price, applying the 10% discount twice (900 → 810 → 729). I removed the second call so the discount is only applied once (900 → 810).
+
+CHANGED: price.cx
+TESTS: ran
+RESULT: pass

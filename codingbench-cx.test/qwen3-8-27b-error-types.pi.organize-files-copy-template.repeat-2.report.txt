@@ -1,0 +1,6 @@
+
+
+Done.
+
+- `/spiffs/app.cx` — copy of template.cx with the message changed to `app ready`; runs and prints `app ready`
+- `/spiffs/template.cx` — left unchanged

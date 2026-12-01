@@ -1,0 +1,12 @@
+Done. All checks pass. The only issue was the Go-style `const` declaration, which CX doesn't have.
+
+Changes to `/spiffs/names.cx`:
+- `const maxLen i32 = 5` → `var maxLen i32 = 5` (global variable)
+- Added `global maxLen` as the first line of `cut`, required for any function using a global
+
+The limit lives in the single `maxLen` global, so changing it re-cuts every name. Output:
+```
+Alexa
+Bo
+Chris
+```

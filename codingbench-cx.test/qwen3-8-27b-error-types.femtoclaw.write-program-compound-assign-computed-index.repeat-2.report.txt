@@ -1,0 +1,19 @@
+
+
+Done. Created `/spiffs/dice.cx` — a CX program that:
+
+- **Reads** `rolls.txt` from the folder it runs in (`os.ReadAllText`), so it works on any rolls file
+- **Parses** the space-separated rolls, using a `[]i32` slice of six counts (one per face) and adding each roll to its face's count
+- **Prints** `FACE: COUNT` for faces 1–6, then `most FACE` — the face rolled most often, with ties broken to the lowest face (strict `>` comparison, so the first/max face seen wins a tie)
+
+Verified output on the sample file (`3 6 1 6 2 6 3`):
+```
+1: 1
+2: 1
+3: 2
+4: 0
+5: 0
+6: 3
+most 6
+```
+Both task checks pass.

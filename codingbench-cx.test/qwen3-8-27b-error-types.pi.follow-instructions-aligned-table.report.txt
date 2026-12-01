@@ -1,0 +1,7 @@
+Done. `/spiffs/table.cx` passes both checks.
+
+**How it works:**
+- `pad(s, width)` prepends spaces to right-align a string to a given width, built from `string.ByteLength` and `string.Concatenation` (which only takes 2 args, so `main` nests two concatenations).
+- `main` loops `for n := 1; n <= 10; n++`, building each line as `pad(i32.str(n), 2) + " | " + pad(i32.str(n*n), 3)` and printing it with `string.PrintLine`.
+
+Output matches exactly: first line ` 1 |   1`, last line `10 | 100`, and the source never contains the literal `100`.

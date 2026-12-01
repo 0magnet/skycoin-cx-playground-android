@@ -1,0 +1,7 @@
+
+
+The fix was a simple typo: `nmae` → `name` on line 8. The program now correctly prints:
+```
+sensor ready
+sensor stopped
+```

@@ -1,0 +1,15 @@
+
+
+Created `/spiffs/hello.cx`:
+
+```
+package main
+
+import "sys/string"
+
+func main() {
+    string.PrintLine("hello")
+}
+```
+
+Verified: compiles and runs with `cx hello.cx`, printing `hello`, and the check passes.

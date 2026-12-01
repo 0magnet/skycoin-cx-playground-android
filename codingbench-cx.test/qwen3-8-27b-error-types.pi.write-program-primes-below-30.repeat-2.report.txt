@@ -1,0 +1,7 @@
+
+
+Created /spiffs/primes.cx — all checks pass.
+
+The program computes primes via an `isPrime(n)` helper: returns false for `n < 2`, then trial-divides from 2 up to `d * d <= n`. `main` loops `n` from 2 to 29, appending each prime to a line built with `string.Concatenation` (adding a leading space only when the line is non-empty), then prints it with `string.PrintLine`.
+
+Output: `2 3 5 7 11 13 17 19 23 29`

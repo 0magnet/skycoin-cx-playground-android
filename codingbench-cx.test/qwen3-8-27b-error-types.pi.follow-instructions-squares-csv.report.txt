@@ -1,0 +1,9 @@
+
+
+Created `/spiffs/squares.cx`. Output verified:
+
+```
+1,4,9,16,25
+```
+
+The loop computes each square as `i * i` and builds the line with `string.Concatenation`, adding a comma only between elements — no spaces, no trailing comma, and the literals 16/25 never appear in the source.

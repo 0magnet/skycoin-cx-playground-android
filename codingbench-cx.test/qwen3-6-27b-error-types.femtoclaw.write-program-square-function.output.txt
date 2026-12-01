@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=184
+
+
+Done! The program outputs:
+- `8` — from `double(4)` (4 + 4)
+- `49` — from `square(7)` (7 × 7)
+
+The `square` function was added to `lib.cx` and `main.cx` now prints both results.

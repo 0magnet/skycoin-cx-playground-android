@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=448
+Done. Renamed `calc` to `invoiceTotal` in all three files:
+
+- **/spiffs/lib/money.cx** — function declaration: `func invoiceTotal(cents []i32, taxPercent i32) (total i32)`
+- **/spiffs/main.cx** — the call in `main()`
+- **/spiffs/tests.cx** — all three test calls (`no tax`, `tax`, `empty`)
+
+Both verified working as before:
+- `cx main.cx lib/money.cx` → `invoice 1500` (exit 0)
+- `cx tests.cx lib/money.cx` → all three tests PASS (exit 0)

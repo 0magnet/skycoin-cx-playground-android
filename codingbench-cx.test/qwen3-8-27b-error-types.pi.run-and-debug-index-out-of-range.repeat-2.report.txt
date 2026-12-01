@@ -1,0 +1,3 @@
+
+
+Fixed. The bug was an off-by-one: the loop ran while `i <= len(names)`, so it tried to read `names[3]` after printing the last name, causing `CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE`. Changing the condition to `i < len(names)` (line 6) makes it print each name once, then `done`, with exit code 0.

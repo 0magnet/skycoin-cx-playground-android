@@ -1,0 +1,7 @@
+
+
+Fixed: the `average` loop started at `i := 1`, skipping the first element. Changed it to `i := 0`, and appended the changelog line. The program now prints "average 5".
+
+CHANGED: /spiffs/lib/math.cx, /spiffs/CHANGELOG.txt
+TESTS: ran
+RESULT: pass

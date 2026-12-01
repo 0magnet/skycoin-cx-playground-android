@@ -1,0 +1,10 @@
+
+
+Both checks pass. The solution:
+
+- **readings.cx** reads `readings.txt` from the current directory
+- Splits content into lines (handling missing trailing newline)
+- For each non-empty line, looks for a comma; if missing → bad
+- After the comma, checks the value is a pure integer (no spaces, non-numeric chars, etc.); if not → bad
+- Good lines increment count and add their value to sum
+- Outputs `count N`, `sum S`, `bad B`

@@ -1,0 +1,16 @@
+
+
+Fixed. In `/spiffs/max.cx`, `largest` now initializes `max` to `values[0]` and starts the loop at index 1, so it works for any non-empty list, including all-negative ones:
+
+```cx
+func largest(values []i32) (max i32) {
+	max = values[0]
+	for i := 1; i < len(values); i++ {
+		if values[i] > max {
+			max = values[i]
+		}
+	}
+}
+```
+
+Both checks pass — the program now prints `11` and `-2`.

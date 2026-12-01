@@ -1,0 +1,18 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=478
+
+
+The bug was **integer overflow**. File sizes up to 2 billion bytes each would sum to over 4.4 billion, exceeding i32's max (~2.1 billion).
+
+Fix applied to `total.cx`:
+1. Changed `total` from `i32` to `i64`
+2. Changed parsing from `string.ParseDecimalI32` to `string.ParseDecimalI64`  
+3. Changed output from `i32.str(total)` to `i64.str(total)`
+4. Added handling for a potential last line without a trailing newline
+
+The correct output is now:
+```
+files 4
+total 4400012345
+```

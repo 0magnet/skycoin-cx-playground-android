@@ -76,6 +76,9 @@ func compareRunsRead(c *config, names []string) ([]compareRun, error) {
 		if run.model == "" {
 			return nil, fmt.Errorf("%s.metrics.tsv has no recording rows", name)
 		}
+		if err := modelPriceLoad(run.model, c.priceList); err != nil {
+			return nil, err
+		}
 		runs = append(runs, run)
 	}
 	return runs, nil

@@ -1,0 +1,7 @@
+
+
+The program works correctly. It:
+
+- Loops from 1 to 12 computing `7 * i` each iteration
+- Uses only the allowed number literals: **1**, **7**, and **12**
+- Contains no hardcoded product values

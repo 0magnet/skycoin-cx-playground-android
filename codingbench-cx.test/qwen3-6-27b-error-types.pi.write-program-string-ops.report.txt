@@ -1,0 +1,15 @@
+The program works correctly. It outputs:
+
+```
+Alice, Bob, Charlie, Dave
+unique 4
+```
+
+Here's what `unique.cx` does:
+
+1. Reads `names.txt` from the working directory
+2. Splits by newlines and trims whitespace from each line
+3. Skips empty lines
+4. Tracks seen names in a slice, only appending previously-unseen names
+5. Joins the unique names with `", "` and prints them
+6. Prints `unique N` with the count

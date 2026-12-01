@@ -1,0 +1,17 @@
+
+
+Done. `/spiffs/times.cx` prints the 7 times table from 1 to 12:
+
+```
+7 x 1 = 7
+7 x 2 = 14
+...
+7 x 12 = 84
+```
+
+Implementation notes:
+- A single `for n <= 12` loop computes every line; `product = 7 * n` is done at runtime, so no table values appear in the source.
+- The only number literals are `1`, `12`, and `7` (plus none else), satisfying the literal constraint.
+- Strings are built with `string.Concatenation` and numbers converted via `i32.str(...)` — method form `n.str()` didn't parse in CX.
+
+All 12 checks pass.

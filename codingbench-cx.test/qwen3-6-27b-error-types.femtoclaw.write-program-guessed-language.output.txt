@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=365
+
+
+All 4 checks pass. 
+
+I've created `/spiffs/wc.cx` that mirrors the Go program's behavior:
+
+- Reads `words.txt` from the current folder
+- Splits words by spaces, tabs, newlines, and carriage returns (runs of separators count as one)
+- Counts total words and finds the longest (first one wins ties)
+- Prints `words N` and `longest W` using `sys/string` and `sys/os`

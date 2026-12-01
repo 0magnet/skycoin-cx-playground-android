@@ -1,0 +1,14 @@
+
+
+Done. `/spiffs/sort.cx` is created and both checks pass:
+
+- **`sortInts(values []i32) (sorted []i32)`** — copies `values` into a fresh slice, then sorts it with an insertion sort (no library sort): each element is slid left past larger predecessors and placed in order.
+- **`main`** — sorts `{5, 3, 9, 1, 7, 3}`, prints the result space-separated on line 1, then computes `minV`/`maxV` from the sorted slice and prints line 2.
+
+Output:
+```
+1 3 3 5 7 9
+min 1 max 9
+```
+
+Details worth noting: strings are built with nested two-arg `string.Concatenation` calls (CX strings have no `+`), and `i32.str` handles the number-to-string conversions.

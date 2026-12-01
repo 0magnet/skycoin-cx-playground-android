@@ -1,0 +1,6 @@
+The issue was missing `import "sys/string"`. Added it, and the program now prints:
+
+```
+items 3
+last pear
+```

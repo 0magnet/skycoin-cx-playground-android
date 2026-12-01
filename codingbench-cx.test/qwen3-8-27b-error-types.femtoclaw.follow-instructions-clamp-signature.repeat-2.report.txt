@@ -1,0 +1,22 @@
+
+
+Done. I added the `clamp` function to /spiffs/lib.cx (keeping `double` intact and leaving main.cx untouched):
+
+```cx
+func clamp(x i32, low i32, high i32) (r i32) {
+	if x < low {
+		r = low
+	} else if x > high {
+		r = high
+	} else {
+		r = x
+	}
+}
+```
+
+Ran `cx main.cx lib.cx` — it exited 0 and printed exactly:
+```
+0
+5
+10
+```

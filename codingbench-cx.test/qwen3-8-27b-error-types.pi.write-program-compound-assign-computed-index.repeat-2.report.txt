@@ -1,0 +1,18 @@
+Both checks pass. `/spiffs/dice.cx` is complete:
+
+- **Reads `rolls.txt`** via `os.ReadAllText` (relative to the run folder, so it works on other rolls files)
+- **Parses** by trimming whitespace, then looping: find the next space with `string.ByteIndexOfFirstSubstring`, parse the token before it with `string.ParseDecimalI32`, and advance past the space
+- **Counts** in `counts []i32` with 6 slots, incrementing `counts[face - 1]`
+- **Prints** `FACE: COUNT` for faces 1–6 (nested `string.Concatenation`, since it takes only 2 args)
+- **Finds the max** with a strict `>` scan starting from face 1, so ties keep the lowest face, then prints `most FACE`
+
+Output for the given rolls (`3 6 1 6 2 6 3`):
+```
+1: 1
+2: 1
+3: 2
+4: 0
+5: 0
+6: 3
+most 6
+```

@@ -1,0 +1,25 @@
+
+
+Fixed. The problem was `const maxLen i32 = 5` — CX has no `const`, only global `var` declarations. The change:
+
+```cx
+var maxLen i32 = 5
+
+func cut(name str) (short str) {
+	global maxLen
+	short = name
+	if string.ByteLength(name) > maxLen {
+		short = string.SubstringByByteRange(name, 0, maxLen)
+	}
+}
+```
+
+Now `maxLen` is a single global that `cut` declares via `global maxLen`, so changing it changes every cut. Output is exactly:
+
+```
+Alexa
+Bo
+Chris
+```
+
+Both checks pass.

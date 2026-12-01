@@ -1,0 +1,24 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=746
+
+
+Done. `/spiffs/change.cx` is written and both checks pass.
+
+The program:
+- `coins(amount, values)` walks values largest→smallest, greedily taking `amount / value` coins each step and reducing the remainder, appending counts in the order of `values`.
+- `main` calls it with values `{25, 10, 5, 1}` for 87 cents, then 30 cents, and a `report` helper prints the block:
+
+```
+87 cents:
+25 x 3
+10 x 1
+1 x 2
+coins 6
+30 cents:
+25 x 1
+5 x 1
+coins 2
+```
+
+Notes on decisions I made independently: I printed only coin values that were actually used (e.g. 30 cents skips the 10 line), kept the output as a helper print rather than inside `coins` (so the required signature stays clean), and used `i32.str(n)` style conversion since `n.str()` didn't parse.

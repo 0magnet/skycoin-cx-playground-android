@@ -1,0 +1,6 @@
+Fixed both bugs in `/spiffs/calendar.cx`:
+
+1. **`leapYear`** — was `year % 4 == 0 && year % 100 != 0`, which misclassified 2000 (a century year divisible by 400). Now: `year % 4 == 0 && year % 100 != 0 || year % 400 == 0`.
+2. **`daysInMonth`** — October was listed in the 30-day months and November was missing. Changed the condition to `month == 4 || month == 6 || month == 9 || month == 11`.
+
+All checks pass — the run now prints only `0 failed`.

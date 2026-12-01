@@ -1,0 +1,14 @@
+
+
+Done. Created `/spiffs/errors.cx`:
+
+- Reads `log.txt` via `os.ReadAllText` (import `sys/os`), so it works with any log file
+- Walks the text line by line, counting from 1, and prints `N: line` for each line containing `ERROR`
+- Prints `errors: N` with the count at the end
+
+Verified against the existing `log.txt`:
+```
+2: ERROR disk full
+5: ERROR timeout
+errors: 2
+```

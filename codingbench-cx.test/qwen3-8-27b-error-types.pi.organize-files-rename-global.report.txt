@@ -1,0 +1,8 @@
+
+
+Done. Renamed `gCount` to `gTotal` in both files:
+
+- `/spiffs/state.cx`: global declaration `var gTotal i32 = 0`
+- `/spiffs/main.cx`: `global gTotal` declaration line and all three uses
+
+Program runs as `cx main.cx state.cx` and prints `20` (same as before), and all 4 checks pass.

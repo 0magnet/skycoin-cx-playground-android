@@ -1,0 +1,1 @@
+Fixed. The loop condition was `i <= len(names)` which caused an out-of-bounds access on the last iteration. Changed it to `i < len(names)`.

@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=109
+
+
+Done. The `string.PrintLine("DEBUG name set")` line has been removed. The rest of the program is unchanged.

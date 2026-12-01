@@ -1,0 +1,11 @@
+
+
+All 4 checks pass. The port is complete:
+
+**`/spiffs/wc.cx`** — reads `words.txt` via `os.ReadAllText` (relative to the run folder), prints `no words` if it's missing, otherwise scans the text byte by byte, treating spaces and newlines as separators where runs count as one. It accumulates the count and the longest word (strict `>` so the first of several equally-long words wins), then prints `words N` and `longest W` built with `string.Concatenation`. `wc.go` and `words.txt` are untouched.
+
+Output on the sample file:
+```
+words 9
+longest quick
+```

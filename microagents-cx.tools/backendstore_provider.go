@@ -178,11 +178,36 @@ type anthropicTool struct {
 }
 
 type anthropicRequest struct {
-	Model     string             `json:"model"`
-	MaxTokens int                `json:"max_tokens,omitempty"`
-	System    string             `json:"system,omitempty"`
-	Messages  []anthropicMessage `json:"messages"`
-	Tools     []anthropicTool    `json:"tools,omitempty"`
+	Model     string              `json:"model"`
+	MaxTokens int                 `json:"max_tokens,omitempty"`
+	System    anthropicSystemText `json:"system,omitempty"`
+	Messages  []anthropicMessage  `json:"messages"`
+	Tools     []anthropicTool     `json:"tools,omitempty"`
+}
+
+// anthropicSystemText is the system prompt, sent as a string or, by pi, as
+// a list of text blocks, which it joins.
+type anthropicSystemText string
+
+func (s *anthropicSystemText) UnmarshalJSON(data []byte) error {
+	var blocks []anthropicBlock
+	if json.Unmarshal(data, &blocks) != nil {
+		var text string
+		if err := json.Unmarshal(data, &text); err != nil {
+			return err
+		}
+		*s = anthropicSystemText(text)
+		return nil
+	}
+	var b bytes.Buffer
+	for i, block := range blocks {
+		if i > 0 {
+			b.WriteString("\n\n")
+		}
+		b.WriteString(block.Text)
+	}
+	*s = anthropicSystemText(b.String())
+	return nil
 }
 
 type anthropicUsage struct {
@@ -292,7 +317,7 @@ func OpenAIRequestFromAnthropic(body []byte) ([]byte, error) {
 	}
 	out := openAIRequest{Model: in.Model, MaxTokens: in.MaxTokens}
 	if in.System != "" {
-		out.Messages = append(out.Messages, openAIMessage{Role: "system", Content: stringPointer(in.System)})
+		out.Messages = append(out.Messages, openAIMessage{Role: "system", Content: stringPointer(string(in.System))})
 	}
 	for _, m := range in.Messages {
 		blocks, err := anthropicBlocks(m.Content)
@@ -419,7 +444,7 @@ func AnthropicRequestFromOpenAI(body []byte) ([]byte, error) {
 		}
 		flush()
 		if m.Role == "system" {
-			out.System = text
+			out.System = anthropicSystemText(text)
 			continue
 		}
 		if len(m.ToolCalls) == 0 {

@@ -1,0 +1,12 @@
+
+
+Fixed. The program now prints:
+```
+files 4
+total 4400012345
+```
+
+Changes made:
+1. **`i32` → `i64` for `total`** — the sum of values up to 2B each can exceed `i32` max (~2.1B). The true total is 4,400,012,345.
+2. **`ParseDecimalI32` → `ParseDecimalI64`** — matching the new type.
+3. **Handle last line** — the original loop stops when there's no trailing newline, silently skipping the last number. Added a check for remaining text after the loop.

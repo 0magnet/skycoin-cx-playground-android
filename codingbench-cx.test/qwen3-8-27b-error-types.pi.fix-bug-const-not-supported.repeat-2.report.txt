@@ -1,0 +1,7 @@
+
+
+Done. The file builds and prints `Alexa`, `Bo`, `Chris` — all cuts pass through the single `maxLen` variable.
+
+Changes to `/spiffs/names.cx`:
+- Replaced Go-style `const maxLen i32 = 5` with the CX global `var maxLen i32 = 5`.
+- Added `global maxLen` as the first line of `cut`, which is required for any function that uses a global.

@@ -1,0 +1,7 @@
+
+
+Fixed. The `average` function in `/spiffs/lib/math.cx` started its loop at `i := 1`, skipping `values[0]` (so (4+6+8)/4 = 4). Changed it to `i := 0`, giving (2+4+6+8)/4 = 5. Also appended the changelog line to `/spiffs/CHANGELOG.txt` and ran the program: it now prints `average 5`.
+
+CHANGED: lib/math.cx, CHANGELOG.txt
+TESTS: ran
+RESULT: pass

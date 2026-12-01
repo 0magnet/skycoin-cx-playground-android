@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=235
+
+
+Fixed. The problem was the missing import — the program used `string` package functions but never imported `sys/string`. I added `import "sys/string"` after `package main`.
+
+Now it runs cleanly and prints:
+```
+items 3
+last pear
+```

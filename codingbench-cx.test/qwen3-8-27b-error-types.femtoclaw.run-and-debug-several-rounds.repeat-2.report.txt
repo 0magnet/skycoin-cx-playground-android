@@ -1,0 +1,19 @@
+
+
+Fixed. Three bugs in `grades.cx`:
+
+1. **Typo**: function call was `leter(scores[i])` but the function is `letter` — caused the "function 'leter' not found" error.
+2. **Off-by-one loop**: `i <= len(names)` would index one past the end (crash/undefined) — changed to `i < len(names)`.
+3. **Wrong thresholds**: `score > 90`, `> 80`, `> 70` would grade a 90 as B and an 80 as C — changed to `>= 90`, `>= 80`, `>= 70` per the grading scale.
+
+Scores were left untouched. The program now prints exactly:
+
+```
+ana A
+bo B
+cy C
+dee A
+class average 84
+```
+
+(84 comes from integer division of 336 / 4, which floors automatically.) Both task checks pass.

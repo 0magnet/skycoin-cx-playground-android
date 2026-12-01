@@ -1,0 +1,24 @@
+
+
+All 12 checks pass. The final `/spiffs/times.cx`:
+
+```cx
+package main
+
+import "sys/string"
+
+func main() {
+    for i := 1; i <= 12; i++ {
+        product := 7 * i
+        line := string.Concatenation("7 x ", i32.str(i))
+        line = string.Concatenation(line, string.Concatenation(" = ", i32.str(product)))
+        string.PrintLine(line)
+    }
+}
+```
+
+Key points:
+- All 12 lines computed in a `for` loop via `7 * i` — no product literals in source
+- Only number literals used: `1`, `7`, `12`
+- `string.Concatenation` takes exactly 2 args, so the `= P` part is nested
+- Conversions use the `i32.str(n)` form (not Go-style `i.str()`)

@@ -1,0 +1,9 @@
+
+
+Done. I changed only the version in `/spiffs/app.cx` from `1.0` to `1.1`:
+
+```
+var Version str = "1.1"
+```
+
+Everything else — imports, whitespace, comments, and all other code — is untouched.

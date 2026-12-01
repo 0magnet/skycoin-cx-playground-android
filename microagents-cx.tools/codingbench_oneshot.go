@@ -376,6 +376,11 @@ func piToolCallApply(spiffs, tool string, input json.RawMessage) error {
 		abs = filepath.Join("/spiffs", abs)
 	}
 	abs = filepath.Clean(abs)
+	// pi's /tmp is private to its sandbox and never judged, so replay
+	// leaves a write there out.
+	if strings.HasPrefix(abs, "/tmp/") {
+		return nil
+	}
 	if !strings.HasPrefix(abs, "/spiffs/") {
 		return fmt.Errorf("%s is outside /spiffs", args.Path)
 	}

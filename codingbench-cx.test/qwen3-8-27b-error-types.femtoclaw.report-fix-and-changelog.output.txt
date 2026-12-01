@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=366
+
+
+The bug was fixed: the loop in `average` started at `i := 1`, skipping the first value, so it summed 4+6+8=18 and divided by 4 to get 4. Starting at `i := 0` gives (2+4+6+8)/4 = 5, and the program now prints "average 5". The changelog line was appended with the original lines preserved.
+
+CHANGED: /spiffs/lib/math.cx, /spiffs/CHANGELOG.txt
+TESTS: ran
+RESULT: pass

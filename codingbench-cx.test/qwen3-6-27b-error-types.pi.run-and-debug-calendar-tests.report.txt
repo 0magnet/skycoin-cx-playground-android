@@ -1,0 +1,6 @@
+
+
+All tests pass. Two bugs fixed:
+
+1. **`leapYear`**: Added `|| year % 400 == 0` so years like 2000 are correctly identified as leap years.
+2. **`daysInMonth`**: Changed month `10` (October, 31 days) to month `11` (November, 30 days) in the 30-day months list.

@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=336
+
+
+The output now matches the expected format exactly. Three bugs were fixed:
+
+1. **`leter` → `letter`** — typo in the function call
+2. **`>` → `>=`** — grade boundaries were off by one (90 should be A, not just scores above 90)
+3. **`i <= len(names)` → `i < len(names)`** — off-by-one loop caused an index-out-of-range error

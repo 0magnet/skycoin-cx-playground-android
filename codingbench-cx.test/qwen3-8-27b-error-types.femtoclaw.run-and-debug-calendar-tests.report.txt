@@ -1,0 +1,6 @@
+
+
+Fixed both bugs in `/spiffs/calendar.cx` — the run now prints only `0 failed` and both checks pass:
+
+1. **`leapYear`**: `year % 4 == 0 && year % 100 != 0` missed the 400-year rule, so 2000 was treated as non-leap. Fixed to `year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)`.
+2. **`daysInMonth`**: October (month 10) was wrongly in the 30-day group while November (month 11) was missing. Fixed the condition to `month == 4 || month == 6 || month == 9 || month == 11`.

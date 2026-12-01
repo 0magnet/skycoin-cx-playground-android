@@ -1,0 +1,17 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=383
+
+
+Fixed. The bug was an off-by-one in the loop on line 6: `for i := 0; i <= len(names); i++` iterated one time too far, so `names[3]` was accessed on a 3-element slice and the runtime raised `SLICE_INDEX_OUT_OF_RANGE` after printing the three names.
+
+I changed `<=` to `<` so the loop stops at the last valid index. It now runs cleanly:
+
+```
+Ana
+Bo
+Cy
+done
+```
+
+and the check passes.

@@ -1,0 +1,13 @@
+
+
+Fixed. The problem was that `row` was declared once outside the loop, so `append(grid, row)` stored the same slice three times — every row ended up pointing at the final row's values. Moving the `var row []i32 = []i32{0, 0, 0, 0}` declaration inside the loop gives each row its own slice.
+
+The output now matches:
+```
+1 2 3 4
+2 4 6 8
+3 6 9 12
+sum 60
+```
+
+Both checks pass, and the grid is still built in `var grid [][]i32` and printed from it.

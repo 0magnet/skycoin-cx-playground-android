@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=162
+
+
+Done. Created `/spiffs/stats.cx` with the `mean` function that sums the values and divides by the count (integer division, which rounds down). Both checks pass.

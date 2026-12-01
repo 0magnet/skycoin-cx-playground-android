@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=465
+
+
+All 3 checks pass. The `receipt.cx` file:
+
+- Declares `global shopName` and `global taxPercent` to use the values from `settings.cx` directly (not copies)
+- Prints the shop name on the first line
+- Prints `"net "` followed by the cents amount
+- Computes tax as `cents * taxPercent / 100` (integer division rounds down) and prints `"total "` with the total (cents + tax)
+
+For 1000 cents: shop name "Corner Shop", net 1000, tax = 1000×8/100 = 80, total = 1080. ✓

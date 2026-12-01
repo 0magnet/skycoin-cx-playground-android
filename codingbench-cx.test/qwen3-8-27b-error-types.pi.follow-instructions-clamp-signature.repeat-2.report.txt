@@ -1,0 +1,11 @@
+
+
+Done. Added `func clamp(x i32, low i32, high i32) (r i32)` to /spiffs/lib.cx (keeping `double`), main.cx untouched. Running `cx main.cx lib.cx` prints:
+
+```
+0
+5
+10
+```
+
+All 4 checks pass.

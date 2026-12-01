@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=159
+
+
+I changed the limit value in settings.cx from 10 to 25. The program now prints "limit 25", and all checks pass.
+
+CHANGED: settings.cx
+TESTS: ran
+RESULT: pass

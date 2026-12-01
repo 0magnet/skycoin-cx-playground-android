@@ -1,0 +1,3 @@
+
+
+The program works correctly. Each line shows `n` right-aligned in 2 characters, `" | "`, then `n*n` right-aligned in 3 characters, from 1 to 10. It uses a loop and never hardcodes `100`.

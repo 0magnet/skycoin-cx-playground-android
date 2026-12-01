@@ -1,0 +1,11 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=287
+
+
+Fixed. The log showed a compile error on line 8: `identifier 'nmae' does not exist` — a typo in the variable name (it should be `name`, matching the declaration on line 4). I corrected the typo and verified the program now runs cleanly, printing:
+
+```
+sensor ready
+sensor stopped
+```

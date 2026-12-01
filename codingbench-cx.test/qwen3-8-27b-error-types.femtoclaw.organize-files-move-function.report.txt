@@ -1,0 +1,27 @@
+
+
+Done. I moved `greeting` from `main.cx` into a new `util.cx`:
+
+**`/spiffs/util.cx`** (new file):
+```cx
+package main
+
+import "sys/string"
+
+func greeting(name str) (text str) {
+	text = string.Concatenation("Welcome, ", name)
+}
+```
+
+**`/spiffs/main.cx`** (no longer defines `greeting`):
+```cx
+package main
+
+import "sys/string"
+
+func main() {
+	string.PrintLine(greeting("Ana"))
+}
+```
+
+Verified: `cx main.cx util.cx` prints `Welcome, Ana` (exit code 0), and all 3 checks pass.

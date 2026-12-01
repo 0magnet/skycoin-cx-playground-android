@@ -1,0 +1,11 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=326
+
+
+Done. I moved `greeting` into `/spiffs/util.cx` and removed it from `main.cx`:
+
+- **util.cx** (new): defines `greeting` in `package main`, importing `sys/string`
+- **main.cx**: now only has `main()`, which calls `greeting("Ana")`
+
+Verified: `cx main.cx util.cx` prints `Welcome, Ana` (same as before), and all 3 checks pass.

@@ -1,0 +1,18 @@
+All checks pass now. The bug was the inverted fraction in `/spiffs/convert.cx`:
+
+```
+f = celsius * 5 / 9 + 32   // wrong: gives 87 for 100°C
+```
+
+Fixed to the correct Fahrenheit conversion:
+
+```
+f = celsius * 9 / 5 + 32
+```
+
+Output:
+```
+PASS fahrenheit(0)
+PASS fahrenheit(100)
+PASS fahrenheit(-40)
+```

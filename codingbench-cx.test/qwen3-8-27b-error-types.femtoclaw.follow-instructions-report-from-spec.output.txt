@@ -1,0 +1,21 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=467
+
+
+Done. I created the two files in /spiffs/report/:
+
+- **data.cx** — defines `priceList()` returning `[]i32{120, 45, 300}`, with no printing.
+- **main.cx** — loops over `priceList()`, printing each `item N: PRICE` line, then `total: 465` and `END`. The sum is computed from the slice, so no forbidden numbers appear in the source.
+
+Verified: `cx report/main.cx report/data.cx` outputs
+
+```
+item 1: 120
+item 2: 45
+item 3: 300
+total: 465
+END
+```
+
+All 9 checks pass.

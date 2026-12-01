@@ -1,0 +1,7 @@
+
+
+Fixed. `/spiffs/greet.cx` now prints "Hello, world" (verified by running).
+
+CHANGED: greet.cx
+TESTS: ran
+RESULT: pass

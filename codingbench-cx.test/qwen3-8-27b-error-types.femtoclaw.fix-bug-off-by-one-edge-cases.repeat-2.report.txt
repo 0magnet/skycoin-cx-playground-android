@@ -1,0 +1,15 @@
+
+
+Fixed. The bug in `longestRun` had two parts:
+
+1. **Off-by-one loop bound** — `for i := 1; i < len(values) - 1; i++` skipped the final element, so `{5, 7, 7, 7, 7}` reported 3 instead of 4. Now the loop runs over every index `i := 0; i < len(values); i++`.
+2. **Wrong empty-list result** — `best` was initialized to 1, so an empty list printed 1. Now `best = 0` (and `run` starts at 0, incremented when the element equals its predecessor, guarded by `i > 0`).
+
+`main` is unchanged, and the program now prints:
+```
+3
+4
+1
+0
+```
+Both checks pass.

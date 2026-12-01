@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=124
+
+
+Fixed — I changed `"Helo, world"` to `"Hello, world"` in /spiffs/greet.cx. Verified it now prints:
+
+```
+Hello, world
+```

@@ -1,0 +1,3 @@
+
+
+All checks pass. The bug was the incorrect formula: `celsius * 5 / 9` should be `celsius * 9 / 5` for Fahrenheit conversion.

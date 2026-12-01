@@ -1,0 +1,10 @@
+
+
+All fixed. The program now prints `passed 4`, `average 70`, `best 90`, and checks pass.
+
+Bugs fixed:
+1. **stats.cx — `countAtLeast`**: `scores[i] > limit` → `scores[i] >= limit` (the 60 was excluded).
+2. **stats.cx — `average`**: `total / (len(scores) - 1)` → `total / len(scores)` (off-by-one divisor).
+3. **main.cx — best**: `scores[2]` hardcoded index → new `best()` function that finds the maximum in the slice.
+
+Scores left untouched: `[]i32{50, 90, 60, 80, 70}`.

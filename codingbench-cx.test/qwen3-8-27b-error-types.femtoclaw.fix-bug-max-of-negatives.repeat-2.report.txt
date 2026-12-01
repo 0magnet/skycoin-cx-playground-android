@@ -1,0 +1,13 @@
+
+
+Fixed. The bug was in the initialization: `max = 0` meant that any list containing only negative numbers would report `0` as the largest, since no value exceeded the initial 0.
+
+The fix:
+- `max = values[0]` — start with the first element
+- `for i := 1; i < len(values); i++` — compare against the rest
+
+Now `largest` works for any non-empty list. Verified output:
+```
+11
+-2
+```

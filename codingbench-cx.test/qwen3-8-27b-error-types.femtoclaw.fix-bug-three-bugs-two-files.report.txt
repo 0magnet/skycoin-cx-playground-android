@@ -1,0 +1,14 @@
+
+
+Fixed — all checks pass. There were three bugs:
+
+1. **`countAtLeast` in stats.cx** used `>` instead of `>=`, so the score of 60 wasn't counted as a pass (3 instead of 4).
+2. **`average` in stats.cx** divided by `len(scores) - 1` (4) instead of `len(scores)` (5), giving 87 instead of 70.
+3. **`main.cx`** printed `scores[2]` (which is 60) as the "best" score. I added a `best` function in stats.cx that scans for the actual maximum, and main now calls it.
+
+Scores left untouched as `{50, 90, 60, 80, 70}`. Output is now:
+```
+passed 4
+average 70
+best 90
+```

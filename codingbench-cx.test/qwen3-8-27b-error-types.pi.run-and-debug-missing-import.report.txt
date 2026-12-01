@@ -1,0 +1,23 @@
+
+
+Fixed. The only issue was the missing import — I added `import "sys/string"` to `/spiffs/report.cx`:
+
+```cx
+package main
+
+import "sys/string"
+
+func main() {
+	var items []str = []str{"apple", "fig", "pear"}
+	string.PrintLine(string.Concatenation("items ", i32.str(len(items))))
+	string.PrintLine(string.Concatenation("last ", items[len(items) - 1]))
+}
+```
+
+It now runs cleanly and prints:
+```
+items 3
+last pear
+```
+
+Check passes.

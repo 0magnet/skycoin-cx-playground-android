@@ -1,0 +1,13 @@
+
+
+Created `/spiffs/sum.cx`. It reads `scores.csv`, skips the header, accumulates points per name in first-appearance order (summing repeats like `ana` and `bo`), then prints a `total` line for the overall sum.
+
+Output for the current file:
+```
+ana 15
+bo 8
+cy 3
+total 26
+```
+
+All checks pass.

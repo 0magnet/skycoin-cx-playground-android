@@ -1,0 +1,26 @@
+Done. `/spiffs/table.cx` passes both checks:
+
+```
+package main
+
+import "sys/string"
+
+func main() {
+    for n := 1; n <= 10; n++ {
+        left := i32.str(n)
+        if string.ByteLength(left) < 2 {
+            left = string.Concatenation(" ", left)
+        }
+        right := i32.str(n * n)
+        if string.ByteLength(right) < 2 {
+            right = string.Concatenation("  ", right)
+        } else if string.ByteLength(right) < 3 {
+            right = string.Concatenation(" ", right)
+        }
+        string.PrintLine(string.Concatenation(string.Concatenation(left, " | "), right))
+    }
+}
+```
+
+- Loops `n` from 1 to 10, padding `n` to width 2 and `n*n` to width 3 via `ByteLength` + `Concatenation` (two-arg only)
+- Uses a literal `10` for the loop bound, so `100` appears only in the output

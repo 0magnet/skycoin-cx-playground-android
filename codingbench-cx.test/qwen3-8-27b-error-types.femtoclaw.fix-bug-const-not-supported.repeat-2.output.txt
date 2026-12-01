@@ -1,0 +1,19 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=453
+
+
+Fixed and verified. The problem was `const maxLen i32 = 5` — CX has no `const`, so it won't compile.
+
+Changes to `/spiffs/names.cx`:
+- Replaced `const` with a global `var maxLen i32 = 5` — the single place where the 5-byte limit lives, so changing it changes every cut.
+- Added `global maxLen` as the first line in `cut()`, which is how CX functions declare that they use a global.
+
+Output (exit code 0):
+```
+Alexa
+Bo
+Chris
+```
+
+All 2 checks pass.

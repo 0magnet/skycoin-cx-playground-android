@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=267
+
+
+Fixed. The bug was `minutes % 100` instead of `minutes % 60` for the remainder minutes — now `110` prints `1:30` and `125` prints `2:05`. I also bumped VERSION.txt to 1.4.1 and ran the program to verify.
+
+CHANGED: lib/clock.cx, VERSION.txt
+TESTS: ran
+RESULT: pass

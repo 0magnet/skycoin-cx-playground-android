@@ -1,0 +1,8 @@
+
+
+Fixed. The bug was a simple typo on line 8: the variable was spelled `nmae` instead of `name`, so the compiler couldn't resolve it (`identifier 'nmae' does not exist`). After correcting it to `name`, the program runs cleanly and prints:
+
+```
+sensor ready
+sensor stopped
+```

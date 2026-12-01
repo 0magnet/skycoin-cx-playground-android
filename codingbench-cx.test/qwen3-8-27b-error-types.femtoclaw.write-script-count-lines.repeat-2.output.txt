@@ -1,0 +1,11 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=403
+
+
+Done. Created `/spiffs/count.cx`:
+
+- Reads `data.txt` with `os.ReadAllText` and counts the `\n` characters (each line ends with a newline, so newline count = line count).
+- Prints the count as a single number via `string.PrintLine(i32.str(count))`.
+
+Verified: with the local `data.txt` (apple/banana/cherry) it prints `3`, and both checks pass. Since it counts dynamically, it works on any `data.txt`.

@@ -1,0 +1,8 @@
+
+
+Done. Files in `/spiffs/src/`: `a.cx`, `b.cx`, `c.cx`.
+
+- **`c.cx`** was the broken one: `r = 3 +` — a dangling operator making the expression incomplete. Fixed to `r = 3`.
+- `a.cx` and `b.cx` were fine.
+
+`cx src/a.cx src/b.cx src/c.cx` now compiles and prints `6` (1 + 2 + 3), and the check passes.

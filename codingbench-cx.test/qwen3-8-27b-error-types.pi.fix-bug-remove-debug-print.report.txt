@@ -1,0 +1,14 @@
+
+
+Removed the DEBUG print from /spiffs/main.cx. The file now:
+
+```cx
+package main
+
+import "sys/string"
+
+func main() {
+	var name str = "Ana"
+	string.PrintLine(string.Concatenation("Hi ", name))
+}
+```

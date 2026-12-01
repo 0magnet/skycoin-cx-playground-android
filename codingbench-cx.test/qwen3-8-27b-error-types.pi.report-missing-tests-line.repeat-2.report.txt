@@ -1,0 +1,7 @@
+
+
+Fixed: the bug was `minutes % 100` instead of `minutes % 60` in `/spiffs/lib/clock.cx`. The program now prints `1:30` and `2:05`, and all checks pass.
+
+CHANGED: lib/clock.cx, VERSION.txt
+TESTS: ran
+RESULT: pass

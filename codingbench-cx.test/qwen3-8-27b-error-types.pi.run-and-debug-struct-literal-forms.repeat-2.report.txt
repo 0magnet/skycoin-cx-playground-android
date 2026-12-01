@@ -1,0 +1,10 @@
+
+
+Fixed. The bug was the composite literals — CX (like Go here) requires named fields: `Point{0, 0}` → `Point{x: 0, y: 0}` and `Rect{..., ...}` → `Rect{min: ..., max: ...}`.
+
+Now it builds and prints:
+```
+6
+12
+total 18
+```

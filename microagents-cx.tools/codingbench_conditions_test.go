@@ -61,3 +61,16 @@ func TestConditionErrorTypes(t *testing.T) {
 		t.Errorf("conditionNoteCut: %q", got)
 	}
 }
+
+// TestConditionPassesText checks the solved rule of runs with equal and
+// with different passes.
+func TestConditionPassesText(t *testing.T) {
+	two := conditionRun{label: "a", run: compareRun{passes: 2}}
+	one := conditionRun{label: "b", run: compareRun{passes: 1}}
+	if got := conditionPassesText([]conditionRun{two, two}); got != "2 of its runs solved it" {
+		t.Errorf("equal passes: %q", got)
+	}
+	if got := conditionPassesText([]conditionRun{two, one}); !strings.Contains(got, "2 for a, 1 for b") {
+		t.Errorf("different passes: %q", got)
+	}
+}

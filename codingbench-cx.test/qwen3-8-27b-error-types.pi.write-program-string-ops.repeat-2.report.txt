@@ -1,0 +1,15 @@
+
+
+Created `/spiffs/unique.cx`. It:
+1. Reads `names.txt` via `os.ReadAllText`
+2. Splits into lines, trimming whitespace and skipping empty lines
+3. Tracks names in a slice, skipping any already seen (compared with `string.EqualityByByteValue`)
+4. Prints the unique names joined by `", "` on one line, then `unique N`
+
+Verified output on the provided `names.txt`:
+```
+ana, bo, cy
+unique 3
+```
+
+Both checks pass.

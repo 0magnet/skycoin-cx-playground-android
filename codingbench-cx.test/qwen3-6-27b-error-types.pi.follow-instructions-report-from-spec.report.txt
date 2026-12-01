@@ -1,0 +1,4 @@
+All 9 checks pass. The program:
+
+- **`data.cx`** — defines `func priceList()` returning `[120, 45, 300]`, prints nothing
+- **`main.cx`** — iterates over prices, prints each as `"item N: PRICE"`, computes the sum, prints `"total: 465"` and `"END"` without hardcoding any numeric values

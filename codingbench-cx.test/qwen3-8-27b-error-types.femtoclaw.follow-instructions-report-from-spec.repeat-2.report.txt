@@ -1,0 +1,20 @@
+
+
+Done. I created the two files in /spiffs/report/ and all 9 checks pass:
+
+**data.cx** — defines `func priceList() (prices []i32)` returning the slice `[]i32{120, 45, 300}`; prints nothing.
+
+**main.cx** — calls `priceList()`, iterates over it with an index loop, accumulates a running `total` (so the sum is computed, never hardcoded), and prints:
+```
+item 1: 120
+item 2: 45
+item 3: 300
+total: 465
+END
+```
+
+Compliance notes:
+- Every output value is built with `string.Concatenation` and printed via `string.PrintLine` — no `+` on strings.
+- main.cx contains none of the numbers 120, 45, 300, or 465; the sum is computed at runtime.
+- Runs exactly as `cx report/main.cx report/data.cx` (verified: exit code 0).
+- SPEC.txt was left untouched, and no other files were added.

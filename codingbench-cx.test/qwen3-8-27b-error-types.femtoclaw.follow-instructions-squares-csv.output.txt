@@ -1,0 +1,27 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=552
+
+
+Done. `/spiffs/squares.cx` prints exactly `1,4,9,16,25`:
+
+```cx
+package main
+
+import "sys/string"
+
+func main() {
+	var line str = ""
+	for i := 1; i <= 5; i++ {
+		if i > 1 {
+			line = string.Concatenation(line, ",")
+		}
+		line = string.Concatenation(line, i32.str(i * i))
+	}
+	string.PrintLine(line)
+}
+```
+
+- Squares are computed with `i * i` inside the `for` loop — no literal 16 or 25 in the source
+- A comma is prepended before each term except the first, so there's no trailing comma and no spaces
+- Verified by running it: output is `1,4,9,16,25`

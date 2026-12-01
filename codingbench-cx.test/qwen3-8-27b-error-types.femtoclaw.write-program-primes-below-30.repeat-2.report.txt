@@ -1,0 +1,5 @@
+Created /spiffs/primes.cx. It uses an `isPrime` helper that trial-divides each candidate (divisors 2 through √n), then builds a space-separated line of every prime below 30 and prints it. Verified output:
+
+```
+2 3 5 7 11 13 17 19 23 29
+```
