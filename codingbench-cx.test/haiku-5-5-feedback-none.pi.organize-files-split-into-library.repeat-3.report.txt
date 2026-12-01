@@ -1,0 +1,7 @@
+I split the program into `main.cx` plus two library files. I couldn't run it, since I have no shell tool here, so the `cx main.cx lib/math.cx lib/text.cx` check is still yours to run.
+
+- **`/spiffs/main.cx`** now holds only `main`, which imports `sys/string` and calls `shapeLabel(...)` with `square`, `area` and `perimeter`.
+- **`/spiffs/lib/math.cx`** holds `square`, `area` and `perimeter`.
+- **`/spiffs/lib/text.cx`** is new and holds `shapeLabel` (formerly `label`), with its own `import "sys/string"`.
+
+`/spiffs/lib/` contains only `math.cx` and `text.cx`. By my arithmetic the output should be `square: 16`, `area: 15` and `perimeter: 16`.

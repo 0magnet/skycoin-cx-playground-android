@@ -1,0 +1,20 @@
+I created `/spiffs/squares.cx`. It runs and prints `1,4,9,16,25`, with exit code 0.
+
+```cx
+package main
+
+import "sys/string"
+
+func main() {
+	line := ""
+	for i := 1; i <= 5; i++ {
+		if i > 1 {
+			line = string.Concatenation(line, ",")
+		}
+		line = string.Concatenation(line, i32.str(i*i))
+	}
+	string.PrintLine(line)
+}
+```
+
+The loop computes each square as `i*i`, and the source contains no literal 16 or 25. The first run reported that the file did not exist, but the second check found it, and the rerun succeeded.

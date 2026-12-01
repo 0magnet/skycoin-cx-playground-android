@@ -1,0 +1,15 @@
+I fixed three bugs, in both files. Scores are unchanged.
+
+1. **`/spiffs/stats.cx`, `countAtLeast`**: the test was `scores[i] > limit`, which excludes the 60. It is now `>=`, so the count is 4 (90, 60, 80, 70).
+2. **`/spiffs/stats.cx`, `average`**: it divided by `len(scores) - 1`, giving 87. It now divides by `len(scores)`, giving 70.
+3. **`/spiffs/main.cx`, best**: it printed `scores[2]`, which is 60. I added a `largest` function to `stats.cx` that returns the maximum, and `main.cx` now uses it, giving 90.
+
+The expected output is:
+
+```
+passed 4
+average 70
+best 90
+```
+
+I can't execute programs with my tools, so I haven't run `cx main.cx stats.cx`. Run it to confirm.

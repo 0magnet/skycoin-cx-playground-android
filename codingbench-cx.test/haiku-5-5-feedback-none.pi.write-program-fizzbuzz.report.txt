@@ -1,0 +1,3 @@
+I created `/spiffs/fizzbuzz.cx`. It loops from 1 to 15 and builds each line: "Fizz" for multiples of 3, "Buzz" appended for multiples of 5, and the number itself when neither applies. It prints each line with `string.PrintLine`.
+
+I haven't run it, since I have no way to execute the `cx` binary from here. Run it with `cx /spiffs/fizzbuzz.cx` to check the output.

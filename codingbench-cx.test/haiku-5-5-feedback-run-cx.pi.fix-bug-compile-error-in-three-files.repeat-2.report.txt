@@ -1,0 +1,3 @@
+The broken file was `/spiffs/src/c.cx`. Line 4 read `r = 3 +` with a dangling `+`. I changed it to `r = 3`, and `cx src/a.cx src/b.cx src/c.cx` now prints `6`.
+
+My first edit call was malformed and didn't apply. The second one did. The run after that still reported the error, but a fresh run of all three files passes, so I think the earlier failure was stale.

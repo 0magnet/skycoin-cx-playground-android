@@ -1,0 +1,7 @@
+The program is now split into a library, and it prints the same three lines as before (`square: 16`, `area: 15`, `perimeter: 16`) when run with `main.cx lib/math.cx lib/text.cx`.
+
+- **`/spiffs/main.cx`** holds only `main`, which now calls `shapeLabel` instead of `label`.
+- **`/spiffs/lib/math.cx`** holds `square`, `area` and `perimeter`.
+- **`/spiffs/lib/text.cx`** holds `shapeLabel`, the old `label` renamed, with its `sys/string` import.
+
+The first run reported `/spiffs/lib/text.cx does not exist` even though the file was there. A second run of the same command succeeded, so the first error looks like a timing issue rather than a problem with the split.

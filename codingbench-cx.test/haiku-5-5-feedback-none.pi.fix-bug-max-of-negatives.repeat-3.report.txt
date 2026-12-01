@@ -1,0 +1,8 @@
+I fixed `largest` in `/spiffs/max.cx`. It set `max = 0` and only compared against it, so an all-negative list never got past 0. It now starts from the first element and loops from index 1:
+
+```cx
+max = values[0]
+for i := 1; i < len(values); i++ {
+```
+
+For `-8, -2, -5` it now returns -2. I haven't run the program to confirm this.

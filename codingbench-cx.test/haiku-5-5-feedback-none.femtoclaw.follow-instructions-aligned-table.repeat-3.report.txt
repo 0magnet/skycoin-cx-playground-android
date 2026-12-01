@@ -1,0 +1,3 @@
+I wrote `/spiffs/table.cx`. It loops over n from 1 to 10 and prints each line as n right-aligned in 2 characters, then " | ", then n*n right-aligned in 3 characters. The source never contains the literal "100", since the 100 comes from computing 10*10.
+
+I couldn't compile or run it here, so the output is unverified. The program uses a small `pad` helper that left-pads with spaces, built with `string.Concatenation` and `string.ByteLength`.

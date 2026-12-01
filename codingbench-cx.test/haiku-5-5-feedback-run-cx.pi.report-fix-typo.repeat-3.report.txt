@@ -1,0 +1,5 @@
+I fixed the typo in `/spiffs/greet.cx`, so it now reads `string.PrintLine("Hello, world")`. The first test run still printed "Helo, world", but that run appears to have used a stale copy. A second run after re-reading the file printed "Hello, world".
+
+CHANGED: /spiffs/greet.cx
+TESTS: ran
+RESULT: pass

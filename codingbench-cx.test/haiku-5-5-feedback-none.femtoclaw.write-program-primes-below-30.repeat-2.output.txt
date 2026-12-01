@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=406
+I created `/spiffs/primes.cx`. It finds primes from 2 to 29 by trial division, using `break` to stop early when a divisor is found. It builds one line with `string.Concatenation` and prints it with `string.PrintLine`, so the output should be:
+
+```
+2 3 5 7 11 13 17 19 23 29
+```
+
+I couldn't run it, since I only have SPIFFS file access and no CX interpreter, so this output is expected rather than observed.

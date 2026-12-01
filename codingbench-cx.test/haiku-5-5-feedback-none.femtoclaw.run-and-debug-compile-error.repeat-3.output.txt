@@ -1,0 +1,16 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=631
+I fixed `/spiffs/main.cx`. The log had two errors, both from line 8:
+
+- `error: main.cx:8:40 identifier 'nmae' does not exist`: `nmae` was a typo for `name`.
+- `error: main.cx:8:40 function 'string.Concatenation' expected input argument of type 'str'; 'ident' was provided`: this followed from the first error. The undefined identifier was passed to `string.Concatenation` as an unresolved value.
+
+I changed `nmae` to `name` on line 8. The file should now print:
+
+```
+sensor ready
+sensor stopped
+```
+
+I haven't run `cx main.cx` to confirm this, because I can only read and edit files here. Running the program again will verify it.

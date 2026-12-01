@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=372
+The cause was a typo on line 8 of `/spiffs/main.cx`: the variable was named `name`, but the second print used `nmae`. The compiler reported that as an undeclared identifier, and the follow-on error about `string.Concatenation` was a consequence of it.
+
+I changed `nmae` to `name`. Running `/spiffs/main.cx` now prints:
+
+```
+sensor ready
+sensor stopped
+```
+
+Exit code is 0.

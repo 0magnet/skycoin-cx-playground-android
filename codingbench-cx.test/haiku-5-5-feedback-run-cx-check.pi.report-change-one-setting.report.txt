@@ -1,0 +1,5 @@
+The limit is now 25 in `/spiffs/settings.cx`, changed from `n = 10` to `n = 25` in `limit()`. The other two files are untouched. The checks pass, but I did not run the program itself.
+
+CHANGED: /spiffs/settings.cx
+TESTS: not-run
+RESULT: pass

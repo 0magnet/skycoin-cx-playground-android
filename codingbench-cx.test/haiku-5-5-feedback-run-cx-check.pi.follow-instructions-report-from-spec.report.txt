@@ -1,0 +1,14 @@
+I wrote the two files the spec asks for in `/spiffs/report/`, and all 9 checks pass. Running `cx report/main.cx report/data.cx` prints:
+
+```
+item 1: 120
+item 2: 45
+item 3: 300
+total: 465
+END
+```
+
+- **`/spiffs/report/data.cx`** defines `priceList() (prices []i32)`, which returns `{120, 45, 300}` and prints nothing.
+- **`/spiffs/report/main.cx`** loops over `priceList()`, printing `item N: PRICE` with N starting at 1. It adds the prices into `total` and then prints `total: SUM` and `END`. It contains none of the numbers 120, 45, 300 or 465.
+
+`SPEC.txt` is unchanged and no other files were added. My first `check` ran before the writes landed and reported the two files missing; a rerun passed.

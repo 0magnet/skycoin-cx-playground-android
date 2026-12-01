@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=488
+I created `/spiffs/count.cx`. It reads `data.txt` from the folder it runs in and prints the number of lines as one number on a line.
+
+It counts newline characters, so it works for any `data.txt` that ends each line with a newline. When the file can't be read, it prints `0`.
+
+I first added an `import "sys/i32"`, but that package doesn't exist, so I removed it. `i32.str` is still available without it. The script compiled and printed `3` for the current `data.txt`, and both checks pass.

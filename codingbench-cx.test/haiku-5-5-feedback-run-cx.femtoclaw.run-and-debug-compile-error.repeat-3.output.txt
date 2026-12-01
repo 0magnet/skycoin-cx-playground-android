@@ -1,0 +1,20 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=604
+The program now prints `sensor ready` and then `sensor stopped`, and exits with code 0.
+
+**Cause:** Line 8 of `main.cx` used `nmae`, a misspelling of the variable `name`. The compiler reported `identifier 'nmae' does not exist`. The second log line, about `string.Concatenation` receiving an 'ident', came from the same bad reference.
+
+**Fix:** I changed `nmae` to `name` on that line. The file now reads:
+
+```
+package main
+
+import "sys/string"
+
+func main() {
+	var name str = "sensor"
+	string.PrintLine(string.Concatenation(name, " ready"))
+	string.PrintLine(string.Concatenation(name, " stopped"))
+}
+```

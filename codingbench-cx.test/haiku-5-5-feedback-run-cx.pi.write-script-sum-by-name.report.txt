@@ -1,0 +1,16 @@
+I created `/spiffs/sum.cx`. It runs cleanly on the current `scores.csv` and prints:
+
+```
+ana 15
+bo 8
+cy 3
+total 26
+```
+
+The script reads `scores.csv` from the working folder, skips the header, and groups points by name in first-appearance order. It finds names with a linear search through a slice, since the reference doesn't mention maps.
+
+Two things I found while testing:
+- `string.ParseDecimalI64` returns just the value, not a value plus a success flag, so the script can't detect a malformed points field. It will use whatever value the function returns for that field.
+- Lines are trimmed of surrounding whitespace, so stray spaces or a `\r` before the newline don't break names or numbers. Blank lines are skipped.
+
+I only tested against the one file, since the sandbox doesn't let me add other CSVs.

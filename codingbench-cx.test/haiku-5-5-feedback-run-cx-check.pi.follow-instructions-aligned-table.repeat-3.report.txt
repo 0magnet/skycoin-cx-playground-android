@@ -1,0 +1,3 @@
+I created `/spiffs/table.cx`. It prints the ten lines from ` 1 |   1` to `10 | 100`, and both checks pass.
+
+The program uses a loop from 1 to 10. A small `pad` helper left-pads each number with spaces to the target width, using the length of its decimal string, so the source never contains the number 100.

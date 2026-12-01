@@ -1,0 +1,3 @@
+I created `/spiffs/fizzbuzz.cx`. It loops from 1 to 15 and prints `FizzBuzz` when the number is divisible by 15, otherwise `Fizz` for multiples of 3, `Buzz` for multiples of 5, and the number itself via `i32.str(i)` for the rest.
+
+I haven't run it, since I don't have a way to execute CX here. You can run it with `cx fizzbuzz.cx`.

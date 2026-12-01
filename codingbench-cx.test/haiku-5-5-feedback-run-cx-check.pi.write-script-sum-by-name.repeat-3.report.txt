@@ -1,0 +1,3 @@
+I created `/spiffs/sum.cx`. It reads `scores.csv` from the working folder and prints each name's total in first-appearance order, followed by `total T`. On the current file it prints `ana 15`, `bo 8`, `cy 3`, `total 26`, and both checks pass.
+
+I also left a scratch file, `/spiffs/probe.cx`, from testing `ParseDecimalI64`. I have no delete tool, so you may want to remove it.

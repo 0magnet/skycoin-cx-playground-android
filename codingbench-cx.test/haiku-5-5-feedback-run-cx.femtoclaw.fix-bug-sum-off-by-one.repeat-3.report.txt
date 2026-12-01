@@ -1,0 +1,1 @@
+Fixed. In `/spiffs/sum.cx` the loop was `for i := 1; i < 5; i++`, which stops before 5. I changed the condition to `i <= 5`. Running it now prints `15`.

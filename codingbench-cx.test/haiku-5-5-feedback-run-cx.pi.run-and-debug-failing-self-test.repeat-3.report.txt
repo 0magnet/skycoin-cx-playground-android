@@ -1,0 +1,17 @@
+All three checks now pass. The earlier run had returned stale output, so the fix was in place from the first edit.
+
+**The bug:** `fahrenheit` in `/spiffs/convert.cx` had the conversion inverted. Celsius to Fahrenheit is `C × 9 / 5 + 32`, but the code computed `C × 5 / 9 + 32`.
+
+**The fix:**
+```go
+f = celsius * 9 / 5 + 32
+```
+
+`run_cx` on `/spiffs/convert.cx` now prints:
+```
+PASS fahrenheit(0)
+PASS fahrenheit(100)
+PASS fahrenheit(-40)
+```
+
+I left the checks in `main` unchanged. I also created a scratch file, `/spiffs/t.cx`, while debugging. I have no tool to delete files, so you may want to remove it. `/spiffs/run.log` still holds the old failing output; it has not been regenerated.

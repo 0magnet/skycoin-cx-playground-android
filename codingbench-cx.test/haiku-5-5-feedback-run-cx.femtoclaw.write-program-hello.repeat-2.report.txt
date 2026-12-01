@@ -1,0 +1,1 @@
+I created `/spiffs/hello.cx`, a CX program that imports `sys/string` and calls `string.PrintLine("hello")`. I compiled and ran it: exit code 0, and stdout is `hello`.

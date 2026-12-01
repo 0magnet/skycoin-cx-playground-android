@@ -1,0 +1,14 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=385
+I created `/spiffs/errors.cx`. It reads `log.txt` from the folder it runs in and prints each line containing `ERROR` as `N: line`, followed by `errors: N`.
+
+I compiled and ran it with `run_cx` against the `log.txt` on SPIFFS. It exited with code 0 and printed:
+
+```
+2: ERROR disk full
+5: ERROR timeout
+errors: 2
+```
+
+If `log.txt` can't be read, it prints `cannot read log.txt` instead.

@@ -1,0 +1,1 @@
+I created `/spiffs/hello.cx`. It's a CX program with `package main`, imports `sys/string`, and calls `string.PrintLine("hello")` from `main`. I ran it and it exited with code 0, printing `hello`.

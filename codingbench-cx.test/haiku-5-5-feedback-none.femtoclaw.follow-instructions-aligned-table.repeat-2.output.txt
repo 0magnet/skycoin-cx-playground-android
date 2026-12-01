@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=405
+I wrote the program to `/spiffs/table.cx`. I haven't run it, since I can only write files to SPIFFS.
+
+It loops n from 1 to 10. A small `padLeft` helper pads each number with leading spaces to the required width (2 for n, 3 for n*n), and each line is built with `string.Concatenation` and printed with `string.PrintLine`. The source never contains the literal 100; the value 100 comes from computing 10*10.

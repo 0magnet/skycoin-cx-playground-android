@@ -109,6 +109,13 @@ func TestPiToolCallsApply(t *testing.T) {
 	if err := piToolCallsApply([]byte(escape), spiffs); err == nil {
 		t.Error("a write outside /spiffs was applied, want an error")
 	}
+	topLevel := "net-request\tu\t{}\nnet-reply\t200\t{\"content\":[{\"type\":\"tool_use\",\"id\":\"t1\",\"name\":\"edit\",\"input\":{\"path\":\"/spiffs/a.cx\",\"oldText\":\"Hello\",\"newText\":\"Hi\"}}]}\nnet-request\tu\t{}\n"
+	if err := piToolCallsApply([]byte(topLevel), spiffs); err != nil {
+		t.Fatal(err)
+	}
+	if data, _ := os.ReadFile(filepath.Join(spiffs, "a.cx")); string(data) != "Hi\n" {
+		t.Errorf("an edit with oldText and newText at the top level left %q", data)
+	}
 }
 
 // TestPiFinalReply reads the last assistant text of pi's JSON events.

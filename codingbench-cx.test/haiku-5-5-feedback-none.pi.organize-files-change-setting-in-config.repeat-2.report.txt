@@ -1,0 +1,11 @@
+I set `Limit` to 5 in `/spiffs/config.cx`:
+
+```cx
+package main
+
+var Limit i32 = 5
+```
+
+`/spiffs/count.cx` already loops from 1 to `Limit` and prints each number, so no change was needed there. The program should print 1 through 5, one per line.
+
+I can't run `cx count.cx config.cx` because I only have file read, write, edit and list tools here. You can run it from `/spiffs` to check the output.

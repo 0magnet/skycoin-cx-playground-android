@@ -1,0 +1,10 @@
+I created `/spiffs/sort.cx`. It runs and prints:
+
+```
+1 3 3 5 7 9
+min 1 max 9
+```
+
+`sortInts` copies the input into a new slice and then insertion-sorts that copy, so the caller's `values` slice is left unchanged. `main` builds the space-separated line, then takes the min and max from the first and last elements of the sorted slice.
+
+The first `run_cx` call reported that the file did not exist, but the second call ran it fine, and `ls` shows the file.

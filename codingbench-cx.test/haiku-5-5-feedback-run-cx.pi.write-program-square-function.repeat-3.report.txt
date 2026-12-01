@@ -1,0 +1,8 @@
+I added `square` to `/spiffs/lib.cx` and changed `/spiffs/main.cx` to print `square(7)` after the existing line. Running `main.cx lib.cx` prints:
+
+```
+8
+49
+```
+
+The first run showed only `8`. A second run printed both lines, so I think the first result was a transient glitch, but I didn't find a cause.

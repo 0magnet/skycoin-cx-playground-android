@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=295
+I created `/spiffs/primes.cx`. It computes the primes below 30 with a trial-division `isPrime` function and builds one space-separated line that it prints with `string.PrintLine`. The expected output is:
+
+```
+2 3 5 7 11 13 17 19 23 29
+```
+
+I couldn't compile or run it here, so this is untested.

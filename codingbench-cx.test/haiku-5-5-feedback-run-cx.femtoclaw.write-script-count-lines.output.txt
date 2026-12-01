@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=396
+I created `/spiffs/count.cx`. It reads `data.txt` with `os.ReadAllText`, counts the newline characters, and prints the count with `string.PrintLine`. It doesn't hardcode a number, so it works on any `data.txt`.
+
+I ran it against the `data.txt` in `/spiffs`, which contains three lines (apple, banana, cherry). It printed `3` and exited with code 0.
+
+If the file is missing, the script prints `0`.

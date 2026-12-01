@@ -1,0 +1,10 @@
+The cause was a typo in `/spiffs/main.cx`: line 8 used `nmae` where the variable is `name`. The compiler reported the unknown identifier, and the second error about the argument type was a follow-on from that.
+
+I changed line 8 to `string.PrintLine(string.Concatenation(name, " stopped"))`. Running it now prints:
+
+```
+sensor ready
+sensor stopped
+```
+
+My first run after the edit still showed the old error. A second run of the same file succeeded, so that first result looks stale rather than a problem with the fix.

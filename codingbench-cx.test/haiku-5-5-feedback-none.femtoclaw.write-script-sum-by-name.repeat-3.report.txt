@@ -1,0 +1,9 @@
+I wrote the script to `/spiffs/sum.cx`. I haven't run it, since I have no way to execute CX here.
+
+It reads `scores.csv` from the working folder with `os.ReadAllText`, skips the `name,points` header, and sums points per name in first-appearance order. It prints one `NAME TOTAL` line per name, then `total T`. Each output line ends with a newline. If the file is missing, it prints an error line instead.
+
+I wrote it from the language notes you gave, so two things are worth checking when you first run it:
+- I assumed `string.ParseDecimalI64` returns just the value. If it returns a second value (such as a found flag), that line needs adjusting.
+- I assumed `totals[idx] = ...` element assignment works on slices.
+
+Run it with `cx sum.cx` in the folder containing `scores.csv`.

@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=496
+I fixed `/spiffs/names.cx` by changing the loop condition from `i <= len(names)` to `i < len(names)`.
+
+The log showed the crash: the loop reached index 3 on a 3-element slice, which raised `CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE`. The program's output before the crash was `Ana`, `Bo`, `Cy`, so the names were already printing correctly.
+
+The program should now print `Ana`, `Bo`, `Cy`, then `done`, and exit without error. I haven't re-run it, since I can only edit files here and not execute `cx`.

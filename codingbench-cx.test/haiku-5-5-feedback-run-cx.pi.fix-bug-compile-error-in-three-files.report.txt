@@ -1,0 +1,3 @@
+The program now prints 6. The broken file was `/spiffs/src/c.cx`, which had a dangling `+` on the line `r = 3 +`. I changed it to `r = 3`, which makes `three()` return 3, and `one() + two() + three()` gives 1 + 2 + 3 = 6.
+
+One thing I didn't expect: the first rerun after the edit still reported the old error. A later run of the same three files exited 0 and printed `6`, so the fix is confirmed.

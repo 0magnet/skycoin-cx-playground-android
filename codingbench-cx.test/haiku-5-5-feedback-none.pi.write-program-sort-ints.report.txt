@@ -1,0 +1,9 @@
+I created `/spiffs/sort.cx`. I haven't run it: I only have file read/write tools here, so there's no way to execute `cx`.
+
+The file contains:
+- `sortInts(values []i32) (sorted []i32)`: copies the input into `sorted` with `append`, then insertion-sorts it in place in increasing order. It uses no library sort.
+- `main`: sorts `5, 3, 9, 1, 7, 3` and prints two lines:
+  - `1 3 3 5 7 9`
+  - `min 1 max 9`
+
+To check it, run `cx /spiffs/sort.cx`. The `j >= 0` check sits in its own loop with a `break`, rather than in a combined `&&` condition, so the code doesn't depend on `&&` short-circuiting.

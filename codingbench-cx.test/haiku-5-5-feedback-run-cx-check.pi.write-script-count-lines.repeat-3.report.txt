@@ -1,0 +1,5 @@
+I created `/spiffs/count.cx`. It reads `data.txt` with `os.ReadAllText`, counts the newlines, and prints the count with `string.PrintLine`.
+
+- **Output:** Running it on the current `data.txt` (three lines) prints `3`, and both checks pass.
+- **Method:** It finds each `"\n"` with `string.ByteIndexOfFirstSubstring`, then trims the text past it. The count comes from the number of newlines, not a fixed value.
+- **Missing file:** If `data.txt` can't be read, it prints `0`.

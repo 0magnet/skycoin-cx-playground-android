@@ -1,0 +1,16 @@
+I wrote the two files specified in `/spiffs/report/`, and all 9 checks pass.
+
+- **`report/data.cx`** defines `priceList() (prices []i32)`, which returns `120, 45, 300`. It prints nothing.
+- **`report/main.cx`** gets the prices from `priceList()`, sums them, and prints one `item N: PRICE` line per price, then `total: SUM` and `END`. It contains none of the literal numbers 120, 45, 300 or 465.
+
+Running `cx report/main.cx report/data.cx` exits with code 0 and prints:
+
+```
+item 1: 120
+item 2: 45
+item 3: 300
+total: 465
+END
+```
+
+The first check run reported both files as missing, but they were present. A second check run passed.

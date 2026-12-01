@@ -1,0 +1,6 @@
+I wrote the two files the spec asks for in `/spiffs/report/`. I did not run them, since I have no tool for executing `cx`.
+
+- **`/spiffs/report/data.cx`** defines `priceList() (prices []i32)`, which returns `{120, 45, 300}`. It prints nothing.
+- **`/spiffs/report/main.cx`** imports `sys/string` and loops over `priceList()`. For each price it prints `item N: PRICE` with N starting at 1. It accumulates the sum and then prints `total: SUM` and `END`. The literals 120, 45, 300 and 465 do not appear in it.
+
+The spec says the program runs as `cx report/main.cx report/data.cx`. `SPEC.txt` is unchanged, and no other files were added.

@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=507
+I wrote `/spiffs/sort.cx` and read it back to confirm the contents. I haven't compiled or run it, since I have no tool to execute CX programs.
+
+The file contains:
+
+- **`sortInts(values []i32) (sorted []i32)`**: copies the input into the named output `sorted`, then runs a bubble sort in increasing order. It uses no library sort.
+- **`main`**: sorts `5, 3, 9, 1, 7, 3` and prints two lines:
+  - `1 3 3 5 7 9`
+  - `min 1 max 9`
+
+The min and max are taken from the first and last elements of the sorted slice.

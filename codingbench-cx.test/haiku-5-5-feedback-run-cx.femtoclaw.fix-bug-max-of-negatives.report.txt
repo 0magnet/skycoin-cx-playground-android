@@ -1,0 +1,3 @@
+I fixed `largest` in `/spiffs/max.cx`. It now starts `max` at the first element and loops from index 1, instead of starting at 0. Running the program prints `11` for `4, 11, 7` and `-2` for `-8, -2, -5`.
+
+This works for any non-empty list. An empty list would index `values[0]` and fail, which matches your "non-empty" requirement.

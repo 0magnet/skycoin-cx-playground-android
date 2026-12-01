@@ -1,0 +1,5 @@
+I created `/spiffs/sum.cx`. I couldn't run it, since there's no CX toolchain or language docs on this machine, so it's untested.
+
+It reads `scores.csv` from the working folder, skips the header, and totals points per name in first-appearance order. It prints one `NAME TOTAL` line per name, then `total T`. If the file can't be read, it prints `cannot read scores.csv`.
+
+One assumption to check: I called `string.ParseDecimalI64(pts)` with a single return value, because the spec doesn't say whether it also returns a success flag. If it returns two values like `os.ReadAllText` does, change that line to `value, ok := string.ParseDecimalI64(pts)`.

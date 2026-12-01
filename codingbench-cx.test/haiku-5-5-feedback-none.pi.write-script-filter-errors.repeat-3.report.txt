@@ -1,0 +1,5 @@
+I created `/spiffs/errors.cx`. It reads `log.txt` from the current folder with `os.ReadAllText`, then splits it on `\n` by repeatedly finding the next newline with `string.ByteIndexOfFirstSubstring`. Each line that contains `ERROR` is printed as `N: line`, with N counted from 1. It finishes with `errors: N`.
+
+I haven't run it, since I have no way to execute `cx` here.
+
+One choice the spec didn't cover: if `log.txt` can't be read, the script prints `errors: 0` and exits. Tell me if you'd prefer a different message there.

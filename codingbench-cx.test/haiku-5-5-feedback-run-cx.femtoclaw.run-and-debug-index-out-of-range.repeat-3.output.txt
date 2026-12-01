@@ -1,0 +1,15 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=363
+I fixed the bug in `/spiffs/names.cx`. The loop condition was `i <= len(names)`, so on the last pass it read `names[3]`, which is past the end of a 3-element slice. That caused the `CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE` error in the log.
+
+I changed it to `i < len(names)`. The program now prints:
+
+```
+Ana
+Bo
+Cy
+done
+```
+
+It exits with code 0 and no stderr output.

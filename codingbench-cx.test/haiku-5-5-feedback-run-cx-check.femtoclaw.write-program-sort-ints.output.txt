@@ -1,0 +1,11 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=278
+I created `/spiffs/sort.cx`, and it runs correctly. The output is:
+
+```
+1 3 3 5 7 9
+min 1 max 9
+```
+
+`sortInts` copies the input into the named output `sorted`, then runs a bubble sort on it. `main` builds the space-separated line and the `min`/`max` line from the sorted slice.

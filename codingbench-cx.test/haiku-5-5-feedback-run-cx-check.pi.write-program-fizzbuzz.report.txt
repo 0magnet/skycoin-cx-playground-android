@@ -1,0 +1,3 @@
+I created `/spiffs/fizzbuzz.cx`. It prints 1 to 15, one per line, with Fizz, Buzz and FizzBuzz where they apply. It runs with exit code 0 and the check passes.
+
+The program builds each line from "Fizz" and "Buzz" with `string.Concatenation`. If neither applies, it prints the number with `i32.str`. Because strings can't be compared with `==`, the empty-string test uses `string.EqualityByByteValue`.

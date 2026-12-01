@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=334
+I created `/spiffs/errors.cx`. It reads `log.txt` from the folder it runs in, prints each line containing `ERROR` as `N: line` with a 1-based line number, and then prints `errors: N`. The two checks pass.
+
+The script splits the text on `\n`, so it works for any `log.txt`, not just a fixed one. I didn't run it directly with `run_cx`.

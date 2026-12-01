@@ -1,0 +1,3 @@
+I fixed the bug in `fahrenheit` in `/spiffs/convert.cx`. The formula had the ratio inverted: it multiplied by 5 and divided by 9. I changed it to `f = celsius * 9 / 5 + 32`.
+
+I did not re-run `cx convert.cx`, since I only have file read/edit tools here. By hand, the three checks now give 32, 212 and −40, so all should print PASS. The checks in `main` are unchanged.

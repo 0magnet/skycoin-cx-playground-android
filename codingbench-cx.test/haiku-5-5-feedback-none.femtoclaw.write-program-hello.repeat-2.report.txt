@@ -1,0 +1,1 @@
+I created `/spiffs/hello.cx` with a CX program that imports `sys/string` and calls `string.PrintLine("hello")` inside `func main()`. It should print `hello` when run with `cx hello.cx`. I haven't executed it, since I can only write files from here.

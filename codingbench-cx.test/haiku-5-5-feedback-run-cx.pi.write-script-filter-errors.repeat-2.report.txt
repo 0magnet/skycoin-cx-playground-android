@@ -1,0 +1,13 @@
+I created `/spiffs/errors.cx`. It reads `log.txt` from the run folder, prints `N: line` for each line containing `ERROR`, then prints `errors: N`.
+
+Running it against the current `/spiffs/log.txt` gives:
+
+```
+2: ERROR disk full
+5: ERROR timeout
+errors: 2
+```
+
+The script splits the text on `\n` by hand, since the file ends with a newline. I also removed an `import "sys/i32"` line I'd added, because that package doesn't exist; `i32.str` works without an import.
+
+One choice the spec didn't cover: if `log.txt` can't be read, the script treats it as empty and prints `errors: 0`.

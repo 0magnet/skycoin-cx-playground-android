@@ -1,0 +1,3 @@
+I created `/spiffs/fizzbuzz.cx`. It prints 1 to 15, one per line, with Fizz, Buzz and FizzBuzz where they apply. I ran it and the output matches the expected sequence.
+
+The first `run_cx` call reported that the file did not exist, but `ls` showed it there and the second run succeeded.

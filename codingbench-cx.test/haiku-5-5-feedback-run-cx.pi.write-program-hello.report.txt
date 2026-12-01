@@ -1,0 +1,3 @@
+I created `/spiffs/hello.cx`. It imports `sys/string` and calls `string.PrintLine("hello")` inside `func main()`.
+
+I ran it with `run_cx` and it exited with code 0 and printed `hello`. My first run reported the file as missing, but a second run on the same path succeeded.

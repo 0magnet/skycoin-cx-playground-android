@@ -1,0 +1,26 @@
+I created `/spiffs/count.cx`. It reads `data.txt` from the directory the script runs in and prints the number of lines as a single number.
+
+```go
+package main
+
+import "sys/os"
+import "sys/string"
+
+func main() {
+	text, found := os.ReadAllText("data.txt")
+	var count i32 = 0
+	if found {
+		n := string.ByteLength(text)
+		for i := 0; i < n; i++ {
+			if string.EqualityByByteValue(string.SubstringByByteRange(text, i, i+1), "\n") {
+				count++
+			}
+		}
+	}
+	string.PrintLine(i32.str(count))
+}
+```
+
+Because every line ends with a newline, the script counts the newline bytes. It works on any `data.txt`, not just one with a fixed number of lines. If the file is missing, it prints `0`.
+
+I couldn't run it here, so it's untested. The one assumption I'm least sure of is that CX accepts the `"\n"` escape in string literals.

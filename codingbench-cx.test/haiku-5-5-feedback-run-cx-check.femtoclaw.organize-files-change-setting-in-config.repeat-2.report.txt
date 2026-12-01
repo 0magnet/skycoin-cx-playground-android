@@ -1,0 +1,3 @@
+I changed `Limit` in `/spiffs/config.cx` from 3 to 5. I left `count.cx` as it was, since it already reads `Limit`.
+
+I ran `cx count.cx config.cx` (via run_cx with both files) and it exited with code 0 and printed 1 through 5.

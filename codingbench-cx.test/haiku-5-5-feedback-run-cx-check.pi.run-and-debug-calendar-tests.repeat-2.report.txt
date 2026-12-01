@@ -1,0 +1,4 @@
+I fixed two bugs in `/spiffs/calendar.cx`. The checks now pass, and `tests.cx` is unchanged.
+
+1. **`leapYear`** ignored the divisible-by-400 rule. It now reads `leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)`. This fixes `daysInMonth(2000, 2)`.
+2. **`daysInMonth`** listed month 10 (October) as a 30-day month instead of month 11 (November). The condition is now `month == 4 || month == 6 || month == 9 || month == 11`. This fixes the October and November failures.

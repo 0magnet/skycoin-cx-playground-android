@@ -1,0 +1,11 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=357
+I created `/spiffs/sort.cx`. It has `sortInts`, an insertion sort that copies the input into the named `sorted` output and sorts it in place with no library sort. `main` sorts 5, 3, 9, 1, 7, 3 and prints:
+
+```
+1 3 3 5 7 9
+min 1 max 9
+```
+
+I haven't compiled or run it, since I can only write files here. Running `cx main.cx` on the device is the next check.

@@ -1,0 +1,5 @@
+I fixed three bugs, spread across both files, and left the scores unchanged. I haven't run it, since I only have file read/write tools here. Running `cx main.cx stats.cx` should now print the three expected lines.
+
+- **`stats.cx`, `countAtLeast`:** the comparison was `>`, so it skipped the score equal to the limit (60). It now uses `>=`, which gives a count of 4.
+- **`stats.cx`, `average`:** it divided by `len(scores) - 1` (4) instead of `len(scores)`. It now gives 350 / 5 = 70.
+- **`main.cx`, best score:** it printed `scores[2]`, which is 60. I added a `highest` function to `stats.cx` that returns the largest score, and `main.cx` now uses it, which gives 90.

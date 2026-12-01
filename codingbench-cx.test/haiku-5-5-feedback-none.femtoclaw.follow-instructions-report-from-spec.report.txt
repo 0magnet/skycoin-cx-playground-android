@@ -1,0 +1,17 @@
+I wrote the two files the spec asks for in `/spiffs/report/`. I did not compile or run them, since I have no CX runtime here.
+
+**data.cx** defines `priceList()`, which returns `[]i32{120, 45, 300}` through its named output `prices`. It prints nothing.
+
+**main.cx** imports `sys/string`, gets the prices from `priceList()`, and loops over them. For each price it prints `item N: PRICE` with N starting at 1, and it accumulates the total. It then prints `total: SUM` and `END`. The file contains none of the literals 120, 45, 300 or 465. The sum is computed at runtime.
+
+Run it with `cx report/main.cx report/data.cx`. Expected output:
+
+```
+item 1: 120
+item 2: 45
+item 3: 300
+total: 465
+END
+```
+
+I left `SPEC.txt` unchanged.

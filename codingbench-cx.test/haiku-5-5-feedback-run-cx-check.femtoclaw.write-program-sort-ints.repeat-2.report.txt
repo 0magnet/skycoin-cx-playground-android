@@ -1,0 +1,8 @@
+I created `/spiffs/sort.cx`. It sorts with an insertion sort and no library sort, and it runs successfully:
+
+```
+1 3 3 5 7 9
+min 1 max 9
+```
+
+`sortInts` copies the input into the named output `sorted` and sorts that copy in place, so the input slice is left unchanged. `main` sorts `5, 3, 9, 1, 7, 3`, prints the values on one line separated by single spaces, then prints the min and max taken from the sorted slice.

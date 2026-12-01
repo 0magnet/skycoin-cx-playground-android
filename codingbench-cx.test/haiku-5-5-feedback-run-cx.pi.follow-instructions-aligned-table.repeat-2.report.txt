@@ -1,0 +1,5 @@
+I created `/spiffs/table.cx`. It runs with exit code 0 and prints the ten lines from ` 1 |   1` to `10 | 100`, with no other output.
+
+The program uses a `for` loop from 1 to 10. A small `padLeft` helper prepends spaces until the string reaches the target width. The number 100 never appears in the source.
+
+The first `run_cx` call in the same batch as the write reported the file as missing. A second run, after the write had completed, succeeded.

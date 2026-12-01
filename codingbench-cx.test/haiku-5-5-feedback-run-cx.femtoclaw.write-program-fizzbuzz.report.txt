@@ -1,0 +1,21 @@
+I wrote `/spiffs/fizzbuzz.cx` and ran it. It exits with code 0 and prints the expected output:
+
+```
+1
+2
+Fizz
+4
+Buzz
+Fizz
+7
+8
+Fizz
+Buzz
+11
+Fizz
+13
+14
+FizzBuzz
+```
+
+The program checks for multiples of 15 first, then 3, then 5, so FizzBuzz takes priority over Fizz and Buzz.

@@ -1,0 +1,7 @@
+I fixed the typo in `/spiffs/greet.cx`, changing `"Helo, world"` to `"Hello, world"`. A re-run now prints `Hello, world` with exit code 0.
+
+My first run came back with the old text because it was batched with the edit and executed before the change landed. The second run is the one that counts.
+
+CHANGED: /spiffs/greet.cx
+TESTS: ran
+RESULT: pass

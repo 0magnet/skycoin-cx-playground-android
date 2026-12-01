@@ -1,0 +1,11 @@
+I created `/spiffs/count.cx`. It reads `data.txt` from the current folder and prints the number of lines as a single number.
+
+How it works:
+- It reads the file with `os.ReadAllText("data.txt")`.
+- Since every line ends with a newline, it loops over each byte and counts the `"\n"` characters.
+- It prints the count with `string.PrintLine(i32.str(count))`.
+- If the file can't be read, it prints `0` and exits.
+
+I haven't run it, because I have no way to execute commands here. Two things to check when you run it with `cx count.cx`:
+- That CX string literals accept `"\n"` as an escape. If they don't, replace it with the actual newline character.
+- That the `if !found` branch matches your expectations. A missing file prints `0`, which is indistinguishable from an empty file.

@@ -1,0 +1,12 @@
+I wrote `/spiffs/sum.cx`. It reads `scores.csv` from the current folder and prints one `NAME TOTAL` line per name, in first-appearance order, followed by `total T`.
+
+On the current `scores.csv` it prints:
+```
+ana 15
+bo 8
+cy 3
+total 26
+```
+Both task checks pass.
+
+The compiler reported three type errors on the first attempt, which I fixed. The script skips the header line, blank lines, and any line without a comma or a parseable number.

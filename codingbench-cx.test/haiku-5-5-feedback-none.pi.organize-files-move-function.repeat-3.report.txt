@@ -1,0 +1,4 @@
+I moved `greeting` into a new file, `/spiffs/util.cx`, and removed it from `/spiffs/main.cx`. I haven't run `cx main.cx util.cx`, so the output is unverified, but the code is the same as before.
+
+- **`/spiffs/util.cx`** (new): `package main`, `import "sys/string"`, and the unchanged `greeting` function.
+- **`/spiffs/main.cx`**: the function is gone. The `sys/string` import stays because `main` still calls `string.PrintLine`.

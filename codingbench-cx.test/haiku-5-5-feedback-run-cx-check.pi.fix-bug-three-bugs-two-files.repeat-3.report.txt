@@ -1,0 +1,9 @@
+Both files are fixed, and `check` passes: `cx main.cx stats.cx` now prints `passed 4`, `average 70` and `best 90`.
+
+Three bugs, all in `/spiffs/stats.cx` except the last:
+
+1. **`countAtLeast`**: the comparison was `>` instead of `>=`, so a score of exactly 60 wasn't counted. Changed to `>=`.
+2. **`average`**: the divisor was `len(scores) - 1`, which gave 87 instead of 70. Changed to `len(scores)`.
+3. **`best`** (in `/spiffs/main.cx`): it printed `scores[2]`, a fixed index that happens to be 60. I added a `best` function to `stats.cx` that finds the maximum, and `main.cx` now calls it.
+
+The scores are unchanged.

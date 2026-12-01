@@ -1,0 +1,5 @@
+I created `/spiffs/primes.cx`. It computes the primes below 30 with a trial-division `isPrime` function and builds one space-separated line.
+
+Running it prints `2 3 5 7 11 13 17 19 23 29` with exit code 0, and both checks pass.
+
+The first `run_cx` call reported that the file did not exist, though `ls` showed it. A second run worked, so I didn't change anything.

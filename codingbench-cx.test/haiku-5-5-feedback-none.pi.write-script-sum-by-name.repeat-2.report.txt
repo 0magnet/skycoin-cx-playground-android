@@ -1,0 +1,18 @@
+I created `/spiffs/sum.cx`. I could not run it, because there is no CX toolchain or documentation on this machine, so it is untested.
+
+For your sample `scores.csv`, it should print:
+
+```
+ana 15
+bo 8
+cy 3
+total 26
+```
+
+How it works:
+- It reads `scores.csv` with `os.ReadAllText` and splits it on `\n` using `ByteIndexOfFirstSubstring` and `SubstringByByteRange`, since the library has no split function.
+- It skips the header line and any blank lines, and trims whitespace around names and numbers, which also handles `\r\n` files.
+- Names are kept in first-appearance order, and each name's points are summed into a parallel `totals` slice.
+- It prints one `NAME TOTAL` line per name, then `total T`.
+
+One assumption to check: I wrote `string.ParseDecimalI64(s)` as returning a single `i64`, as your description implies. If it returns a second value (such as a found flag), that line needs a matching change.

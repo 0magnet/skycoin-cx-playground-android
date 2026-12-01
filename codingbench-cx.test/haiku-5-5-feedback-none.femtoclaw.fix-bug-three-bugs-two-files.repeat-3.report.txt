@@ -1,0 +1,13 @@
+I fixed three bugs. I can't run `cx` from here, so I checked the output by hand against the scores 50, 90, 60, 80, 70.
+
+1. **`stats.cx`, `countAtLeast`:** it used `>` instead of `>=`, so a score of exactly 60 was not counted. Now it counts 90, 60, 80, 70, which gives `passed 4`.
+2. **`stats.cx`, `average`:** it divided by `len(scores) - 1` (4) instead of `len(scores)` (5). The sum is 350, so it now gives `average 70`.
+3. **`main.cx`, "best":** it printed `scores[2]`, which is 60, not the highest score. I added a `best` function to `stats.cx` that returns the maximum, and `main.cx` now calls it. This gives `best 90`.
+
+The scores are unchanged. The program should now print:
+
+```
+passed 4
+average 70
+best 90
+```

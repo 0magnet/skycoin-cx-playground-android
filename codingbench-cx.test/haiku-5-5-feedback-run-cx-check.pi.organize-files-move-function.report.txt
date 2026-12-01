@@ -1,0 +1,6 @@
+I moved `greeting` into a new `/spiffs/util.cx`, and `/spiffs/main.cx` no longer defines it. All three checks pass, including `cx main.cx util.cx` printing the same output as before.
+
+- **`/spiffs/util.cx`** (new): `package main`, `import "sys/string"`, and the `greeting` function unchanged.
+- **`/spiffs/main.cx`**: the `greeting` function is removed. The `sys/string` import stays because `main` still uses `string.PrintLine`.
+
+My first check run failed with a "redeclared" error because the edit hadn't applied yet. A malformed edit call had been rejected, and I re-issued it correctly. The re-run passed.

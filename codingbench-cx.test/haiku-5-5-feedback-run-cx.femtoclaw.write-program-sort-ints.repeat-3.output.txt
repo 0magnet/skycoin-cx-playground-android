@@ -1,0 +1,11 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=350
+I created `/spiffs/sort.cx` and it runs correctly. Output:
+
+```
+1 3 3 5 7 9
+min 1 max 9
+```
+
+`sortInts` copies the input into the named output `sorted` and sorts that copy with an insertion sort, so the caller's slice is left unchanged. The first compile failed because CX doesn't accept a bare `for {}` loop, so I changed it to `for j >= 0 { ... }`.

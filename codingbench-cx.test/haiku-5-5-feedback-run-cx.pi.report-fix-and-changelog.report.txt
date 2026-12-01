@@ -1,0 +1,9 @@
+The bug was in the `average` loop in `/spiffs/lib/math.cx`. It started at index 1, so it skipped `values[0]`. For `{2, 4, 6, 8}` the sum came out to 18 instead of 20, and 18/4 rounds down to 4. I changed the loop to start at 0.
+
+I also added "- fixed average skipping the first value" as the last line of `/spiffs/CHANGELOG.txt`, after the existing two lines. `main.cx` is unchanged.
+
+My first test run still printed "average 4", but that was because it ran alongside the edit. A rerun printed "average 5".
+
+CHANGED: /spiffs/lib/math.cx, /spiffs/CHANGELOG.txt
+TESTS: ran
+RESULT: pass

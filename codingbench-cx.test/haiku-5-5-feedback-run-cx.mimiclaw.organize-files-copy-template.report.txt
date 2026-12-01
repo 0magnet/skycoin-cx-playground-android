@@ -1,0 +1,1 @@
+I copied the template to `/spiffs/app.cx` and changed the message to `app ready`. The program now calls `string.PrintLine("app ready")`. `/spiffs/template.cx` is unchanged.

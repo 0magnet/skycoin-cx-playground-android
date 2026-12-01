@@ -1,0 +1,9 @@
+I changed `Limit` in `/spiffs/config.cx` from 3 to 5:
+
+```
+package main
+
+var Limit i32 = 5
+```
+
+I can't run `cx count.cx config.cx` from here. My tools only read and write files, control GPIO, and schedule tasks, with no way to execute a program. On the device, run it from the folder containing both files. Based on the code, it should print 1 through 5, one per line. `count.cx` already has the `global Limit` line and the loop it needs, so it shouldn't need changes.

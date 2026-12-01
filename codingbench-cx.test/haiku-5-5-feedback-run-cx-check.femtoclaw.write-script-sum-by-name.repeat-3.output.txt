@@ -1,0 +1,14 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=389
+I created `/spiffs/sum.cx`. It compiles, runs, and passes both checks.
+
+On the existing `scores.csv` it prints:
+```
+ana 15
+bo 8
+cy 3
+total 26
+```
+
+The script reads `scores.csv` from the folder it runs in, skips the header, and totals each name in order of first appearance. It then prints the grand total on a final `total` line. Names are matched exactly, with surrounding spaces trimmed.

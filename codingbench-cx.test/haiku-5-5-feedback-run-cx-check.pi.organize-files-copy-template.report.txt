@@ -1,0 +1,3 @@
+I created `/spiffs/app.cx` as a copy of `template.cx` with the message changed to `app ready`. `template.cx` is unchanged.
+
+The first check run reported `app.cx` as missing, although the file was on disk. A second check passed both files.

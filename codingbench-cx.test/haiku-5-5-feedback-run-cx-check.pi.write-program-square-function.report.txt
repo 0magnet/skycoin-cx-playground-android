@@ -1,0 +1,11 @@
+Both files are updated and the program now prints both lines:
+
+```
+8
+49
+```
+
+- `/spiffs/lib.cx` has a new `square(x i32) (r i32)` that sets `r = x * x`.
+- `/spiffs/main.cx` prints `square(7)` on a new line after the existing `double(4)` output.
+
+The first run printed only `8`. A second run with the same files printed both lines, so I didn't change anything between them. I haven't identified the cause.

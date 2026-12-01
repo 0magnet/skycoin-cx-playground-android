@@ -1,0 +1,7 @@
+In `/spiffs/settings.cx`, `limit()` now returns `25` instead of `10`. I made no other changes. `main.cx` and `util.cx` already build the line as `"limit " + limit()`, so the program should print `limit 25`.
+
+I have no tool to run the program, so this is checked by reading the code only.
+
+CHANGED: /spiffs/settings.cx
+TESTS: not-run
+RESULT: pass

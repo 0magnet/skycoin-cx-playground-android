@@ -1,0 +1,6 @@
+I moved `greeting` out of `/spiffs/main.cx` into a new `/spiffs/util.cx`. `cx main.cx util.cx` prints `Welcome, Ana` as before, and all 3 checks pass.
+
+- **`/spiffs/util.cx`** (new): `package main`, `import "sys/string"`, and the unchanged `greeting` function.
+- **`/spiffs/main.cx`**: the `greeting` definition is removed. It keeps its `import "sys/string"` because `main` still uses `string.PrintLine`.
+
+My first check run reported `util.cx` as missing, but the file was there. A second check and a read of both files showed the correct state, so I didn't need to change anything.

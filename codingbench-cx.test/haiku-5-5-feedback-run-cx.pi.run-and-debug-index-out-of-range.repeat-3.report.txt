@@ -1,0 +1,3 @@
+Fixed `/spiffs/names.cx`. The loop condition was `i <= len(names)`, which ran one step past the end of the slice and caused the `CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE` error. I changed it to `i < len(names)`.
+
+The program should now print `Ana`, `Bo`, `Cy`, then `done`, and exit without error. I haven't re-run it to confirm.

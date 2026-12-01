@@ -1,0 +1,11 @@
+I created `/spiffs/errors.cx`. It reads `log.txt` from the working folder with `os.ReadAllText`, splits it on newlines, and prints `N: line` for each line containing `ERROR`, followed by `errors: N`.
+
+Running it against the current `/spiffs/log.txt` prints:
+
+```
+2: ERROR disk full
+5: ERROR timeout
+errors: 2
+```
+
+The script doesn't print fixed text, so it works on other `log.txt` files too. I only tested it on the one file that exists here.

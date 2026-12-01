@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=357
+I changed the limit from 10 to 25 in `/spiffs/settings.cx`, where `limit()` returns the value. `main.cx` and `util.cx` are unchanged. I can't run CX programs from here, so I checked by reading the code: `label()` returns "limit " and `limit()` now returns 25, so the program should print "limit 25".
+
+CHANGED: /spiffs/settings.cx
+TESTS: not-run
+RESULT: pass

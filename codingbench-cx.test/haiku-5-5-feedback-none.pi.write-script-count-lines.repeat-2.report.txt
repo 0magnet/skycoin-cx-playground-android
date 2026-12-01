@@ -1,0 +1,7 @@
+I created `/spiffs/count.cx`. I haven't run it, since I only have file tools here.
+
+It reads `data.txt` from the current folder and counts newline characters. Because every line ends with a newline, that equals the line count. It then prints the count as a number with `string.PrintLine`.
+
+Two things to check when you run it:
+- If `data.txt` is missing, it prints `0`, which can look like a valid empty file. If you'd rather it report the error, tell me and I'll change it.
+- The script uses the `"\n"` escape in a string literal. I assumed CX supports it because it is Go-like, but I didn't confirm that against the reference.

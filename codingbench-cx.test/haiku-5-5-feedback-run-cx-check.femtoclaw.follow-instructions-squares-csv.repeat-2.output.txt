@@ -1,0 +1,4 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=169
+I created `/spiffs/squares.cx`. It computes each square in a `for` loop, joins them with commas, and prints the result. Running it prints `1,4,9,16,25` with exit code 0.

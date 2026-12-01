@@ -1,0 +1,26 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=726
+I wrote the program to `/spiffs/fizzbuzz.cx` and read it back to confirm the contents. I haven't run it, since I can't execute CX programs from here.
+
+```cx
+package main
+
+import "sys/string"
+
+func main() {
+	for i := 1; i <= 15; i++ {
+		if i%15 == 0 {
+			string.PrintLine("FizzBuzz")
+		} else if i%3 == 0 {
+			string.PrintLine("Fizz")
+		} else if i%5 == 0 {
+			string.PrintLine("Buzz")
+		} else {
+			string.PrintLine(i32.str(i))
+		}
+	}
+}
+```
+
+It checks for multiples of 15 first, so 15 prints FizzBuzz rather than Fizz or Buzz. Numbers that are neither are converted with `i32.str` before printing. The program is one `package main` file with a single `main` function and no statements outside it. Run it with `cx fizzbuzz.cx`.

@@ -1,0 +1,16 @@
+I wrote the two files and the program runs with the output the spec asks for.
+
+- **`/spiffs/report/data.cx`**: defines `priceList()`, returning `[]i32{120, 45, 300}`. It prints nothing.
+- **`/spiffs/report/main.cx`**: loops over `priceList()` and prints `item N: PRICE` for each price, then `total: SUM` and `END`. The sum is computed in the loop, and the file contains none of the literals 120, 45, 300 or 465.
+
+Running `cx report/main.cx report/data.cx` gives exit code 0 and this output:
+
+```
+item 1: 120
+item 2: 45
+item 3: 300
+total: 465
+END
+```
+
+The folder now holds `SPEC.txt`, `data.cx` and `main.cx`, and `SPEC.txt` is unchanged. My first test run reported that `main.cx` did not exist, but a second run with the same paths succeeded.

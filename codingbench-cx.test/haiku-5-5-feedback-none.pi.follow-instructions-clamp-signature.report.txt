@@ -1,0 +1,3 @@
+I added `clamp` to `/spiffs/lib.cx`, after `double`, with the signature `func clamp(x i32, low i32, high i32) (r i32)`. It starts with `r = x`, then sets `r = low` when `x < low` and `r = high` when `x > high`. `double` and `main.cx` are unchanged.
+
+I haven't run `cx main.cx lib.cx`, so the expected output of 0, 5 and 10 is unverified.

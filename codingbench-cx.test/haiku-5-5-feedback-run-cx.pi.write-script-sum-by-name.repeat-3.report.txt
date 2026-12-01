@@ -1,0 +1,14 @@
+I wrote `/spiffs/sum.cx` and ran it against the current `scores.csv`. It printed:
+
+```
+ana 15
+bo 8
+cy 3
+total 26
+```
+
+These match the hand-computed sums (ana 10+5, bo 7+1, cy 3, total 26).
+
+The script skips the header, keeps names in first-appearance order, and reads `scores.csv` at runtime, so it works on other files. Blank lines and lines without a comma are skipped.
+
+One thing I had to work around: `string.ParseDecimalI64` returns a single value here, so the script cannot tell a bad number from a good one. A malformed points value will be parsed as whatever the function returns for it, not reported as an error.

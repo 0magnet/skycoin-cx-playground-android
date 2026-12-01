@@ -1,0 +1,3 @@
+I renamed `gCount` to `gTotal` in both files, and the program still prints the same output (`20`). I ran it with `cx main.cx state.cx` and it exited with code 0.
+
+The changes were the variable declaration in `/spiffs/state.cx` and the `global` line plus the two uses in `/spiffs/main.cx`.

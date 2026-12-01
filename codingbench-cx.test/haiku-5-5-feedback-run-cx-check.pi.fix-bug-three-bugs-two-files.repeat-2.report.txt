@@ -1,0 +1,9 @@
+Both checks pass now. The output is `passed 4`, `average 70`, `best 90`.
+
+I found three bugs, all in `/spiffs/stats.cx` except the third, which needed a change in `/spiffs/main.cx` too:
+
+1. **`countAtLeast`** used `>` instead of `>=`, so a score equal to the limit (60) wasn't counted. Changed to `>=`.
+2. **`average`** divided by `len(scores) - 1` (4) instead of `len(scores)` (5). Changed to `len(scores)`.
+3. **`best`** was printing `scores[2]`, which is just the third score (60), not the best. I added a `best(scores []i32) (top i32)` function to `stats.cx` that returns the maximum, and `main.cx` now calls `best(scores)`.
+
+The scores are unchanged.

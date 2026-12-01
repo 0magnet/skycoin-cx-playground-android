@@ -1,0 +1,3 @@
+The cause was a typo in `/spiffs/main.cx`. On line 8, `nmae` was used instead of `name`, so the compiler reported that the identifier does not exist. The second error in the log, about `'ident' was provided`, was a follow-on from the same bad name.
+
+I changed line 8 to `string.PrintLine(string.Concatenation(name, " stopped"))`. The check now passes, so the program should print `sensor ready` and then `sensor stopped`.

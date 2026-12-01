@@ -1,0 +1,5 @@
+I created `/spiffs/table.cx`. It prints the 10 lines you specified, and the program's output matches the expected text exactly, from `" 1 |   1"` through `"10 | 100"`.
+
+The program uses a loop from 1 to 10. A small `pad` helper left-pads each number with spaces to its width. The source never contains the literal `100`; the value is computed as `n * n`.
+
+The first `check` run reported that the file was missing, even though `ls` showed it. A second run passed both checks.

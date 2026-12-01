@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=368
+The loop in `average` started at index 1, so it skipped `values[0]`. I changed it to start at 0. The program now prints "average 5".
+
+I also added "- fixed average skipping the first value" as the last line of CHANGELOG.txt, below the existing "- first version" line. `main.cx` is unchanged.
+
+CHANGED: /spiffs/lib/math.cx, /spiffs/CHANGELOG.txt
+TESTS: ran
+RESULT: pass

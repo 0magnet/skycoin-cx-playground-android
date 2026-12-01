@@ -1,0 +1,6 @@
+I created `/spiffs/sum.cx`. It reads `scores.csv` from the folder it runs in, skips the header, and prints one `NAME TOTAL` line per name in first-appearance order, followed by `total T`.
+
+I haven't run it, because I have no tool to execute CX programs. The code uses only the functions listed in the reference. Two choices you might not expect:
+
+- Names and point values are trimmed of surrounding whitespace, so stray spaces or `\r` from CRLF files don't split names or break parsing.
+- Blank lines, and lines without a comma or with non-numeric points, are skipped silently. If the file can't be read, the script prints `error: cannot read scores.csv`.

@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=573
+The bug was in the loop in `average`. It started at index 1, so it skipped `values[0]`. For `{2, 4, 6, 8}` it summed 4+6+8 = 18 and divided by 4 to get 4. Starting at index 0 sums all four values to 20, giving 5.
+
+I changed `/spiffs/lib/math.cx` and added the changelog line after the existing entries in `/spiffs/CHANGELOG.txt`. `main.cx` is unchanged. The three checks (program output, changelog contents, and unchanged `main.cx`) all pass. I did not run the program directly with `run_cx`.
+
+CHANGED: /spiffs/lib/math.cx, /spiffs/CHANGELOG.txt
+TESTS: not-run
+RESULT: pass

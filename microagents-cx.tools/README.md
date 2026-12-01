@@ -591,7 +591,8 @@ to ls), and the stub accepts pi's messages, whose text and tool results are
 lists of text blocks. Replay of a pi run needs neither pi nor bubblewrap:
 it applies the write and edit calls of the tape whose results were not
 errors to the starting files and judges them again, which must give the
-recorded verdict. When pi, Node or bubblewrap is missing, every pi run is a
+recorded verdict. An edit is either an `edits` list or one `oldText` and
+`newText` pair, both of which pi takes. When pi, Node or bubblewrap is missing, every pi run is a
 SKIP line that says which.
 
 ### Keys and cost
@@ -841,6 +842,47 @@ condition, such as the code tools. It writes `NAME.conditions.md` and
 the charts `NAME.conditions-pass-rate-tier.png`, `-pass-rate-category`,
 one `-tasks-AGENT-N` grid per agent with a column per condition, and
 `-rounds`, `-tokens` and `-time`.
+
+### Feedback conditions
+
+Three runs on 2026-11-30 measure what feedback does, with
+claude-haiku-5-5, all 31 tasks, femtoclaw, mimiclaw and pi 1.5.2,
+`-repeats 3 -passes 2`, cx at skycoin-cx main 887a0be and the CX reference
+in every message. They differ only in `-code-tools`:
+
+```
+build/microagents/codingbench -mode record -run haiku-5-5-feedback-none -upstream https://api.anthropic.com/v1/messages -model claude-haiku-5-5 -api-key-file KEY_FILE -max-cost-usd 0.5 -repeats 3 -passes 2 -agents femtoclaw,mimiclaw,pi -pi PI_DIR -cx CX -backendstore BACKENDSTORE
+build/microagents/codingbench -mode record -run haiku-5-5-feedback-run-cx -code-tools run_cx -max-cost-usd 1 ...
+build/microagents/codingbench -mode record -run haiku-5-5-feedback-run-cx-check -code-tools run_cx,check -max-cost-usd 1.2 ...
+build/microagents/codingbench -mode conditions -run haiku-5-5-feedback -compare haiku-5-5-oneshot,haiku-5-5-feedback-none,haiku-5-5-feedback-run-cx,haiku-5-5-feedback-run-cx-check -labels 'old prompt|no feedback|run_cx|run_cx, check'
+```
+
+| Condition | Agent and task pairs solved | femtoclaw | mimiclaw | pi | Runs solved | Rounds per run | Tokens per run | Median wall time | Cost |
+|---|---|---|---|---|---|---|---|---|---|
+| old prompt, haiku-5-5-oneshot | 66 of 93 | 22 of 31 | 22 of 31 | 22 of 31 | 198 of 279 | 3.77 | 16601 | 6.8 s | $0.2582 |
+| no feedback | 91 of 93 | 31 of 31 | 30 of 31 | 30 of 31 | 272 of 279 | 2.96 | 12791 | 6.1 s | $0.2365 |
+| run_cx | 91 of 93 | 30 of 31 | 30 of 31 | 31 of 31 | 273 of 279 | 3.67 | 17076 | 6.4 s | $0.2765 |
+| run_cx and check | 93 of 93 | 31 of 31 | 31 of 31 | 31 of 31 | 275 of 279 | 3.80 | 17824 | 6.6 s | $0.2669 |
+
+The CX reference did most of the work: with it and no tools, 25 more
+agent and task pairs pass and the runs take fewer rounds. What fails
+then is write-script-sum-by-name, where the program adds an i32 to an
+i64 and does not compile. run_cx fixes that compile error for pi, but
+femtoclaw and mimiclaw now wrote their own test scores.csv over the
+task's file to try the program, which the `unchanged` check fails, and
+one of mimiclaw's three filter-errors runs failed. With check as well, the
+agents see that failure and the expected output, and all 93 pairs pass.
+The agents called a code tool in about 90 percent of the runs: 84 of 93
+for each port and 80 to 86 for pi, which calls them about twice as often.
+Feedback costs rounds: 3.7 and 3.8 per run against 3.0, and 4.2 and 5.0
+on write-script against 2.4. The three runs cost $0.7799 together.
+
+The tables, the list of tasks whose outcome changed and the charts are
+in [haiku-5-5-feedback.conditions.md](../codingbench-cx.test/haiku-5-5-feedback.conditions.md):
+tasks solved per tier and per category with a bar per condition, the
+runs per task of each agent with a column per condition, and rounds,
+tokens and wall time per condition. No OpenRouter key was set up, so no
+other model was recorded.
 
 ### Metrics per round and harness
 

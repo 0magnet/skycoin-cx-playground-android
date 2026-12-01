@@ -1,0 +1,11 @@
+I created `/spiffs/errors.cx`. It runs and prints the expected output for the existing `/spiffs/log.txt`:
+
+```
+2: ERROR disk full
+5: ERROR timeout
+errors: 2
+```
+
+The script reads `log.txt` with `os.ReadAllText`, splits it on newlines, and prints each line containing `ERROR` with its 1-based line number, then `errors: N`. An empty file prints `errors: 0`. If `log.txt` can't be read, it prints `cannot read log.txt`.
+
+I couldn't test it on a different file. My attempt to create a separate test `log.txt` failed because SPIFFS wouldn't create the subfolder. I also didn't overwrite the existing `/spiffs/log.txt`, so the run above used that file.

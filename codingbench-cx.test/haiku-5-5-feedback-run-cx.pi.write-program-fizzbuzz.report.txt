@@ -1,0 +1,5 @@
+I created `/spiffs/fizzbuzz.cx`. It runs with exit code 0 and prints 1 through 15, one per line, with Fizz, Buzz and FizzBuzz where they apply.
+
+The program loops from 1 to 15. It checks for FizzBuzz (divisible by both 3 and 5) first, then Fizz, then Buzz, and otherwise prints the number with `i32.str(i)`.
+
+The first `run_cx` call reported that the file did not exist, even though `ls` showed it. A second run worked.

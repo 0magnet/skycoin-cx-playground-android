@@ -1,0 +1,12 @@
+I created `/spiffs/sum.cx`. It reads `scores.csv` from the folder it runs in, skips the header, and prints each name's total in first-appearance order, followed by `total T`.
+
+Running it on the current `scores.csv` printed:
+
+```
+ana 15
+bo 8
+cy 3
+total 26
+```
+
+These match the file: ana 10+5, bo 7+1, cy 3. The script only reads the file, so it will work on other `scores.csv` files too. I tested it on just this one file. Blank lines are skipped, and a line without a comma or with a non-numeric score is ignored.

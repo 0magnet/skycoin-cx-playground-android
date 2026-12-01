@@ -24,10 +24,11 @@ No run would have passed with only its package clause fixed. Adding `package mai
 - Replay (c): a port replay takes the task message from its tape. Runs recorded before the prompt change still replay byte for byte.
 - Checks (c): a check ran the agent's program with the `net` and `osproc` libraries on and no time limit. It now runs with `--enable=file`, which cx confines to the task folder, and stops after 20 s. This changed no recorded verdict.
 - `codingbench -mode rejudge` judges recorded runs again with the current checks, with no model and no cx process for the agent.
+- pi replay (c), found while recording the feedback runs: pi 1.5.2 also takes one edit as `oldText` and `newText` at the top of its input, and the replay applied only the `edits` list. One pi run of `haiku-5-5-feedback-run-cx-check` used that form. The replay now applies both, and rejudge with it reproduces the recorded verdict of every run.
 
 ## Re-judged numbers
 
-Rejudge with the fixed checks changed 0 of the 279 verdicts. Each agent still solves 22 of 31 tasks. The recordings cannot show the effect of the prompt fix, because the prompt is part of what the model saw. A new recording with the reference measures it.
+Rejudge with the fixed checks changed 0 of the 279 verdicts. Each agent still solves 22 of 31 tasks. The recordings cannot show the effect of the prompt fix, because the prompt is part of what the model saw. The run `haiku-5-5-feedback-none` measures it: with the reference and no tools the agents solve 31, 30 and 30 of the 31 tasks, 91 of 93 agent and task pairs where the old prompt solved 66. See [haiku-5-5-feedback.conditions.md](haiku-5-5-feedback.conditions.md).
 
 ## Runs
 

@@ -1,0 +1,8 @@
+The cause was a typo in `/spiffs/main.cx` line 8: `nmae` was used instead of the declared variable `name`. The compiler reported it as `identifier 'nmae' does not exist`. The second error in the log, about `'ident' was provided`, was a side effect of the undefined name, so it went away with the fix.
+
+I changed line 8 to `string.PrintLine(string.Concatenation(name, " stopped"))`. I haven't run `cx main.cx` to confirm the output. The program should now print:
+
+```
+sensor ready
+sensor stopped
+```

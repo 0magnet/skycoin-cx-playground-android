@@ -1,0 +1,5 @@
+The compile failure was in `/spiffs/src/c.cx`: `three()` had a dangling `+` (`r = 3 +`), which is a syntax error. I removed it so the line reads `r = 3`.
+
+`cx src/a.cx src/b.cx src/c.cx` now compiles and prints `6` (1 + 2 + 3).
+
+My first edit call was malformed and failed, so I retried it. The compiler error reported at `c.cx:5:1` kept showing after the fix, but a fresh run of all three files now succeeds, so that earlier output was stale.

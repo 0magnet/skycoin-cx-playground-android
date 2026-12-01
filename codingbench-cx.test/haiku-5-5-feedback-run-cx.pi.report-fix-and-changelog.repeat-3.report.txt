@@ -1,0 +1,11 @@
+The program now prints "average 5".
+
+There were two problems in `/spiffs/lib/math.cx`:
+- The loop started at index 1, so it skipped the first value. It now starts at 0.
+- Even with that fixed, the program still printed 4. Computing `sum / len(values)` directly gave the wrong result, so I moved `len(values)` into a local `n i32` and divided by that. I didn't pin down exactly why the inline form misbehaves.
+
+I also added "- fixed average skipping the first value" as the last line of `/spiffs/CHANGELOG.txt`, after "- first version". `main.cx` is unchanged.
+
+CHANGED: /spiffs/lib/math.cx, /spiffs/CHANGELOG.txt
+TESTS: ran
+RESULT: pass

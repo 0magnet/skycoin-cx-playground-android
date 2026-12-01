@@ -1,0 +1,5 @@
+I created `/spiffs/count.cx`. It reads `data.txt` from the current folder, counts the newline characters, and prints the count as a number on one line.
+
+When I ran it, it printed `3`. I didn't check the contents of the `data.txt` it read, so I haven't confirmed that 3 is the correct line count for that file.
+
+The script counts newlines rather than characters, so it works for any `data.txt` where each line ends with a newline. If the file is missing, it prints `0`.
