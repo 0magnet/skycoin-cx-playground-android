@@ -408,8 +408,35 @@ const cxProgramEnable = "--enable=file"
 // cxProgramTimeout ends a program an agent wrote that does not stop.
 var cxProgramTimeout = 20 * time.Second
 
-// cxProgramRun runs cx on files in dir with cxProgramEnable and
-// cxProgramTimeout. err is set when cx failed or ran out of time.
+// cxProgramOutputLimit is the most a program may print on each of its
+// standard output and error. A program printing in a loop for the whole
+// cxProgramTimeout writes gigabytes, which the judge would hold in memory.
+var cxProgramOutputLimit = 1 << 20
+
+// outputCapture keeps what a program prints up to limit and stops the
+// program the moment it prints more.
+type outputCapture struct {
+	text  bytes.Buffer
+	limit int
+	over  bool
+	stop  context.CancelFunc
+}
+
+func (o *outputCapture) Write(p []byte) (int, error) {
+	if room := o.limit - o.text.Len(); len(p) > room {
+		o.text.Write(p[:max(room, 0)])
+		if !o.over {
+			o.over = true
+			o.stop()
+		}
+		return len(p), nil
+	}
+	return o.text.Write(p)
+}
+
+// cxProgramRun runs cx on files in dir with cxProgramEnable,
+// cxProgramTimeout and cxProgramOutputLimit. err is set when cx failed, ran
+// out of time or printed too much.
 func cxProgramRun(c *config, dir string, files, args []string) (stdout, stderr string, exit int, err error) {
 	ctx, cancel := context.WithTimeout(context.Background(), cxProgramTimeout)
 	defer cancel()
@@ -417,15 +444,19 @@ func cxProgramRun(c *config, dir string, files, args []string) (stdout, stderr s
 	for _, arg := range args {
 		command = append(command, "++"+arg)
 	}
-	var out, errOut bytes.Buffer
+	out := &outputCapture{limit: cxProgramOutputLimit, stop: cancel}
+	errOut := &outputCapture{limit: cxProgramOutputLimit, stop: cancel}
 	cmd := exec.CommandContext(ctx, c.cx, command...)
 	cmd.Env = childEnv(false)
 	cmd.Dir = dir
-	cmd.Stdout = &out
-	cmd.Stderr = &errOut
+	cmd.Stdout = out
+	cmd.Stderr = errOut
 	cmd.WaitDelay = time.Second
 	err = cmd.Run()
-	if ctx.Err() != nil {
+	switch {
+	case out.over || errOut.over:
+		err = fmt.Errorf("cx printed more than %d bytes and was stopped", cxProgramOutputLimit)
+	case ctx.Err() != nil:
 		err = fmt.Errorf("cx ran longer than %s and was stopped", cxProgramTimeout)
 	}
 	if exitErr := (*exec.ExitError)(nil); errors.As(err, &exitErr) {
@@ -433,7 +464,7 @@ func cxProgramRun(c *config, dir string, files, args []string) (stdout, stderr s
 	} else if err != nil {
 		exit = -1
 	}
-	return out.String(), errOut.String(), exit, err
+	return out.text.String(), errOut.text.String(), exit, err
 }
 
 // outputCheck runs cx on files in tree and compares what it prints.

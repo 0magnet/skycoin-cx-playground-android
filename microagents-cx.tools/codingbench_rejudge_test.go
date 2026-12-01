@@ -139,3 +139,31 @@ func TestRejudgeRowKeepsOtherCells(t *testing.T) {
 		t.Fatalf("got\n%s\nwant\n%s", got, want)
 	}
 }
+
+// TestCxProgramOutputIsCapped checks that a program that prints without
+// end is stopped at cxProgramOutputLimit, long before cxProgramTimeout,
+// and fails its check, instead of the judge holding gigabytes.
+func TestCxProgramOutputIsCapped(t *testing.T) {
+	c := fakeCX(t, "exec yes printed")
+	start := time.Now()
+	stdout, _, _, err := cxProgramRun(c, t.TempDir(), []string{"main.cx"}, nil)
+	if err == nil || !strings.Contains(err.Error(), "printed more than") {
+		t.Fatalf("a program that prints without end: %v", err)
+	}
+	if len(stdout) != cxProgramOutputLimit || time.Since(start) > 10*time.Second {
+		t.Fatalf("kept %d bytes after %s", len(stdout), time.Since(start))
+	}
+	c = fakeCX(t, "exec yes printed >&2")
+	if _, stderr, _, err := cxProgramRun(c, t.TempDir(), []string{"main.cx"}, nil); err == nil || len(stderr) != cxProgramOutputLimit {
+		t.Fatalf("standard error: %d bytes, %v", len(stderr), err)
+	}
+	c = realCX(t)
+	spiffs := t.TempDir()
+	filesWrite(t, spiffs, map[string]string{"loop.cx": "package main\n\nimport \"sys/string\"\n\nfunc main() {\n\tfor true {\n\t\tstring.PrintLine(\"printed\")\n\t}\n}\n"})
+	if err := outputCheck(c, spiffs, []string{"loop.cx"}, "printed"); err == nil || !strings.Contains(err.Error(), "printed more than") {
+		t.Fatalf("the judge on a CX program that prints without end: %v", err)
+	}
+	if got := codeToolRunCxOutput(c, spiffs, []byte(`{"files":["/spiffs/loop.cx"]}`)); !strings.Contains(got, "printed more than") || len(got) > codeToolOutputLimit+100 {
+		t.Fatalf("run_cx on a CX program that prints without end: %d bytes", len(got))
+	}
+}

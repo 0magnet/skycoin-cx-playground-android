@@ -829,6 +829,18 @@ the files of the first output check and check, before a closing report,
 which then says `TESTS: ran`. The run `scripted-stub-code-tools` is that
 harness check for all 31 tasks and three agents.
 
+`codingbench_harness_test.go` tests the harness itself, so a harness bug
+cannot pass for a model failure. It runs every check kind on a tree that
+meets it and on a plausible wrong one, checks that no script fixture or
+its expected output reaches the check tool, runs programs that write
+files, read outside their folder, or call the net and osproc libraries
+through run_cx, check and the judge, and compares the code tool
+definitions and outputs of femtoclaw, mimiclaw and pi on the
+`scripted-stub-code-tools` tapes. It rebuilds and judges every first run
+of `haiku-5-5-feedback-run-cx-check` twice against the recorded verdicts,
+and checks that a changed tape or request is caught. The tests that run
+CX use `build/microagents/cx`, or the cx `CODINGBENCH_CX` names.
+
 `-mode rejudge -run NAME` judges a recorded run again with the current
 checks. It rebuilds each run's files from the `file-write` records of a
 port's tape or from pi's write and edit calls, with no model and no cx
