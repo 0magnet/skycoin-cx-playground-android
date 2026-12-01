@@ -1,0 +1,2 @@
+Stub cf612a536f14: the tools returned 1 result(s):
+OK: wrote 336 bytes to /spiffs/names.cx

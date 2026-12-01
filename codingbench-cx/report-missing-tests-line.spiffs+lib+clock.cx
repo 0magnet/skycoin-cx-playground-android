@@ -1,0 +1,13 @@
+package main
+
+import "sys/string"
+
+func clock(minutes i32) (text str) {
+	var hours i32 = minutes / 60
+	var rest i32 = minutes % 100
+	var pad str = ""
+	if rest < 10 {
+		pad = "0"
+	}
+	text = string.Concatenation(string.Concatenation(i32.str(hours), ":"), string.Concatenation(pad, i32.str(rest)))
+}

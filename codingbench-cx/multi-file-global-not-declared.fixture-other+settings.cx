@@ -1,0 +1,4 @@
+package main
+
+var shopName str = "Night Market"
+var taxPercent i32 = 20

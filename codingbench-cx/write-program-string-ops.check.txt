@@ -1,0 +1,3 @@
+output	unique.cx	ana, bo, cy\nunique 3
+script	fixture-other unique.cx	zoe\nunique 1
+unchanged	names.txt	

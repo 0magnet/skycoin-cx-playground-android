@@ -1,0 +1,1 @@
+[[{"tool":"list_dir","input":{}}],[{"tool":"write_file","input":{"content":"package main\n\nimport \"sys/string\"\n\nfunc receipt(cents i32) {\n\tstring.PrintLine(shopName)\n\tstring.PrintLine(string.Concatenation(\"net \", i32.str(cents)))\n\tstring.PrintLine(string.Concatenation(\"total \", i32.str(cents + cents * taxPercent / 100)))\n}\n","path":"/spiffs/receipt.cx"}}]]

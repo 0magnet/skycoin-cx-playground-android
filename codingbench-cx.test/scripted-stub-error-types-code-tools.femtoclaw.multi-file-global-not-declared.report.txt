@@ -1,0 +1,17 @@
+Stub 5bbc7ac87ef8: the tools returned 2 result(s):
+exit code 0
+stdout:
+Corner Shop
+net 1000
+total 1080
+Corner Shop
+net 255
+total 275
+
+stderr:
+
+---
+check 1 of 3, output main.cx settings.cx receipt.cx: PASS
+check 2 of 3, unchanged main.cx: PASS
+check 3 of 3, unchanged settings.cx: PASS
+3 of 3 checks pass

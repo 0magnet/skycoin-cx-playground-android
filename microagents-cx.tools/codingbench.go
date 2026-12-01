@@ -67,10 +67,12 @@ var agents = []string{"femtoclaw", "mimiclaw"}
 // the order the summaries list them.
 var taskTiers = []string{"easy", "medium", "hard"}
 
-var taskCategories = []string{"write-program", "fix-bug", "run-and-debug", "organize-files", "follow-instructions", "write-script", "report"}
+var taskCategories = []string{"write-program", "fix-bug", "run-and-debug", "organize-files", "follow-instructions", "write-script", "report", "multi-file"}
 
 type task struct {
 	name, tier, category, skip, network string
+	// errorType names the model error or CX deficit the task was made for.
+	errorType string
 }
 
 type config struct {
@@ -257,6 +259,8 @@ func (c *config) taskMetaRead(name string) (task, error) {
 			t.skip = value
 		case key == "network":
 			t.network = value
+		case key == "error":
+			t.errorType = value
 		default:
 			return t, fmt.Errorf("%s.meta.txt: unknown key %q", name, key)
 		}
@@ -293,9 +297,7 @@ func (c *config) runSettingsWrite() error {
 	if len(c.codeTools) > 0 {
 		text += "code-tools\t" + strings.Join(c.codeTools, ",") + "\n"
 	}
-	if !c.scripted {
-		text += "tasks\t" + strings.Join(c.taskNames, ",") + "\n"
-	}
+	text += "tasks\t" + strings.Join(c.taskNames, ",") + "\n"
 	return os.WriteFile(filepath.Join(c.runs, c.run+".run.txt"), []byte(text), 0o644)
 }
 
@@ -610,11 +612,15 @@ func replay(c *config) error {
 			continue
 		}
 		startProblem := startingFilesCheck(c, t.name)
+		control, controlProblem := negativeControlCheck(c, t.name)
 		for _, agent := range c.agents {
 			s := taskStatus{agent: agent, task: t.name}
 			var problems []string
 			if startProblem != "" {
 				problems = append(problems, startProblem)
+			}
+			if controlProblem != "" {
+				problems = append(problems, controlProblem)
 			}
 			solvedRuns := 0
 			for repeat := 1; repeat <= c.repeats; repeat++ {
@@ -641,7 +647,7 @@ func replay(c *config) error {
 			if agent == agentPi {
 				agreed = "the files rebuilt from pi's tool calls on the tape agree with the recording"
 			}
-			s.kind, s.message = "PASS", fmt.Sprintf("%s %s, %s, %s", t.tier, t.category, verdict, agreed)
+			s.kind, s.message = "PASS", fmt.Sprintf("%s %s, %s, %s%s", t.tier, t.category, verdict, agreed, control)
 			if len(problems) > 0 {
 				failed++
 				s.kind, s.message = "FAIL", strings.Join(problems, "; ")

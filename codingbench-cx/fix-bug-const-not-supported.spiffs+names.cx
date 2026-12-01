@@ -1,0 +1,18 @@
+package main
+
+import "sys/string"
+
+const maxLen i32 = 5
+
+func cut(name str) (short str) {
+	short = name
+	if string.ByteLength(name) > maxLen {
+		short = string.SubstringByByteRange(name, 0, maxLen)
+	}
+}
+
+func main() {
+	string.PrintLine(cut("Alexandra"))
+	string.PrintLine(cut("Bo"))
+	string.PrintLine(cut("Christopher"))
+}

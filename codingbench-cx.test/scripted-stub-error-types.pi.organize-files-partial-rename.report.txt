@@ -1,0 +1,6 @@
+Stub 301cfef90194: the tools returned 3 result(s):
+Successfully wrote to /spiffs/lib/money.cx
+---
+Successfully wrote to /spiffs/main.cx
+---
+Successfully wrote to /spiffs/tests.cx

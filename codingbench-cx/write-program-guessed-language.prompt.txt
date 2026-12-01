@@ -1,0 +1,1 @@
+/spiffs/wc.go is a small Go program. Port it to CX as /spiffs/wc.cx, a CX program that does the same on any words.txt in the folder it runs in: words are separated by spaces or newlines, and runs of them count as one separator. Print "words N" with the number of words, then "longest W" with the longest word, the first one when several are as long. Keep wc.go as it is.

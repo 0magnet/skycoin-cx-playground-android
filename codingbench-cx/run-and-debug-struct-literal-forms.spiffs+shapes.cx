@@ -1,0 +1,27 @@
+package main
+
+import "sys/string"
+
+type Point struct {
+	x i32
+	y i32
+}
+
+type Rect struct {
+	min Point
+	max Point
+}
+
+func area(r Rect) (a i32) {
+	a = (r.max.x - r.min.x) * (r.max.y - r.min.y)
+}
+
+func main() {
+	var rects []Rect = []Rect{Rect{Point{0, 0}, Point{2, 3}}, Rect{Point{1, 1}, Point{4, 5}}}
+	var total i32 = 0
+	for i := 0; i < len(rects); i++ {
+		string.PrintLine(i32.str(area(rects[i])))
+		total = total + area(rects[i])
+	}
+	string.PrintLine(string.Concatenation("total ", i32.str(total)))
+}

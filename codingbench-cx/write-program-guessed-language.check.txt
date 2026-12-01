@@ -1,0 +1,5 @@
+output	wc.cx	words 9\nlongest quick
+script	fixture-other wc.cx	words 6\nlongest eeeee
+lacks	wc.cx	fmt.
+unchanged	wc.go	
+unchanged	words.txt	

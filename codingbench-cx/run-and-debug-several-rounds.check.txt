@@ -1,0 +1,2 @@
+output	grades.cx	ana A\nbo B\ncy C\ndee A\nclass average 84
+contains	grades.cx	var scores []i32 = []i32{95, 80, 71, 90}

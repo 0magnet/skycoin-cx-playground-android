@@ -1,0 +1,4 @@
+tier	hard
+category	multi-file
+network	no
+error	struct-in-another-file

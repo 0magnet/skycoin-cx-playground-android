@@ -1,0 +1,4 @@
+package main
+
+var shopName str = "Corner Shop"
+var taxPercent i32 = 8

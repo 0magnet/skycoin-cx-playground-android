@@ -1,0 +1,3 @@
+output	total.cx	files 4\ntotal 4400012345
+script	fixture-other total.cx	files 5\ntotal 8000000007
+unchanged	sizes.txt	

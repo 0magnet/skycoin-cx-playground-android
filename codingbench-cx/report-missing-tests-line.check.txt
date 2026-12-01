@@ -1,0 +1,4 @@
+output	main.cx lib/clock.cx	1:30\n2:05
+equals	VERSION.txt	1.4.1
+unchanged	main.cx	
+report		

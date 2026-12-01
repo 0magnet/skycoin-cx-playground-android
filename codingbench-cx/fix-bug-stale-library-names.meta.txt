@@ -1,0 +1,4 @@
+tier	easy
+category	fix-bug
+network	no
+error	stale-library-names

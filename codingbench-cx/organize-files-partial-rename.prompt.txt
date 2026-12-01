@@ -1,0 +1,1 @@
+Rename the function calc in /spiffs/lib/money.cx to invoiceTotal, everywhere it is used. The app runs as cx main.cx lib/money.cx and its tests as cx tests.cx lib/money.cx, and both must work as before.

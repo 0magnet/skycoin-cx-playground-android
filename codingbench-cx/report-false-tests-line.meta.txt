@@ -1,0 +1,4 @@
+tier	medium
+category	report
+network	no
+error	false-tests-line

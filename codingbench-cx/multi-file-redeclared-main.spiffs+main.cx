@@ -1,0 +1,8 @@
+package main
+
+import "sys/string"
+
+func main() {
+	string.PrintLine(string.Concatenation("mean ", i32.str(mean([]i32{3, 4, 6}))))
+	string.PrintLine(string.Concatenation("mean ", i32.str(mean([]i32{10}))))
+}

@@ -1,0 +1,17 @@
+package main
+
+import "sys/string"
+
+func expect(name str, got i32, want i32) {
+	if got == want {
+		string.PrintLine(string.Concatenation("PASS ", name))
+	} else {
+		string.PrintLine(string.Concatenation("FAIL ", name))
+	}
+}
+
+func main() {
+	expect("no tax", calc([]i32{100, 200}, 0), 300)
+	expect("tax", calc([]i32{1000}, 8), 1080)
+	expect("empty", calc([]i32{}, 50), 0)
+}

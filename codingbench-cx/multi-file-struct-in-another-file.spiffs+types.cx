@@ -1,0 +1,12 @@
+package main
+
+type Item struct {
+	name str
+	cents i32
+	qty i32
+}
+
+type Order struct {
+	id i32
+	items []Item
+}

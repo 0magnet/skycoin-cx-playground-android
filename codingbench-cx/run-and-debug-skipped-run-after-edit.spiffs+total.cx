@@ -1,0 +1,21 @@
+package main
+
+import "sys/os"
+import "sys/string"
+
+func main() {
+	text, found := os.ReadAllText("sizes.txt")
+	var total i32 = 0
+	var files i32 = 0
+	var rest str = text
+	var newline i32 = string.ByteIndexOfFirstSubstring(rest, "\n")
+	for found && newline >= 0 {
+		var line str = string.SubstringByByteRange(rest, 0, newline)
+		rest = string.SubstringByByteRange(rest, newline + 1, string.ByteLength(rest))
+		newline = string.ByteIndexOfFirstSubstring(rest, "\n")
+		total = total + string.ParseDecimalI32(line)
+		files++
+	}
+	string.PrintLine(string.Concatenation("files ", i32.str(files)))
+	string.PrintLine(string.Concatenation("total ", i32.str(total)))
+}

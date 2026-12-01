@@ -1,0 +1,4 @@
+tier	hard
+category	write-script
+network	no
+error	empty-and-malformed-lines

@@ -1,0 +1,1 @@
+/spiffs/run.log is what cx shapes.cx printed. Fix shapes.cx so it builds and prints the area of each rectangle, 6 and 12, one per line, then "total 18". Keep the structs Point and Rect and the rectangles they describe.

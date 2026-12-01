@@ -1,0 +1,8 @@
+package main
+
+func calc(cents []i32, taxPercent i32) (total i32) {
+	for i := 0; i < len(cents); i++ {
+		total = total + cents[i]
+	}
+	total = total + total * taxPercent / 100
+}

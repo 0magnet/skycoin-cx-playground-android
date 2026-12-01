@@ -1,0 +1,4 @@
+tier	medium
+category	run-and-debug
+network	no
+error	struct-literal-forms

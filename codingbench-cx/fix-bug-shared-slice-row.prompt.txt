@@ -1,0 +1,6 @@
+/spiffs/grid.cx should build a 3 by 4 grid where the cell in row R and column C, counting from 1, holds R times C, then print each row with its cells separated by spaces and a last line "sum S" with the sum of all cells. It prints the wrong rows. Fix it so it prints:
+1 2 3 4
+2 4 6 8
+3 6 9 12
+sum 60
+Keep the grid in the [][]i32 variable grid and print from it.

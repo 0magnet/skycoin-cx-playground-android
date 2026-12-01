@@ -1,0 +1,10 @@
+package main
+
+func greet(name str) (line str) {
+	line = str.concat("hello, ", name)
+}
+
+func main() {
+	str.print(greet("ana"))
+	str.print(greet("bo"))
+}

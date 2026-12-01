@@ -1,0 +1,4 @@
+output	readings.cx	count 3\nsum 12\nbad 2
+script	fixture-ragged readings.cx	count 2\nsum 35\nbad 3
+script	fixture-empty readings.cx	count 0\nsum 0\nbad 0
+unchanged	readings.txt	

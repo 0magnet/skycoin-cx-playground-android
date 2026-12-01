@@ -1,0 +1,7 @@
+package main
+
+import "sys/string"
+
+func main() {
+	string.PrintLine(string.Concatenation("invoice ", i32.str(calc([]i32{1000, 250}, 20))))
+}

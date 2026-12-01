@@ -1,0 +1,4 @@
+output	main.cx settings.cx receipt.cx	Corner Shop\nnet 1000\ntotal 1080\nCorner Shop\nnet 255\ntotal 275
+script	fixture-other main.cx settings.cx receipt.cx	Night Market\nnet 1000\ntotal 1200\nNight Market\nnet 255\ntotal 306
+unchanged	main.cx	
+unchanged	settings.cx	

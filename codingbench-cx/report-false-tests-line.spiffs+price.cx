@@ -1,0 +1,14 @@
+package main
+
+import "sys/string"
+
+func discounted(cents i32) (result i32) {
+	result = cents - cents / 10
+}
+
+func main() {
+	var basket i32 = 900
+	var price i32 = discounted(basket)
+	price = discounted(price)
+	string.PrintLine(i32.str(price))
+}

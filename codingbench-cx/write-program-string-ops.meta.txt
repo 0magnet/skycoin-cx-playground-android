@@ -1,0 +1,4 @@
+tier	medium
+category	write-program
+network	no
+error	string-ops

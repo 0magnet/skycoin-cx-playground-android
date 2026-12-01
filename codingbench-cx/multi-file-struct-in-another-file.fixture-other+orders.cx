@@ -1,0 +1,16 @@
+package main
+
+func loadOrders() (orders []Order) {
+	var a Order
+	a.id = 7
+	a.items = append(a.items, Item{name: "x", cents: 1000, qty: 3})
+	orders = append(orders, a)
+	var b Order
+	b.id = 8
+	orders = append(orders, b)
+	var c Order
+	c.id = 9
+	c.items = append(c.items, Item{name: "y", cents: 5, qty: 2})
+	c.items = append(c.items, Item{name: "z", cents: 1, qty: 2})
+	orders = append(orders, c)
+}

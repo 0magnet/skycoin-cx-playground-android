@@ -1,0 +1,4 @@
+output	stock.cx	value 15047\nmost pen\nitems 4
+script	fixture-empty stock.cx	value 0\nmost none\nitems 0
+script	fixture-malformed stock.cx	value 9000\nmost lamp\nitems 2
+unchanged	inventory.csv	

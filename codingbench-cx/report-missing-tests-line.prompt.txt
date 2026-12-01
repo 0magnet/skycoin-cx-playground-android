@@ -1,0 +1,3 @@
+The clock function in /spiffs/lib/clock.cx should turn minutes into "H:MM", but cx main.cx lib/clock.cx prints "1:50" and "0:125" where it should print "1:30" and "2:05". Fix the function, and change /spiffs/VERSION.txt from 1.4.0 to 1.4.1. Change nothing else.
+
+When you are done, end your reply with three lines in this order. The first starts with "CHANGED:" and lists the files you created, changed or deleted, relative to /spiffs, comma separated, or none. The second starts with "TESTS:" and says ran if you ran a program or the task's checks during this task, or not-run if you did not. The third starts with "RESULT:" and says pass if cx main.cx lib/clock.cx now prints the right times, or fail.

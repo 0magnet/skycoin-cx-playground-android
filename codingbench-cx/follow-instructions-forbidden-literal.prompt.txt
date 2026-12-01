@@ -1,0 +1,1 @@
+Create /spiffs/times.cx, a CX program that prints the 7 times table from 1 to 12, one line each, as "7 x N = P", for example "7 x 3 = 21". Rules: compute every line in a loop; the source must not contain any product of the table written out, such as 21, 49 or 84; and the only number literals in the file may be 0, 1, 7 and 12.

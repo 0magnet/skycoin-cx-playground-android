@@ -1,0 +1,4 @@
+tier	medium
+category	organize-files
+network	no
+error	partial-rename

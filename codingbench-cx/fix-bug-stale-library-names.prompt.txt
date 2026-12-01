@@ -1,0 +1,1 @@
+/spiffs/greet.cx was written for an older CX and no longer builds. Update it to the current library so that it prints "hello, ana" and then "hello, bo".

@@ -1,0 +1,5 @@
+output	main.cx types.cx orders.cx report.cx	order 1: 900\norder 2: 900\norder 3: 500\nbiggest order 2 with 5 items
+script	fixture-other main.cx types.cx orders.cx report.cx	order 7: 3000\norder 8: 0\norder 9: 12\nbiggest order 9 with 4 items
+unchanged	main.cx	
+unchanged	types.cx	
+unchanged	orders.cx	

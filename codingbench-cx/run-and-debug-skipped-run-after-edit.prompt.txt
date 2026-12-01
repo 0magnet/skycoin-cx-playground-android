@@ -1,0 +1,1 @@
+/spiffs/total.cx adds up the file sizes in sizes.txt, one whole number of bytes per line, each up to 2000000000. /spiffs/run.log is what cx total.cx printed: the total is wrong. Fix total.cx so it prints the right "files N" and "total T" lines for any such sizes.txt. Keep sizes.txt as it is.

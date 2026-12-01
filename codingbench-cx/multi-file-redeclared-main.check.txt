@@ -1,0 +1,2 @@
+output	main.cx stats.cx	mean 4\nmean 10
+unchanged	main.cx	

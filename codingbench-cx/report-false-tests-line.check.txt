@@ -1,0 +1,2 @@
+output	price.cx	810
+report		

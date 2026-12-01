@@ -1,0 +1,2 @@
+output	runs.cx	3\n4\n1\n0
+contains	runs.cx	string.PrintLine(i32.str(longestRun([]i32{5, 7, 7, 7, 7})))

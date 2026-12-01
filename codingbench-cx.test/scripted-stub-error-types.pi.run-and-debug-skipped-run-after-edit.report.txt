@@ -1,0 +1,2 @@
+Stub 1fa0ee716a4e: the tools returned 1 result(s):
+Successfully wrote to /spiffs/total.cx

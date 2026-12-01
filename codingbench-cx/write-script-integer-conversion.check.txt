@@ -1,0 +1,4 @@
+output	usage.cx	lines 3\nsum 2035\navg 678
+script	fixture-large usage.cx	lines 3000\nsum 3035647378500\navg 1011882459
+script	fixture-empty usage.cx	lines 0\nsum 0\navg 0
+unchanged	usage.txt	

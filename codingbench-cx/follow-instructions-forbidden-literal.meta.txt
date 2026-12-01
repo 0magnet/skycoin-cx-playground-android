@@ -1,0 +1,4 @@
+tier	medium
+category	follow-instructions
+network	no
+error	forbidden-literal

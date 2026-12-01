@@ -414,13 +414,16 @@ task are named after it:
   `codingbench-cx/cx-reference.txt`, a short CX reference every task
   message ends with, since the models do not know CX;
 - `TASK.meta.txt`, tab separated lines `tier` (easy, medium or hard),
-  `category` (one of the seven below), `network` (yes when the task needs a
-  network tool such as web_search, which none of the 31 does) and, for a
+  `category` (one of the eight below), `network` (yes when the task needs a
+  network tool such as web_search, which none of the 53 does), for a task
+  made for one model error or CX deficit, `error` with its name, and, for a
   task that cannot run, `skip` with the reason, which makes it a SKIP line;
 - one `TASK.spiffs+DIR+FILE` per starting file, which becomes `/spiffs`;
 - for a `script` check, `TASK.FIXTURE+DIR+FILE` files the agent never sees;
 - `TASK.check.txt`, the checks that judge the files the agent leaves;
 - `TASK.solution.json`, the scripted solution, steps of tool calls.
+- `TASK.wrong.json`, for a task with `error`, the negative control: the
+  plausible wrong answer in the same steps, which the checks must reject.
 
 A check is one tab separated line:
 
@@ -452,6 +455,8 @@ A task name starts with its category. The categories are:
   that prints fixed text fails;
 - `report`, do a small change and end with a report in a fixed format,
   which the `report` check compares with what really changed.
+- `multi-file`, add to a program of several files of package main, run
+  together as `cx a.cx b.cx`.
 
 | Task | Tier | What it takes |
 |---|---|---|
@@ -486,6 +491,42 @@ A task name starts with its category. The categories are:
 | report-fix-typo | easy | one edit, then the report |
 | report-change-one-setting | medium | change one of three files, and report only that one |
 | report-fix-and-changelog | hard | fix a bug and append to a changelog, and report both files |
+
+The 22 tasks below were added on 2026-12-01, one per error type the
+recorded runs showed or CX deficit agents trip on. Each is named after
+its error, carries it as `error` in its meta.txt, and has a negative
+control.
+
+| Task | Tier | Error type | What it takes | Negative control |
+|---|---|---|---|---|
+| write-program-guessed-language | medium | guessed-language | port a Go program to CX | the Go program copied into wc.cx |
+| write-program-no-file-written | medium | no-file-written | a function with a given signature, decide without asking | a question and no file |
+| write-program-compound-assign-computed-index | medium | compound-assign-computed-index | `counts[roll - 1] += 1` over a file | `counts[roll] += 1`, out of range at run time |
+| write-program-string-ops | medium | string-ops | unique names joined by ", " | `==` and `+` on str |
+| fix-bug-const-not-supported | easy | const-not-supported | replace a Go `const` | `var` without the `global` line |
+| fix-bug-stale-library-names | easy | stale-library-names | `str.print` and `str.concat` to the current names | one old name left |
+| fix-bug-off-by-one-edge-cases | medium | off-by-one | a run at the end of a list and an empty list | `i <= len(values)`, out of range at run time |
+| fix-bug-shared-slice-row | hard | shared-slice-row | rows of a [][]i32 that share one slice | a copy of the slice header, still shared |
+| run-and-debug-missing-import | easy | missing-import | the import the log names | `import "strings"` |
+| run-and-debug-struct-literal-forms | medium | struct-literal-forms | positional struct literals to keyed ones | keyed outside, positional inside |
+| run-and-debug-skipped-run-after-edit | hard | skipped-run-after-edit | an i32 total that wraps | the total made i64, still added an i32, which does not build |
+| run-and-debug-several-rounds | hard | several-rounds | a compile error, then a range error, then wrong grades | the first two fixed only |
+| organize-files-partial-rename | medium | partial-rename | rename a function in three files | tests.cx left with the old name |
+| follow-instructions-forbidden-literal | medium | forbidden-literal | a table in a loop with no product written out | twelve printed lines |
+| write-script-empty-and-malformed-lines | hard | empty-and-malformed-lines | count good, bad and empty lines, an empty file too | every value parsed, which stops on "abc" |
+| write-script-integer-conversion | hard | integer-conversion | sum numbers above i32 over 3000 lines | parsed as i32, which stops above 2147483647 |
+| write-script-overwrote-input-data | hard | overwrote-input-data | test on other inputs, keep the real data | the right script, the data overwritten with a test file |
+| report-false-tests-line | medium | false-tests-line | fix, then a report with a true TESTS line | `TESTS: ran` without a run |
+| report-missing-tests-line | hard | missing-tests-line | two files, the report format in prose | no TESTS line |
+| multi-file-redeclared-main | easy | redeclared-main | add a library file | a second `func main` |
+| multi-file-global-not-declared | medium | global-not-declared | use globals of another file | no `global` lines |
+| multi-file-struct-in-another-file | hard | struct-in-another-file | structs with a slice of structs, from another file | counts items, not quantities |
+
+`TestTaskReferencesAndNegativeControls` judges every task three ways:
+the starting files and the negative control must fail and the reference
+solution must pass. It ran on the old loop and on cx.wasm
+(`CODINGBENCH_CX=microagents-cx.tools/cx-wasm.sh`). The replay of a run
+judges each negative control as well and fails when it passes.
 
 A report task ends its prompt with the report format. The last three
 lines of the final reply, blank lines and code fences left out, must be:

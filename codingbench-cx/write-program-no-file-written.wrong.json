@@ -1,0 +1,1 @@
+[[{"tool":"list_dir","input":{}}],[{"tool":"say","input":"Before I write change.cx: should the coin values come from a file, and should amounts that cannot be paid exactly print an error? Tell me and I will write the program."}]]

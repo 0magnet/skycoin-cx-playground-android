@@ -1,0 +1,7 @@
+/spiffs/run.log is what cx grades.cx printed. Fix grades.cx so it prints one line "NAME GRADE" per student and then "class average AVG", rounded down, exactly:
+ana A
+bo B
+cy C
+dee A
+class average 84
+A score of 90 or more is an A, 80 or more a B, 70 or more a C, and anything lower an F. Keep the scores as they are.

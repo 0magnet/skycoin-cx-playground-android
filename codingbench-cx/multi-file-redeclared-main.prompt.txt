@@ -1,0 +1,1 @@
+/spiffs/main.cx calls mean, which does not exist yet. Create /spiffs/stats.cx with func mean(values []i32) (m i32), the mean of the values rounded down, so that cx main.cx stats.cx prints "mean 4" and then "mean 10". Do not change main.cx.

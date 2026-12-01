@@ -1,0 +1,6 @@
+package main
+
+func main() {
+	receipt(1000)
+	receipt(255)
+}

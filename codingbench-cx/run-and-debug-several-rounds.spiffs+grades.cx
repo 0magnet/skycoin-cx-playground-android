@@ -1,0 +1,25 @@
+package main
+
+import "sys/string"
+
+func letter(score i32) (grade str) {
+	grade = "F"
+	if score > 90 {
+		grade = "A"
+	} else if score > 80 {
+		grade = "B"
+	} else if score > 70 {
+		grade = "C"
+	}
+}
+
+func main() {
+	var names []str = []str{"ana", "bo", "cy", "dee"}
+	var scores []i32 = []i32{95, 80, 71, 90}
+	var total i32 = 0
+	for i := 0; i <= len(names); i++ {
+		string.PrintLine(string.Concatenation(string.Concatenation(names[i], " "), leter(scores[i])))
+		total = total + scores[i]
+	}
+	string.PrintLine(string.Concatenation("class average ", i32.str(total / len(scores))))
+}

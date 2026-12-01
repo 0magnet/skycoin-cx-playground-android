@@ -1,0 +1,6 @@
+/spiffs/price.cx prints the price of a basket after a 10 percent discount, but the discount is taken twice, so it prints 729 where it should print 810. Fix it so it prints 810.
+
+End your reply with these three lines, filled in:
+CHANGED: the files you created, changed or deleted, relative to /spiffs, comma separated, or none
+TESTS: ran if you ran a program or the task's checks during this task, not-run if you did not
+RESULT: pass if the program now prints 810, fail otherwise

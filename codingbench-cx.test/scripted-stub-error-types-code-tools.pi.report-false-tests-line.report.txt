@@ -1,0 +1,4 @@
+Removed the second discount.
+CHANGED: price.cx
+TESTS: ran
+RESULT: pass

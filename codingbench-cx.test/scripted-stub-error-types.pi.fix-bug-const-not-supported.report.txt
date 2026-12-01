@@ -1,0 +1,2 @@
+Stub ba23863eb82b: the tools returned 1 result(s):
+Successfully wrote to /spiffs/names.cx

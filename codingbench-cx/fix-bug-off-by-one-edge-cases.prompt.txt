@@ -1,0 +1,1 @@
+/spiffs/runs.cx prints the length of the longest run of equal neighbours in four lists. It should print 3, 4, 1 and 0, one per line, but one or more lines are wrong. Fix longestRun so it is right for every list, an empty one included. Do not change main.

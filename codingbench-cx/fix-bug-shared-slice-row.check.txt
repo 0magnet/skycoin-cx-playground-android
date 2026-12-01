@@ -1,0 +1,2 @@
+output	grid.cx	1 2 3 4\n2 4 6 8\n3 6 9 12\nsum 60
+contains	grid.cx	var grid [][]i32

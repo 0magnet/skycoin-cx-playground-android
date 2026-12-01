@@ -1,0 +1,27 @@
+package main
+
+import "sys/string"
+
+func main() {
+	var grid [][]i32
+	var row []i32 = []i32{0, 0, 0, 0}
+	for r := 0; r < 3; r++ {
+		for c := 0; c < 4; c++ {
+			row[c] = (r + 1) * (c + 1)
+		}
+		grid = append(grid, row)
+	}
+	var sum i32 = 0
+	for r := 0; r < len(grid); r++ {
+		var line str = ""
+		for c := 0; c < len(grid[r]); c++ {
+			if c > 0 {
+				line = string.Concatenation(line, " ")
+			}
+			line = string.Concatenation(line, i32.str(grid[r][c]))
+			sum = sum + grid[r][c]
+		}
+		string.PrintLine(line)
+	}
+	string.PrintLine(string.Concatenation("sum ", i32.str(sum)))
+}

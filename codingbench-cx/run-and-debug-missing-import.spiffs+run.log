@@ -1,0 +1,4 @@
+error: report.cx:5:2 built-in package string is used without importing it, add import "sys/string"
+error: report.cx:5:19 built-in package string is used without importing it, add import "sys/string"
+error: report.cx:6:2 built-in package string is used without importing it, add import "sys/string"
+error: report.cx:6:19 built-in package string is used without importing it, add import "sys/string"

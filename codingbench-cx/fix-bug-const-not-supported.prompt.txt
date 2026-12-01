@@ -1,0 +1,1 @@
+/spiffs/names.cx was written like Go and does not build with cx. Make it build and print each name cut to at most 5 bytes, one per line: "Alexa", "Bo" and "Chris". Keep the limit of 5 in one place, so that changing it changes every cut.

@@ -1,0 +1,2 @@
+output	shapes.cx	6\n12\ntotal 18
+contains	shapes.cx	type Rect struct

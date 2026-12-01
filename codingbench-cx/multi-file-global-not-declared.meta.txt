@@ -1,0 +1,4 @@
+tier	medium
+category	multi-file
+network	no
+error	global-not-declared

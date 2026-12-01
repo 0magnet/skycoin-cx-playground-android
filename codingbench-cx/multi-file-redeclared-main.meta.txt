@@ -1,0 +1,4 @@
+tier	easy
+category	multi-file
+network	no
+error	redeclared-main

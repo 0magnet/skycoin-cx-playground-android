@@ -1,0 +1,9 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=181
+Stub 614ad2a0d21e: the tools returned 3 result(s):
+OK: wrote 184 bytes to /spiffs/lib/money.cx
+---
+OK: wrote 148 bytes to /spiffs/main.cx
+---
+OK: wrote 395 bytes to /spiffs/tests.cx

@@ -1,0 +1,8 @@
+package main
+
+import "sys/string"
+
+func main() {
+	string.PrintLine(clock(90))
+	string.PrintLine(clock(125))
+}

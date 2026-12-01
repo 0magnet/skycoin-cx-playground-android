@@ -1,0 +1,2 @@
+output	greet.cx	hello, ana\nhello, bo
+lacks	greet.cx	str.print

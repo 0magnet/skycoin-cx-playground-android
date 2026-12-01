@@ -1,0 +1,7 @@
+output	main.cx lib/money.cx	invoice 1500
+output	tests.cx lib/money.cx	PASS no tax\nPASS tax\nPASS empty
+contains	lib/money.cx	func invoiceTotal(
+lacks	lib/money.cx	calc
+lacks	main.cx	calc
+lacks	tests.cx	calc
+files	lib	money.cx
