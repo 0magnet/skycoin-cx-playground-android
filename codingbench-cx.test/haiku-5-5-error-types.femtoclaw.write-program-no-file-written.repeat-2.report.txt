@@ -1,0 +1,17 @@
+I wrote `/spiffs/change.cx` and both checks now pass.
+
+The program defines `func coins(amount i32, values []i32) (counts []i32)`, which takes the coin values largest first and greedily uses as many of each as fit. `main` runs it for 87 cents and then 30 cents with values 25, 10, 5 and 1. Output:
+
+```
+87 cents:
+25 x 3
+10 x 1
+1 x 2
+coins 6
+30 cents:
+25 x 1
+5 x 1
+coins 2
+```
+
+My first version printed `VALUE 25 3`, which the check rejected. The check expected `25 x 3`, so I changed the line format to match. Coin values with a count of zero are skipped, which is why 10 and 1 don't appear in the 30-cent case.

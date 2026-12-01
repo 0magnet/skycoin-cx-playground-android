@@ -1,0 +1,5 @@
+I removed the second `discounted` call in `main` in `/spiffs/price.cx`, so the discount is now taken once. The program prints 810. My first run showed 729 because it ran at the same time as the edit. I ran it again after the edit and got 810.
+
+CHANGED: price.cx
+TESTS: ran
+RESULT: pass

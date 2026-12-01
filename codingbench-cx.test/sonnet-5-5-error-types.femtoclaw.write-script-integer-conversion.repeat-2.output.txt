@@ -1,0 +1,14 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=617
+I created `/spiffs/usage.cx`, and both checks pass. On the current `usage.txt` it prints:
+
+```
+lines 3
+sum 2035
+avg 678
+```
+
+The script reads `usage.txt` from the folder it runs in and uses `i64` for the count, sum and average. Values up to 9,000,000,000 and sums over thousands of lines therefore won't overflow. It skips blank lines and prints `avg 0` when the file is missing or has no lines.
+
+I only ran it on the 3-line file. It cuts each line off the front of the remaining text, which copies the rest of the string every time. That should be fine for thousands of lines, but I haven't timed it on a large file.

@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=459
+Fixed. `/spiffs/grid.cx` now prints:
+
+```
+1 2 3 4
+2 4 6 8
+3 6 9 12
+sum 60
+```
+
+The bug was that `row` was created once, outside the loop, and the same slice was appended to `grid` three times. Every row shared one backing array, so they all showed the last values written to it. I moved the `var row []i32` declaration inside the outer loop so each row gets its own slice. The grid is still the `[][]i32` variable `grid`, and the printing still reads from it.

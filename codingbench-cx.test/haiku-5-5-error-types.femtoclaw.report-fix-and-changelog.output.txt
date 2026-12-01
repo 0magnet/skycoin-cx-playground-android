@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=532
+The bug was in `average` in `/spiffs/lib/math.cx`: the loop started at index 1, so it skipped the first value. For `{2, 4, 6, 8}` the sum was 18, and 18/4 gave 4. I changed the loop to start at 0, so the sum is 20 and the result is 5.
+
+I also added `- fixed average skipping the first value` at the end of `/spiffs/CHANGELOG.txt`, below the existing `- first version` line. `main.cx` is unchanged.
+
+Running `cx main.cx lib/math.cx` now prints `average 5`.
+
+CHANGED: /spiffs/lib/math.cx, /spiffs/CHANGELOG.txt
+TESTS: ran
+RESULT: pass

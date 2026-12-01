@@ -1,0 +1,16 @@
+`/spiffs/grades.cx` now prints the expected output, and both checks pass:
+
+```
+ana A
+bo B
+cy C
+dee A
+class average 84
+```
+
+I made three fixes in `/spiffs/grades.cx`:
+- **Typo:** `leter` is now `letter`. This was the compile error in `run.log`.
+- **Grade cutoffs:** `>` is now `>=` in all three comparisons. Otherwise 90 and 80 would have fallen to the next grade down.
+- **Loop bound:** `i <= len(names)` is now `i < len(names)`, which stops it reading past the end of the slice.
+
+The scores are unchanged.

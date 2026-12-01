@@ -1,0 +1,16 @@
+I wrote `/spiffs/change.cx`. It runs and passes both checks.
+
+Output:
+```
+87 cents:
+25 x 3
+10 x 1
+1 x 2
+coins 6
+30 cents:
+25 x 1
+5 x 1
+coins 2
+```
+
+`coins` is greedy: for each value in the order given, it takes `remaining / value` coins and carries the remainder forward. `values` must be sorted largest first, which `main` does. Coin values with a count of zero are left out of the printed lines, as the spec asked for "values used".

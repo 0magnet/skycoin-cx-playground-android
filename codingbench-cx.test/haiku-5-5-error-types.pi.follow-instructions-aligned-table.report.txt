@@ -1,0 +1,5 @@
+I created `/spiffs/table.cx`. It prints the 10 lines in the required format, and both checks pass.
+
+The program loops `n` from 1 to 10. It pads `n` to 2 characters and `n*n` to 3 characters with leading spaces, then joins the pieces with " | ". The source never contains the literal `100`.
+
+The first check initially reported the file as missing, but the file was present. A second run passed both checks.

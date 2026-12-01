@@ -1,0 +1,17 @@
+I created `/spiffs/report.cx`. Running `cx main.cx types.cx orders.cx report.cx` prints:
+
+```
+order 1: 900
+order 2: 900
+order 3: 500
+biggest order 2 with 5 items
+```
+
+The four checks pass, and `main.cx`, `types.cx` and `orders.cx` are unchanged.
+
+The file contains:
+- `orderTotal(o Order) (cents i32)`, which sums `cents * qty` over the order's items.
+- `printReport(orders []Order)`, which prints each order's total, then the order with the most items. Ties go to the earlier order, since a later order only replaces the current best when its count is strictly greater.
+- A small helper, `orderQty`, which sums the quantities for an order.
+
+The report reads whatever `orders` it is given and doesn't hardcode any data, so it will work with any `orders.cx`.

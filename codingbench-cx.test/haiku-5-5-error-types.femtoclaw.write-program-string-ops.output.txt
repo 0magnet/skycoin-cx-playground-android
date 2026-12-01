@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=341
+I created `/spiffs/unique.cx`. It reads `names.txt` from the folder it runs in, skips blank lines and repeats, and prints the names in first-seen order.
+
+On the current `/spiffs/names.txt` (ana, bo, ana, cy, bo, ana) it prints:
+
+```
+ana, bo, cy
+unique 3
+```
+
+Both checks pass. The program prints `names.txt not found` if the file is missing.

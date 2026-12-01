@@ -1,0 +1,5 @@
+I fixed `/spiffs/grid.cx`, and both checks pass.
+
+The cause was that `row` was created once and appended to `grid` three times. Every row therefore shared the same backing array, so each printed row showed the values from the last iteration. The fix builds a fresh `row` slice inside the outer loop, appending the four products to it. The grid is still stored in the `[][]i32` variable `grid`, and the program prints each row followed by the `sum` line.
+
+I didn't run the program directly; the check verified the output.

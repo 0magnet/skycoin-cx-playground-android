@@ -1,0 +1,8 @@
+I created `/spiffs/stats.cx` with `func mean(values []i32) (m i32)`, and `cx main.cx stats.cx` now prints:
+
+```
+mean 4
+mean 10
+```
+
+`main.cx` is unchanged. The mean is rounded down, including for negative totals. The function returns 0 for an empty slice, which `main.cx` doesn't use.

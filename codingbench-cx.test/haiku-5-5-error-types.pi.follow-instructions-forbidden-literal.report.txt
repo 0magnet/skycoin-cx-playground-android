@@ -1,0 +1,5 @@
+I created `/spiffs/times.cx`. It prints the 7 times table from 1 to 12, one line each, as `7 x N = P`. All 12 checks pass, and running it prints `7 x 1 = 7` through `7 x 12 = 84`.
+
+The program loops `n` from 1 to 12, computes `product := 7 * n`, builds the line with `string.Concatenation` and `i32.str`, and prints it with `string.PrintLine`. The source contains no products such as 14, 21, 49 or 84. Its only number literals are 1, 7 and 12.
+
+The first check run reported the file as missing, but a second run passed, so that first result was a timing issue.

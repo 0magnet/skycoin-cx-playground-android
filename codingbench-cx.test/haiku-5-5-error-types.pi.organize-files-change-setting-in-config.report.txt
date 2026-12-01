@@ -1,0 +1,3 @@
+`/spiffs/count.cx` now counts from 1 to 5.
+
+I changed `Limit` from 3 to 5 in `/spiffs/config.cx`. I ran `count.cx` with `config.cx`, and the output was 1, 2, 3, 4, 5, exit code 0. My first run still printed 1 to 3, even though the file already said 5. A second run gave the correct output, so I'm treating the first result as stale and didn't change `count.cx`.

@@ -1,0 +1,19 @@
+I wrote `/spiffs/stock.cx`. It passes the check, and `/spiffs/inventory.csv` is unchanged.
+
+On the real file it prints:
+```
+value 15047
+most pen
+items 4
+```
+Pen wins the tie with eraser because it comes first.
+
+I tested the counting logic against malformed inputs using a scratch copy, `/spiffs/stocktest.cx`. It takes the text as a parameter, because CX has no file-write function to create test CSVs. Results:
+- **Header only:** `value 0`, `most none`, `items 0`.
+- **Empty file:** same as header only.
+- **Malformed lines:** a line with a missing or extra field is skipped, as are blank lines. A line with non-numeric or negative-free-form numbers is also skipped, since the parser can't read it. Lines with a bad field count or bad numbers are dropped, and the rest are summed correctly.
+- **Windows line endings:** a trailing `\r` is trimmed.
+- **Negative quantities:** accepted as numbers, so `w,-2,5` contributes -10.
+- **Empty item name:** a line like `,1,1` is counted, since only the field count is required.
+
+I can't delete files with my tools, so `/spiffs/stocktest.cx` is still there and you should remove it.

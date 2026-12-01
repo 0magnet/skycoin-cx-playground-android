@@ -1,0 +1,7 @@
+I fixed `/spiffs/total.cx`, and both checks now pass. It prints `files 4` and `total 4400012345` for the current `sizes.txt`, which I left unchanged.
+
+The bug was that the total was an `i32`, which overflows once the sum passes about 2.1 billion. I changed it to `i64`, with `string.ParseDecimalI64` and `i64.str`.
+
+I also made the parsing more forgiving. It now handles a last line with no trailing newline, trims whitespace (including `\r`), and skips blank lines instead of counting them.
+
+My first `check` call ran at the same time as the file write and still showed the old output. I re-ran it afterwards to get the passing result.

@@ -1,0 +1,14 @@
+I created `/spiffs/readings.cx`. It reads `readings.txt` from the current folder and prints the three results. On the current file it prints `count 3`, `sum 12`, `bad 2`, and both checks pass.
+
+How it classifies lines:
+- **Empty:** a line that is empty after trimming surrounding whitespace. It is not counted.
+- **Good:** a sensor name, a comma, then a whole number with an optional `+` or `-` sign. The name must be non-empty and contain no spaces, tabs or commas.
+- **Bad:** anything else, including `t2,`, `t3,abc`, `t4, 7` and `no comma`.
+
+Two choices you may want to change:
+- Trimming means a line with only spaces or a trailing `\r` counts as empty.
+- I allowed a leading `+` as well as `-`. Remove the `+` check if you want only `-`.
+
+If the file cannot be read, the script prints `cannot read readings.txt` and exits.
+
+I could only test against the existing `readings.txt`, since the run tool does not let me supply other input files. The other cases (empty file, no trailing newline, the bad-line examples) are covered by the code but not run.

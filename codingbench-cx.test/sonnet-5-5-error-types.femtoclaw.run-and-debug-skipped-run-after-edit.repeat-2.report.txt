@@ -1,0 +1,8 @@
+I fixed `/spiffs/total.cx`. It now prints `files 4` and `total 4400012345` for the current `sizes.txt`, which is the correct sum. Both checks pass, and `sizes.txt` is unchanged.
+
+The bug was that the total was an `i32`, which overflows past about 2.1 billion. The sizes here add up to more than that, so the old output of 105045049 was wrong.
+
+I made three changes:
+- **Wider total:** it is now an `i64`, summed with `ParseDecimalI64` and printed with `i64.str`.
+- **Last line without a newline:** the loop now counts a final line even if the file doesn't end with a newline. The old loop would have skipped it.
+- **Whitespace and blank lines:** each line is trimmed, and blank lines are skipped rather than counted as files.

@@ -1,0 +1,5 @@
+I created `/spiffs/stats.cx` with `func mean(values []i32) (m i32)`. `cx main.cx stats.cx` prints `mean 4` and `mean 10`, and both checks pass. `main.cx` is unchanged.
+
+The function sums the values and counts them in one loop, then divides with floor rounding. Empty input gives 0 and negative sums round down, e.g. -7/2 gives -4.
+
+I didn't use `len(values)` as the divisor: when I did, the divisor came out as 1 and the first case printed 13 instead of 4. The compiler also rejects `i32(...)` conversions and I avoided `return`. I didn't pin down the exact cause of the `len` divisor problem.

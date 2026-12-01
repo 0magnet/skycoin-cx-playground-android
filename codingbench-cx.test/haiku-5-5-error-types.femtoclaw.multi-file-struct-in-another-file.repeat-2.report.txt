@@ -1,0 +1,14 @@
+I created `/spiffs/report.cx`, and all 4 checks now pass. I left `main.cx`, `types.cx` and `orders.cx` unchanged.
+
+The program prints:
+```
+order 1: 900
+order 2: 900
+order 3: 500
+biggest order 2 with 5 items
+```
+
+- **`orderTotal(o Order) (cents i32)`** sums `cents * qty` over the order's items.
+- **`printReport(orders []Order)`** prints one `order ID: CENTS` line per order, in order. It then reports the order with the most total quantity. A later order replaces the current best only when its quantity is strictly greater, so the first order wins a tie.
+
+The code reads the orders it is given and does not copy any data, so it works with any `orders.cx`. I also added a helper, `orderQuantity`, which sums the quantities in an order.

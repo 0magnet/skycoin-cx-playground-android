@@ -1,0 +1,5 @@
+I created `/spiffs/stats.cx` with `func mean(values []i32) (m i32)`. `cx main.cx stats.cx` prints "mean 4" and "mean 10", and both checks pass. `main.cx` is unchanged.
+
+The function sums the values and divides by the count. It rounds toward negative infinity, so negative means round down as well. An empty slice returns 0.
+
+The first check run reported `stats.cx` as missing, but the file was present. A second check run passed, so I don't know what caused the first failure.

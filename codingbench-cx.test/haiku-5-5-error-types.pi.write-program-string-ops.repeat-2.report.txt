@@ -1,0 +1,10 @@
+I created `/spiffs/unique.cx`. It reads `names.txt` from the current folder, skips blank lines, and prints the unique names in first-appearance order, joined by ", ", followed by `unique N`.
+
+On the current `names.txt` (ana, bo, ana, cy, bo, ana) it prints:
+
+```
+ana, bo, cy
+unique 3
+```
+
+The `check` task passes. The first `run_cx` call reported that the file did not exist, but a retry ran fine and `ls` shows the file.

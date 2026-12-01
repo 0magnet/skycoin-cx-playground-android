@@ -1,0 +1,3 @@
+I fixed `/spiffs/grid.cx`, and both checks now pass. It prints the 3×4 grid and the `sum 60` line.
+
+The cause was that every row in `grid` ended up sharing one backing array, so all rows showed the last row's values. Moving the `[]i32{0, 0, 0, 0}` literal inside the loop was not enough, because the literal still gave every row the same storage. Each row is now built with `append` inside the loop, so each one gets its own slice. `grid` is still the `[][]i32` variable, and the printing code is unchanged.

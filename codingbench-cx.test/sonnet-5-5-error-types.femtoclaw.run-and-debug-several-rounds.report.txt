@@ -1,0 +1,16 @@
+I fixed `/spiffs/grades.cx`. It now prints the expected output, and both checks pass:
+
+```
+ana A
+bo B
+cy C
+dee A
+class average 84
+```
+
+There were three bugs:
+- **Typo:** the call to `leter` is now `letter`. That typo caused the error in `run.log`.
+- **Grade cutoffs:** the comparisons used `>` where they should use `>=`. Without that fix, dee's 90 would have been a B and bo's 80 a C.
+- **Loop bound:** the loop ran `i <= len(names)`, which reads past the end of the list. It is now `i < len(names)`.
+
+The scores are unchanged.

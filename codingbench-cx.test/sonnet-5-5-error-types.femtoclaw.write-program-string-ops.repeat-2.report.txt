@@ -1,0 +1,11 @@
+I created `/spiffs/unique.cx`. It reads `names.txt` from the folder it runs in, so it works on other `names.txt` files too.
+
+On the current `names.txt` (ana, bo, ana, cy, bo, ana) it prints:
+```
+ana, bo, cy
+unique 3
+```
+
+Both checks pass.
+
+The program trims whitespace from each line and skips blank lines. Names are compared exactly, so "Ana" and "ana" count as different names.

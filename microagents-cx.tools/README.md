@@ -1073,3 +1073,36 @@ Still open:
 
 - A CX program cannot write to stderr, so the ports report what C passes
   over in `port-report.txt` in their working folder.
+
+### Error type tasks on two models
+
+Two runs on 2026-12-01 measure the 53 tasks with the code tools run_cx
+and check, femtoclaw, mimiclaw and pi 1.5.2, `-repeats 2`, a task solved
+when both runs solve it, cx at skycoin-cx main 23768ed0:
+
+```
+build/microagents/codingbench -mode record -run haiku-5-5-error-types -upstream https://api.anthropic.com/v1/messages -model claude-haiku-5-5 -api-key-file KEY_FILE -max-cost-usd 1 -repeats 2 -code-tools run_cx,check -agents femtoclaw,mimiclaw,pi -pi PI_DIR -cx CX -backendstore BACKENDSTORE
+build/microagents/codingbench -mode record -run sonnet-5-5-error-types -model claude-sonnet-5-5 -max-cost-usd 3.4 -tasks ELEVEN_TASKS ...
+build/microagents/codingbench -mode agents -run haiku-5-5-error-types
+build/microagents/codingbench -mode conditions -vary model -run models-5-5-error-types -compare haiku-5-5-error-types,sonnet-5-5-error-types -labels 'claude-haiku-5-5|claude-sonnet-5-5'
+```
+
+| Run | Tasks | Agent and task pairs solved | femtoclaw | mimiclaw | pi | Runs solved | Cost |
+|---|---|---|---|---|---|---|---|
+| haiku-5-5-error-types | all 53 | 148 of 159 | 49 of 53 | 49 of 53 | 50 of 53 | 303 of 318 | $0.4160 |
+| haiku-5-5-error-types | the 11 Sonnet ran | 24 of 33 | 8 of 11 | 7 of 11 | 9 of 11 | 53 of 66 | $0.1478 |
+| sonnet-5-5-error-types | 11 new tasks | 30 of 33 | 11 of 11 | 8 of 11 | 11 of 11 | 62 of 66 | $2.1429 |
+
+Sonnet ran only the 8 hard new tasks and the 3 new medium tasks Haiku
+failed, since all 53 tasks would have passed the $4 limit of the job. The
+old 31 tasks stay nearly saturated: Haiku fails 2 of the 93 pairs. The new
+tasks take Haiku from 93 of 93 to 57 of 66 pairs. Of the 19 failed runs,
+9 are Haiku replies cut at the agents' 4096 token limit inside a tool
+call, 6 overwrote the task's input data with test data, 2 wrote a false
+TESTS line and 2 came from an ambiguous prompt, now fixed, see
+[models-5-5-error-types.audit.md](../codingbench-cx.test/models-5-5-error-types.audit.md).
+`-vary model` lets `-mode conditions` compare runs of two models, and its
+report now has a table of the error type tasks with the agents whose runs
+failed them, and every failed run with the judge's note:
+[models-5-5-error-types.conditions.md](../codingbench-cx.test/models-5-5-error-types.conditions.md),
+[haiku-5-5-error-types.agents.md](../codingbench-cx.test/haiku-5-5-error-types.agents.md).

@@ -1,0 +1,8 @@
+I created `/spiffs/sort.cx`, and it compiles and runs. The output is:
+
+```
+1 3 3 5 7 9
+min 1 max 9
+```
+
+`sortInts` copies the input into a new slice and then applies an insertion sort, so the caller's slice is left unchanged. The program uses only `sys/string` and no library sort.

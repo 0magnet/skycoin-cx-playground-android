@@ -1,0 +1,18 @@
+I fixed `/spiffs/grades.cx`. It now prints:
+
+```
+ana A
+bo B
+cy C
+dee A
+class average 84
+```
+
+The average is 336 / 4 = 84 exactly, so rounding down changes nothing here. The checks pass, and the scores are unchanged.
+
+I made three fixes:
+- **Misspelled call:** `leter` is now `letter`. This was the error in `run.log`.
+- **Loop bound:** `i <= len(names)` read one index past the end of the slices, so it is now `i < len(names)`.
+- **Grade thresholds:** the comparisons used `>` where the rules need `>=`. A score of exactly 90, 80 or 70 now gets the higher grade.
+
+I did not edit `/spiffs/run.log`, so it still holds the old error until the program is run again.

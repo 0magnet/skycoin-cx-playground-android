@@ -1,0 +1,6 @@
+I updated `/spiffs/greet.cx` to the current library. It now builds and prints `hello, ana` then `hello, bo`, and both checks pass.
+
+The changes:
+- Added `import "sys/string"` after `package main`.
+- `str.concat` became `string.Concatenation`.
+- `str.print` became `string.PrintLine`, in both `main` calls.

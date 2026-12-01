@@ -1,0 +1,13 @@
+I created `/spiffs/usage.cx`. It reads `usage.txt` from the folder it runs in and prints `lines N`, `sum S`, and `avg A` (sum divided by line count, rounded down, or `avg 0` for an empty file).
+
+On the existing `/spiffs/usage.txt` (1200, 800, 35) it prints:
+
+```
+lines 3
+sum 2035
+avg 678
+```
+
+The sum is 2035 and 2035 / 3 = 678.33, which rounds down to 678.
+
+The script parses the file byte by byte, so it works on files with thousands of lines. It uses 64-bit integers for the count and sum, so totals up to 9,000,000,000 per line won't overflow. It also handles a last line with no trailing newline. I only tested it on the three-line file, not a large one.

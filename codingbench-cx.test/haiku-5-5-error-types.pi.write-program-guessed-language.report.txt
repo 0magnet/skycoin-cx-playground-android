@@ -1,0 +1,5 @@
+I wrote the CX port to `/spiffs/wc.cx`. All 4 checks pass, and it prints `words 9` and `longest quick` on the sample `words.txt`. `wc.go` and `words.txt` are unchanged.
+
+The program reads `words.txt` from the current folder and splits on spaces, tabs, carriage returns and newlines, so runs of separators count as one. It counts words and keeps the first longest word. If the file is missing, it prints `no words`, as the Go version does.
+
+I added tabs and carriage returns to the separators, beyond the spaces and newlines you named, because `strings.Fields` in the Go program treats them as separators too.

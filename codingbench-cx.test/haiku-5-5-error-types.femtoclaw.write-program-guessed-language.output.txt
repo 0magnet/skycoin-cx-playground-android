@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=321
+I ported `wc.go` to `/spiffs/wc.cx`. It reads `words.txt`, treats any run of spaces, tabs, or newlines as one separator, prints `words N`, and prints `longest W`, keeping the first word when several tie. `wc.go` is unchanged.
+
+The four checks pass. Running the program on `words.txt` prints `words 9` and `longest quick`.

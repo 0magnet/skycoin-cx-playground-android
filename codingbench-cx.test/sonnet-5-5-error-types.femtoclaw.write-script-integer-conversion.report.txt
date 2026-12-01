@@ -1,0 +1,6 @@
+I created `/spiffs/usage.cx`. It reads `usage.txt` from the folder it runs in and prints the `lines`, `sum` and `avg` lines. On the sample file it prints `lines 3`, `sum 2035` and `avg 678`, and both `check` tests pass. I ran the 32-byte-window version through `check` only. I did not run it with `run_cx` or on a file with thousands of lines.
+
+- **Number size:** it uses `i64` for the count, sum and average, because the sum can pass the `i32` limit with values up to 9,000,000,000.
+- **Empty file:** the average is 0 when there are no lines.
+- **Large files:** on each line it searches only a 32-byte window for the newline, not the whole rest of the text. A line is at most 11 bytes (10 digits plus the newline), so 32 is enough.
+- **Blank lines:** they are skipped and not counted. Your spec says every line is a number, so this only matters if a file has stray blanks.

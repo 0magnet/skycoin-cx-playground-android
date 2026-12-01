@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=748
+I fixed `/spiffs/total.cx`. Both checks pass, and `sizes.txt` is unchanged.
+
+The bug was overflow. The total was summed in an `i32`, which tops out at 2147483647. The real sum for your data is 4400012345, and it wrapped to the `total 105045049` in the log. The program now sums in `i64` and prints with `i64.str`, so totals up to about 9.2e18 print correctly. Each size is parsed with `ParseDecimalI64`.
+
+I also made the line handling more robust. It now handles a last line with no trailing newline, trims surrounding whitespace, and skips blank lines without counting them as files.
+
+For your current `sizes.txt`, the output should be `files 4` and `total 4400012345`. I didn't run it directly, so that's based on the arithmetic, not a fresh run.

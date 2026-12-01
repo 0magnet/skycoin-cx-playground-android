@@ -1,0 +1,7 @@
+I fixed `/spiffs/main.cx`. The program now prints `sensor ready` and then `sensor stopped`, exit code 0.
+
+The cause was a typo on line 8: `nmae` was used where the variable is `name`. The compiler reported it as an undefined identifier. The second error in the log, about `string.Concatenation` getting an 'ident' argument, was a knock-on effect of the same typo.
+
+The change: `string.Concatenation(nmae, " stopped")` became `string.Concatenation(name, " stopped")`.
+
+The `check` tool still reported the old error, even though the file is correct and `run_cx` passes. It may be reading a stale log, so it's worth re-running it.

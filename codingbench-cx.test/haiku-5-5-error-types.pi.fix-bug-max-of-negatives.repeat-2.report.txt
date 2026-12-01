@@ -1,0 +1,10 @@
+I fixed `largest` in `/spiffs/max.cx`. The bug was that `max` started at 0, which is larger than every negative number, so an all-negative list always returned 0.
+
+The function now starts from the first element and compares from index 1 onward:
+
+```cx
+max = values[0]
+for i := 1; i < len(values); i++ {
+```
+
+Running the program prints `11` and `-2`, and both checks pass. An empty list would now fail on `values[0]`, which is fine since the task only requires non-empty lists.

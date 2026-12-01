@@ -1,0 +1,3 @@
+I created `/spiffs/hello.cx`. It's a `package main` program that imports `sys/string` and calls `string.PrintLine("hello")`.
+
+The first check reported the file as missing, but `ls` showed it there. A second check passed, and running the program printed `hello` with exit code 0.

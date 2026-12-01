@@ -1,0 +1,7 @@
+I renamed `calc` to `invoiceTotal` in all three files:
+
+- `lib/money.cx`: the function definition.
+- `main.cx`: the call in `main`.
+- `tests.cx`: the three `expect` calls.
+
+`cx main.cx lib/money.cx` still prints `invoice 1500`, and `cx tests.cx lib/money.cx` still prints PASS for all three tests. The check now passes 7 of 7. My first check run reported the old names, but the files already had the new ones by the time I re-read them.

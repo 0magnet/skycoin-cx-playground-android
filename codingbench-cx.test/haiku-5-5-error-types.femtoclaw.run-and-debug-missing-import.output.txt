@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=325
+I fixed `/spiffs/report.cx` by adding the missing `import "sys/string"` line after `package main`. The compile error in `run.log` was that `string` was used without that import.
+
+Running it now exits with code 0 and prints:
+```
+items 3
+last pear
+```
+
+I didn't change `/spiffs/run.log`, so it still holds the old error output.

@@ -1,0 +1,23 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=608
+I wrote `/spiffs/change.cx`. It compiled and ran with exit code 0, and both checks pass.
+
+`coins` goes through the values from largest to smallest and takes as many of each as fit. It returns the counts in the same order as `values`. `main` calls it for 87 and then 30 cents with the values 25, 10, 5 and 1.
+
+Output:
+```
+87 cents:
+25 x 3
+10 x 1
+1 x 2
+coins 6
+30 cents:
+25 x 1
+5 x 1
+coins 2
+```
+
+You didn't say what to do with coin values that aren't used, so I left them out. For 87 cents there is no "5 x 0" line.
+
+I also added a small `report` function that prints one amount, so `main` only has two calls.

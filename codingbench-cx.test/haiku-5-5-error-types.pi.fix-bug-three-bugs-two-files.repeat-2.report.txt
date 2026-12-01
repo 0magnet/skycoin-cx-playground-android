@@ -1,0 +1,17 @@
+Fixed both files. Running `cx main.cx stats.cx` now prints:
+
+```
+passed 4
+average 70
+best 90
+```
+
+The checks pass.
+
+Three bugs, all in `/spiffs/stats.cx` except the last:
+
+1. **`countAtLeast`**: used `scores[i] > limit`, so a score equal to the limit wasn't counted. Changed to `>=`, which gives 4 passing scores instead of 3.
+2. **`average`**: divided by `len(scores) - 1`, giving 350/4 = 87. Changed to `len(scores)`, giving 70.
+3. **`/spiffs/main.cx`**: printed `scores[2]`, which is 60, as the "best". I added a `best` function to `stats.cx` that returns the maximum, and `main` now calls it.
+
+The scores in `main.cx` are unchanged.

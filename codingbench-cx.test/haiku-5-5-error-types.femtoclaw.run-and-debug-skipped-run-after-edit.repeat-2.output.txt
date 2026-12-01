@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=783
+I fixed `/spiffs/total.cx`, and both checks pass. I didn't touch `sizes.txt`.
+
+The bug was overflow. The correct total for the current file is 4,400,012,345, which is more than the 2,147,483,647 limit of `i32`. The program wrapped around and printed 105,045,049. The fix:
+
+- **Total is now `i64`** and is parsed with `string.ParseDecimalI64`, so sums up to the 64-bit range are exact.
+- **Printing uses `i64.str`** for the total.
+- **The last line is handled even without a trailing newline.** The old loop skipped it.
+- **Blank lines are skipped** and surrounding whitespace is trimmed, so they don't count as files.
+
+For the current `sizes.txt` the output should be `files 4` and `total 4400012345`. I checked this with the `check` task; I did not re-run the program with `run_cx`.

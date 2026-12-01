@@ -1,0 +1,4 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=141
+`string.Split` doesn't exist and `ParseDecimalI32` returns one value, so I'll split lines by hand and check the digits myself before parsing.

@@ -1,0 +1,16 @@
+I created `/spiffs/report.cx`. All four checks pass, and the program prints:
+
+```
+order 1: 900
+order 2: 900
+order 3: 500
+biggest order 2 with 5 items
+```
+
+- **`orderTotal(o Order) (cents i32)`** sums `price * qty` over the order's items.
+- **`printReport(orders []Order)`** prints one line per order, then the biggest order by total quantity. A tie goes to the earlier order, since it only replaces the best when strictly greater. It prints nothing for the final line when there are no orders.
+- A helper, `orderItemCount`, sums quantities.
+
+`main.cx`, `types.cx` and `orders.cx` are unchanged, and nothing is copied from the orders, so this works for any `orders.cx`.
+
+The compiler rejected a local `var o Order = orders[i]`, so the code indexes `orders[i]` directly instead.

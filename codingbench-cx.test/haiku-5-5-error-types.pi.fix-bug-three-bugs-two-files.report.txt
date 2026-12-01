@@ -1,0 +1,9 @@
+`cx main.cx stats.cx` now prints `passed 4`, `average 70` and `best 90`, and both checks pass. The scores are unchanged.
+
+I fixed three bugs:
+
+1. **`stats.cx`, `countAtLeast`**: the test was `scores[i] > limit`, so a score of exactly 60 wasn't counted. It is now `>=`.
+2. **`stats.cx`, `average`**: the divisor was `len(scores) - 1`, which gave the wrong mean. It is now `len(scores)`.
+3. **`main.cx`, best score**: it printed `scores[2]`, which is 60, not the best score. I added a `best` function to `stats.cx` that finds the maximum, and `main.cx` now calls it.
+
+During the edits I also left a stray `</content>` line at the end of `main.cx`, which caused a syntax error. I removed it and rewrote the file, so `main.cx` now contains only the intended code.

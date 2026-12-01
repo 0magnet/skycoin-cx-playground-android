@@ -1,0 +1,6 @@
+`/spiffs/readings.cx` is written and both checks pass. On the sample `readings.txt` it prints `count 3`, `sum 12`, `bad 2`.
+
+- **Good lines:** the script splits the file on newlines. A line is good when it has a non-empty name, a comma, and then an optional `-` followed by digits only. So `t2,`, `t3,abc`, `t4, 7` and `no comma` all count as bad.
+- **Empty lines:** these are skipped. A trailing `\r` is stripped first, so Windows line endings work.
+- **Edge cases:** an empty file, a missing final newline and a missing file are all handled. A missing file prints zeros.
+- **Not tested:** I only ran it on the sample file, not on an empty file or one without a final newline. The sum is `i64`. A number too long for `i64` would not be reported as bad, and I didn't check what happens then.

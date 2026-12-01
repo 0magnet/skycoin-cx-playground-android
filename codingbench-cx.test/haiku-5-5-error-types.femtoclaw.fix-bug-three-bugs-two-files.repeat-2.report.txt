@@ -1,0 +1,13 @@
+The program now prints the expected output:
+
+```
+passed 4
+average 70
+best 90
+```
+
+I fixed three bugs. The scores are unchanged.
+
+1. **`stats.cx`, `countAtLeast`:** the test was `scores[i] > limit`, so it excluded scores equal to the limit. It is now `>=`, which gives "passed 4" instead of 3.
+2. **`stats.cx`, `average`:** the divisor was `len(scores) - 1`, which gave 350/4 = 87. It is now `len(scores)`, which gives 70.
+3. **`main.cx`, "best":** it printed `scores[2]`, which is 60, not the maximum. I added a `best` function to `stats.cx` that returns the highest score, and `main.cx` now calls `best(scores)`, which gives 90.

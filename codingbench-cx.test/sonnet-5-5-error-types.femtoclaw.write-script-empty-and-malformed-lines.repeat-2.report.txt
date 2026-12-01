@@ -1,0 +1,14 @@
+I wrote `/spiffs/readings.cx`. It reads `readings.txt` from the folder it runs in and prints the three totals. On the current file it printed:
+
+```
+count 3
+sum 12
+bad 2
+```
+
+That matches the file: `t1,-4`, `t2,10` and `t1,6` are good lines (sum 12), and `t3,abc` and `no comma` are bad. The empty line wasn't counted. Both checks pass.
+
+- **Good lines:** a line is good when it has a name before the comma and the text after the comma is an optional `-` followed by digits only. `t2,`, `t3,abc` and `t4, 7` (leading space) all count as bad.
+- **Edge cases:** an empty file prints zeros, and a last line with no newline is still read. A trailing `\r` is stripped, so files with Windows line endings work. If `readings.txt` is missing, it prints zeros for all three.
+- **Not tested:** I only ran it on the current `readings.txt`. I didn't try an empty file, a file with no final newline, or `t4, 7`.
+- **Very large numbers:** the sum is held in a 64-bit integer. Numbers too large for that were not tested.

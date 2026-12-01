@@ -1,0 +1,3 @@
+I created `/spiffs/count.cx`. It reads `data.txt` from the current folder with `os.ReadAllText`, counts the `\n` characters one byte at a time, and prints the total with `string.PrintLine`. An empty file or a missing `data.txt` prints `0`.
+
+The first `check` run reported `count.cx` as missing, but `ls` showed it there. A second `check` passes both tests. `run_cx` printed `3` for the current `data.txt`.

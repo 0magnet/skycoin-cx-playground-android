@@ -1,0 +1,6 @@
+I wrote the two files the spec asks for in `/spiffs/report/`, and all 9 checks pass.
+
+- **`/spiffs/report/data.cx`** defines `priceList() (prices []i32)`, which returns 120, 45 and 300. It prints nothing.
+- **`/spiffs/report/main.cx`** takes the prices from `priceList()`, prints `item N: PRICE` for each one, computes the total in a loop, then prints `total: SUM` and `END`. It contains none of the numbers 120, 45, 300 or 465.
+
+The first check run reported the files as missing. That was a race with the writes, and a second run passed. I did not run the program with `cx` myself.

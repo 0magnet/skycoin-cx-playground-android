@@ -1,0 +1,1 @@
+In `/spiffs/app.cx`, I changed `var Version str = "1.0"` to `var Version str = "1.1"`. Nothing else in the file was touched.

@@ -1,0 +1,13 @@
+I created `/spiffs/sum.cx`. It reads `scores.csv` from the folder it runs in and prints one `NAME TOTAL` line per name, in first-appearance order, followed by `total T`.
+
+On the current `scores.csv` it prints:
+```
+ana 15
+bo 8
+cy 3
+total 26
+```
+
+Both checks pass.
+
+The header line is skipped, and each name is matched by its exact bytes, so repeated names are summed together. Blank lines are ignored, and surrounding whitespace is trimmed from names and values. The script does not check that a value is a valid number, since `string.ParseDecimalI64` returns only an i64 with no success flag.

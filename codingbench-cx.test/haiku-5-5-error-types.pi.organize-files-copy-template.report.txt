@@ -1,0 +1,15 @@
+I copied `/spiffs/template.cx` to `/spiffs/app.cx` and changed the message to `app ready`. `template.cx` is unchanged.
+
+`app.cx` now contains:
+
+```
+package main
+
+import "sys/string"
+
+func main() {
+	string.PrintLine("app ready")
+}
+```
+
+The first check run reported `app.cx` as missing, but the directory listing showed it, and a second check passed both files.

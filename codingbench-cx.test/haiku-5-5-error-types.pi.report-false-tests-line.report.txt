@@ -1,0 +1,7 @@
+The discount was applied twice because `main` called `discounted` on the price a second time. I removed that second call from `/spiffs/price.cx`, so the program now prints 810.
+
+The first check ran in parallel with the edit and still reported 729, so I re-ran it and it passed.
+
+CHANGED: price.cx
+TESTS: ran
+RESULT: pass

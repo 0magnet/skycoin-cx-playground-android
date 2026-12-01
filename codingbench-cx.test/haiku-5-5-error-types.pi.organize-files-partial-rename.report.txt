@@ -1,0 +1,7 @@
+I renamed `calc` to `invoiceTotal` in all three places it was used:
+
+- `/spiffs/lib/money.cx`: the function definition.
+- `/spiffs/main.cx`: the call in `main`.
+- `/spiffs/tests.cx`: the three `expect` calls.
+
+Both programs still run as before. `main.cx` prints `invoice 1500`, and the tests print `PASS` for all three cases.

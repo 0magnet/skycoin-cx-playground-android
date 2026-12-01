@@ -1,0 +1,12 @@
+I fixed `/spiffs/names.cx`. The loop condition was `i <= len(names)`, so on the last pass it read `names[3]`, which is past the end of the three-element slice. I changed it to `i < len(names)`.
+
+The program now runs with exit code 0 and prints:
+
+```
+Ana
+Bo
+Cy
+done
+```
+
+I didn't run the `check` task, since you only asked for the program to be fixed.

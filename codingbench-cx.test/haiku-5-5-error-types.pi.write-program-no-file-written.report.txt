@@ -1,0 +1,18 @@
+I wrote `/spiffs/change.cx`. Both checks pass, and the program runs cleanly.
+
+Output:
+```
+87 cents:
+25 x 3
+10 x 1
+1 x 2
+coins 6
+30 cents:
+25 x 1
+5 x 1
+coins 2
+```
+
+- `coins` fills `counts` with one slot per value, then divides greedily from largest to smallest.
+- `report` prints only the values actually used, and totals the coins.
+- I read "VALUE x COUNT" as a template, so each line is `VALUE x COUNT` with the value, a literal ` x `, and the count. The first attempt printed the literal word `VALUE`, and the check rejected it.

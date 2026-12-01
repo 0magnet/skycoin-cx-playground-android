@@ -1,0 +1,5 @@
+I created `/spiffs/count.cx`. It reads `data.txt` from the directory it runs in, counts the newline characters, and prints the count as a number on one line.
+
+The script finds each `\n` with `string.ByteIndexOfFirstSubstring`, counts it, and trims the text after each one until none remain. Because it counts newlines rather than printing a fixed value, it works on any `data.txt` where every line ends with a newline. If the file can't be read, it prints `0`.
+
+Both checks pass.

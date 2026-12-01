@@ -1,0 +1,3 @@
+I created `/spiffs/fizzbuzz.cx`. It prints 1 to 15, one per line, with Fizz, Buzz and FizzBuzz where they apply. It runs with exit code 0 and the check passes.
+
+The first version used `==` on strings, which CX doesn't support, so I changed that to `string.EqualityByByteValue`.

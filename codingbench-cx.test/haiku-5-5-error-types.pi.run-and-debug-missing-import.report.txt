@@ -1,0 +1,7 @@
+I fixed `/spiffs/report.cx` by adding `import "sys/string"` after `package main`. The error in `run.log` came from using `string.*` functions without that import.
+
+It now runs with exit code 0 and prints:
+```
+items 3
+last pear
+```

@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=596
+I wrote `/spiffs/unique.cx`, and both checks pass: the output check on `unique.cx` and the check that `names.txt` is unchanged.
+
+The program reads `names.txt` from the folder it runs in, so it also works on other `names.txt` files. It splits the text into lines and trims each one. It skips blank lines and keeps only the first appearance of each name. It then prints the names joined by ", " on one line, followed by `unique N`.
+
+With the current `names.txt` (ana, bo, ana, cy, bo, ana), the output should be:
+```
+ana, bo, cy
+unique 3
+```
+I didn't run the program on its own. I only ran `check`.

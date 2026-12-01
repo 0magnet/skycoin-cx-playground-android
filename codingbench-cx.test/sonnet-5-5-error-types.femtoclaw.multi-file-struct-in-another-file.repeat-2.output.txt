@@ -1,0 +1,18 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=889
+I created `/spiffs/report.cx`, and all 4 checks pass. `main.cx`, `types.cx` and `orders.cx` are unchanged.
+
+- **`orderTotal`:** sums price times quantity over the order's items.
+- **`printReport`:** prints `order ID: CENTS` for each order in order. It then prints `biggest order ID with N items`.
+- **"Biggest":** this means the most items counted by quantity, and the first order wins a tie. My first version picked the highest cents total instead, and the check failed on that. Orders 1 and 2 both total 900 cents, so the tie went to order 1. Order 2 has 5 items to order 1's 3.
+- **Helper:** I added a small `orderCount` function that sums the quantities.
+- **Orders:** the code reads whatever orders it is given and has none copied in, so it works with any `orders.cx`.
+
+The output with the current orders is:
+```
+order 1: 900
+order 2: 900
+order 3: 500
+biggest order 2 with 5 items
+```

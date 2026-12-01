@@ -1,0 +1,14 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=436
+`/spiffs/names.cx` now builds and runs, printing:
+
+```
+Alexa
+Bo
+Chris
+```
+
+The limit is a single global, `var maxLen i32 = 5`, which `cut` reads through `global maxLen`. Changing that one value changes every cut.
+
+The original used a `const`, which the CX reference doesn't list, so I switched it to a global variable. I also moved the three `cut` calls out of the `string.PrintLine(...)` arguments into local variables before printing.

@@ -1,0 +1,5 @@
+In `/spiffs/settings.cx`, `limit()` now returns 25 instead of 10. The program should print "limit 25", and all three checks pass.
+
+CHANGED: /spiffs/settings.cx
+TESTS: not-run
+RESULT: pass

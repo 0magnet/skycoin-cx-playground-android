@@ -1,0 +1,7 @@
+I fixed `/spiffs/total.cx`. A direct run now prints `files 4` and `total 4400012345`, which is the expected total.
+
+The total was wrong because it was kept in an `i32`. The sizes add up to more than an `i32` can hold, so the sum wrapped around. The total is now an `i64`, and each line is read with `string.ParseDecimalI64`.
+
+I also changed how lines are read. A last line with no trailing newline is now counted, and blank lines and surrounding whitespace are ignored.
+
+The `check` tool still showed the old wrong total (`105045049`) when I ran it, even though the direct run was correct. I didn't re-run it, so I can't confirm it now passes. `sizes.txt` is unchanged, and its check passed.

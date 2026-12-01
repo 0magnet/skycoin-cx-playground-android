@@ -1,0 +1,5 @@
+I fixed `/spiffs/grid.cx`, and both checks now pass.
+
+The bug was that one `row` slice was declared before the loop, so every entry in `grid` pointed at the same data. Each pass overwrote the earlier rows, and all three printed as `3 6 9 12` with `sum 90`. I moved the `var row` declaration inside the `for r` loop so each row gets its own slice.
+
+The first `check` call ran in parallel with the edit and failed on the old file. I re-ran it after the edit to get the passing result.

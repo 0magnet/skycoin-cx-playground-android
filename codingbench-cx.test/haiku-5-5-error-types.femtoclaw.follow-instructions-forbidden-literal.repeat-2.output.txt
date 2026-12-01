@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=346
+I created `/spiffs/times.cx`. It prints the 7 times table from 1 to 12, one line per entry, as `7 x N = P`. The run output matches the expected table, and all 12 checks pass.
+
+The program builds each product with a loop that adds 7 to a running total `n` times, so no product is written in the source. The only number literals are 0, 1, 7 and 12.

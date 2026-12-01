@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=466
+I renamed `calc` to `invoiceTotal` everywhere it appeared:
+
+- **lib/money.cx**: the function definition.
+- **main.cx**: the one call, which prints `invoice 1500`.
+- **tests.cx**: the three calls in the "no tax", "tax", and "empty" cases.
+
+Both programs still run as before. `cx main.cx lib/money.cx` prints `invoice 1500`, and `cx tests.cx lib/money.cx` reports PASS for all three tests. The task checks all pass (7 of 7), and none of the files still contain `calc`.

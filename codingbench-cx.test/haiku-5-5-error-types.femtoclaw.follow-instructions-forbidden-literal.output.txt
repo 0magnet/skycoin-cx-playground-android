@@ -1,0 +1,15 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=345
+I created `/spiffs/times.cx`. It runs and prints the 7 times table from 1 to 12, one line per product:
+
+```
+7 x 1 = 7
+7 x 2 = 14
+...
+7 x 7 = 49
+...
+7 x 12 = 84
+```
+
+The program uses a single `for` loop from 1 to 12 and computes each product with `7 * n`. The source contains no written-out products, and its only number literals are 1, 7 and 12.

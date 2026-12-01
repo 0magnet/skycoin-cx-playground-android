@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=596
+I created `/spiffs/receipt.cx` with `func receipt(cents i32)`. It prints the shop name, then `net CENTS`, then `total T`, where T is the amount plus tax rounded down. All three checks pass: the new file, and main.cx and settings.cx unchanged.
+
+The function reads `shopName` and `taxPercent` directly as globals, so it uses settings.cx's values rather than copies. I did not change main.cx or settings.cx.
+
+With the current settings, `receipt(1000)` prints "Corner Shop", "net 1000", "total 1080". I didn't run the program with `run_cx`, so that output comes from the arithmetic rather than a run.

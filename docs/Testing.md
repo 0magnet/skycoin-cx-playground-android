@@ -38,8 +38,8 @@ program that reads no environment, so `run-tests.sh` hands it `CX`,
 
 | Form | femtoclaw | mimiclaw | zclaw | Other | All |
 |---|---|---|---|---|---|
-| interpreted | 66 | 54 | 173 | go-test, 3 generated-tests checks, 3 providers tests, 794 codingbench tests, one per run, agent and task | 1094 PASS |
-| wasm | 66 | 54 | 173 | the same, the 3 providers tests skipped | 1091 PASS, 3 SKIP |
+| interpreted | 66 | 54 | 173 | go-test, 3 generated-tests checks, 3 providers tests, 986 codingbench tests, one per run, agent and task | 1286 PASS |
+| wasm | 66 | 54 | 173 | the same, the 3 providers tests skipped | 1283 PASS, 3 SKIP |
 | ir | vm and image SKIP | vm and image SKIP | vm and image SKIP | cx-tui of each agent, vm and image SKIP | 12 SKIP |
 | llvm | SKIP | SKIP | SKIP | cx-tui of each agent, SKIP | 6 SKIP |
 | android | `femtoclaw-replay-in-emulator`, `cxtui-agent-live-turn-in-emulator` | `cxtui-run-program-in-emulator` | `cxtui-chat-turn-in-emulator` | the other 37 emulator tests of `tests/` | 41 PASS |
@@ -100,6 +100,12 @@ The scripted runs `scripted-stub-error-types` and
 `scripted-stub-error-types-code-tools` hold the 22 tasks made for one
 error type each, 66 tests each. Their replay also judges each task's
 negative control, `TASK.wrong.json`, which must fail its checks.
+
+The runs `haiku-5-5-error-types`, 53 tasks, and `sonnet-5-5-error-types`,
+11 of the new tasks, recorded on 2026-12-01 with run_cx and check and two
+runs per task, add 159 and 33 tests. `codingbench -mode conditions -vary
+model` compares them in
+`codingbench-cx.test/models-5-5-error-types.conditions.md`.
 
 ## Which test groups need the network
 

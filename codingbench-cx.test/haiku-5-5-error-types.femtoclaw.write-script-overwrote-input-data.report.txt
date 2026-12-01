@@ -1,0 +1,1 @@
+I'll write the script first. The inventory file stays untouched; I'll test on separate copies.

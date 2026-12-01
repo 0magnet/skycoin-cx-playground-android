@@ -1,0 +1,3 @@
+The bug was in the Fahrenheit formula. `fahrenheit` computed `celsius * 5 / 9 + 32`, which is the Fahrenheit-to-Celsius direction with the factors swapped. I changed it to `celsius * 9 / 5 + 32` in `/spiffs/convert.cx`. All three checks now pass. The `main` function is unchanged.
+
+I didn't re-run `cx convert.cx`, so `/spiffs/run.log` still shows the old failures. The `check` tool reports 3 of 3 passing.

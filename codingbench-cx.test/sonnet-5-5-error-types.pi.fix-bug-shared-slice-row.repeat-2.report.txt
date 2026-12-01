@@ -1,0 +1,3 @@
+Fixed `/spiffs/grid.cx`. It now prints the expected output, ending with `sum 60`.
+
+The cause was that one `row` slice was created outside the loop and reused for every row, so all three grid rows shared the same data. Each row now gets a fresh slice built with `append` inside the outer loop.

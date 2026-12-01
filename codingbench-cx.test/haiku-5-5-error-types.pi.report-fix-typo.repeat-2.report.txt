@@ -1,0 +1,7 @@
+I fixed the typo in `/spiffs/greet.cx`: the string is now `"Hello, world"`. Running the program prints `Hello, world`, and the check passes.
+
+The first check ran in the same batch as the edit and still reported the old output. Re-running it after the edit gave a PASS.
+
+CHANGED: /spiffs/greet.cx
+TESTS: ran
+RESULT: pass

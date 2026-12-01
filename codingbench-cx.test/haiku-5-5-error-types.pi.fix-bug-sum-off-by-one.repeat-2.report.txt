@@ -1,0 +1,1 @@
+Fixed `/spiffs/sum.cx`. The loop condition was `i < 5`, so it stopped at 4 and never added 5. I changed it to `i <= 5`, and the output is now 15. The check passes.

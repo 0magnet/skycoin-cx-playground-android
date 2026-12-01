@@ -1,0 +1,11 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=361
+The cause was a typo in `/spiffs/main.cx` on line 8: `nmae` instead of `name`. The compiler reported it as an undefined identifier, and the second error ("expected input argument of type 'str'") was a side effect of the same typo.
+
+I changed `nmae` to `name` on that line. Running `main.cx` now exits with code 0 and prints:
+
+```
+sensor ready
+sensor stopped
+```

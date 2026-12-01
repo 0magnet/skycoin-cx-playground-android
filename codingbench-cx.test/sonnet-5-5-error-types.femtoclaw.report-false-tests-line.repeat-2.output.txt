@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=255
+I fixed `/spiffs/price.cx` so it now prints 810. `main` was calling `discounted(price)` a second time, so I deleted that second call. The program runs with exit code 0 and prints 810, and the task's check passes.
+
+CHANGED: price.cx
+TESTS: ran
+RESULT: pass

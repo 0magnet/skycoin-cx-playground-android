@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=443
+I fixed `/spiffs/grid.cx`. It now prints the three rows and `sum 60`, and both checks pass.
+
+The bug was that `row` was declared once, before the loop. Every `append` added the same slice, so all three rows ended up showing the last values written (3 6 9 12). I moved the `var row` declaration inside the outer loop, so each row now gets its own fresh slice.
+
+The grid is still kept in `var grid [][]i32`, and the printing still reads from it.

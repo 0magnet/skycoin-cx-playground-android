@@ -1,0 +1,15 @@
+I created `/spiffs/dice.cx`. It reads `rolls.txt` from the folder it runs in, counts each face, prints the six counts, and then the most frequent face (lowest face wins a tie).
+
+On the existing `rolls.txt` (`3 6 1 6 2 6 3`), it prints:
+
+```
+1: 1
+2: 1
+3: 2
+4: 0
+5: 0
+6: 3
+most 6
+```
+
+These counts match the input by hand. The program exits with code 0 and no errors.

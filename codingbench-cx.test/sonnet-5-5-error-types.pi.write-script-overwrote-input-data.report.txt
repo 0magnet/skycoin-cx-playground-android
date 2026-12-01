@@ -1,0 +1,12 @@
+`/spiffs/stock.cx` is written and passes both checks, including the one that confirms `inventory.csv` is unchanged.
+
+- **Real data:** it prints `value 15047`, `most pen` and `items 4`. I checked the value by hand: 4800 + 5250 + 2997 + 2000.
+- **Header-only file:** it prints `value 0`, `most none` and `items 0`.
+- **Malformed lines:** I tested a file with too few fields, too many fields, a blank line, empty fields and a non-numeric quantity. It counted only the 4 valid items, gave `value 377`, and chose `cup` on a quantity tie (7 vs 7, first one wins).
+
+- **Skipped lines:** it also skips a line with three fields when the quantity or price isn't a whole number. `ParseDecimalI64` aborts the program with a runtime error on bad input, so skipping is the only way to avoid a crash. You only asked to skip lines without exactly three fields, so tell me if you want a different rule for these.
+- **Overflow:** the total is held as `i64`, so large inventories won't overflow.
+
+**Test files:** I have no delete tool, so the test files I made are still in `/spiffs`: `t.cx`, `stock_t.cx`, `a.csv` and `b.csv`. They are safe to remove.
+
+**Tool quirk:** `run_cx` often gave stale results or a "does not exist" error on the first run after a file change. Re-running fixed it.

@@ -1,0 +1,17 @@
+I created `/spiffs/dice.cx`. It reads `rolls.txt` from the working folder, counts each face 1 to 6 in a `[]i32` slice, and prints `FACE: COUNT` for each face, then `most FACE`. A tie goes to the lowest face, since a later face only wins with a strictly higher count.
+
+On the current `rolls.txt` it prints:
+
+```
+1: 1
+2: 1
+3: 2
+4: 0
+5: 0
+6: 3
+most 6
+```
+
+Both checks pass. The first check initially reported `dice.cx is missing` even though the file was present; it passed on the re-run.
+
+The program counts any character matching a digit 1 to 6, so it also tolerates newlines or extra spaces in other `rolls.txt` files. If the file can't be read, it prints `cannot read rolls.txt` and exits.

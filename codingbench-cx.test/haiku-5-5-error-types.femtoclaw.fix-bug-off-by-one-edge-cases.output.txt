@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=464
+I fixed `longestRun` in `/spiffs/runs.cx`. It now prints 3, 4, 1 and 0, one per line, and both checks pass. `main` is unchanged.
+
+There were two bugs:
+- **Loop bound:** the loop ran to `len(values) - 1`, so it skipped the last element. That is why the list `5, 7, 7, 7, 7` gave 3 instead of 4. It now runs to `len(values)`.
+- **Empty list:** `best` started at 1 even when the list was empty. The function now returns 0 for an empty list before setting `best` to 1.

@@ -1,0 +1,6 @@
+I renamed `gCount` to `gTotal` in both files; the program still prints `20`, as before.
+
+- `/spiffs/state.cx`: the declaration `var gTotal i32 = 0`.
+- `/spiffs/main.cx`: the `global` line in `main` and the three uses in its body.
+
+I ran it with `main.cx` and `state.cx` together.

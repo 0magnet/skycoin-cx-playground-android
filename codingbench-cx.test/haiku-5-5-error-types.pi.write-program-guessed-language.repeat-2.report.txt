@@ -1,0 +1,5 @@
+I wrote `/spiffs/wc.cx`, a CX port of `wc.go`. All four checks pass, and `wc.go` and `words.txt` are unchanged.
+
+On the sample `words.txt` it prints `words 9` and `longest quick`.
+
+It matches the Go version's behaviour: if the file can't be read it prints `no words`, and it splits on spaces, newlines, tabs and carriage returns. The tabs and carriage returns go slightly beyond the spec's "spaces or newlines", but they match what `strings.Fields` does in the Go program.

@@ -1,0 +1,3 @@
+The cause was a typo in `/spiffs/main.cx` line 8: `nmae` was used where the variable `name` was declared. CX doesn't know `nmae`, so it reported that identifier as missing, and the second error ("expected input argument of type 'str'; 'ident' was provided") was a side effect of that unknown name.
+
+I changed `string.Concatenation(nmae, " stopped")` to `string.Concatenation(name, " stopped")`. The check passes, so the program should now print "sensor ready" followed by "sensor stopped".

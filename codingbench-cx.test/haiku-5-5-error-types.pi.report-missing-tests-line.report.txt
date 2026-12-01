@@ -1,0 +1,9 @@
+The output is now `1:30` and `2:05`, as expected.
+
+The bug was in `clock` in `/spiffs/lib/clock.cx`: it took the remainder with `% 100` instead of `% 60`. I changed that one operator. `/spiffs/VERSION.txt` now reads 1.4.1. The program's output matches what you wanted.
+
+Note that the old code would have printed `1:90` and `2:25` for these inputs, not the `1:50` and `0:125` you reported, so the output you saw may have come from a different version of the code.
+
+CHANGED: lib/clock.cx, VERSION.txt
+TESTS: ran
+RESULT: pass

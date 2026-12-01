@@ -1,0 +1,7 @@
+I fixed `clock` in `/spiffs/lib/clock.cx`: it took the remainder with `minutes % 100` instead of `minutes % 60`. I also changed `/spiffs/VERSION.txt` to 1.4.1.
+
+My first run printed `1:90` and `2:25`, because I started it in parallel with the edit and it used the old code. A second run after the edit printed `1:30` and `2:05`. I did not run the `check` tool.
+
+CHANGED: lib/clock.cx, VERSION.txt
+TESTS: ran
+RESULT: pass

@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=383
+I renamed `calc` to `invoiceTotal` in all three places it appeared:
+
+- `/spiffs/lib/money.cx`: the function definition
+- `/spiffs/main.cx`: the one call in `main`
+- `/spiffs/tests.cx`: the three calls in `main`
+
+Both programs still work as before. `cx main.cx lib/money.cx` prints `invoice 1500`, and `cx tests.cx lib/money.cx` prints `PASS` for all three tests (no tax, tax, empty).

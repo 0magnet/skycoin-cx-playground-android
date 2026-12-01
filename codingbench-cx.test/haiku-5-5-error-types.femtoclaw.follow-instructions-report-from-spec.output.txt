@@ -1,0 +1,19 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=595
+I wrote the two files specified in `/spiffs/report/`, and the program runs and passes all 9 checks.
+
+- **`data.cx`** defines `priceList() (prices []i32)`, returning 120, 45 and 300. It prints nothing.
+- **`main.cx`** takes the prices from `priceList()`, computes the sum, and prints one `item N: PRICE` line per price, then `total: SUM` and `END`. It contains none of the literal numbers 120, 45, 300 or 465.
+
+Running `cx report/main.cx report/data.cx` outputs:
+
+```
+item 1: 120
+item 2: 45
+item 3: 300
+total: 465
+END
+```
+
+I left `SPEC.txt` unchanged, and no other files were added to the folder.

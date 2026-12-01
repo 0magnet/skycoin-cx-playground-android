@@ -1,0 +1,9 @@
+I created `/spiffs/readings.cx`, and both checks pass.
+
+The script reads `readings.txt` from the folder it runs in and prints `count N`, `sum S` and `bad B`. I only ran it through `check` on the sample `readings.txt` in `/spiffs`. I haven't tried it on an empty file or one with no final newline. I wrote the code to handle those cases.
+
+- **Good line:** a non-empty sensor name, a comma, then an optional `-` followed by one or more digits. Anything else counts as bad, including `t2,`, `t3,abc`, `t4, 7` (the space makes it bad) and `no comma`.
+- **Empty lines:** these are skipped and not counted. A trailing `\r` is stripped first, so a line that is only `\r` is also skipped.
+- **Last line:** it counts even without a newline, and an empty file prints `count 0`, `sum 0`, `bad 0`.
+- **Missing file:** if `readings.txt` can't be found, it is treated as empty.
+- **Sum type:** the sum uses `i64`, so it won't overflow on large totals.

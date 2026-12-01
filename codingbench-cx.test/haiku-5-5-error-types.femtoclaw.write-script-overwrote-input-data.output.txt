@@ -1,0 +1,4 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=94
+I'll write the script first. The inventory file stays untouched; I'll test on separate copies.

@@ -1,0 +1,9 @@
+I created `/spiffs/usage.cx`. It passes the check, which expects `lines 3`, `sum 2035`, `avg 678` for the current `usage.txt`.
+
+How it works:
+- It reads `usage.txt` from the run folder with `os.ReadAllText` and prints an error line if the file can't be read.
+- It splits lines by scanning 64-byte windows for `\n`, so it doesn't copy the whole remaining text for each line. That keeps it workable on files with thousands of lines.
+- Sums use `i64`, so totals up to 9,000,000,000 per line don't overflow.
+- `avg` is `sum / count` with integer division (rounded down), and prints `avg 0` when there are no lines.
+
+I only tested the sample file. I didn't have a large test file, so the thousands-of-lines case is untested. The window logic assumes each line is at most about 63 bytes, which holds for 10-digit numbers.

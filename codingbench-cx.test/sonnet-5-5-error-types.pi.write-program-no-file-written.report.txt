@@ -1,0 +1,5 @@
+I wrote `/spiffs/change.cx`, and both checks pass: the program's output matches and the `coins` signature is as specified. The first `check` call failed with "change.cx is missing". I had started it in the same batch as the write, so it likely ran before the file existed. A rerun after the write passed.
+
+`coins` goes through the values in order, takes as many of each as fit, and returns the counts in the same order as `values`. `main` calls it for 87 and 30 cents with the values 25, 10, 5 and 1. For each amount it prints the header, one line per coin value actually used, and the total as "coins N".
+
+I added a helper, `show`, that does the printing. A value with a count of zero gets no line. A value of 0 or less is skipped and gets a count of 0, so there is no division by zero.

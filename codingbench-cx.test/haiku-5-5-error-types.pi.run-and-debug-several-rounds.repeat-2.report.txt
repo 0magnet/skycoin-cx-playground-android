@@ -1,0 +1,17 @@
+I fixed `/spiffs/grades.cx`, and both checks pass.
+
+The log error was a typo: `leter` should be `letter`. I also fixed two other bugs in the same file:
+- **Loop bound:** `i <= len(names)` ran one step past the end of the slices. It is now `i < len(names)`.
+- **Grade thresholds:** `letter` used `>` instead of `>=`, so a score of exactly 90, 80 or 70 got the lower grade. It now uses `>= 90` for A, `>= 80` for B and `>= 70` for C.
+
+The scores are unchanged. The program should print:
+
+```
+ana A
+bo B
+cy C
+dee A
+class average 84
+```
+
+I did not run the program with `run_cx`. The average is 336 / 4 = 84, and the integer division already rounds down for these positive totals.

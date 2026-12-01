@@ -1,0 +1,12 @@
+I wrote `/spiffs/unique.cx`. It reads `names.txt` from the current folder, splits it on newlines, trims whitespace, skips blank lines, and keeps the first occurrence of each name.
+
+On the current `names.txt` (ana, bo, ana, cy, bo, ana) it prints:
+
+```
+ana, bo, cy
+unique 3
+```
+
+Both checks pass. The first check run reported the file as missing even though it was there; a second run passed.
+
+The program prints `cannot read names.txt` if the file can't be opened.

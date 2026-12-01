@@ -1,0 +1,11 @@
+I created `/spiffs/readings.cx`, and both checks pass. The first `check` run said the file was missing, because I called it in parallel with the write. It passed on the second run.
+
+The script reads `readings.txt` from its run folder and prints `count`, `sum` and `bad` lines.
+
+A line is good only if it has a non-empty sensor name, a comma, then an optional `-` and one or more digits, with nothing else after. Empty lines are skipped. A trailing `\r` is stripped, so files with Windows line endings work.
+
+Lines like `t2,`, `t3,abc`, `t4, 7` and `no comma` all count as bad. So do lines with a `+` sign, such as `t5,+3`, and lines of only spaces.
+
+The sum is kept as a 64-bit number, but a single number too large for 64 bits would not be handled. I didn't test that case.
+
+I didn't run it on any other input files.

@@ -1,0 +1,7 @@
+I created `/spiffs/primes.cx`. It computes the primes below 30 with a trial-division check (`isPrime`) and builds the output line with `string.Concatenation`, then prints it with `string.PrintLine`.
+
+Running it with `run_cx` exits with code 0 and prints:
+
+```
+2 3 5 7 11 13 17 19 23 29
+```

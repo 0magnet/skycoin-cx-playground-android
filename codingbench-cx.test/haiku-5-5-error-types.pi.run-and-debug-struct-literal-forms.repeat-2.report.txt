@@ -1,0 +1,15 @@
+Fixed `/spiffs/shapes.cx`. It now builds and prints:
+
+```
+6
+12
+total 18
+```
+
+The compile error was at the nested literal `Rect{Point{0, 0}, ...}`. CX wanted `key: value` pairs there. I changed the rectangle literal to named fields:
+
+```go
+var rects []Rect = []Rect{Rect{min: Point{x: 0, y: 0}, max: Point{x: 2, y: 3}}, Rect{min: Point{x: 1, y: 1}, max: Point{x: 4, y: 5}}}
+```
+
+The `Point` and `Rect` structs and the two rectangles are unchanged. Both checks pass.

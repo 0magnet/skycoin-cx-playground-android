@@ -1,0 +1,7 @@
+The program is split into a library, and all 11 checks pass. Running `cx main.cx lib/math.cx lib/text.cx` prints `square: 16`, `area: 15` and `perimeter: 16`.
+
+- **`/spiffs/main.cx`** keeps only `main`, now calling `shapeLabel`.
+- **`/spiffs/lib/math.cx`** holds `square`, `area` and `perimeter`.
+- **`/spiffs/lib/text.cx`** holds `shapeLabel`, which was `label` before. It imports `sys/string`, since it builds the string.
+
+`/spiffs/lib/` contains only `math.cx` and `text.cx`.

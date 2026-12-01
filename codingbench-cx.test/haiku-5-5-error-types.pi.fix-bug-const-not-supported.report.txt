@@ -1,0 +1,7 @@
+I fixed `/spiffs/names.cx` so it builds and passes both checks. It now prints `Alexa`, `Bo` and `Chris`, one per line.
+
+The changes:
+- `const maxLen i32 = 5` became `var maxLen i32 = 5`, since the CX reference doesn't list `const`.
+- `cut` starts with `global maxLen`, as the reference requires for functions that use a global.
+
+The limit lives in the single `maxLen` variable, so changing its value changes every cut.

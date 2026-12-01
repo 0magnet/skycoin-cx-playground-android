@@ -1,0 +1,10 @@
+I wrote `/spiffs/stock.cx`, and both checks pass. On the real `inventory.csv` it prints `value 15047`, `most pen` and `items 4`. `inventory.csv` is unchanged.
+
+I couldn't swap in other input files, so I tested the same logic through a scratch file, `/spiffs/w.cx`, which called it on these strings:
+- **Header only, with or without a trailing newline, and an empty file:** each printed `value 0`, `most none`, `items 0`.
+- **Malformed lines:** a mix of good lines with a line with too few fields, one with too many, a blank line and a line with no trailing newline gave `value 31`, `most c`, `items 3`. The tie on quantity 7 went to the first item, `c`.
+- **Windows line endings (`\r\n`):** gave `value 13`, `most b`, `items 2`.
+
+I can't delete files, so `/spiffs/w.cx` is still there as an empty stub (just `package main` and an empty `main`). You can remove it.
+
+A line with exactly three fields but a non-numeric quantity or price still counts as an item. I didn't test what the number parser returns in that case, so I can't say what value it adds to the total.

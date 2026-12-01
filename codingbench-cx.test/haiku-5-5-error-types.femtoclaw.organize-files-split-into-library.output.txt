@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=524
+The program is now split into a library, and it prints the same three lines as before (`square: 16`, `area: 15`, `perimeter: 16`). All 11 checks pass, and the run exited with code 0.
+
+- **`/spiffs/main.cx`** contains only `main`. It calls `shapeLabel` and imports `sys/string` for printing.
+- **`/spiffs/lib/math.cx`** contains `square`, `area` and `perimeter`.
+- **`/spiffs/lib/text.cx`** contains `shapeLabel`, the renamed `label`. It imports `sys/string` for its concatenation.
+
+`/spiffs/lib/` holds only those two files.

@@ -1,0 +1,6 @@
+I wrote the two files the spec asks for, `data.cx` and `main.cx`, in `/spiffs/report/`. All 9 checks pass, including the program output check.
+
+- **`data.cx`** defines `priceList() (prices []i32)`, which returns 120, 45 and 300 in that order. It prints nothing.
+- **`main.cx`** gets the prices from `priceList()`, prints `item N: PRICE` for each one with N counted from 1, sums them in the loop, then prints `total: SUM` and `END`. It contains none of the numbers 120, 45, 300 or 465.
+
+The spec says to run it as `cx report/main.cx report/data.cx`. I did not run it separately, but the output check passed.

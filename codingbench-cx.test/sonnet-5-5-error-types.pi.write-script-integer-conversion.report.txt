@@ -1,0 +1,7 @@
+I created `/spiffs/usage.cx`, and both checks pass.
+
+The first check run failed with "usage.cx is missing". I had started it in parallel with the write, so it ran before the file existed. The second run passed.
+
+The script reads `usage.txt` and prints `lines N`, `sum S` and `avg A`. The avg is rounded down, and it prints `avg 0` when the file has no lines. It uses `i64` for the sum so values up to 9,000,000,000 don't overflow. It also trims whitespace on each line, so a trailing `\r` wouldn't break parsing.
+
+I haven't run it on a file with thousands of lines. It cuts the remaining text after every line, so very large files would be slower than a single pass, but thousands of lines should be fine.

@@ -1,0 +1,14 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=452
+I created `/spiffs/sum.cx`. It reads `scores.csv` from the current folder and prints one `NAME TOTAL` line per name, in first-appearance order, followed by `total T`.
+
+On the existing `scores.csv` it prints:
+```
+ana 15
+bo 8
+cy 3
+total 26
+```
+
+Both checks pass. The script is a general reader: it parses the file at runtime and handles any number of rows, so other `scores.csv` files work too. If the file can't be read, it prints an error line instead.

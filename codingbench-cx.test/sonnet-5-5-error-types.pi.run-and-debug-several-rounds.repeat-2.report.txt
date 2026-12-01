@@ -1,0 +1,18 @@
+I fixed `/spiffs/grades.cx`, and it now prints the expected output. I ran it with `run_cx` and got exit code 0. I didn't run `check`.
+
+```
+ana A
+bo B
+cy C
+dee A
+class average 84
+```
+
+I made three fixes:
+- **Typo:** `leter(...)` is now `letter(...)`. This was the compile error in `run.log`.
+- **Grade cutoffs:** `>` is now `>=` at 90, 80 and 70. Without this, bo (80) and dee (90) would have been graded one letter too low.
+- **Loop bound:** `i <= len(names)` is now `i < len(names)`. The old bound read past the end of the list.
+
+The scores are unchanged.
+
+The first `run_cx` call after the edit still showed the old `leter` error. A second run gave the output above, and the file itself had the fixes the whole time.

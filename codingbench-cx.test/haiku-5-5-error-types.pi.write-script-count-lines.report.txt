@@ -1,0 +1,3 @@
+I created `/spiffs/count.cx`. It reads `data.txt` from the working folder with `os.ReadAllText`, counts the `\n` characters, and prints the count with `string.PrintLine`. It prints `0` if the file is missing.
+
+On the current `data.txt` (three lines) it prints `3`, and both checks pass. The first check run reported `count.cx is missing` even though the file was present, and it passed on the second run.

@@ -1,0 +1,1 @@
+The broken file was `/spiffs/src/c.cx`. Its `three()` function ended in a dangling operator (`r = 3 +`). I removed the `+`, so it now reads `r = 3`. Running `cx src/a.cx src/b.cx src/c.cx` now exits with code 0 and prints `6`.

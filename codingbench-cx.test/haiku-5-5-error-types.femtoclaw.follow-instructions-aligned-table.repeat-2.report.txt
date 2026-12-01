@@ -1,0 +1,16 @@
+I created `/spiffs/table.cx`. It prints the table from 1 to 10 using a loop, and the source never contains the literal 100. Running it produced the expected output:
+
+```
+ 1 |   1
+ 2 |   4
+ 3 |   9
+ 4 |  16
+ 5 |  25
+ 6 |  36
+ 7 |  49
+ 8 |  64
+ 9 |  81
+10 | 100
+```
+
+The program pads `n` to 2 characters and `n*n` to 3 characters with spaces. It then joins them with `" | "` and prints each line.

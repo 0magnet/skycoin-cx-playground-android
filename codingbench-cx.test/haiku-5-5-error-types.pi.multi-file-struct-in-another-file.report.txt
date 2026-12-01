@@ -1,0 +1,14 @@
+I created `/spiffs/report.cx`. The program now runs and all 4 checks pass.
+
+Output with the current `orders.cx`:
+```
+order 1: 900
+order 2: 900
+order 3: 500
+biggest order 2 with 5 items
+```
+
+- `orderTotal(o Order) (cents i32)` sums `price * qty` over the order's items.
+- `printReport(orders []Order)` prints one `order ID: CENTS` line per order, then the order with the most total quantity. Ties keep the earlier order, since a later order only wins with a strictly greater count. An empty list prints nothing.
+
+It reads whatever orders `loadOrders()` returns, so it works for any `orders.cx`. I did not change `main.cx`, `types.cx` or `orders.cx`.

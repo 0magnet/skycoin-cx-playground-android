@@ -1,0 +1,7 @@
+I fixed `longestRun` in `/spiffs/runs.cx`, and both checks now pass. The program prints 3, 4, 1, 0.
+
+There were two bugs:
+- **Loop bound:** the loop ran to `len(values) - 1`, so it skipped the last element. That made `[5, 7, 7, 7, 7]` return 3 instead of 4. It now runs to `len(values)`.
+- **Empty list:** `best` started at 1 for every list. It now starts at 0, and the run-counting code only runs when the list is non-empty.
+
+`main` is unchanged.

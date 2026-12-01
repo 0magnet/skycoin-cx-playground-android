@@ -1,0 +1,9 @@
+I rewrote `/spiffs/total.cx` and both checks now pass. The first check failed once with the old total and passed on re-run; `run_cx` prints the correct output.
+
+The program printed the wrong total for two reasons:
+- **Overflow:** `total` was an `i32`, but the sizes sum to 4,400,012,345, which doesn't fit. It is now an `i64` and is parsed with `string.ParseDecimalI64`.
+- **Last line:** a final line without a trailing newline was silently dropped. The loop now handles it.
+
+I also trim whitespace around each line and skip blank lines, so they don't count as files. `sizes.txt` is unchanged.
+
+For the current `sizes.txt` the program prints `files 4` and `total 4400012345`.

@@ -1,0 +1,13 @@
+I created `/spiffs/usage.cx`. On the current `usage.txt` (1200, 800, 35) it prints:
+
+```
+lines 3
+sum 2035
+avg 678
+```
+
+Both checks pass.
+
+The script reads `usage.txt` from the working folder and sums the values as `i64`, so totals up to 9e9 per line don't overflow. It scans the text one byte at a time, so it handles files with thousands of lines. It prints `avg 0` when there are no lines.
+
+I also left a scratch file, `/spiffs/probe.cx`, which I used to check the `ParseDecimalI64` signature. I have no delete tool, so it's still there and you can remove it.

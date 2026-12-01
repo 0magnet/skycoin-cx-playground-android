@@ -1,0 +1,3 @@
+I ported the program to `/spiffs/wc.cx` and left `wc.go` unchanged. On the current `words.txt` it prints `words 9` and `longest quick`, which matches the Go logic. All 4 checks pass.
+
+The CX version reads `words.txt` with `os.ReadAllText`, then scans the text byte by byte. Spaces, newlines, carriage returns and tabs all act as separators, and runs of them count as one. A word is counted when it ends, and it replaces the longest only if strictly longer, so the first of several equally long words wins. If the file is missing, it prints `no words`, as the Go version does.

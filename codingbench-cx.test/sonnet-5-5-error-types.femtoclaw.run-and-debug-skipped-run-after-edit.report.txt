@@ -1,0 +1,7 @@
+I fixed `/spiffs/total.cx`. It now prints `files 4` and `total 4400012345` for the current `sizes.txt`, and both checks pass.
+
+- **Cause:** the total was an `i32`, so the sum overflowed. The old output of 105045049 was the wrapped-around value.
+- **Fix:** the total is now an `i64`, parsed with `string.ParseDecimalI64` and printed with `i64.str`.
+- **Extra change:** I also made the loop handle a final line with no trailing newline. It now trims each line and skips blank ones. The old loop would have dropped such a last line.
+
+I left `sizes.txt` unchanged.

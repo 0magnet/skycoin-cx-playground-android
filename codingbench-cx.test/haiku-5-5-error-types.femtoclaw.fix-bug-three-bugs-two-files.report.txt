@@ -1,0 +1,5 @@
+I fixed three bugs, and `cx main.cx stats.cx` now prints `passed 4`, `average 70` and `best 90`. The scores are unchanged.
+
+- **`countAtLeast` in `stats.cx`:** it used `>` instead of `>=`, so a score equal to the limit (60) was not counted. It now uses `>=`.
+- **`average` in `stats.cx`:** it divided by `len(scores) - 1` instead of `len(scores)`, giving 87. It now divides by `len(scores)`.
+- **`best` in `main.cx`:** it printed `scores[2]`, which is 60, not the highest score. I added a `highest` function to `stats.cx` that returns the largest score, and `main.cx` now calls it.

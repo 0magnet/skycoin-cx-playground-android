@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=446
+I fixed `/spiffs/shapes.cx`. It now builds and prints:
+
+```
+6
+12
+total 18
+```
+
+The compile error was on the nested composite literal `Rect{Point{0, 0}, ...}` in `main`, which this CX version doesn't accept. I replaced that line with field-by-field assignments into two `Rect` variables, then built the slice from them. The `Point` and `Rect` structs and the `area` function are unchanged, and the rectangles are still (0,0)-(2,3) and (1,1)-(4,5).

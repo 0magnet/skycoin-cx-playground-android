@@ -1,0 +1,8 @@
+I created `/spiffs/stats.cx` with `func mean(values []i32) (m i32)`. It returns the mean rounded down, and it returns 0 for an empty slice. `main.cx` is unchanged.
+
+Running `cx main.cx stats.cx` prints:
+```
+mean 4
+mean 10
+```
+Both checks pass.

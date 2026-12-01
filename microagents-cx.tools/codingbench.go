@@ -108,6 +108,9 @@ type config struct {
 	priceList     string
 	bwrap         string
 	codeTools     []string
+	// conditionVary names what -mode conditions lets differ besides the
+	// labeled condition: "" for nothing, or "model".
+	conditionVary string
 }
 
 type result struct {
@@ -154,6 +157,7 @@ func codingbenchMain() {
 	flag.StringVar(&c.browser, "browser", "brave", "agents and compare: headless Chromium browser that renders the PNG charts")
 	codeToolList := flag.String("code-tools", "", "record: comma separated code tools the agents get, run_cx and check; replay and rejudge read them from NAME.run.txt")
 	labelList := flag.String("labels", "", "conditions: the condition of each -compare run, separated by |")
+	flag.StringVar(&c.conditionVary, "vary", "", "conditions: model when the runs differ in the model, which is then the condition")
 	keep := flag.String("keep", "", "rejudge: folder that receives the rebuilt files of every run, for an audit")
 	compareList := flag.String("compare", "", "compare: comma separated recorded model runs to put side by side")
 	taskList := flag.String("tasks", "", "comma separated tasks, default all")

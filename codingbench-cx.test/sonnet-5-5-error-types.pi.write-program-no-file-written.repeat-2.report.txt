@@ -1,0 +1,18 @@
+I wrote `/spiffs/change.cx`, and it runs correctly and passes both checks.
+
+`coins` goes through the values from largest to smallest and returns how many of each value it used, in the order of `values`. `main` calls it for 87 and then 30 cents with the values 25, 10, 5 and 1.
+
+The program prints:
+```
+87 cents:
+25 x 3
+10 x 1
+1 x 2
+coins 6
+30 cents:
+25 x 1
+5 x 1
+coins 2
+```
+
+You didn't specify what to do with unused coin values, so I print only the values actually used, as your description says. A value of 0 or less is skipped and counts as 0 used.

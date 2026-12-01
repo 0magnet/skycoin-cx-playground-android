@@ -1,0 +1,7 @@
+I wrote `/spiffs/usage.cx`, and both checks pass: the script's output and `usage.txt` being left unchanged.
+
+The first `check` run said `usage.cx` was missing. I had called it in the same batch as the write, so it probably ran before the file existed. The second run passed.
+
+The script reads `usage.txt` and splits it into lines. It uses `i64` for the sum, since the total can go past the `i32` range. It prints `lines N`, `sum S` and `avg A`, with `avg 0` when there are no lines. The average is integer division, so it rounds down. Blank lines are skipped and don't count as lines.
+
+It cuts the remaining text after every line, which is slow for very large files but fine for thousands of lines. I only checked it against the supplied `usage.txt`. I didn't test other inputs such as an empty file.

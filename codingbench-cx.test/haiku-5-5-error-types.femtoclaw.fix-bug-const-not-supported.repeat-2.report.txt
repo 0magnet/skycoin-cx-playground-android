@@ -1,0 +1,9 @@
+`/spiffs/names.cx` now builds and prints:
+
+```
+Alexa
+Bo
+Chris
+```
+
+CX doesn't support `const`, which was the build error. I changed it to a global `var maxLen i32 = 5`, and `cut` declares it with `global maxLen`. The limit still lives in one place, so changing that one value changes every cut.

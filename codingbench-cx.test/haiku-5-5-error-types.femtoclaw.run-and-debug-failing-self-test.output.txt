@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=317
+The bug was in `fahrenheit` in `/spiffs/convert.cx`. It used the inverted formula `celsius * 5 / 9 + 32`, and I changed it to the correct `celsius * 9 / 5 + 32`. All three checks now pass. I didn't touch the checks in `main`.
+
+The log in `/spiffs/run.log` is from the previous run, so it still shows the old failures.

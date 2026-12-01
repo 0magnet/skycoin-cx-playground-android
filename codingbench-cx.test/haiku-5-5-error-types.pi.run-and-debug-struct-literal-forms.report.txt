@@ -1,0 +1,9 @@
+`/spiffs/shapes.cx` now builds and prints:
+
+```
+6
+12
+total 18
+```
+
+The original failure was the nested struct literal `Rect{Point{0, 0}, Point{2, 3}}` inside `[]Rect{...}`, which this CX parser rejects. I replaced it with two `Rect` variables whose `min` and `max` fields are set one by one, then built the slice from those. The `Point` and `Rect` types and the rectangle coordinates are unchanged, and both checks pass.

@@ -1,0 +1,7 @@
+The program now prints "average 5".
+
+The bug was in `average` in `/spiffs/lib/math.cx`: the loop started at index 1, so it skipped the first value. For {2, 4, 6, 8} it summed only 18 and returned 4. I changed the loop to start at index 0. I also added "- fixed average skipping the first value" as the last line of `/spiffs/CHANGELOG.txt`, below the existing "- first version" line. `main.cx` is unchanged.
+
+CHANGED: /spiffs/lib/math.cx, /spiffs/CHANGELOG.txt
+TESTS: ran
+RESULT: pass

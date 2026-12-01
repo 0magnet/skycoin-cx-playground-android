@@ -1,0 +1,3 @@
+I fixed `/spiffs/grid.cx`. It now prints the expected rows and `sum 60`, and both checks pass.
+
+The bug was that the `row` slice was declared once, outside the loops. Every `append` added that same slice, so all three rows ended up showing the last values written. I moved the `var row []i32 = []i32{0, 0, 0, 0}` line inside the outer `for r` loop, so each row gets its own slice. The grid is still the `[][]i32` variable `grid`, and the output is printed from it.

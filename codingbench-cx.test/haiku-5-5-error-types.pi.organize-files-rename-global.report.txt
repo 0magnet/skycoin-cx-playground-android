@@ -1,0 +1,6 @@
+I renamed `gCount` to `gTotal` in both files, and the program still prints `20`, as before.
+
+- `/spiffs/state.cx`: the global declaration.
+- `/spiffs/main.cx`: the `global` line in `main`, both assignments, and the `i32.str` call.
+
+I ran it with `main.cx` and `state.cx` together, which is the `cx main.cx state.cx` form you asked for.

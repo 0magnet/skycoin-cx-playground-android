@@ -1,0 +1,18 @@
+I fixed `/spiffs/grades.cx` and both checks pass.
+
+The changes:
+- **Typo:** `leter(` is now `letter(`, which was the error in `run.log`.
+- **Loop bound:** `i <= len(names)` is now `i < len(names)`. The old loop read one element past the end of the slice.
+- **Grade thresholds:** `>` is now `>=` for 90, 80 and 70, so a score of exactly 90 gets an A, as the spec requires.
+
+The scores are unchanged. The output should be:
+
+```
+ana A
+bo B
+cy C
+dee A
+class average 84
+```
+
+I checked the output with `check` rather than running the program, so the exact text comes from the checker and my reading of the code.

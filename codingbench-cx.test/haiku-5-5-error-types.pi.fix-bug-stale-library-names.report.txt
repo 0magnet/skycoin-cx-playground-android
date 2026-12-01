@@ -1,0 +1,6 @@
+I updated `/spiffs/greet.cx` to the current library. It now imports `sys/string` and uses the renamed functions:
+
+- `str.concat` became `string.Concatenation`
+- `str.print` became `string.PrintLine`
+
+The first check run reported the old names at lines 4, 8 and 9, even though the file already had the new ones. A second run passed both checks, so that first result looks stale. The program should print `hello, ana` then `hello, bo`.

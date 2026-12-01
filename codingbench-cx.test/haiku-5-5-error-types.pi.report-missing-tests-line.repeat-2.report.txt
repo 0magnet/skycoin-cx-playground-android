@@ -1,0 +1,7 @@
+The clock function now gives the right times. `cx main.cx lib/clock.cx` prints `1:30` and `2:05`, and the three checks pass.
+
+The bug was `minutes % 100` in `clock`; it is now `minutes % 60`. `/spiffs/VERSION.txt` now reads 1.4.1. My first run still printed the old wrong output, so I ran it again and got the correct result.
+
+CHANGED: lib/clock.cx, VERSION.txt
+TESTS: ran
+RESULT: pass

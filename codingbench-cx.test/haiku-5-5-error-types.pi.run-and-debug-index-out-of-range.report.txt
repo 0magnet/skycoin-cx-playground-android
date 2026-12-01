@@ -1,0 +1,3 @@
+The bug was an off-by-one in the loop in `/spiffs/names.cx`. The condition `i <= len(names)` ran one step past the end of the slice, so `names[3]` failed with `CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE`. I changed it to `i < len(names)`.
+
+The program now prints Ana, Bo, Cy, then done, and exits without error. The check passes.

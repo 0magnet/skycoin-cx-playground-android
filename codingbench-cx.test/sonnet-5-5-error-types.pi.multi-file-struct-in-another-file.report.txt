@@ -1,0 +1,7 @@
+I created `/spiffs/report.cx` with `orderTotal` and `printReport`, and all 4 checks now pass.
+
+"Biggest" turned out to mean the most items, not the highest total in cents. The first version compared cents and failed the check. Orders 1 and 2 both total 900, but the expected line was "biggest order 2 with 5 items". Order 2 has 5 items to order 1's 3, so I switched the comparison to item count. The first order still wins a tie.
+
+The first check run after the edit showed the old output, and it passed on the next run. Treat the last run as the result.
+
+If `printReport` gets an empty list of orders, it prints no "biggest" line.

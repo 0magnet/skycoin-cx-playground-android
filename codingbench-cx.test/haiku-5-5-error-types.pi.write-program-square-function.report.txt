@@ -1,0 +1,3 @@
+I added `square` to `/spiffs/lib.cx` and made `/spiffs/main.cx` print `square(7)` on the line after `double(4)`. Running `cx main.cx lib.cx` prints `8` then `49`, and both checks pass.
+
+The first `check` run reported a failure on the same files, but a re-run after I re-read `lib.cx` passed.

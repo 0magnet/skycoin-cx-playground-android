@@ -1,0 +1,19 @@
+I wrote `/spiffs/change.cx`. It ran with exit code 0, and both checks passed.
+
+`coins` goes through the values from largest to smallest and returns how many of each it used, in the order of `values`. A helper function, `report`, prints the result for one amount. `main` calls it for 87 cents and then 30 cents, using the coin values 25, 10, 5 and 1.
+
+The output was:
+
+```
+87 cents:
+25 x 3
+10 x 1
+1 x 2
+coins 6
+30 cents:
+25 x 1
+5 x 1
+coins 2
+```
+
+One choice of mine: coin values that were not used are left out of the printed lines, since you asked for one line per coin value used.

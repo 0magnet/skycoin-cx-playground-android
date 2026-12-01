@@ -1,0 +1,21 @@
+I wrote `/spiffs/stock.cx`. It passes both checks, and `/spiffs/inventory.csv` is unchanged.
+
+On the real data it prints:
+```
+value 15047
+most pen
+items 4
+```
+`pen` and `eraser` tie at 40, and `pen` comes first.
+
+I also ran it on these inputs (by temporarily pointing the script at a scratch file):
+- **Header only:** `value 0`, `most none`, `items 0`.
+- **Malformed lines:** lines with too few or too many fields, an empty line, and a line with a non-numeric quantity are skipped. Lines with surrounding spaces are accepted. The totals came out as expected: `value 10497`, `most clip`, `items 6`.
+- **No trailing newline, tie:** `value 1035`, `most a`, `items 3`. The tie went to the first item.
+
+Decisions to check:
+- A quantity or price must be all digits, or the line is skipped. This goes beyond the spec's "exactly three fields" rule, and it means negative numbers are also skipped.
+- A line with an empty item name (e.g. `,5,10`) is counted. Say if you want those skipped too.
+- If `inventory.csv` is missing, the script prints the zero output.
+
+Cleanup: I can't delete files, so `/spiffs/case.csv` is left over from testing. It's harmless, but you can remove it.

@@ -1,0 +1,18 @@
+I fixed `/spiffs/grades.cx`, and it now prints the expected output:
+
+```
+ana A
+bo B
+cy C
+dee A
+class average 84
+```
+
+The bugs were:
+- **Wrong thresholds:** the grade checks used `>` instead of `>=`, so a score of exactly 90 or 80 was graded one level too low.
+- **Misspelled call:** `leter` should be `letter`.
+- **Off-by-one loop:** `i <= len(names)` ran one index past the end of the lists. It is now `i < len(names)`.
+
+The scores are unchanged, and the average is still rounded down (336 / 4 = 84). The checks pass and a direct run exits with code 0.
+
+`/spiffs/run.log` still holds the old error until cx regrades the file. I didn't edit it because it is generated output.

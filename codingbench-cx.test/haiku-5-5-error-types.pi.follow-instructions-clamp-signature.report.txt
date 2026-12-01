@@ -1,0 +1,3 @@
+I added `clamp` to `/spiffs/lib.cx` with the exact signature `func clamp(x i32, low i32, high i32) (r i32)`. It returns `low` when `x < low`, `high` when `x > high`, and `x` otherwise. `double` is unchanged and `main.cx` was not touched.
+
+The first check run reported `clamp` as missing, even though the file already contained it. A second run passed all 4 checks, including the `cx main.cx lib.cx` output check.

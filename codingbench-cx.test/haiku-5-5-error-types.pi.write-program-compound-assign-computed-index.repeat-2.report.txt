@@ -1,0 +1,17 @@
+I created `/spiffs/dice.cx`. It reads `rolls.txt` from the current folder and prints each face's count, then the most frequent face.
+
+On the current `rolls.txt` (`3 6 1 6 2 6 3`) it prints:
+
+```
+1: 1
+2: 1
+3: 2
+4: 0
+5: 0
+6: 3
+most 6
+```
+
+The first check reported `dice.cx` as missing right after I wrote it, but the file was there. A second check run passed both checks.
+
+The program counts each single-digit character from 1 to 6 it finds in the file, so spaces and line breaks are ignored. If two faces tie for most rolls, it reports the lower one. If the file can't be read, it prints `could not read rolls.txt`.

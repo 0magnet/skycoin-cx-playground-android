@@ -1,0 +1,14 @@
+I created `/spiffs/receipt.cx` with `func receipt(cents i32)`. It reads `shopName` and `taxPercent` directly from `settings.cx` through `global` declarations, so it uses the live values rather than copies.
+
+Running `cx main.cx settings.cx receipt.cx` prints:
+
+```
+Corner Shop
+net 1000
+total 1080
+Corner Shop
+net 255
+total 275
+```
+
+The tax is `cents * taxPercent / 100`, which rounds down through integer division. I didn't change `main.cx` or `settings.cx`.

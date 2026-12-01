@@ -1,0 +1,12 @@
+I created `/spiffs/errors.cx`. It reads `log.txt` from the current folder with `os.ReadAllText`, splits it on newlines, and prints `N: line` for each line containing `ERROR`, followed by `errors: N`.
+
+Running it on the current `log.txt` prints:
+```
+2: ERROR disk full
+5: ERROR timeout
+errors: 2
+```
+
+Both checks pass. The first check failed on its initial run even though the file was already written. A second run passed, so I think the first run was a transient problem.
+
+If `log.txt` is missing, the script prints `errors: 0`. The task didn't specify that case.

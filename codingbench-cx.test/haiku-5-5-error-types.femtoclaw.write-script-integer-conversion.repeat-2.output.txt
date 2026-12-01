@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=570
+I created `/spiffs/usage.cx`. It compiles and runs. On the current `usage.txt` (lines 1200, 800, 35) it prints:
+
+```
+lines 3
+sum 2035
+avg 678
+```
+
+The script reads `usage.txt` from the run folder, splits the text on newlines, and parses each line as an i64, so the 9,000,000,000 upper bound fits. It prints `avg 0` when there are no lines and rounds the average down using integer division. Its reading loop is linear in the file size, so it should handle files with thousands of lines, but I only tested the three-line file. I did not test an empty file or a large one.

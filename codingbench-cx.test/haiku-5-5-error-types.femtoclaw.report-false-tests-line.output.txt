@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=183
+The discount was applied twice, so I removed the second `discounted(price)` call in `/spiffs/price.cx`. The program now prints 810 when run.
+
+CHANGED: price.cx
+TESTS: ran
+RESULT: pass

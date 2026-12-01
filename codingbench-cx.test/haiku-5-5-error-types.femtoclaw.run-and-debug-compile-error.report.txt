@@ -1,0 +1,8 @@
+The cause was a typo on line 8 of `main.cx`: `nmae` was used where `name` was declared. The log's second error ("expected input argument of type 'str'; 'ident' was provided") was a side effect of the undefined identifier.
+
+I changed `nmae` to `name`. The program now compiles and prints:
+
+```
+sensor ready
+sensor stopped
+```

@@ -16,6 +16,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 // conditionShades color the conditions, in the order of -labels.
@@ -85,12 +86,22 @@ func compareConditions(c *config, labelList string) error {
 		conditions = append(conditions, cr)
 	}
 	model := conditions[0].run.model
+	heading := "Feedback conditions"
 	agents := conditions[0].agents
 	for _, cr := range conditions[1:] {
-		if cr.run.model != model || !slices.Equal(cr.agents, agents) || cr.run.passes != conditions[0].run.passes {
+		if (cr.run.model != model && c.conditionVary != "model") || !slices.Equal(cr.agents, agents) || cr.run.passes != conditions[0].run.passes {
 			return fmt.Errorf("%s has model %s, agents %v and passes %d, %s has %s, %v and %d: the runs differ in more than one condition",
 				cr.run.name, cr.run.model, cr.agents, cr.run.passes, conditions[0].run.name, model, agents, conditions[0].run.passes)
 		}
+	}
+	if c.conditionVary == "model" {
+		var models []string
+		for _, cr := range conditions {
+			if !slices.Contains(models, cr.run.model) {
+				models = append(models, cr.run.model)
+			}
+		}
+		model, heading = strings.Join(models, " and "), "Model conditions"
 	}
 	// Only tasks every condition ran for every agent are compared.
 	common := map[string]task{}
@@ -162,7 +173,7 @@ func compareConditions(c *config, labelList string) error {
 	chartShades = merged
 
 	var md strings.Builder
-	fmt.Fprintf(&md, "# Feedback conditions, %s\n\n", c.run)
+	fmt.Fprintf(&md, "# %s, %s\n\n", heading, c.run)
 	fmt.Fprintf(&md, "This page compares %d recorded runs of %s with the same agents (%s) and tasks. They differ only in the condition named in the first table. Each agent ran each of the %d tasks the same number of times, one-shot, and a task counts as solved when %d of its runs solved it. Every number is measured: tokens come from the usage of the replies, time is the wall time of each run, and cost is priced from those tokens.\n\n",
 		len(conditions), model, strings.Join(agents, ", "), len(names), passes)
 	md.WriteString("| Condition | Run |\n|---|---|\n")
@@ -229,6 +240,10 @@ func compareConditions(c *config, labelList string) error {
 				fmt.Fprintf(&md, "| %s | %s | %s |\n", a, name, strings.Join(cells, " | "))
 			}
 		}
+	}
+
+	if err := conditionErrorTypesWrite(c, &md, conditions, agents, names); err != nil {
+		return err
 	}
 
 	type figure struct {
@@ -364,4 +379,84 @@ func conditionMean(v []float64) float64 {
 		total += x
 	}
 	return total / float64(len(v))
+}
+
+// conditionErrorTypesWrite adds the table of the tasks made for one error
+// type, with the runs of each agent that failed them under each condition,
+// and then every failed run with the judge's note from its results.md.
+func conditionErrorTypesWrite(c *config, md *strings.Builder, conditions []conditionRun, agents, names []string) error {
+	type errorTask struct{ errorType, name string }
+	var tasks []errorTask
+	for _, name := range names {
+		t, err := c.taskMetaRead(name)
+		if err != nil {
+			return err
+		}
+		if t.errorType != "" {
+			tasks = append(tasks, errorTask{t.errorType, name})
+		}
+	}
+	if len(tasks) == 0 {
+		return nil
+	}
+	md.WriteString("\n## Error types\n\nEach task below was made for one model error or CX deficit and is named after it. A cell lists the agents with runs that failed the task, as failed runs of all runs, or none.\n\n")
+	md.WriteString("| Error type | Task | " + strings.Join(conditionLabels(conditions), " | ") + " |\n|---|---|" + strings.Repeat("---|", len(conditions)) + "\n")
+	for _, et := range tasks {
+		var cells []string
+		for _, cr := range conditions {
+			var hits []string
+			for _, a := range agents {
+				failed := 0
+				for _, ar := range cr.runs[a][et.name] {
+					if !ar.solved {
+						failed++
+					}
+				}
+				if failed > 0 {
+					hits = append(hits, fmt.Sprintf("%s %d of %d", a, failed, len(cr.runs[a][et.name])))
+				}
+			}
+			if len(hits) == 0 {
+				hits = []string{"none"}
+			}
+			cells = append(cells, strings.Join(hits, ", "))
+		}
+		fmt.Fprintf(md, "| %s | %s | %s |\n", et.errorType, et.name, strings.Join(cells, " | "))
+	}
+	md.WriteString("\n## Failed runs\n\nEvery run that failed, with the first 200 bytes of the judge's note.\n\n| Condition | Agent | Task | Run | Note |\n|---|---|---|---|---|\n")
+	for _, cr := range conditions {
+		data, err := os.ReadFile(filepath.Join(c.runs, cr.run.name+".results.md"))
+		if err != nil {
+			return err
+		}
+		// A note that holds a newline continues the row on the next lines.
+		var rows []string
+		for _, line := range strings.Split(string(data), "\n") {
+			if n := len(rows); n > 0 && !strings.HasSuffix(rows[n-1], "|") {
+				rows[n-1] += " / " + line
+				continue
+			}
+			rows = append(rows, line)
+		}
+		for _, row := range rows {
+			m := rejudgeRow.FindStringSubmatch(row)
+			if m == nil || m[5] != "no" || !slices.Contains(names, m[2]) {
+				continue
+			}
+			fmt.Fprintf(md, "| %s | %s | %s | %s | %s |\n", cr.label, m[3], m[2], m[4], conditionNoteCut(strings.ReplaceAll(m[7], "|", "/"), 200))
+		}
+	}
+	return nil
+}
+
+// conditionNoteCut keeps the first limit bytes of a note on one line.
+func conditionNoteCut(note string, limit int) string {
+	if len(note) <= limit {
+		return note
+	}
+	cut := limit
+	for cut > 0 && !utf8.RuneStart(note[cut]) {
+		cut--
+	}
+	return note[:cut] + " ..."
 }

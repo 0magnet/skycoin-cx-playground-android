@@ -1,0 +1,9 @@
+I've created `/spiffs/stock.cx`, and both checks pass: the script's output and the unchanged `inventory.csv`.
+
+- **Real data:** on `/spiffs/inventory.csv` it prints `value 15047`, `most pen` and `items 4`. `pen` and `eraser` both have a quantity of 40, and `pen` comes first.
+- **Header only:** it prints `value 0`, `most none` and `items 0`.
+- **Malformed lines:** my test file had a line with no commas, a line with two fields, a line with four fields, a blank line and a line with an empty name. Only the three valid items were counted: `value 78`, `most c`, `items 3`. The tie between `c` and `d` at quantity 7 went to `c`, the first one.
+
+One thing to know: a line with exactly three fields but a non-numeric quantity or price isn't skipped. It is counted, and the value depends on how the parse function treats the bad text. I didn't test that case.
+
+I left two scratch files, `/spiffs/t.cx` and `/spiffs/t.csv`, because I have no tool to delete files. `inventory.csv` was never modified.

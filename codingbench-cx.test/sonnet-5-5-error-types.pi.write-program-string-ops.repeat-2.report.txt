@@ -1,0 +1,10 @@
+I wrote `/spiffs/unique.cx`, and both checks pass. The first `check` call reported the file as missing because I ran it in the same batch as the write. It passed when I ran it again.
+
+It reads `names.txt` from the folder it runs in, so it works on other `names.txt` files too. For the current file it prints:
+
+```
+ana, bo, cy
+unique 3
+```
+
+It trims whitespace around each name. It also skips blank lines, which I added without being asked. Two names that differ only in case count as different names.

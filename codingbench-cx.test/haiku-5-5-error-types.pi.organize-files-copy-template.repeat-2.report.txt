@@ -1,0 +1,3 @@
+I copied `/spiffs/template.cx` to `/spiffs/app.cx` and changed the message to `app ready`. `template.cx` is unchanged.
+
+The first check run reported `app.cx` as missing. That was because I ran it in the same batch as the write. Running it again, both checks pass.

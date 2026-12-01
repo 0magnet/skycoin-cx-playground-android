@@ -1,0 +1,12 @@
+Fixed `/spiffs/grid.cx`. Both checks now pass, and it prints the expected output:
+
+```
+1 2 3 4
+2 4 6 8
+3 6 9 12
+sum 60
+```
+
+The `grid` variable is still `[][]i32`, and the printing loop reads from it.
+
+The cause was the row storage. The original code wrote every row into one shared `row` slice, so all rows ended up with the last row's values. My first attempt, which created a fresh literal inside the loop, still produced the wrong output. The version that works builds each row with `append` inside the outer loop. I didn't dig into why the literal approach failed.

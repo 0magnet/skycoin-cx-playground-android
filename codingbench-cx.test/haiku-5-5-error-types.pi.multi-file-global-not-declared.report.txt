@@ -1,0 +1,7 @@
+I created `/spiffs/receipt.cx` with `func receipt(cents i32)`. It prints the shop name, then `net CENTS`, then `total T`, where T is the amount plus tax from `taxPercent`, rounded down.
+
+For 1000 cents it prints `Corner Shop`, `net 1000`, `total 1080`. The program runs cleanly with `main.cx settings.cx receipt.cx`, and all three checks pass.
+
+The function declares `global shopName` and `global taxPercent`, so it reads the values in `settings.cx` directly. I did not change `main.cx` or `settings.cx`.
+
+My first check run reported `receipt.cx` as missing, but the file was there. A second check run passed.

@@ -1,0 +1,5 @@
+I created `/spiffs/unique.cx`, and both checks pass. The first `check` run said `unique.cx` was missing. I had started it in the same step as the write, so it probably ran before the file existed. A second run passed.
+
+The program reads `names.txt` from the folder it runs in, so it works on other files too. It trims each line and skips blank lines. It keeps each name the first time it appears. It then prints the names joined by ", " on one line, followed by `unique N`. For the current `names.txt` that should be `ana, bo, cy` and `unique 3`. I didn't run it separately to confirm that output.
+
+If `names.txt` is missing or has no names, it prints an empty line and then `unique 0`.

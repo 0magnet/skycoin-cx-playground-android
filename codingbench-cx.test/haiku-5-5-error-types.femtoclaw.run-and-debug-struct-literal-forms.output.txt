@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=461
+`shapes.cx` now builds and prints the expected output:
+
+```
+6
+12
+total 18
+```
+
+The log showed a syntax error on the composite literal `[]Rect{Rect{Point{0, 0}, ...}}`. CX rejected the positional struct literals, so I rewrote them with named fields (`Point{x: 0, y: 0}`, `Rect{min: lo1, max: hi1}`) and gave each rectangle its own variable before building the slice. The `Point` and `Rect` types and the rectangles are unchanged: (0,0)–(2,3) and (1,1)–(4,5).

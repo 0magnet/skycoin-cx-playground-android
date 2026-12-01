@@ -1,0 +1,11 @@
+I created `/spiffs/errors.cx`. It reads `log.txt` from the folder it runs in with `os.ReadAllText`, prints each line containing `ERROR` as `N: line` (numbered from 1), then prints `errors: N`.
+
+I ran it against the `log.txt` on SPIFFS and it exited with code 0 and printed:
+
+```
+2: ERROR disk full
+5: ERROR timeout
+errors: 2
+```
+
+I did not run it on other `log.txt` files, but nothing in the script is tied to that file's contents.
