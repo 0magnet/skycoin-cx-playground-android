@@ -4,10 +4,10 @@ CX language reference. CX looks like Go but is its own language with its own lib
 - Types: i32, i64 (literal 5L), f64 (literal 2.5D), bool, str, slices []i32 and []str, arrays [3]i32.
 - Variables: var total i32 = 0, or total := 0. A global is declared outside functions, and a function that uses it starts with the line global NAME.
 - Functions name their outputs and assign them, with no return value: func square(n i32) (result i32) { result = n * n }. Several outputs: s, p := pair(3, 4).
-- Control flow: if, else if, else; for i := 0; i < 10; i++ { }; for condition { }; break; continue. Operators: + - * / %, == != < <= > >=, && || !, i++, i--.
+- Control flow: if, else if, else; for i := 0; i < 10; i++ { }; for condition { }; for true { } for a loop that ends with break, since there is no bare for { }; break; continue. Operators: + - * / %, == != < <= > >=, && || !, i++, i--.
 - Slices: var values []i32 = []i32{4, 2}, values = append(values, 9), len(values), values[i]. There is no make.
 - Strings have no + and no ==: string.Concatenation(a, b), string.EqualityByByteValue(a, b), string.ByteLength(s), string.SubstringByByteRange(s, start, end) with end exclusive, string.ByteIndexOfFirstSubstring(s, sub) which is -1 when absent, string.TrimSurroundingWhitespace(s).
-- Conversions: i32.str(n), i64.str(n), f64.str(x), string.ParseDecimalI32(s), string.ParseDecimalI64(s).
+- Conversions: i32.str(n), i64.str(n), f64.str(x), i32.i64(n) and i64.i32(n) between the integer types (there is no i64(n) cast), string.ParseDecimalI32(s) and string.ParseDecimalI64(s), which return one value and stop the program with a runtime error when s is not a number, so check the digits first.
 - Output: string.PrintLine(s) prints s and a newline. Build a line with string.Concatenation before printing it.
 - Files: text, found := os.ReadAllText("data.txt") reads a file relative to the folder the program runs in, after import "sys/os".
 - A program runs as: cx main.cx, or cx main.cx lib.cx when it has several files of package main.

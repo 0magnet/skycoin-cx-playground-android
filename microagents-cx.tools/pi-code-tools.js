@@ -19,6 +19,9 @@ export default function (pi) {
 			label: d.name,
 			description: d.description,
 			parameters: d.input_schema,
+			// pi runs the calls of one reply in parallel, so run_cx could start before
+			// a write in the same reply landed. sequential makes pi run that reply in order.
+			executionMode: "sequential",
 			async execute(toolCallId, params) {
 				const dir = mkdtempSync("/tmp/code-tool-");
 				try {
