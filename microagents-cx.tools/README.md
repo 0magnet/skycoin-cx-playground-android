@@ -136,6 +136,18 @@ that C copied them.
 C crashes on a content block whose `type` is not a string (femtoclaw and
 mimiclaw call `strcmp` on its NULL valuestring), so no test sends one.
 
+`json-bench.sh` measures the JSON layer and the hot path string sites of
+one agent on one recorded test, in old loop steps (cx built with
+`-tags cxopcount`) and wall time:
+
+```
+CX=cx CX_OPCOUNT=cx-opcount sh microagents-cx.tools/json-bench.sh femtoclaw pair-read_file-then-write_file
+```
+
+The results and the JSON and string audit of each agent are in
+`femtoclaw-cx.tools/femtoclaw-report.txt`, `mimiclaw-cx.tools/mimiclaw-report.txt`
+and `zclaw-cx.tools/zclaw-report.txt`.
+
 ## Memoizing backend (R15)
 
 `backendstore serve -store F -mode record|replay` serves the model API over

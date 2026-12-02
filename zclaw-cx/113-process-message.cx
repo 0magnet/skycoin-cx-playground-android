@@ -9,10 +9,12 @@ import "sys/string"
 func processMessage(message InboundMessage) { global ZclawSourceTelegram, gAgentState, ZclawSourceChannel, ZclawStartCooldownMs, ZclawMessageReplayCooldownMs, ZclawChannelReceiveBufferSize
 	var text str = message.text
 	var chatId i64 = 0L
+	// string on hot path: message source compared as text; resolve it to a source id when the message arrives
 	if string.EqualityByByteValue(message.source, ZclawSourceTelegram) {
 		chatId = message.chatId
 	}
 	var nonCommand bool = !agentIsSlashCommand(text)
+	// string on hot path: up to 12 command scans of the text per message; parse the command once into a command id
 	if agentIsCommand(text, "resume") {
 		if !gAgentState.paused {
 			sendResponse("zclaw is already active.", chatId)

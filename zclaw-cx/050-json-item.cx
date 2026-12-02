@@ -10,6 +10,7 @@ func jsonItem(tree JsonTree, index i32, name str) (member i32) { global JsonKind
 	}
 	var child i32 = tree.nodes[index].child
 	for child >= 0 {
+		// string on hot path: member lookup by name, case folded per call; resolve known keys to ids when the tree is parsed
 		if jsonKeyEqualFold(tree.nodes[child].key, name) {
 			member = child
 			return

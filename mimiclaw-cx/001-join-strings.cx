@@ -7,6 +7,7 @@ import "sys/string"
 func joinStrings(parts []str) (joined str) {
 	joined = ""
 	for i := 0; i < len(parts); i++ {
+		// string on hot path: each part copies the whole result so far; size the parts once and copy into one buffer
 		joined = string.Concatenation(joined, parts[i])
 	}
 }

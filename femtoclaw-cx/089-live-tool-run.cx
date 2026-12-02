@@ -7,6 +7,7 @@ import "sys/osproc"
 // The phone build replaces this file with one that compiles in the app.
 func liveToolRun(name str, inputJson str) (output str) { global gWrapperState
 	output = joinStrings([]str{"Error: tool '", name, "' could not run"})
+	// JSON outside the LLM path: code tool input passed to the tool command as a JSON file; pass typed arguments
 	if !liveFileWrite("tool-input.json", inputJson) {
 		return
 	}

@@ -5,6 +5,7 @@ import "sys/string"
 // Port of tool_edit_file_execute of tools/tool_files.c: replace the first
 // occurrence of old_string, as strstr finds it, and write the file back.
 func toolEditFile(inputJson str) (output str) { global ToolFilesMaxFileSize
+	// JSON outside the LLM path: tool argument decoding; replace with a typed record (path, old, new)
 	var input JsonTree = jsonParse(inputJson, "edit_file input")
 	if !input.parsed {
 		output = "Error: invalid JSON input"

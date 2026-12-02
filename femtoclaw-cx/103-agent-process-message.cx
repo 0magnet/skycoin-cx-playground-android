@@ -7,12 +7,15 @@ func agentProcessMessage(message InboundMessage, toolsJsonText str) { global Fem
 	var systemPrompt str = contextBuildSystemPrompt()
 	systemPrompt = agentTurnContext(systemPrompt, message)
 	var messages []str = sessionHistoryMessages(message.chatId, FemtoAgentMaxHistory)
+	// JSON outside the LLM path: the conversation is kept as JSON text between rounds; keep typed message records
+	// and print JSON only in llmRequestBody
 	messages = append(messages, joinStrings([]str{"{\"role\":\"user\",\"content\":", jsonEscapeString(message.content), "}"}))
 
 	var finalText str = ""
 	var iteration i32 = 0
 	var sentWorkingStatus bool = false
 	for iteration < FemtoAgentMaxToolIterations {
+		// string on hot path: channel compared as text every round; resolve it to a channel id when the message arrives
 		if !sentWorkingStatus && !string.EqualityByByteValue(message.channel, FemtoChannelSystem) {
 			messageBusPushOutbound(message.channel, message.chatId, "femto is working...")
 			sentWorkingStatus = true
@@ -24,6 +27,7 @@ func agentProcessMessage(message InboundMessage, toolsJsonText str) { global Fem
 			finalText = reply.text
 			iteration = FemtoAgentMaxToolIterations
 		} else {
+			// JSON outside the LLM path: assistant and tool result messages stored as JSON text; append typed records instead
 			messages = append(messages, joinStrings([]str{"{\"role\":\"assistant\",\"content\":", agentAssistantContent(reply), "}"}))
 			messages = append(messages, joinStrings([]str{"{\"role\":\"user\",\"content\":", agentToolResults(reply), "}"}))
 			iteration++

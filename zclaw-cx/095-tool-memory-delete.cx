@@ -5,6 +5,7 @@ import "sys/string"
 // Port of tools_memory_delete_handler of tools_memory.c.
 func toolMemoryDelete(tree JsonTree, input i32) (ok bool, result str) {
 	ok = false
+	// JSON outside the LLM path: tool argument decoding from the JSON tree; replace with a typed record (key)
 	key, keyFound := jsonMemberString(tree, input, "key", true)
 	if !keyFound {
 		result = "Error: 'key' required (string)"

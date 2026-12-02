@@ -19,6 +19,7 @@ func llmParseReply(response str) (reply LlmReply) { global FemtoMaxToolCalls, Fe
 	reply.succeeded = true
 	stopReason, stopFound := jsonMemberString(tree, tree.root, "stop_reason", true)
 	if stopFound {
+		// string on hot path: stop reason and block types compared as text; decode them to kind enums in the JSON layer
 		reply.toolUse = string.EqualityByByteValue(stopReason, "tool_use")
 	}
 	var content i32 = jsonItem(tree, tree.root, "content")
@@ -53,6 +54,7 @@ func llmParseReply(response str) (reply LlmReply) { global FemtoMaxToolCalls, Fe
 			call.inputJson = ""
 			var input i32 = jsonItem(tree, block, "input")
 			if input >= 0 {
+				// JSON outside the LLM path: input printed back to JSON for the tool to parse again; decode typed arguments here once
 				call.inputJson = jsonPrint(tree, input, false)
 			} else {
 				jsonReport(tree.context, "a tool_use without input is sent with {}")

@@ -5,5 +5,6 @@ package main
 type ToolCall struct {
 	id str
 	name str
+	// JSON outside the LLM path: tool arguments kept as JSON text; replace with a typed argument record per tool
 	inputJson str
 }

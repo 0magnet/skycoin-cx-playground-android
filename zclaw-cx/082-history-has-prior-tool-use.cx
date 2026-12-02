@@ -11,6 +11,7 @@ func historyHasPriorToolUse(history []ConversationMessage, index i32, toolId str
 	}
 	for i := 0; i < index; i++ {
 		var toolUse bool = history[i].toolUse
+		// string on hot path: tool_use and tool_result matched by id text every round; link them by history index
 		if toolUse && string.EqualityByByteValue(history[i].toolId, toolId) {
 			found = true
 			return

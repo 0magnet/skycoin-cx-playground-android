@@ -14,6 +14,7 @@ func historyAdd(role str, content str, toolUse bool, toolResult bool, toolId str
 		history = append(history, gAgentState.history[i])
 	}
 	var message ConversationMessage
+	// string on hot path: the role is kept as text; use a role enum (user, assistant)
 	message.role = truncateBytes(role, 15)
 	message.content = truncateBytes(content, ZclawMaxMessageLength - 1)
 	message.truncated = string.ByteLength(content) > ZclawMaxMessageLength - 1

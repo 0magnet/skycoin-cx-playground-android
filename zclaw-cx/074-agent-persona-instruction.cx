@@ -5,6 +5,7 @@ import "sys/string"
 // Port of persona_instruction of agent_prompt.c.
 func agentPersonaInstruction(persona str) (instruction str) {
 	instruction = "Use direct, plain wording."
+	// string on hot path: persona compared as text; keep the persona as an enum and index a table of instructions
 	if string.EqualityByByteValue(persona, "friendly") {
 		instruction = "Use warm, approachable wording while staying concise."
 	} else if string.EqualityByByteValue(persona, "technical") {

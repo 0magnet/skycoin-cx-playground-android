@@ -15,6 +15,7 @@ func jsonEscapeString(s str) (quoted str) {
 	var i i32 = 0
 	for i < count {
 		var code i32 = ui8.i32(bytes[i])
+		// string on hot path: a replacement string per input byte; switch on the byte and write escapes into a byte buffer
 		var replacement str = ""
 		var step i32 = 1
 		if code == 34 {

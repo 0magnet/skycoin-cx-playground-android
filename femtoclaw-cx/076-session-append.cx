@@ -9,6 +9,7 @@ func sessionAppend(chatId str, role str, content str) (appended bool) {
 		return
 	}
 	var epoch i32 = dateInt32(clockNow())
+	// JSON outside the LLM path: session log line built as JSON; replace with a fixed record (role id, ts, length, content)
 	var line str = joinStrings([]str{"{\"role\":", jsonEscapeString(role), ",\"content\":", jsonEscapeString(content), ",\"ts\":", i32.str(epoch), "}\n"})
 	appended = fileAppend(path, line)
 }

@@ -10,6 +10,7 @@ func messageBusPushOutbound(channel str, chatId str, content str) { global gWrap
 	if gWrapperState.oneShot {
 		gWrapperState.transcriptText = joinStrings([]str{gWrapperState.transcriptText, header, "\n", content, "\n"})
 		gWrapperState.oneShotReport = content
+		// string on hot path: error state found by comparing the reply text; have the caller pass a failed flag
 		gWrapperState.oneShotFailed = string.EqualityByByteValue(content, "Sorry, I encountered an error.")
 		return
 	}

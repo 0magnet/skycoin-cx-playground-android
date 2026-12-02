@@ -17,6 +17,7 @@ func llmChatTools(systemPrompt str, messages []str, toolsJsonText str) (reply Ll
 		decodeEnd = time.UnixNano()
 	}
 	gWrapperState.metricsRound = gWrapperState.metricsRound + 1
+	// string on hot path: a metrics line is formatted every round; keep i64 fields in a fixed record and format at exit
 	gWrapperState.metricsText = joinStrings([]str{gWrapperState.metricsText, "round\t", i32.str(gWrapperState.metricsRound), "\t", i64.str(networkStart - encodeStart), "\t", i64.str(decodeStart - networkStart), "\t", i64.str(decodeEnd - decodeStart), "\t", i64.str(encodeStart - gWrapperState.metricsLastNano), "\n"})
 	gWrapperState.metricsLastNano = decodeEnd
 }

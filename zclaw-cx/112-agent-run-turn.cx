@@ -15,6 +15,8 @@ func agentRunTurn(message InboundMessage, chatId i64) (completed bool) { global 
 	var done bool = false
 	for !done && rounds < ZclawMaxToolRounds {
 		rounds++
+		// string on hot path: the system prompt is rebuilt and the whole request printed again every round;
+		// keep the escaped prompt and tools text until the persona or user tools change
 		var request str = jsonBuildRequest(agentBuildSystemPrompt(gAgentState.persona), gAgentState.history, tools)
 		allowed, reason := ratelimitCheck()
 		if !allowed {
@@ -40,6 +42,7 @@ func agentRunTurn(message InboundMessage, chatId i64) (completed bool) { global 
 			return
 		}
 		if string.ByteLength(parsed.toolName) > 0 && string.ByteLength(parsed.toolInput) > 0 {
+			// JSON outside the LLM path: the history stores the tool input as JSON text; store a typed record
 			historyAdd("assistant", parsed.toolInput, true, false, parsed.toolId, parsed.toolName)
 			var result str = agentToolResult(parsed, cronTrigger)
 			historyAdd("user", result, false, true, parsed.toolId, "")

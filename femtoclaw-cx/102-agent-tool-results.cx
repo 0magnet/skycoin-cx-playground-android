@@ -12,10 +12,12 @@ func agentToolResults(reply LlmReply) (content str) {
 		if string.ByteLength(input) == 0 {
 			input = "{}"
 		}
+		// string on hot path: the tool name string is passed down to the dispatcher; pass the tool id
 		var output str = toolRegistryExecute(reply.calls[i].name, input)
 		if i > 0 {
 			content = string.Concatenation(content, ",")
 		}
+		// string on hot path: tool results joined by concatenation per call; keep typed result records
 		content = string.Concatenation(content, joinStrings([]str{"{\"type\":\"tool_result\",\"tool_use_id\":", jsonEscapeString(reply.calls[i].id), ",\"content\":", jsonEscapeString(output), "}"}))
 	}
 	content = string.Concatenation(content, "]")

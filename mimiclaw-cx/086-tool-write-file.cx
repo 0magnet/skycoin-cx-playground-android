@@ -4,6 +4,7 @@ import "sys/string"
 
 // Port of tool_write_file_execute of tools/tool_files.c.
 func toolWriteFile(inputJson str) (output str) {
+	// JSON outside the LLM path: tool argument decoding; replace with a typed record (path, content)
 	var input JsonTree = jsonParse(inputJson, "write_file input")
 	if !input.parsed {
 		output = "Error: invalid JSON input"

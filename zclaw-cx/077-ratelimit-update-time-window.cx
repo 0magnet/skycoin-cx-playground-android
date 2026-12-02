@@ -16,6 +16,7 @@ func ratelimitUpdateTimeWindow() { global gAgentState
 		gAgentState.requestsToday = 0
 		gAgentState.lastDay = currentDay
 		gAgentState.lastYear = currentYear
+		// string on hot path: counters stored as decimal text under string keys; keep them as i64 fields, persist as a fixed record
 		var dayStored bool = memorySet("rl_day", i64.str(currentDay))
 		var yearStored bool = memorySet("rl_year", i64.str(currentYear))
 		var dailyStored bool = memorySet("rl_daily", "0")

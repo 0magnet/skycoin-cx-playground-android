@@ -5,6 +5,7 @@ import "sys/string"
 // Port of context_build_system_prompt of agent/context_builder.c.
 func contextBuildSystemPrompt() (prompt str) { global gWrapperState, FemtoTarget, FemtoSoulFile, FemtoUserFile
 	var codeToolLines str = ""
+	// string on hot path: ++code-tools searched as text per message; parse it to two bools in wrapperInit
 	if string.ByteIndexOfFirstSubstring(gWrapperState.codeTools, "run_cx") >= 0 {
 		codeToolLines = "- run_cx: Compile and run CX files on SPIFFS and get their output.\n"
 	}

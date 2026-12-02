@@ -5,6 +5,7 @@ import "sys/string"
 // Port of tool_list_dir_execute of tools/tool_files.c. The C buffer limit on
 // the listing is not ported.
 func toolListDir(inputJson str) (output str) {
+	// JSON outside the LLM path: tool argument decoding; replace with a typed record (prefix, present flag)
 	var input JsonTree = jsonParse(inputJson, "list_dir input")
 	prefix, prefixFound := jsonMemberString(input, input.root, "prefix", false)
 	names, found := dirList()

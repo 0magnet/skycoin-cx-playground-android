@@ -8,6 +8,7 @@ import "sys/string"
 func toolRun(name str, inputJson str) (output str) { global gWrapperState, WrapperModeReplay, WrapperModeRecord
 	if gWrapperState.mode == WrapperModeReplay {
 		var fields []str = tapeNext("tool-run", 4)
+		// JSON outside the LLM path: (replay) tool-run record keyed by tool name and JSON input text; key it by tool id and typed arguments
 		if !string.EqualityByByteValue(fields[1], name) || !string.EqualityByByteValue(fields[2], inputJson) {
 			fatalStop(joinStrings([]str{"tool-run of ", name, " ", inputJson, ", the tape has ", fields[1], " ", fields[2]}))
 		}

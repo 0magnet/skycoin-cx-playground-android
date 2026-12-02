@@ -30,12 +30,14 @@ func sessionHistoryMessages(chatId str, maxMessages i32) (messages []str) { glob
 			take = FemtoSessionLineBufferSize - 1
 			portReport(joinStrings([]str{"session ", path, " piece ", i32.str(piece), ": a line longer than ", i32.str(take), " bytes, fgets splits it"}))
 		}
+		// string on hot path: the session file is cut into substrings per message; read length prefixed records
 		var line str = string.SubstringByByteRange(rest, 0, take)
 		rest = string.SubstringByByteRange(rest, take, string.ByteLength(rest))
 		if string.EqualityByByteValue(string.SubstringByByteRange(line, take - 1, take), "\n") {
 			line = string.SubstringByByteRange(line, 0, take - 1)
 		}
 		if string.ByteLength(line) > 0 {
+			// JSON outside the LLM path: session log parsed back from JSON per message; replace with fixed records read by length
 			var tree JsonTree = jsonParse(line, joinStrings([]str{path, " piece ", i32.str(piece)}))
 			if tree.parsed {
 				trees = append(trees, tree)
@@ -55,6 +57,7 @@ func sessionHistoryMessages(chatId str, maxMessages i32) (messages []str) { glob
 		var text i32 = jsonItem(tree, tree.root, "content")
 		var entry str = ""
 		if role >= 0 && text >= 0 {
+			// JSON outside the LLM path: role and content looked up by name and escaped again; keep typed history records
 			roleValue, roleString := jsonMemberString(tree, tree.root, "role", true)
 			textValue, textString := jsonMemberString(tree, tree.root, "content", true)
 			if roleString {

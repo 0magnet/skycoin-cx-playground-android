@@ -10,6 +10,7 @@ func jsonKeyEqualFold(a str, b str) (equal bool) {
 	var upper str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 	var lower str = "abcdefghijklmnopqrstuvwxyz"
 	for i := 0; equal && i < count; i++ {
+		// string on hot path: one byte strings and a table search per key byte; compare byte values, or intern keys to ids
 		var x str = string.SubstringByByteRange(a, i, i + 1)
 		var y str = string.SubstringByByteRange(b, i, i + 1)
 		var xUpper i32 = string.ByteIndexOfFirstSubstring(upper, x)

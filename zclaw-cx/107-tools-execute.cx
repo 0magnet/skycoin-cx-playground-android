@@ -5,10 +5,14 @@ import "sys/string"
 // Port of tools_execute of tools.c. The handler writes into a result
 // buffer of TOOL_RESULT_BUF_SIZE bytes.
 func toolsExecute(name str, tree JsonTree, input i32) (ok bool, result str) { global ZclawToolResultBufferSize
+	// string on hot path: the 28 entry tool table is rebuilt for every tool call; build it once at start
 	var definitions []ToolDefinition = toolDefinitions()
 	for i := 0; i < len(definitions); i++ {
+		// string on hot path: tool dispatch by name, a table scan then a 12 way compare chain; use a tool id (enum)
+		// resolved once when the reply is decoded
 		if string.EqualityByByteValue(definitions[i].name, name) {
 			if string.EqualityByByteValue(name, "memory_set") {
+				// JSON outside the LLM path: handlers decode their arguments from the reply JSON tree; pass each a typed argument record
 				ok, result = toolMemorySet(tree, input)
 			} else if string.EqualityByByteValue(name, "memory_get") {
 				ok, result = toolMemoryGet(tree, input)

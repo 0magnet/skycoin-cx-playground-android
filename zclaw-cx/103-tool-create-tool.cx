@@ -7,6 +7,7 @@ import "sys/string"
 // buffers, and does not check for duplicates.
 func toolCreateTool(tree JsonTree, input i32) (ok bool, result str) { global gAgentState, ZclawMaxDynamicTools, ZclawToolNameMaxLength, ZclawToolDescriptionMaxLength, ZclawCronMaxActionLength
 	ok = false
+	// JSON outside the LLM path: tool argument decoding from the JSON tree; replace with a typed record (name, description, action)
 	name, nameFound := jsonMemberString(tree, input, "name", true)
 	description, descriptionFound := jsonMemberString(tree, input, "description", true)
 	action, actionFound := jsonMemberString(tree, input, "action", true)

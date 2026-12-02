@@ -6,6 +6,8 @@ import "sys/string"
 func memoryFind(key str) (index i32) { global gAgentState
 	index = -1
 	for i := 0; i < len(gAgentState.memoryKeys); i++ {
+		// string on hot path: string keyed linear lookup, also for the rl_ and persona keys every round;
+		// give the system keys fixed slots and ids
 		if string.EqualityByByteValue(gAgentState.memoryKeys[i], key) {
 			index = i
 			return

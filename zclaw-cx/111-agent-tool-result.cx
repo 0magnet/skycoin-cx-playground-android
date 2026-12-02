@@ -7,6 +7,7 @@ import "sys/string"
 // user_tools_find of the host mock finds no user tool, and cron_set is
 // refused during a cron triggered turn.
 func agentToolResult(response ParsedResponse, cronTrigger bool) (result str) { global gAgentState
+	// string on hot path: tool name compared as text for cron_set, set_persona and reset_persona; compare tool ids
 	if cronTrigger && string.EqualityByByteValue(response.toolName, "cron_set") {
 		result = "Error: cron_set is not allowed during scheduled task execution. Execute the scheduled action now instead of creating a new schedule."
 		return
@@ -16,6 +17,7 @@ func agentToolResult(response ParsedResponse, cronTrigger bool) (result str) { g
 	ok, output := toolsExecute(response.toolName, input, response.toolInputNode)
 	result = output
 	if ok && string.EqualityByByteValue(response.toolName, "set_persona") {
+		// JSON outside the LLM path: persona read again from the reply tree; use the typed argument the tool decoded
 		persona, found := jsonMemberString(input, response.toolInputNode, "persona", true)
 		if found && agentParsePersonaName(persona) {
 			gAgentState.persona = persona

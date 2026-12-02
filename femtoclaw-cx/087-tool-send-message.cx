@@ -5,6 +5,7 @@ import "sys/string"
 // Port of tool_send_message_execute of tools/tool_send_message.c. The
 // channel and chat id are cut to the char arrays of femto_msg_t.
 func toolSendMessage(inputJson str) (output str) { global FemtoChannelTelegram, FemtoMessageChannelLength, FemtoMessageChatIdLength
+	// JSON outside the LLM path: tool argument decoding; replace with a typed record (chat id, message, channel id)
 	var input JsonTree = jsonParse(inputJson, "send_message input")
 	if !input.parsed {
 		output = "Error: invalid JSON input"

@@ -3,6 +3,7 @@ package main
 // Port of tools_set_persona_handler of tools_persona.c.
 func toolSetPersona(tree JsonTree, input i32) (ok bool, result str) {
 	ok = false
+	// JSON outside the LLM path: tool argument decoding from the JSON tree; replace with a typed record (persona id)
 	persona, found := jsonMemberString(tree, input, "persona", true)
 	if !found {
 		result = "Error: 'persona' required (string)"

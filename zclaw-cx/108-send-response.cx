@@ -14,6 +14,7 @@ func sendResponse(text str, chatId i64) { global ZclawChannelSendBufferSize, Zcl
 	if gWrapperState.oneShot {
 		gWrapperState.transcriptText = joinStrings([]str{gWrapperState.transcriptText, printed, "\n"})
 		gWrapperState.oneShotReport = text
+		// string on hot path: error state found by searching the reply text; have the caller pass a failed flag
 		gWrapperState.oneShotFailed = string.ByteIndexOfFirstSubstring(text, "Error: ") == 0
 		return
 	}

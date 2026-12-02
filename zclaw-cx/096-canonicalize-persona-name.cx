@@ -11,6 +11,7 @@ func canonicalizePersonaName(input str) (canonical str, known bool) { global gWr
 		count = 23
 	}
 	for i := 0; i < count; i++ {
+		// string on hot path: a one byte string per input byte; read the bytes from string.BytesOfString
 		var code i32 = byteValue(string.SubstringByByteRange(input, i, i + 1))
 		if code >= 65 && code <= 90 {
 			code = code + 32

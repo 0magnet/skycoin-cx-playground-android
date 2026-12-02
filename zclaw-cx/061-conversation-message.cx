@@ -5,6 +5,7 @@ package main
 // JSON for cJSON_Parse.
 type ConversationMessage struct {
 	role str
+	// JSON outside the LLM path: a tool_use message keeps its input as JSON text; keep typed arguments, print at request time
 	content str
 	truncated bool
 	toolUse bool

@@ -38,6 +38,7 @@ func jsonParseResponse(response str) (result ParsedResponse) { global ZclawMaxMe
 	var block i32 = tree.nodes[content].child
 	for block >= 0 {
 		blockType, typeFound := jsonMemberString(tree, block, "type", true)
+		// string on hot path: block types compared as text; decode them to kind enums in the JSON layer
 		if typeFound && string.EqualityByByteValue(blockType, "text") {
 			text, textFound := jsonMemberString(tree, block, "text", true)
 			if textFound {
@@ -54,6 +55,7 @@ func jsonParseResponse(response str) (result ParsedResponse) { global ZclawMaxMe
 			}
 			var input i32 = jsonItem(tree, block, "input")
 			if input >= 0 {
+				// JSON outside the LLM path: tool input printed to JSON text for the history; keep a typed argument record
 				result.toolInput = jsonPrint(tree, input, false)
 				result.toolInputNode = input
 			}

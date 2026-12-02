@@ -1,0 +1,283 @@
+ZCLAW (CX port) : JSON ON THE LLM PATH ONLY, NO STRINGS ON THE HOT PATH
+Report for Synth's two principles of 2026-12-02. Plain text.
+Port: zclaw-cx/ (116 files). cx: skycoin-cx main 7ce9107b.
+The sites below carry comments in the source. No code was changed.
+
+1. JSON INVENTORY
+
+Path legend: LLM = the request or reply on the wire to the model.
+OUT = outside the LLM path (state, tool dispatch, storage, logging).
+Every OUT line carries a "JSON outside the LLM path" comment in the
+source. Files are named without their number, as zclaw-cx/NNN-NAME.cx.
+
+The JSON layer, json-kind-values to json-member-number-int (23 files,
+the port of cJSON): parse into a JsonTree, print, member lookup, string
+escape, number print. It is the codec to isolate, not a use of its own.
+
+ #  File                       Use                                   Path
+ 1  tool-definitions           28 inputSchemaJson literals           LLM
+ 2  json-build-request         request printed: model, system,
+                               history messages, 28 tools, user tools LLM
+ 3  live-net-post              body written to net-request.json      LLM
+ 4  llm-request                status and size check of the reply    LLM
+ 5  json-parse-response        reply parsed: error, text, tool_use   LLM
+ 6  conversation-message       a tool_use history entry keeps the
+                               tool input as JSON text in content    OUT (state)
+ 7  json-build-request         that stored input parsed and printed
+                               again on every round                  OUT (state)
+ 8  parsed-response            the reply JsonTree travels to the
+                               tools as their argument store         OUT (dispatch)
+ 9  json-parse-response        tool input printed to JSON text for
+                               the history                           OUT (state)
+10  tools-execute              handlers receive (JsonTree, node)     OUT (dispatch)
+11  tool-memory-set            key, value read from the tree         OUT (tool args)
+12  tool-memory-get            key                                   OUT (tool args)
+13  tool-memory-delete         key                                   OUT (tool args)
+14  tool-set-persona           persona                               OUT (tool args)
+15  tool-delay                 milliseconds (number member)          OUT (tool args)
+16  tool-create-tool           name, description, action            OUT (tool args)
+17  tool-delete-user-tool      name                                  OUT (tool args)
+18  agent-tool-result          persona read again from the tree
+                               after set_persona                     OUT (tool args)
+19  agent-run-turn             historyAdd of the printed tool input  OUT (state)
+
+Not JSON: settings and memory storage (memory-set, memory-get,
+memory-delete keep key and value strings in two slices, the host mock
+of NVS), the rate limit counters (decimal text under rl_day, rl_year,
+rl_daily, see the string list), user tools (three string slices),
+persona (a string), configuration-values (CX variables), the tape and
+inbound files (tab separated), port-report.txt. get_persona,
+reset_persona, get_version, get_health and list_user_tools take the
+tree but read nothing from it. jsonReport is log text about JSON.
+
+Counts: 5 LLM path uses, 14 OUT uses (commented: 14 sites).
+
+2. JSON BENCHMARK
+
+How it was measured
+  Harness: microagents-cx.tools/json-bench.sh with json-bench-zclaw.cx,
+  compiled with every port file but the main file. It replays a test
+  tape, then rebuilds the history of each round from the recorded
+  request (all rebuilt requests are byte for byte the recorded ones)
+  and times one part at a time.
+  Steps: cx built with -tags cxopcount, which counts every expression
+  the old loop runs. Steps of a part = (steps of a run with N
+  iterations of it - steps with N empty iterations) / N. Exact and
+  repeatable.
+  Wall: median of 5 runs, ns, on an i7-3770S with load average 5 to 10
+  from other work. Treat wall as rough; the steps are the firm numbers.
+  One string.Concatenation is one step whatever its size, so steps
+  undercount copying; wall includes it.
+  Loop: old loop only. The vm cannot run the agents ("cannot run on vm:
+  opcode outside subset len in joinStrings", same as D155).
+  "Turn" is the whole replay of the test. All JSON parts are inside it.
+
+Test A, typical: pair-memory_set-then-memory_get. 1 message, 3 rounds,
+  2 tool calls, 20441 request bytes, 763 reply bytes.
+Test B, long: chain-memory-full. 16 messages, 32 rounds, 16 tool
+  calls, 273942 request bytes, 7980 reply bytes, 156 stored tool
+  inputs parsed again across the rounds.
+
+                                 Test A                    Test B
+Part                       steps  %turn  wall ms    steps    %turn  wall ms
+turn (whole replay)       203699   100    43.2    2999550    100    568.2
+build jsonBuildRequest    164814  80.9    27.8    2589071   86.3    433.9
+  of it system escape      67039  32.9    10.7     715160   23.8    127.5
+  of it 28 tool schemas    78179  38.4    10.4     833890   27.8    (noise)
+  of it stored input
+    parsed and printed      4654   2.3     0.9     248812    8.3     63.1
+parse jsonParseResponse    29657  14.6     5.7     302776   10.1     63.0
+JSON total (build+parse)  194471  95.5    33.5    2891847   96.4    496.9
+
+"28 tool schemas" = jsonBuildRequest with no history ([fixed]) less
+the system escape ([system]). Per round: build 54938 steps (A), 80908
+(B, longer history); parse 9886 (A), 9462 (B); tool schemas 26060.
+
+Result: JSON is 95 to 96 percent of zclaw's steps. Every round prints
+the whole request again: the system prompt (about 1 KB), all
+28 tool schemas, and every stored tool input parsed and printed again.
+The reply parse is 10 to 15 percent. The tools themselves (memory,
+persona, health) cost almost nothing next to it.
+
+3. HOT PATH STRINGS
+
+Each site has a "string on hot path" comment over it. "Per round" means
+once per model request, "per call" once per tool call, "per message"
+once per inbound message.
+
+ #  File                          Site                                 When
+ 1  join-strings                  every part copies the result so far  everywhere
+ 2  json-escape-string            a replacement str per input byte     per escape
+ 3  json-key-equal-fold           one byte substrings + table search   per lookup
+ 4  json-item                     member lookup by name                per lookup
+ 5  tape-next                     record kind compared as text         per wrapper op
+                                  (replay)
+ 6  agent-run-turn                system prompt rebuilt and the whole
+                                  request printed again                per round
+ 7  agent-build-system-prompt     prompt joined from parts             per round
+ 8  json-build-request            28 tool schemas escaped and joined   per round
+ 9  json-build-request            request grown by concatenation       per round
+10  json-parse-response           block type compared as text          per round
+11  history-has-prior-tool-use    tool_use/tool_result matched by id
+                                  text                                 per round
+12  history-add                   role kept as text                    per message add
+13  memory-find                   string keyed linear lookup           per round (x2+)
+14  ratelimit-update-time-window  counters stored as decimal text      per round
+15  ratelimit-record-request      daily count formatted and stored     per round
+16  tools-execute                 tool table rebuilt (28 entries)      per call
+17  tools-execute                 dispatch: scan + 12 way chain        per call
+18  agent-tool-result             tool name compared for cron_set,
+                                  set_persona, reset_persona           per call
+19  agent-persona-instruction     persona compared as text             per round
+20  agent-parse-persona-name      persona names compared as text       per call
+21  canonicalize-persona-name     one byte string per input byte       per call
+22  tools-validate-string-input   one byte string per input byte       per call
+23  memory-keys-is-sensitive      key list built and compared          per call
+24  process-message               source compared as text              per message
+25  process-message               up to 12 command scans               per message
+26  agent-skip-whitespace         one byte string per leading byte     per scan
+27  agent-is-whitespace           four string compares per byte        per scan
+28  send-response                 failure found by searching the text  per reply
+
+Replacements, with steps measured where marked (harness parts in
+brackets); everything else is UNMEASURED.
+
+ 8  Print the tools array once at start and again only when create_tool
+    adds a user tool. MEASURED [fixed - system]: 26060 steps per round;
+    A 78179 (38.4 percent of the turn), B 833890 (27.8 percent).
+ 6, 7  Keep the escaped system prompt until the persona changes.
+    MEASURED [system]: A saves 2 of 3 escapes, 44693 steps (21.9
+    percent); B saves up to 715160 (23.8 percent) less one escape per
+    persona change. The rebuild in agentBuildSystemPrompt itself is
+    UNMEASURED (inside turn).
+ (JSON 7)  Keep the stored tool input as printed text and skip the
+    parse and print of each round (the truncated flag already marks the
+    inputs C sends as {}). MEASURED [toolinput]: A 4654 (2.3 percent),
+    B 248812 (8.3 percent). Needs a check over all tapes that print of
+    parse of a printed input is the same text.
+16  Tool table built once. MEASURED [tooldefs]: 148 steps per tool call.
+17  Tool id enum resolved when the reply is decoded. MEASURED
+    [dispatch, dispatchid]: 87.5 -> 16 steps per call (A), 84 -> 15
+    (B). Under 0.05 percent of a turn; the gain is no name strings in
+    the core, not speed.
+25  Parse the command once into a command id. MEASURED [commands]: the
+    12 scans cost 547 steps per message (A), 543 (B), 0.3 percent of a
+    turn. The cost of the replacement parse is UNMEASURED.
+13, 14, 15  System keys in fixed slots, counters as i64 fields.
+    MEASURED [memory]: one memorySet of rl_daily is 50 steps (A), 48
+    (B); each round makes at least one. UNMEASURED: i32.str/i64.str.
+ 9  Preallocated request buffer. Steps cannot show it; UNMEASURED.
+10, 11  Kind enums for block types; link tool_result to tool_use by
+    history index. UNMEASURED.
+ 1 to 4  Same JSON layer work as femtoclaw (byte buffer escape, key
+    ids, joinStrings). Inside build and parse; UNMEASURED on their own.
+12, 18 to 24, 26 to 28  Role, persona and source enums, byte values in
+    place of one byte strings, failed flag. UNMEASURED; each is small
+    per call.
+ 5  Replay only: tape kinds to an enum. UNMEASURED.
+
+4. NON-JSON LLM PATH (design, not built)
+
+Goal: JSON is produced and read in one place, the wire codec, and only
+when the model is reached in JSON. The agent core holds typed records.
+
+4.1 Typed records in the core
+  ToolId         i32 enum for the 28 built-in tools plus one value for
+                 a user tool (index into userToolNames), resolved once
+                 when the reply is decoded.
+  ToolArguments  key, value, persona, milliseconds, name, description,
+                 action, each with a present bit and, for milliseconds,
+                 the number kind the codec saw (cJSON valueint rules
+                 stay in the codec).
+  ParsedResponse loses tree and toolInputNode; gains tool (ToolId),
+                 arguments (ToolArguments), and for the json codec only
+                 the printed input as opaque wire bytes the core never
+                 reads (so the request stays byte for byte C's).
+  ConversationMessage  role enum, kind enum (text, tool_use,
+                 tool_result), tool, arguments; content keeps only text.
+  Persona, source and slash command become enums; rate limit counters
+  are i64 fields saved as one fixed record, not decimal text in the
+  key value store.
+
+4.2 Two wire codecs behind one call
+  agentRunTurn picks the codec from ++llm-wire=json|lines (json stays
+  the default and byte identical to C, so the C-vs-CX comparisons keep
+  working).
+    json   requestBuildJson(prompt, history, tools) and
+           replyParseJson(text), today's jsonBuildRequest and
+           jsonParseResponse, with the system prompt escape and tools
+           text cached in the codec
+    lines  requestBuildLines and replyParseLines
+  The JSON layer is then reachable only from the json codec, enforced
+  by a check in run-tests.cx.
+
+4.3 The lines wire (agent <-> backendstore)
+  Tab separated records, escaped as the tape is (tapeEscape), one per
+  line. Request: model, limit, system TEXT, tools zclaw (backendstore
+  holds the 28 schemas), usertool NAME DESCRIPTION per user tool, then
+  user TEXT / call CALL_ID TOOL_ID + arg ARG_ID TEXT records /
+  result CALL_ID TEXT, then end. Reply: error TEXT, or text TEXT and
+  call CALL_ID TOOL_ID + arg records, then end. Ids come from one
+  table shared by the agent and backendstore.
+
+4.4 backendstore side
+  runPost -wire lines converts to the exact Anthropic JSON of the json
+  codec (new linesToAnthropicRequest in backendstore_provider.go), uses
+  the unchanged store, stub and providerForward, and converts the reply
+  back (new anthropicReplyToLines). The store key is the converted
+  JSON, so every recorded store and tape stays valid. Oracle test: for
+  every net-request of every zclaw tape, the converted lines request
+  equals the recorded JSON body.
+
+4.5 Functions that change
+  zclaw-cx, CX side:
+    json-build-request     jsonBuildRequest -> requestBuildJson, new
+                           requestBuildLines
+    json-parse-response    jsonParseResponse -> replyParseJson, new
+                           replyParseLines, both fill typed fields
+    parsed-response, conversation-message  typed fields as in 4.1
+    llm-request            llmRequest takes the codec's body
+    live-net-post          -wire flag for the backendstore client
+    agent-run-turn         codec choice, cached prompt and tools text,
+                           historyAdd of typed records
+    history-add, history-has-prior-tool-use  typed, index link
+    tools-execute          toolsExecute(ToolId, ToolArguments)
+    tool-memory-set, tool-memory-get, tool-memory-delete,
+    tool-set-persona, tool-get-persona, tool-reset-persona, tool-delay,
+    tool-get-version, tool-get-health, tool-create-tool,
+    tool-list-user-tools, tool-delete-user-tool, tool-unavailable
+                           take ToolArguments, no JsonTree
+    agent-tool-result      typed persona, tool id compares
+    tool-definitions       ids next to the wire schemas
+    process-message, agent-is-command, local-admin-is-command
+                           command id parsed once
+    ratelimit-update-time-window, ratelimit-record-request
+                           i64 fields
+    agent-persona-instruction, agent-parse-persona-name,
+    agent-build-system-prompt, canonicalize-persona-name  persona enum
+    wrapper-init, wrapper-state  ++llm-wire
+    new files              tool-id-values, tool-arguments,
+                           llm-request-lines, llm-reply-lines
+  microagents-cx.tools, Go side: as for femtoclaw (runPost -wire lines,
+  linesToAnthropicRequest, anthropicReplyToLines, run-tests.cx checks).
+  The C reference (zclaw-c, harness.c) does not change; it is the
+  oracle for the json codec.
+
+5. FOLLOW-UP CHANGES, IN ORDER
+
+ 1  Print the tools array once, again only when user tools change
+    (string site 8). Measured 28 to 38 percent of turn steps.
+ 2  Keep the escaped system prompt until the persona changes (sites 6,
+    7). Measured 22 to 24 percent.
+ 3  Skip the per round parse and print of stored tool inputs (JSON 7),
+    after the round trip check over all tapes. Measured 2 to 8 percent.
+ 4  Tool id enum, typed ToolArguments, handlers without JsonTree (JSON
+    sites 8, 10 to 18; string sites 16 to 18).
+ 5  Typed history (JSON sites 6, 9, 19; string sites 11, 12).
+ 6  JSON layer reachable only from the json codec, checked in
+    run-tests.cx.
+ 7  Lines codec in the agent and backendstore, oracle over all tapes.
+ 8  Command id, source id, persona enum, rate limit fields (string
+    sites 13 to 15, 19 to 27).
+ 9  Byte level JSON layer work and the failed flag (sites 1 to 4, 28),
+    then json-bench.sh again.

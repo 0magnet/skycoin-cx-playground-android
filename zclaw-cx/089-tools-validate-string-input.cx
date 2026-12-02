@@ -14,6 +14,7 @@ func toolsValidateStringInput(s str, maxLength i32) (problem str) {
 		return
 	}
 	for i := 0; i < count; i++ {
+		// string on hot path: a one byte string per input byte; read the bytes from string.BytesOfString
 		var code i32 = byteValue(string.SubstringByByteRange(s, i, i + 1))
 		if (code < 32 || code >= 128) && code != 10 && code != 9 && code != 13 {
 			problem = "Error: invalid character in input"

@@ -14,6 +14,7 @@ func jsonBuildRequest(systemPrompt str, history []ConversationMessage, tools []T
 		var text str = ""
 		if message.toolUse {
 			var input str = "{}"
+			// JSON outside the LLM path: stored tool input parsed and printed again every round; store it typed, or printed once
 			var stored JsonTree = jsonParse(message.content, "history tool input")
 			if stored.parsed {
 				input = jsonPrint(stored, stored.root, false)
@@ -32,6 +33,7 @@ func jsonBuildRequest(systemPrompt str, history []ConversationMessage, tools []T
 			if written > 0 {
 				request = string.Concatenation(request, ",")
 			}
+			// string on hot path: the request grows by concatenation, copying it per message; write into one preallocated buffer
 			request = string.Concatenation(request, text)
 			written++
 		}
@@ -41,6 +43,7 @@ func jsonBuildRequest(systemPrompt str, history []ConversationMessage, tools []T
 		if i > 0 {
 			request = string.Concatenation(request, ",")
 		}
+		// string on hot path: all 28 tool schemas are escaped and joined again every round; print the tools text once at start
 		request = string.Concatenation(request, joinStrings([]str{"{\"name\":", jsonEscapeString(tools[i].name), ",\"description\":", jsonEscapeString(tools[i].description), ",\"input_schema\":", tools[i].inputSchemaJson, "}"}))
 	}
 	for i := 0; i < len(gAgentState.userToolNames); i++ {

@@ -5,5 +5,6 @@ func ratelimitRecordRequest() { global gAgentState
 	ratelimitUpdateTimeWindow()
 	gAgentState.requestsThisHour = gAgentState.requestsThisHour + 1
 	gAgentState.requestsToday = gAgentState.requestsToday + 1
+	// string on hot path: the daily count is formatted and stored under a string key every round; keep an i32 field
 	var stored bool = memorySet("rl_daily", i32.str(gAgentState.requestsToday))
 }

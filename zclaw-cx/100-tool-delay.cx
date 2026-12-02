@@ -4,6 +4,7 @@ package main
 // only counts the delay, so no time passes.
 func toolDelay(tree JsonTree, input i32) (ok bool, result str) { global ZclawDelayMaxMs
 	ok = false
+	// JSON outside the LLM path: tool argument decoding from the JSON tree; replace with a typed record (milliseconds)
 	milliseconds, isNumber := jsonMemberNumberInt(tree, input, "milliseconds")
 	if !isNumber {
 		result = "Error: 'milliseconds' required (number)"

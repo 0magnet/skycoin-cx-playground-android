@@ -4,5 +4,6 @@ import "sys/string"
 
 // Port of is_whitespace_char of agent_commands.c for the one byte string c.
 func agentIsWhitespace(c str) (whitespace bool) {
+	// string on hot path: four string compares per byte; compare the byte value with 32, 9, 13 and 10
 	whitespace = string.EqualityByByteValue(c, " ") || string.EqualityByByteValue(c, "\t") || string.EqualityByByteValue(c, "\r") || string.EqualityByByteValue(c, "\n")
 }

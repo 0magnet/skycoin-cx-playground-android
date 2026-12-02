@@ -7,6 +7,7 @@ import "sys/string"
 func agentSkipWhitespace(message str) (rest str) {
 	var count i32 = string.ByteLength(message)
 	var i i32 = 0
+	// string on hot path: a one byte string per leading byte; test byte values from string.BytesOfString
 	for i < count && agentIsWhitespace(string.SubstringByByteRange(message, i, i + 1)) {
 		i++
 	}

@@ -18,6 +18,7 @@ func agentAssistantContent(reply LlmReply) (content str) {
 		if blockCount > 0 {
 			content = string.Concatenation(content, ",")
 		}
+		// string on hot path: tool_use blocks joined by concatenation per call; keep typed blocks, print once in the request
 		content = string.Concatenation(content, joinStrings([]str{"{\"type\":\"tool_use\",\"id\":", jsonEscapeString(reply.calls[i].id), ",\"name\":", jsonEscapeString(reply.calls[i].name), ",\"input\":", input, "}"}))
 		blockCount++
 	}

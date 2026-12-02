@@ -10,6 +10,7 @@ type ParsedResponse struct {
 	toolName str
 	toolId str
 	toolInput str
+	// JSON outside the LLM path: the reply tree is handed to the tools as their argument store; decode typed arguments instead
 	tree JsonTree
 	toolInputNode i32
 }

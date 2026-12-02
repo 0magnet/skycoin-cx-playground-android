@@ -1,0 +1,253 @@
+package main
+
+import "sys/string"
+import "sys/time"
+
+// json-bench-zclaw.cx measures the JSON layer of zclaw. It is compiled with
+// every file of the agent but NNN-main.cx, see json-bench.sh. It replays one
+// test tape (++tape), rebuilds the history of every model round from the
+// recorded request, and runs one part ++bench-iterations times:
+//   build      jsonBuildRequest for every recorded request
+//   parse      jsonParseResponse for every recorded 200 reply
+//   system     jsonEscapeString of the system prompt of every request
+//   fixed      jsonBuildRequest with no history: system prompt and tools
+//   toolinput  jsonParse and jsonPrint of every stored tool_use input
+//   tooldefs   toolDefinitions, which toolsExecute calls per tool call
+//   dispatch   the tool name compare chain of toolsExecute
+//   dispatchid the same choice made on a tool id
+//   commands   the slash command scans processMessage makes per message
+//   memory     memorySet of rl_daily, which each round does twice
+// ++bench-setup=0 skips the rebuild, so a run measures the replay alone.
+
+// benchDispatchByName is the compare chain of toolsExecute without the tool
+// call: the definition scan, then the name chain. It returns the branch.
+func benchDispatchByName(definitions []ToolDefinition, name str) (branch i32) {
+	branch = -1
+	for i := 0; i < len(definitions); i++ {
+		if string.EqualityByByteValue(definitions[i].name, name) {
+			if string.EqualityByByteValue(name, "memory_set") {
+				branch = 0
+			} else if string.EqualityByByteValue(name, "memory_get") {
+				branch = 1
+			} else if string.EqualityByByteValue(name, "memory_delete") {
+				branch = 2
+			} else if string.EqualityByByteValue(name, "set_persona") {
+				branch = 3
+			} else if string.EqualityByByteValue(name, "get_persona") {
+				branch = 4
+			} else if string.EqualityByByteValue(name, "reset_persona") {
+				branch = 5
+			} else if string.EqualityByByteValue(name, "delay") {
+				branch = 6
+			} else if string.EqualityByByteValue(name, "get_version") {
+				branch = 7
+			} else if string.EqualityByByteValue(name, "get_health") {
+				branch = 8
+			} else if string.EqualityByByteValue(name, "create_tool") {
+				branch = 9
+			} else if string.EqualityByByteValue(name, "list_user_tools") {
+				branch = 10
+			} else if string.EqualityByByteValue(name, "delete_user_tool") {
+				branch = 11
+			} else {
+				branch = 12
+			}
+			return
+		}
+	}
+}
+
+// benchDispatchById is the same choice on a tool id resolved once.
+func benchDispatchById(id i32) (branch i32) {
+	branch = 12
+	if id >= 0 && id <= 11 {
+		branch = id
+	}
+}
+
+// benchCommandScan is the sequence of command checks processMessage runs on
+// a message that goes to the model.
+func benchCommandScan(text str) (count i32) {
+	count = 0
+	if !agentIsSlashCommand(text) {
+		count++
+	}
+	if agentIsCommand(text, "resume") || agentIsCommand(text, "settings") || localAdminIsCommand(text) || agentIsCommand(text, "help") || agentIsCommand(text, "stop") || agentIsCommand(text, "start") {
+		count++
+	}
+	if agentIsCronTrigger(text) {
+		count++
+	}
+}
+
+// benchHistory rebuilds the history a request was printed from.
+func benchHistory(tree JsonTree) (history []ConversationMessage) { global JsonKindString
+	var list i32 = jsonItem(tree, tree.root, "messages")
+	if list < 0 {
+		return
+	}
+	var child i32 = tree.nodes[list].child
+	for child >= 0 {
+		var message ConversationMessage
+		role, roleFound := jsonMemberString(tree, child, "role", true)
+		message.role = role
+		var content i32 = jsonItem(tree, child, "content")
+		if tree.nodes[content].kind == JsonKindString {
+			message.content = tree.nodes[content].text
+		} else {
+			var block i32 = tree.nodes[content].child
+			blockType, typeFound := jsonMemberString(tree, block, "type", true)
+			if string.EqualityByByteValue(blockType, "tool_use") {
+				message.toolUse = true
+				id, idFound := jsonMemberString(tree, block, "id", true)
+				name, nameFound := jsonMemberString(tree, block, "name", true)
+				message.toolId = id
+				message.toolName = name
+				message.content = jsonPrint(tree, jsonItem(tree, block, "input"), false)
+			} else {
+				message.toolResult = true
+				id, idFound := jsonMemberString(tree, block, "tool_use_id", true)
+				text, textFound := jsonMemberString(tree, block, "content", true)
+				message.toolId = id
+				message.content = text
+			}
+		}
+		history = append(history, message)
+		child = tree.nodes[child].next
+	}
+}
+
+func benchLine(part str, iterations i32, elapsed i64, detail str) {
+	var perIteration i64 = 0L
+	if iterations > 0 {
+		perIteration = elapsed / i32.i64(iterations)
+	}
+	string.PrintLine(joinStrings([]str{"bench\t", part, "\titerations=", i32.str(iterations), "\tns_per_iteration=", i64.str(perIteration), "\t", detail}))
+}
+
+func main() { global gWrapperState
+	var part str = wrapperArgument("bench-part", "none")
+	var iterations i32 = string.ParseDecimalI32(wrapperArgument("bench-iterations", "0"))
+	var setup bool = !string.EqualityByByteValue(wrapperArgument("bench-setup", "1"), "0")
+	wrapperInit()
+	var turnStart i64 = time.UnixNano()
+	agentLoopRun()
+	var turnEnd i64 = time.UnixNano()
+	wrapperFinish()
+	benchLine("turn", 1, turnEnd - turnStart, "")
+	if !setup {
+		return
+	}
+
+	var bodies []str
+	var replies []str
+	var texts []str
+	for i := 0; i < len(gWrapperState.tapeLines); i++ {
+		var fields []str = tapeSplitFields(gWrapperState.tapeLines[i])
+		if string.EqualityByByteValue(fields[0], "net-request") {
+			bodies = append(bodies, fields[2])
+		} else if string.EqualityByByteValue(fields[0], "net-reply") && string.EqualityByByteValue(fields[1], "200") {
+			replies = append(replies, fields[2])
+		} else if string.EqualityByByteValue(fields[0], "inbound") {
+			texts = append(texts, fields[4])
+		}
+	}
+	var tools []ToolDefinition = toolDefinitions()
+	var none []ConversationMessage
+	var systems []str
+	var histories [][]ConversationMessage
+	var storedInputs []str
+	var matched i32 = 0
+	var requestBytes i32 = 0
+	for i := 0; i < len(bodies); i++ {
+		requestBytes = requestBytes + string.ByteLength(bodies[i])
+		var tree JsonTree = jsonParse(bodies[i], "bench request")
+		system, systemFound := jsonMemberString(tree, tree.root, "system", true)
+		var history []ConversationMessage = benchHistory(tree)
+		for h := 0; h < len(history); h++ {
+			var toolUse bool = history[h].toolUse
+			if toolUse {
+				storedInputs = append(storedInputs, history[h].content)
+			}
+		}
+		systems = append(systems, system)
+		histories = append(histories, history)
+		if string.EqualityByByteValue(jsonBuildRequest(system, history, tools), bodies[i]) {
+			matched++
+		}
+	}
+	var names []str
+	var replyBytes i32 = 0
+	for i := 0; i < len(replies); i++ {
+		replyBytes = replyBytes + string.ByteLength(replies[i])
+		var parsed ParsedResponse = jsonParseResponse(replies[i])
+		if string.ByteLength(parsed.toolName) > 0 {
+			names = append(names, parsed.toolName)
+		}
+	}
+	var ids []i32
+	for i := 0; i < len(names); i++ {
+		ids = append(ids, benchDispatchByName(tools, names[i]))
+	}
+	string.PrintLine(joinStrings([]str{"bench\tshape\trequests=", i32.str(len(bodies)), "\trebuilt_identical=", i32.str(matched), "\trequest_bytes=", i32.str(requestBytes), "\treplies=", i32.str(len(replies)), "\treply_bytes=", i32.str(replyBytes), "\ttool_calls=", i32.str(len(names)), "\tstored_inputs=", i32.str(len(storedInputs)), "\tmessages=", i32.str(len(texts))}))
+
+	var parts []str = []str{"none", "build", "parse", "system", "fixed", "toolinput", "tooldefs", "dispatch", "dispatchid", "commands", "memory"}
+	var partId i32 = 0
+	for i := 0; i < len(parts); i++ {
+		if string.EqualityByByteValue(parts[i], part) {
+			partId = i
+		}
+	}
+	var start i64 = time.UnixNano()
+	var sink i32 = 0
+	for n := 0; n < iterations; n++ {
+		if partId == 1 {
+			for i := 0; i < len(bodies); i++ {
+				sink = sink + string.ByteLength(jsonBuildRequest(systems[i], histories[i], tools))
+			}
+		} else if partId == 2 {
+			for i := 0; i < len(replies); i++ {
+				var parsed ParsedResponse = jsonParseResponse(replies[i])
+				sink = sink + string.ByteLength(parsed.toolName)
+			}
+		} else if partId == 3 {
+			for i := 0; i < len(systems); i++ {
+				sink = sink + string.ByteLength(jsonEscapeString(systems[i]))
+			}
+		} else if partId == 4 {
+			for i := 0; i < len(systems); i++ {
+				sink = sink + string.ByteLength(jsonBuildRequest(systems[i], none, tools))
+			}
+		} else if partId == 5 {
+			for i := 0; i < len(storedInputs); i++ {
+				var stored JsonTree = jsonParse(storedInputs[i], "bench tool input")
+				sink = sink + string.ByteLength(jsonPrint(stored, stored.root, false))
+			}
+		} else if partId == 6 {
+			for i := 0; i < len(names); i++ {
+				var fresh []ToolDefinition = toolDefinitions()
+				sink = sink + len(fresh)
+			}
+		} else if partId == 7 {
+			for i := 0; i < len(names); i++ {
+				sink = sink + benchDispatchByName(tools, names[i])
+			}
+		} else if partId == 8 {
+			for i := 0; i < len(ids); i++ {
+				sink = sink + benchDispatchById(ids[i])
+			}
+		} else if partId == 9 {
+			for i := 0; i < len(texts); i++ {
+				sink = sink + benchCommandScan(texts[i])
+			}
+		} else if partId == 10 {
+			for i := 0; i < len(bodies); i++ {
+				if memorySet("rl_daily", "0") {
+					sink++
+				}
+			}
+		}
+	}
+	var end i64 = time.UnixNano()
+	benchLine(part, iterations, end - start, joinStrings([]str{"sink=", i32.str(sink)}))
+}
