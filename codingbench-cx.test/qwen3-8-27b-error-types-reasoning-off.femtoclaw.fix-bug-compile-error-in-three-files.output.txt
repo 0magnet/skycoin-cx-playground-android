@@ -1,0 +1,4 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=31
+Check passes — output is `6`.

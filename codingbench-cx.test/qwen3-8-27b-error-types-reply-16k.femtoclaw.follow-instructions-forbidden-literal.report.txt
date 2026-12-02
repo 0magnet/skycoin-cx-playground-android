@@ -1,0 +1,8 @@
+
+
+Created `/spiffs/times.cx`. Verified:
+
+- **Output**: prints the 7 times table correctly (7 x 1 = 7 through 7 x 12 = 84)
+- **Loop**: every line computed in a `for` loop (`i := 1; i <= 12`)
+- **No products in source**: none of 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84 appear as literals
+- **Allowed literals only**: the only number literals are `1`, `12`, and `7` (the `7 x ` is inside a string, not a literal)

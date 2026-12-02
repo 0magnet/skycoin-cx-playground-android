@@ -1,0 +1,1 @@
+Fixed. The file now prints "Hello, world".

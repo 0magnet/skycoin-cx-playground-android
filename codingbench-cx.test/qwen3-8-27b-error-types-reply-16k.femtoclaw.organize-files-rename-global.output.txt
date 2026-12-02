@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=230
+
+
+Done. Renamed `gCount` → `gTotal` in both files:
+- `/spiffs/state.cx`: `var gTotal i32 = 0`
+- `/spiffs/main.cx`: `global gTotal` and all uses updated
+
+Ran `cx main.cx state.cx` — prints `20` as before, and all 4 checks pass.

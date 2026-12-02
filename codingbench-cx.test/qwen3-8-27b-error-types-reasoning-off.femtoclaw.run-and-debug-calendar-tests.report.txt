@@ -1,0 +1,9 @@
+Fixed. The output now prints only `0 failed`.
+
+I found and fixed two bugs in `calendar.cx`:
+
+1. **`leapYear` was wrong for century years** — it only checked `year % 4 == 0 && year % 100 != 0`, which incorrectly treated years divisible by 100 (like 1900) as non-leap AND failed to recognize years divisible by 400 (like 2000) as leap. I changed it to `year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)`.
+
+2. **The 30-day month list was wrong** — it listed `4, 6, 9, 10` but should be `4, 6, 9, 11`. October (month 10) has 31 days, and November (month 11) is a 30-day month that was missing. I corrected the list.
+
+I did not touch `tests.cx`.

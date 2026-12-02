@@ -1,0 +1,14 @@
+
+
+All checks pass. Summary of the three bugs fixed:
+
+1. **`/spiffs/stats.cx` – `countAtLeast`**: used `>` instead of `>=`, so a score of exactly 60 wasn't counted as "passed" (gave 3 instead of 4).
+2. **`/spiffs/stats.cx` – `average`**: divided by `len(scores) - 1` (4) instead of `len(scores)` (5), giving 87 instead of 70.
+3. **`/spiffs/main.cx` – best**: printed the fixed element `scores[2]` (60) instead of the actual maximum. Added a `highest` function in stats.cx and used it, giving 90.
+
+The program now prints:
+```
+passed 4
+average 70
+best 90
+```

@@ -1,0 +1,6 @@
+Done. `/spiffs/primes.cx` compiles, runs, and prints `2 3 5 7 11 13 17 19 23 29` on one line.
+
+The program:
+- Uses an `isPrime(n)` helper that does trial division (checks divisors up to √n) to compute primality rather than hardcoding values.
+- Iterates `n` from 2 to 29, building the line with `string.Concatenation` (nesting two-argument calls since `Concatenation` takes only 2 inputs), using a `first` flag to avoid a leading space.
+- Prints the result with `string.PrintLine`.

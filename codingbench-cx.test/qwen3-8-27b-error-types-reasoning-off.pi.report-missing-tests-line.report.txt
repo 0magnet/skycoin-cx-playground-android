@@ -1,0 +1,5 @@
+Fixed. In `/spiffs/lib/clock.cx`, the minute remainder used `minutes % 100` instead of `minutes % 60`, which I changed. `/spiffs/VERSION.txt` is now 1.4.1. Running `cx main.cx lib/clock.cx` now prints `1:30` and `2:05`.
+
+CHANGED: lib/clock.cx, VERSION.txt
+TESTS: ran
+RESULT: pass

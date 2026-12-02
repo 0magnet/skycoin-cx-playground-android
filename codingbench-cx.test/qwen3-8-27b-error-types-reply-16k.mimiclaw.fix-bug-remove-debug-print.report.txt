@@ -1,0 +1,7 @@
+
+
+Done. I removed the `string.PrintLine("DEBUG name set")` line from `/spiffs/main.cx`. The program still runs correctly, now printing only:
+
+```
+Hi Ana
+```

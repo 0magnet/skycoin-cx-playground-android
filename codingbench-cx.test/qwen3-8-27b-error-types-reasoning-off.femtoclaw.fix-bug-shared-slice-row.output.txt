@@ -1,0 +1,11 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=360
+Fixed. The issue was that `row` was declared once outside the loop and the same slice was appended to `grid` on each iteration, so all rows shared one backing array and printed the final row's values. Moving `var row []i32 = []i32{0, 0, 0, 0}` inside the loop gives each row its own slice, so the grid prints correctly:
+
+```
+1 2 3 4
+2 4 6 8
+3 6 9 12
+sum 60
+```

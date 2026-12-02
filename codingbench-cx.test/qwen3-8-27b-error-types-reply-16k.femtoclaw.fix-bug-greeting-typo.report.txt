@@ -1,0 +1,3 @@
+
+
+Fixed. `/spiffs/greet.cx` now prints "Hello, world" — verified by running it.

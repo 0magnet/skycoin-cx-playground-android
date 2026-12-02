@@ -1,0 +1,13 @@
+
+
+Updated `/spiffs/greet.cx`:
+
+- Added `import "sys/string"` (the current library for string functions and printing)
+- `str.concat(a, b)` → `string.Concatenation(a, b)`
+- `str.print(...)` → `string.PrintLine(...)` (which appends the newline)
+
+Verified: it prints
+```
+hello, ana
+hello, bo
+```

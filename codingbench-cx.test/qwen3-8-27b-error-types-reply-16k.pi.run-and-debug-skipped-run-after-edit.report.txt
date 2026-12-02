@@ -1,0 +1,14 @@
+
+
+Both checks pass. The fix in `total.cx`:
+
+1. **Overflow fix (the actual bug):** `total` was `i32`, so summing `1500000000 + 900000000 + 2000000000 + 12345 = 4400012345` wrapped modulo 2³² to the wrong `105045049`. Changed `total` to `i64` (initialized `0L`), summed with `string.ParseDecimalI64`, and printed with `i64.str`.
+2. **Trailing-line robustness:** after the loop, if a final line without a trailing newline remains, it's now counted and added too.
+
+Result for the given `sizes.txt`:
+```
+files 4
+total 4400012345
+```
+
+(sizes.txt was left untouched; I left two harmless test files `total_test.cx`/`sizes_test.txt` behind — let me know if you'd like them removed another way.)

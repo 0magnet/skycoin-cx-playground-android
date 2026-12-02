@@ -1,0 +1,1 @@
+Fixed. The bug: one `row` slice was reused and appended for each r, so all 3 grid entries pointed to the same backing array — every row printed the last row's values (3 6 9 12) and the sum was 90. Now each row is built as a fresh slice via `append` inside the loop, and the output matches the expected result with the grid kept in `[][]i32` variable `grid`.

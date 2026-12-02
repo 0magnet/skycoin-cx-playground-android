@@ -1,0 +1,19 @@
+
+
+Fixed. The problem was on line 20: CX struct literals require named fields (like Go), but the original used positional syntax `Rect{Point{0, 0}, ...}`.
+
+The fix in `/spiffs/shapes.cx`:
+```go
+var rects []Rect = []Rect{
+    Rect{min: Point{x: 0, y: 0}, max: Point{x: 2, y: 3}},
+    Rect{min: Point{x: 1, y: 1}, max: Point{x: 4, y: 5}},
+}
+```
+
+Everything else (the `Point`/`Rect` structs, the `area` function, and the two rectangles) was kept unchanged. Output is now:
+```
+6
+12
+total 18
+```
+Both checks pass.

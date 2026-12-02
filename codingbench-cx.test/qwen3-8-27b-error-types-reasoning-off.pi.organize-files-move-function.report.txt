@@ -1,0 +1,1 @@
+Done. Moved `greeting` to /spiffs/util.cx and removed it from /spiffs/main.cx. All 3 checks pass, and `cx main.cx util.cx` prints the same `Welcome, Ana`.

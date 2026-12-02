@@ -1,0 +1,4 @@
+Fixed `/spiffs/names.cx`:
+- Replaced the Go-style `const` with a global `var maxLen i32 = 5`, with `global maxLen` inside `cut` — the 5 lives in one place.
+- CX output is named and assigned, no `return` — already fine.
+- Output is `Alexa`, `Bo`, `Chris` and all checks pass.

@@ -1,0 +1,9 @@
+
+
+All 4 checks pass. Created `/spiffs/report.cx` with:
+
+- **`orderTotal(o Order) (cents i32)`** — sums `cents * qty` over the order's items.
+- **`itemCount(o Order) (n i32)`** — helper summing quantities.
+- **`printReport(orders []Order)`** — prints `order ID: CENTS` per order, then picks the biggest order by total (first order wins ties; orders 1 and 2 tie at 900, so order 1) and prints `biggest order ID with N items` using its total quantity.
+
+Only `report.cx` was added; `main.cx`, `types.cx`, and `orders.cx` are untouched, and it works for any `orders.cx` since it reads orders generically via their fields.

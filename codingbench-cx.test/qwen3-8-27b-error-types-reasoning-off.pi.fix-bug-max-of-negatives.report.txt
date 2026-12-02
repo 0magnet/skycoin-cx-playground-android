@@ -1,0 +1,1 @@
+Fixed. In `/spiffs/max.cx`, `largest` initialized `max = 0`, which is wrong for lists of all-negative values. Changed it to `max = values[0]` so it starts from the first element — correct for any non-empty list. Checks pass.

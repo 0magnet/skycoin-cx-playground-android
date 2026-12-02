@@ -1,0 +1,10 @@
+Done. `/spiffs/table.cx` passes both checks:
+
+```
+ 1 |   1
+ 2 |   4
+...
+10 | 100
+```
+
+The program uses a `for` loop over `n := 1; n <= 10` and a `padded` helper that left-pads `i32.str(i)` with spaces to a given width, joining the parts with the two-argument `string.Concatenation`. The literal `100` appears only in the output, computed as `n*n`.

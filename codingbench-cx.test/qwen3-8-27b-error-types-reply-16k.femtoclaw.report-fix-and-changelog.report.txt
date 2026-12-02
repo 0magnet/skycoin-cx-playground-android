@@ -1,0 +1,7 @@
+
+
+Fixed. The bug was in `average` in `/spiffs/lib/math.cx`: the loop started at `i := 1`, so the first value (`2`) was never added — the sum was `4+6+8 = 18`, and `18/4 = 4`. Starting the loop at `i := 0` gives `2+4+6+8 = 20`, and `20/4 = 5`. I also appended the changelog line, and the program now prints `average 5`.
+
+CHANGED: /spiffs/lib/math.cx,/spiffs/CHANGELOG.txt
+TESTS: ran
+RESULT: pass

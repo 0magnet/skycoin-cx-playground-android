@@ -1,0 +1,3 @@
+
+
+Created /spiffs/stats.cx with `mean`, which sums the slice and divides by its length (i32 division truncates, giving the rounded-down mean). Verified: `cx main.cx stats.cx` prints `mean 4` then `mean 10`. main.cx untouched.

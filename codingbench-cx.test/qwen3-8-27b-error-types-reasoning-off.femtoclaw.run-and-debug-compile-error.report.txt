@@ -1,0 +1,11 @@
+The program now compiles and runs correctly.
+
+**Cause:** Line 8 of `/spiffs/main.cx` referenced a nonexistent identifier `nmae` — a typo for the variable `name` declared on line 5. The compiler reported this as `identifier 'nmae' does not exist`, and as a cascade `string.Concatenation` received a non-`str` argument.
+
+**Fix:** Corrected `nmae` → `name`.
+
+The program now prints:
+```
+sensor ready
+sensor stopped
+```

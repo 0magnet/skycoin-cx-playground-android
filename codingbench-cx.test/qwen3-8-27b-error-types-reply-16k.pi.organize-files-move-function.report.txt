@@ -1,0 +1,8 @@
+
+
+Done. All checks pass:
+
+- **`/spiffs/util.cx`** (new) — contains `greeting(name str) (text str)` with its `sys/string` import.
+- **`/spiffs/main.cx`** — no longer defines `greeting`; `main` still calls it.
+
+Running `cx main.cx util.cx` prints `Welcome, Ana` as before.

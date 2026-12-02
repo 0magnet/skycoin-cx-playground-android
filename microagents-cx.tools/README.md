@@ -1156,3 +1156,47 @@ they priced at $0 before. Reports:
 [models-qwen-sonnet-error-types.conditions.md](../codingbench-cx.test/models-qwen-sonnet-error-types.conditions.md),
 [qwen3-8-27b-error-types.agents.md](../codingbench-cx.test/qwen3-8-27b-error-types.agents.md),
 [qwen3-6-27b-error-types.agents.md](../codingbench-cx.test/qwen3-6-27b-error-types.agents.md).
+
+### Reply limit and reasoning of qwen3.8-27b
+
+34 of the 40 failed qwen3.8 runs above were replies cut at the 4096 token
+reply limit. `-mode record` now takes `-max-reply-tokens N` (default 4096,
+the value the agents send) and `-reasoning off|low|default` (default leaves
+the model as it is, needs `-provider openrouter`). serve sets `max_tokens`
+and OpenRouter's `reasoning` field (`{"effort":"none"}` for off,
+`{"effort":"low"}` for low,
+[docs](https://openrouter.ai/docs/use-cases/reasoning-tokens)) on the
+forwarded copy only, so the store keys and tapes keep the agents' request
+and replays match as before. Both settings go into NAME.run.txt when they
+are not the default.
+
+```
+build/microagents/codingbench -mode record -run qwen3-8-27b-error-types-reasoning-off -reasoning off -provider openrouter -upstream https://openrouter.ai/api/v1/chat/completions -model qwen/qwen3.8-27b -api-key-env OPENROUTER_API_KEY -api-key-file KEY_FILE -max-cost-usd 1 -repeats 1 -code-tools run_cx,check -agents femtoclaw,mimiclaw,pi -pi PI_DIR -cx CX -backendstore BACKENDSTORE
+build/microagents/codingbench -mode record -run qwen3-8-27b-error-types-reply-16k -max-reply-tokens 16384 ... -max-cost-usd 1.1
+build/microagents/codingbench -mode conditions -vary model -run models-qwen-reply-limit-error-types -compare haiku-5-5-error-types,qwen3-6-27b-error-types,qwen3-8-27b-error-types,qwen3-8-27b-error-types-reasoning-off,qwen3-8-27b-error-types-reply-16k -labels 'claude-haiku-5-5|qwen3.6-27b|qwen3.8-27b default|qwen3.8-27b reasoning off|qwen3.8-27b 16384 reply limit'
+```
+
+Each new run is one run per task. The 16k run reached its $1.1 limit
+before write-script-sum-by-name, so it has 52 of the 53 tasks and the
+conditions report compares all five on those 52.
+
+| Condition | Pairs solved of 156 | femtoclaw | mimiclaw | pi | Replies cut at max_tokens | Bench cost |
+|---|---|---|---|---|---|---|
+| claude-haiku-5-5, 2 runs per task | 145 | 48 | 48 | 49 | | |
+| qwen3.6-27b, 1 run | 138 | 47 | 44 | 47 | | |
+| qwen3.8-27b default, 2 runs of 2 | 135 | 46 | 44 | 45 | 40 of 1599 replies | $1.5346 |
+| qwen3.8-27b reasoning off, 1 run | 136 | 44 | 43 | 49 | 4 of 1447 | $0.9432 |
+| qwen3.8-27b 16384 reply limit, 1 run | 147 | 47 | 48 | 52 | 2 of 959 | $1.1295 |
+
+The cut replies are the cause. Reasoning off removes 36 of 40 cuts and the
+16k limit removes 38, and the 16k limit is the one that recovers the
+write-script tasks, 9 of 15 pairs against 4 for the default and 5 with
+reasoning off. Reasoning off alone does not help the score, so the model
+needs its reasoning on write-script and mostly lacked room for it, which the
+runs suggest and do not prove. The two
+bars differ (one run against two of two for the default), and the three
+Qwen rows are single runs of a model that varies from run to run. Reports:
+[models-qwen-reply-limit-error-types.conditions.md](../codingbench-cx.test/models-qwen-reply-limit-error-types.conditions.md).
+Every new tape replays to its recorded verdict for pi, and the port verdict
+of femtoclaw and mimiclaw too. Their reference column needs the before
+binaries, which were not built.

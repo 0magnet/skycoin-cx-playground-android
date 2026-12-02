@@ -1,0 +1,7 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=248
+Done. I copied `template.cx` to `app.cx` and changed the message from `TEMPLATE` to `app ready`. The original `template.cx` was left untouched, and both checks pass:
+
+- **app.cx** — prints `app ready`
+- **template.cx** — still prints `TEMPLATE`

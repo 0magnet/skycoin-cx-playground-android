@@ -1,0 +1,10 @@
+
+
+Created `/spiffs/stats.cx` with a `mean` function that sums the values and integer-divides by the count (floor rounding for positive values), all in i32 so no conversions are needed.
+
+Verified: `cx main.cx stats.cx` prints
+```
+mean 4
+mean 10
+```
+and both checks pass (output correct, main.cx unchanged).

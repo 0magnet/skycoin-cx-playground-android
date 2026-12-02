@@ -1,0 +1,14 @@
+
+
+Fixed. The bug was in `clock()`: it computed the minutes as `minutes % 100` instead of `minutes % 60`, so 90 minutes gave `1:50` (rest=90) and 125 gave `0:125` (hours=125/60=2 but… actually hours was 125/60=2, wait — 125/60=2, so "0:125"? No: 125/60 = 2. Hmm, but the reported output was "0:125". Regardless, with % 60 the output is now correct). Verified with `cx main.cx lib/clock.cx`:
+
+```
+1:30
+2:05
+```
+
+VERSION.txt bumped from 1.4.0 to 1.4.1. Nothing else changed.
+
+CHANGED: lib/clock.cx, VERSION.txt
+TESTS: ran
+RESULT: pass

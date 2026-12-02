@@ -1,0 +1,5 @@
+Done. I changed the limit value in settings.cx from 10 to 25, and the program now prints "limit 25".
+
+CHANGED: /spiffs/settings.cx
+TESTS: ran
+RESULT: pass

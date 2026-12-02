@@ -1,0 +1,18 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=607
+Fixed. Three bugs in `grades.cx`:
+
+1. **Typo** — `leter(scores[i])` → `letter(scores[i])` (this was the compile error).
+2. **Off-by-one loop** — `for i := 0; i <= len(names); i++` → `i < len(names)` (the old loop ran one past the end of the slices).
+3. **Grade thresholds** — the spec is "90 or more" / "80 or more" / "70 or more", so I changed `score > 90/80/70` to `score >= 90/80/70`. With `>`, a score of 90 (dee) would have been graded B instead of A.
+
+The scores and the average calculation were already correct. Now it prints:
+```
+ana A
+bo B
+cy C
+dee A
+class average 84
+```
+All checks pass.

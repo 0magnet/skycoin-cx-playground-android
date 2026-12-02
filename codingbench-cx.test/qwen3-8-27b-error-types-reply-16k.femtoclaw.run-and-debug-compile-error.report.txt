@@ -1,0 +1,8 @@
+
+
+Fixed. The cause was a typo on line 8: the identifier `nmae` doesn't exist (the variable is `name`), which made the program fail to compile. After correcting it, the program now prints:
+
+```
+sensor ready
+sensor stopped
+```

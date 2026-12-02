@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=531
+The fix: the original `total` was an `i32`, so adding values up to 2,000,000,000 overflowed (1500000000 + 900000000 + 2000000000 + 12345 = 4,400,012,345, which overflows a 32-bit signed int and printed 105045049). I switched `total` to `i64`, parse each line with `string.ParseDecimalI64`, and print with `i64.str`. I also trimmed whitespace and skipped empty lines, and handled a final line that may lack a trailing newline.
+
+Verified output for the given sizes.txt:
+```
+files 4
+total 4400012345
+```
+
+sizes.txt was left unchanged.

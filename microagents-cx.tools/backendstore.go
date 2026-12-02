@@ -100,6 +100,8 @@ type memoServer struct {
 	provider    string
 	model       string
 	cache       bool
+	maxTokens   int
+	reasoning   json.RawMessage
 	upstream    string
 	apiKey      string
 	apiVersion  string
@@ -116,6 +118,11 @@ func (s *memoServer) forward(body []byte) (int, []byte, error) {
 	var err error
 	if s.model != "" {
 		if body, err = requestModelSet(body, s.model); err != nil {
+			return 0, nil, err
+		}
+	}
+	if s.maxTokens > 0 || s.reasoning != nil {
+		if body, err = requestLimitsSet(body, s.maxTokens, s.reasoning); err != nil {
 			return 0, nil, err
 		}
 	}
@@ -288,6 +295,8 @@ func runServe(args []string) error {
 	model := flags.String("model", "", "model every request goes to, instead of the one the port names")
 	cache := flags.Bool("cache", true, "anthropic provider: mark the system prompt of each forwarded request for prompt caching; the store and the tape keep the request unmarked")
 	address := flags.String("listen", "127.0.0.1:0", "listen address")
+	maxTokens := flags.Int("max-tokens", 0, "max_tokens of every forwarded request instead of the port's, 0 keeps the port's; the store and the tape keep the port's request")
+	reasoning := flags.String("reasoning", "default", "openrouter provider: off or low sets the reasoning field of every forwarded request, default sends none")
 	addressFile := flags.String("address-file", "", "file that receives the server URL once it listens")
 	upstream := flags.String("upstream", "", "URL of the provider's API that a live request goes to, e.g. "+ProviderDefaultUpstream[ProviderAnthropic]+", "+ProviderDefaultUpstream[ProviderOpenAI]+" or "+ProviderDefaultUpstream[ProviderOpenRouter])
 	apiKeyEnv := flags.String("api-key-env", "ANTHROPIC_API_KEY", "environment variable holding the provider's API key, none for a local server; OPENROUTER_API_KEY by default for openrouter")
@@ -297,6 +306,13 @@ func runServe(args []string) error {
 	flags.Parse(args)
 	if _, known := ProviderDefaultUpstream[*provider]; !known {
 		return fmt.Errorf("unknown provider %q, want %s, %s or %s", *provider, ProviderAnthropic, ProviderOpenAI, ProviderOpenRouter)
+	}
+	reasoningField, err := ReasoningJSON(*reasoning)
+	if err != nil {
+		return err
+	}
+	if reasoningField != nil && *provider != ProviderOpenRouter {
+		return errors.New("-reasoning off or low needs -provider openrouter")
 	}
 	keySet := false
 	flags.Visit(func(f *flag.Flag) { keySet = keySet || f.Name == "api-key-env" })
@@ -308,6 +324,8 @@ func runServe(args []string) error {
 		provider:    *provider,
 		model:       *model,
 		cache:       *cache,
+		maxTokens:   *maxTokens,
+		reasoning:   reasoningField,
 		upstream:    *upstream,
 		apiKey:      os.Getenv(*apiKeyEnv),
 		apiVersion:  *apiVersion,

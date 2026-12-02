@@ -1,0 +1,1 @@
+Fixed. The loop condition `i < 5` excluded 5; changed to `i <= 5`. Now prints 15.

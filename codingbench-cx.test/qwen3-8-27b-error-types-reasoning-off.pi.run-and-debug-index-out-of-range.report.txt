@@ -1,0 +1,1 @@
+Fixed. The loop condition `i <= len(names)` made the loop run one extra iteration, indexing `names[3]` on a slice of length 3 and causing the out-of-range error. Changed it to `i < len(names)`, so each name is printed exactly once, then `done`, with no error.

@@ -1,0 +1,17 @@
+
+
+Done. All 9 checks pass.
+
+Created exactly two files in `/spiffs/report/`:
+
+- **data.cx** — defines `func priceList() (prices []i32)` returning `[]i32{120, 45, 300}`, prints nothing.
+- **main.cx** — loops over `priceList()` printing `item N: PRICE` for each price (N from 1), accumulates the sum, prints `total: 465`, then `END`. No hardcoded numbers — the sum is computed from the list.
+
+Output of `cx report/main.cx report/data.cx`:
+```
+item 1: 120
+item 2: 45
+item 3: 300
+total: 465
+END
+```

@@ -1,0 +1,18 @@
+
+
+Done. `/spiffs/change.cx` is written and verified — both checks pass.
+
+- `coins(amount, values)` greedily takes coins from largest to smallest, counting each value and returning the counts in the order of `values`.
+- `main` runs it with values `{25, 10, 5, 1}` for 87 and 30 cents, printing the header, one `VALUE x COUNT` line per used coin (largest first), and the total:
+
+```
+87 cents:
+25 x 3
+10 x 1
+1 x 2
+coins 6
+30 cents:
+25 x 1
+5 x 1
+coins 2
+```

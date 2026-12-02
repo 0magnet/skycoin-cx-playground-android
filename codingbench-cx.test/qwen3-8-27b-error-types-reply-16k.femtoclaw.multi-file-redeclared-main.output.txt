@@ -1,0 +1,13 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=305
+
+
+Created `/spiffs/stats.cx` with a `mean` function that sums the values and integer-divides by the count (floor rounding for positive values), all in i32 so no conversions are needed.
+
+Verified: `cx main.cx stats.cx` prints
+```
+mean 4
+mean 10
+```
+and both checks pass (output correct, main.cx unchanged).

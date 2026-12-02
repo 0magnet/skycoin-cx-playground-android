@@ -1,0 +1,12 @@
+
+
+Fixed. The problem was in `/spiffs/grid.cx`: `row` was declared once before the loop, so each `grid = append(grid, row)` appended the same slice three times — all rows aliased one backing slice and printed the final row's contents. Moving `var row []i32 = []i32{0, 0, 0, 0}` inside the outer `for r` loop gives each iteration a fresh row.
+
+Output is now correct:
+```
+1 2 3 4
+2 4 6 8
+3 6 9 12
+sum 60
+```
+Both checks pass, and the grid stays in the `[][]i32` variable `grid`, printed from it.

@@ -1,0 +1,7 @@
+Renamed `calc` to `invoiceTotal` in all three files:
+
+- `/spiffs/lib/money.cx` — function definition
+- `/spiffs/main.cx` — call in `main()`
+- `/spiffs/tests.cx` — the three `expect` calls
+
+All 7 checks pass; both programs behave as before.

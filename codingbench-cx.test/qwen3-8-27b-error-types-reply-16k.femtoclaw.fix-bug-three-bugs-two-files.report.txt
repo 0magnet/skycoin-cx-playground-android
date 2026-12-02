@@ -1,0 +1,18 @@
+
+
+All fixed — the program now prints exactly:
+```
+passed 4
+average 70
+best 90
+```
+
+**Bugs found and fixed:**
+
+1. **`stats.cx` — `countAtLeast`:** used `scores[i] > limit`, so the 60 wasn't counted as passing. Changed to `>=` → now counts 60, 70, 80, 90 = 4.
+
+2. **`stats.cx` — `average`:** divided by `len(scores) - 1` (350/4 = 87). Changed to divide by `len(scores)` (350/5 = 70).
+
+3. **`main.cx` — best score:** `scores[2]` hardcoded index 2 (which is 60) instead of the maximum. Added a `best(scores)` function in stats.cx that scans for the max, and main now calls `best(scores)` → 90.
+
+The scores `{50, 90, 60, 80, 70}` were left unchanged, and both task checks pass.

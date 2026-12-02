@@ -1,0 +1,11 @@
+
+
+Done. Both checks pass.
+
+**/spiffs/dice.cx** reads `rolls.txt` with `os.ReadAllText` (relative to the run folder), trims surrounding whitespace, then walks the string byte by byte, skipping spaces and parsing each single-digit roll with `string.ParseDecimalI32`. Counts live in a six-element `[]i32`, indexed by `face - 1`.
+
+- Prints `FACE: COUNT` for faces 1–6 (building each line with nested `string.Concatenation`, since it only takes two args).
+- Finds the max by walking faces 1→6 and only replacing on a strictly greater count, so the lowest face wins ties.
+- Prints `most FACE` last.
+
+Verified against the sample (`most 6`), a tie (`1 1 3 3` → `most 1`), and a file with trailing newline — all correct, and `rolls.txt` is restored to its original contents.

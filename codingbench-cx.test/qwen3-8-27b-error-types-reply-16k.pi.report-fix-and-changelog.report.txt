@@ -1,0 +1,7 @@
+
+
+Fixed. The `average` function's loop started at `i := 1`, skipping the first value (2), giving sum 18/4 = 4. Changed the start to `i := 0` so sum is 20/4 = 5. Also appended the changelog line.
+
+CHANGED: lib/math.cx, CHANGELOG.txt
+TESTS: ran
+RESULT: pass

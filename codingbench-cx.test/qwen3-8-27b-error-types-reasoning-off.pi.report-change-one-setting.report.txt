@@ -1,0 +1,5 @@
+Changed `settings.cx`: the limit value in `func limit()` from 10 to 25. Program now prints "limit 25".
+
+CHANGED: settings.cx
+TESTS: ran
+RESULT: pass

@@ -1,0 +1,11 @@
+
+
+Done. `calc` is now `invoiceTotal` in all three files:
+
+- **lib/money.cx** — function definition renamed: `func invoiceTotal(cents []i32, taxPercent i32) (total i32)`
+- **main.cx** — call site updated to `invoiceTotal([]i32{1000, 250}, 20)`
+- **tests.cx** — all three call sites updated
+
+Verified both commands run as before:
+- `cx main.cx lib/money.cx` → `invoice 1500` (exit 0)
+- `cx tests.cx lib/money.cx` → `PASS no tax`, `PASS tax`, `PASS empty` (exit 0)

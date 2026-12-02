@@ -1,0 +1,10 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=125
+
+
+Fixed — the typo "Helo" is now "Hello", and the program prints "Hello, world".
+
+CHANGED: greet.cx
+TESTS: ran
+RESULT: pass

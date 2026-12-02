@@ -1,0 +1,3 @@
+
+
+Fixed. The bug was the loop condition `i < 5`, which stopped at 4 and summed only 1–4 (= 10). Changed it to `i <= 5` in `/spiffs/sum.cx`; the program now prints `15`.

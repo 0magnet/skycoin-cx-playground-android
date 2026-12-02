@@ -1,0 +1,10 @@
+
+
+Fixed. The broken file was **c.cx** — the statement `r = 3 +` had a dangling `+` operator, which is a syntax error. I changed it to `r = 3`.
+
+Now `one() + two() + three()` = 1 + 2 + 3, and running all three files together prints `6` with exit code 0:
+
+```
+exit code 0
+stdout: 6
+```

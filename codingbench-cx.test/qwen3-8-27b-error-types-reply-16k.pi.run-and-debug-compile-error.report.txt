@@ -1,0 +1,8 @@
+
+
+Fixed. The error was a typo in /spiffs/main.cx at line 8 — `nmae` instead of `name`. The program now runs and prints:
+
+```
+sensor ready
+sensor stopped
+```

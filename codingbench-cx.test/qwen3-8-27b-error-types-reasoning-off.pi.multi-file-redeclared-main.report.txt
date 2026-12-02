@@ -1,0 +1,1 @@
+Created /spiffs/stats.cx with `mean(values []i32) (m i32)`: sums the slice and divides by `len(values)` (integer division floors the result), with a guard for an empty slice. `cx main.cx stats.cx` prints `mean 4` and `mean 10` as expected; main.cx was not modified.

@@ -1,0 +1,9 @@
+Both checks pass.
+
+**/spiffs/count.cx** counts newlines in `data.txt`:
+- Reads the file via `os.ReadAllText("data.txt")`
+- Loops over each byte, comparing with `string.EqualityByByteValue(c, "\n")`
+- Increments a counter for each newline (every line ends with one, so count = line count)
+- Prints the result with `string.PrintLine(i32.str(count))`
+
+Verified it works on the original `data.txt` (prints `3`) and adapts to other files (prints `2` on a 2-line file).

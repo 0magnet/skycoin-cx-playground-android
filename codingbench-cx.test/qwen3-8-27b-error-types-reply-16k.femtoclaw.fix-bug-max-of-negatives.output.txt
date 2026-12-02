@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=186
+
+
+Fixed. `largest` now seeds `max` with `values[0]` and compares from index 1 onward, so it works for any non-empty list, including all-negative ones.
+
+Verification output:
+```
+11
+-2
+```

@@ -1,0 +1,1 @@
+Created `/spiffs/hello.cx` — a CX program that imports `sys/string` and calls `string.PrintLine("hello")` in `func main()`. It runs cleanly and prints `hello`.

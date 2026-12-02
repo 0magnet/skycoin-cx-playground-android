@@ -1,0 +1,9 @@
+
+
+Renamed `calc` to `invoiceTotal` in all three places:
+
+- `/spiffs/lib/money.cx` — function definition
+- `/spiffs/main.cx` — one call site
+- `/spiffs/tests.cx` — three call sites
+
+Both programs run with identical output (`invoice 1500`, all tests PASS) and all 7 checks pass.

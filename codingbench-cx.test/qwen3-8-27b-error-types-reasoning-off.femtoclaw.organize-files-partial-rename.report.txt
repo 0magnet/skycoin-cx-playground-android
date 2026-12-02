@@ -1,0 +1,7 @@
+Done. The rename is complete and both programs work as before:
+
+- `calc` → `invoiceTotal` in `/spiffs/lib/money.cx` (the definition)
+- Updated the call in `/spiffs/main.cx` — outputs `invoice 1500` ✓
+- Updated all three calls in `/spiffs/tests.cx` — all PASS ✓
+
+Both exit code 0 with no errors.

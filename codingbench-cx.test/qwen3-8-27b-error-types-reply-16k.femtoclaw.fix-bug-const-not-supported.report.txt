@@ -1,0 +1,12 @@
+
+
+Fixed `/spiffs/names.cx`. The problem: CX doesn't support `const`, so the program wouldn't build. I replaced it with a global `var maxLen i32 = 5` and added `global maxLen` inside `cut`, which is how CX functions reference globals.
+
+Verified output:
+```
+Alexa
+Bo
+Chris
+```
+
+The limit lives in one place (`maxLen`), so changing it changes every cut.

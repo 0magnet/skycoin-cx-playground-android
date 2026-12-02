@@ -1,0 +1,18 @@
+Done. `/spiffs/change.cx` is written and passing both checks.
+
+The program:
+- `coins(amount, values)` greedily takes the largest value first (`remaining / value`), appends the count of each value in order, and returns the `counts` slice.
+- `pay` prints the amount, then a `VALUE x COUNT` line for each coin actually used (largest first), then `coins N` with the total.
+
+Output:
+```
+87 cents:
+25 x 3
+10 x 1
+1 x 2
+coins 6
+30 cents:
+25 x 1
+5 x 1
+coins 2
+```

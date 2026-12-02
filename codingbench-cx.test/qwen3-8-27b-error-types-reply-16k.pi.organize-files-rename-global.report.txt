@@ -1,0 +1,8 @@
+
+
+Renamed `gCount` → `gTotal` in both files:
+
+- `/spiffs/state.cx` — global declaration
+- `/spiffs/main.cx` — the `global gTotal` line and all three uses in `main()`
+
+Verified: `cx main.cx state.cx` runs with exit code 0 and prints `20`, same as before.

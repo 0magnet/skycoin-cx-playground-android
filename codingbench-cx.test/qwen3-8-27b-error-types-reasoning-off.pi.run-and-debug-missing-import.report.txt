@@ -1,0 +1,1 @@
+Fixed. `report.cx` was missing the required import for the string package; added `import "sys/string"` after the package declaration. It now runs and prints `items 3` and `last pear`, and the check passes.

@@ -1,0 +1,14 @@
+
+
+Fixed. The only non-CX construct was `const`, which doesn't exist in this language:
+
+- `const maxLen i32 = 5` → global `var maxLen i32 = 5`
+- added `global maxLen` as the first line of `cut`, the only function using it
+
+`maxLen` remains the single place the limit of 5 lives — both the `ByteLength` comparison and the `SubstringByByteRange` end offset use it. The program builds and prints exactly:
+
+```
+Alexa
+Bo
+Chris
+```

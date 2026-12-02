@@ -1,0 +1,12 @@
+Done. `/spiffs/stock.cx` is created and all checks pass, with `inventory.csv` left untouched.
+
+**How it works:**
+- `os.ReadAllText("inventory.csv")` reads the file relative to the run folder; line 1 (the header) is skipped, and the split is done manually on the two first commas so lines with 2 or 4+ fields are rejected.
+- `isDecimal` validates qty/price are non-empty digit strings before parsing (empty/alpha fields would otherwise crash the runtime).
+- `value` sums qty×price; `most` tracks the largest quantity with strict `>`, so the first item wins a tie; `items` counts valid lines.
+
+**Test results:**
+- Real data → `value 15047`, `most pen`, `items 4` (pen and eraser tie at 40; first wins)
+- Header-only → `value 0`, `most none`, `items 0`
+- Malformed lines (`badline`, `a,5,10,9`, `c,,7`, `d,x,5`) → all skipped, `value 112`, `most b` (tie at 5, first wins), `items 3`
+- No trailing newline → works

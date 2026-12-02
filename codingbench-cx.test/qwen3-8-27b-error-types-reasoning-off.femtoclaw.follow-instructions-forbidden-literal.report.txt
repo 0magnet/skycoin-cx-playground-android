@@ -1,0 +1,13 @@
+All 12 checks pass. The program at `/spiffs/times.cx` works as required:
+
+- Prints the 7 times table from 1 to 12, one line each, in the format `"7 x N = P"` (e.g. `7 x 3 = 21`).
+- Every line is computed in a loop — `p` is calculated as `7 * n` inside a `for` loop.
+- No product of the table is written out in the source (no 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, or 84).
+- The only number literals in the file are `0`, `1`, `7`, and `12`.
+
+The output runs cleanly:
+```
+7 x 1 = 7
+...
+7 x 12 = 84
+```

@@ -1,0 +1,6 @@
+Fixed. Two bugs in `longestRun`:
+
+1. **Loop bound**: `i < len(values) - 1` stopped one element short (skipped the last element). Changed to `i < len(values)`.
+2. **Empty list**: `best = 1` was initialized unconditionally, so an empty slice printed 1 instead of 0. Now `best` starts at 0 and is set to 1 only when the list is non-empty.
+
+`/spiffs/runs.cx` now prints `3`, `4`, `1`, `0` and all checks pass.

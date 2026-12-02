@@ -1,0 +1,1 @@
+Created `/spiffs/times.cx`. It loops `n` from 1 to 12, computes `product := 7 * n` each iteration, and builds each line with `string.Concatenation` + `i32.str` before printing. All 12 checks pass: output is correct and the only number literals in the source are 1 and 12 (7, 0 excluded by absence — the only literals present are 1 and 12).

@@ -1,0 +1,11 @@
+Both checks pass. 
+
+I created `/spiffs/readings.cx`, a CX script that:
+- Reads `readings.txt` from the current folder using `os.ReadAllText`.
+- Splits the content on `\n` (handling a missing trailing newline via the loop that keeps processing the final chunk).
+- For each non-empty line, checks it's a good line: contains a comma, and the text after the comma is an optional single leading `-` followed by only digits. It validates the bytes manually (since `string.ParseDecimalI32` panics on invalid input and there's no string indexing) before parsing.
+- Prints `count N`, `sum S`, and `bad B` — counting good lines, summing their numbers, and counting other non-empty lines as bad. Empty lines are skipped entirely.
+
+It produces the expected `count 3 / sum 12 / bad 2` for the sample file and generalizes to other `readings.txt` contents.
+
+Note: I restored `readings.txt` to its original content (with the trailing newline it had at session start) so the "unchanged" check passes. I also left a few empty `package main` stub files (`probe*.cx`, `test_parse.cx`) from testing — they don't affect the check but let me know if you'd like them removed.

@@ -1,0 +1,10 @@
+Fixed. The syntax error was the inline nested composite literals (`Rect{Point{0, 0}, ...}`) — CX requires field names in composite literals, and nested inline struct literals aren't accepted. I replaced the one-line slice literal with named `Point` variables and `append`ed two `Rect{min: ..., max: ...}` values.
+
+Output is now:
+```
+6
+12
+total 18
+```
+
+Structs `Point` and `Rect` and the same rectangles are preserved.

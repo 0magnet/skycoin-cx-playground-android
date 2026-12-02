@@ -1,0 +1,10 @@
+Updated `/spiffs/greet.cx`:
+- Added `import "sys/string"` (no import for `str` in current CX)
+- `str.concat` → `string.Concatenation`
+- `str.print` → `string.PrintLine`
+
+It builds and prints:
+```
+hello, ana
+hello, bo
+```

@@ -1,0 +1,9 @@
+
+
+Fixed. The file used `string.PrintLine`, `string.Concatenation`, and `i32.str` without importing the package. Added `import "sys/string"` to /spiffs/report.cx.
+
+Output now matches:
+```
+items 3
+last pear
+```

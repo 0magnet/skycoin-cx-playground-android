@@ -1,0 +1,6 @@
+Done. I moved `greeting` into a new `/spiffs/util.cx` and removed it from `main.cx`, keeping both as `package main`.
+
+- `/spiffs/util.cx` now defines `greeting(name str) (text str)`.
+- `/spiffs/main.cx` keeps only `main()`, which still calls `greeting("Ana")`.
+
+`cx main.cx util.cx` prints the same as before: `Welcome, Ana`.

@@ -1,0 +1,10 @@
+
+
+Done. `/spiffs/wc.cx` ports `wc.go` to CX:
+
+- Reads `words.txt` from the run folder with `os.ReadAllText`; if it's missing, prints `no words` (same as the Go version).
+- Splits on spaces and newlines, treating runs of them as one separator.
+- Tracks the count and the first longest word (strictly longer replaces, so ties keep the earlier one).
+- Prints `words N` then `longest W`.
+
+Verified: on the sample words.txt it prints `words 9` / `longest quick` (tie with "jumps" broken in favor of the first), and edge tests (leading/trailing/double separators, whitespace-only file) behave correctly. `wc.go` and `words.txt` are untouched, and all 4 task checks pass.

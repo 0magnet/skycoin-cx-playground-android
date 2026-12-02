@@ -1,0 +1,8 @@
+
+
+Fixed and verified — output is now `3`, `4`, `1`, `0`. Two changes in `longestRun` in `/spiffs/runs.cx`:
+
+- **Loop bound**: `i < len(values) - 1` → `i < len(values)` — the old loop never examined the last element, so a trailing run (like `5, 7, 7, 7, 7`) was undercounted (gave 3 instead of 4).
+- **Initial values**: `best = 0`, `run = 0` with the comparison guarded by `i > 0` — previously `best` started at 1, so an empty list wrongly returned 1 instead of 0.
+
+`main` is untouched.

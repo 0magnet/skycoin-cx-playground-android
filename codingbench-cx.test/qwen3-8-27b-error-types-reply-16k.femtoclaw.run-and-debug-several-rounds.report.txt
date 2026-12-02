@@ -1,0 +1,18 @@
+
+
+Fixed. The output now matches exactly:
+
+```
+ana A
+bo B
+cy C
+dee A
+class average 84
+```
+
+Three bugs were in `grades.cx`:
+1. **Typo** — called `leter(...)` instead of `letter(...)`, which was the compile error in the log.
+2. **Off-by-one loop** — `i <= len(names)` ran one past the end; changed to `i < len(names)`.
+3. **Wrong thresholds** — used `score > 90` (etc.), so 90 would have been a B and 80 a C. Changed to `>= 90`, `>= 80`, `>= 70` per the grading rules.
+
+The scores were left untouched, and integer division (`336 / 4 = 84`) already floors the average correctly. Both checks pass.

@@ -1,0 +1,7 @@
+Fixed three bugs:
+
+1. **main.cx** — `best` printed `scores[2]` (60); changed to `scores[1]` (90).
+2. **stats.cx** — `countAtLeast` used `scores[i] > limit`, so a score of exactly 60 wasn't counted; changed to `>=`.
+3. **stats.cx** — `average` divided by `len(scores) - 1` (4) instead of `len(scores)` (5).
+
+Output now: `passed 4`, `average 70`, `best 90`.

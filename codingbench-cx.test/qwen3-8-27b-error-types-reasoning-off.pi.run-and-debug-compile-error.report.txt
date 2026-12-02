@@ -1,0 +1,1 @@
+Fixed. The log showed a compile error: line 8 referenced `nmae`, a typo of the variable `name`. Corrected it in `/spiffs/main.cx`, and the program now prints "sensor ready" and "sensor stopped".

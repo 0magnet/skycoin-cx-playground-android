@@ -1,0 +1,17 @@
+
+
+Done. `/spiffs/change.cx` implements greedy coin change (`coins`) and a printer that skips unused denominations. Verified output:
+
+```
+87 cents:
+25 x 3
+10 x 1
+1 x 2
+coins 6
+30 cents:
+25 x 1
+5 x 1
+coins 2
+```
+
+Decisions I made where the spec was silent: coin values passed in largest-to-smallest order so the greedy loop is a single pass; a denomination with zero use (e.g., 10 and 1 for 30 cents) gets no line, per "per coin value used".

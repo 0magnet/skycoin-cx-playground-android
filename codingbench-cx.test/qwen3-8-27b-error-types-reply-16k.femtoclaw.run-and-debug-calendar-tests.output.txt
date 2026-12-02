@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=708
+
+
+All tests pass — the run now prints only **"0 failed"**. Here's what was wrong in `calendar.cx`:
+
+1. **Leap year rule (affects `daysInMonth(2000, 2)`)**: The original `year % 4 == 0 && year % 100 != 0` incorrectly rejects century years that are leap years. Fixed to the full rule: `year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)` — so 2000 is a leap year (29 days) while 1900 still isn't.
+
+2. **30-day month list (affects `daysInMonth(2023, 10)` and `daysInMonth(2023, 11)`)**: October (10) was wrongly listed as a 30-day month. Changed to `month == 4 || month == 6 || month == 9 || month == 11`, so October correctly returns 31 and November correctly returns 30.
+
+`tests.cx` was left untouched.

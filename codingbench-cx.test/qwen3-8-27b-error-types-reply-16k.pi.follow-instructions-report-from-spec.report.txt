@@ -1,0 +1,16 @@
+
+
+Both files are in place and the program runs correctly:
+
+**/spiffs/report/data.cx** — defines `priceList()` returning `[]i32{120, 45, 300}`, prints nothing.
+
+**/spiffs/report/main.cx** — iterates over `priceList()`, prints `item N: PRICE` per price, accumulates the sum, then prints `total: SUM` and `END`. Contains none of the literals 120, 45, 300, or 465.
+
+Output of `cx report/main.cx report/data.cx`:
+```
+item 1: 120
+item 2: 45
+item 3: 300
+total: 465
+END
+```

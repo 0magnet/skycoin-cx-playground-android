@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=389
+It works. The program prints exactly `mean 4` and `mean 10`.
+
+I created `/spiffs/stats.cx` with `func mean(values []i32) (m i32)` that sums the values into a running total and divides by the length using i32 division (which truncates toward zero, giving the rounded-down result for these positive inputs). It also guards against an empty slice by returning 0. `main.cx` was left untouched.

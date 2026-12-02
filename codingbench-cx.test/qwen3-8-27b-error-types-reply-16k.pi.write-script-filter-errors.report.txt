@@ -1,0 +1,17 @@
+
+
+Done. Created `/spiffs/errors.cx`, which:
+
+- Reads `log.txt` via `os.ReadAllText("log.txt")`
+- Splits the content on `"\n"` using `string.ByteIndexOfFirstSubstring` (handles a final line without trailing newline too)
+- Prints `"<lineNum>: <line>"` for every line containing `ERROR`, with lines numbered from 1
+- Ends with `errors: N`
+
+For the sample log it prints:
+```
+2: ERROR disk full
+5: ERROR timeout
+errors: 2
+```
+
+Both task checks pass, and I verified it also works on other log contents.

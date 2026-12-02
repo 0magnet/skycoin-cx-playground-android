@@ -1,0 +1,1 @@
+Created /spiffs/primes.cx — it tests each number 2–29 for primality (trial division up to √n) and prints `2 3 5 7 11 13 17 19 23 29` on one line. Both checks pass.

@@ -1,0 +1,1 @@
+Created `/spiffs/times.cx` — all 12 checks pass. It loops `n` from 1 to 12, computes `7 * n`, and builds each line with nested `string.Concatenation` calls (since it takes only two arguments). The only number literals are 1, 7, and 12.

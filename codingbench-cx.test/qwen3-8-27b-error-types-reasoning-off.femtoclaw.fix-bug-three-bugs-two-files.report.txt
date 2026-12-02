@@ -1,0 +1,7 @@
+All three lines match the expected output. Here's a summary of the three bugs I fixed:
+
+1. **`countAtLeast`** (stats.cx): `scores[i] > limit` → `scores[i] >= limit`. The score of 60 should count as "passed" (at least 60), but strict `>` excluded it, giving 3 instead of 4.
+
+2. **`average`** (stats.cx): `total / (len(scores) - 1)` → `total / len(scores)`. Dividing by 4 (n−1) instead of 5 (n) gave 87 instead of 70.
+
+3. **`main`** (main.cx): `scores[2]` (hardcoded index, value 60) → a proper loop finding the maximum value (90).

@@ -1,0 +1,19 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=766
+
+
+Done. All 4 checks pass. Here's what I created in `/spiffs/report.cx`:
+
+- **`orderTotal(o Order) (cents i32)`** — sums `price × quantity` (`cents × qty`) over the order's items.
+- **`printReport(orders []Order)`** — prints `order ID: CENTS` for each order, then the biggest-order line using a strict `>` comparison with the first order initialized first, so the first order wins any tie on total quantity.
+
+Output:
+```
+order 1: 900
+order 2: 900
+order 3: 500
+biggest order 2 with 5 items
+```
+
+Note the tie-breaking matters here: order 2 (1+4) and order 3 (5) both total 5 items, and order 2 correctly wins as the first. Only `report.cx` was created; `main.cx`, `types.cx`, and `orders.cx` are untouched, and the functions work generically for any `orders.cx`.

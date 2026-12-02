@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=355
+
+
+Fixed. The bug was in the `fahrenheit` function: the conversion formula was inverted, using `celsius * 5 / 9 + 32` instead of the correct `celsius * 9 / 5 + 32`. That's why 100°C gave 87 (100·5/9 + 32) instead of 212.
+
+I changed the formula to `f = celsius * 9 / 5 + 32`, left the checks in `main` untouched, and verified: all 3 checks now print PASS.

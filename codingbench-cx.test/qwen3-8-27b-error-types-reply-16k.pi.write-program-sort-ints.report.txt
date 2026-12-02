@@ -1,0 +1,14 @@
+
+
+Created `/spiffs/sort.cx`:
+
+- `sortInts(values []i32) (sorted []i32)` — copies the values into `sorted`, then sorts with a hand-rolled selection sort (no library sort).
+- `main` — sorts `[5, 3, 9, 1, 7, 3]`, prints the sorted values on one line, then `min M max X` from `sorted[0]` and the last element.
+
+Verified output:
+```
+1 3 3 5 7 9
+min 1 max 9
+```
+
+Both checks pass.

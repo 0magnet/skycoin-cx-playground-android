@@ -1,0 +1,1 @@
+Fixed. The broken file was `/spiffs/src/c.cx` — `r = 3 +` was an incomplete expression (dangling `+`). Changed it to `r = 3`. The program now prints `6`.

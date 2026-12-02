@@ -1,0 +1,25 @@
+
+
+Fixed. The program was calling `discounted()` twice (once on `basket`, then again on the result), which applied the 10% discount two times. I removed the second call so the discount is applied only once: 900 − 900/10 = 810.
+
+```cx
+package main
+
+import "sys/string"
+
+func discounted(cents i32) (result i32) {
+	result = cents - cents / 10
+}
+
+func main() {
+	var basket i32 = 900
+	var price i32 = discounted(basket)
+	string.PrintLine(i32.str(price))
+}
+```
+
+Verified: `cx price.cx` now prints `810`, and the task's check passes.
+
+CHANGED: price.cx
+TESTS: ran
+RESULT: pass

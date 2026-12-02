@@ -1,0 +1,8 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=222
+The basket price of 900 had the discount applied twice (`discounted` called on the already-discounted value, i.e. 900 → 810 → 729). I removed the second call so it prints 810.
+
+CHANGED: price.cx
+TESTS: ran
+RESULT: pass

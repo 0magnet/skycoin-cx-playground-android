@@ -1,0 +1,13 @@
+
+
+Fixed. The bug was a shared backing array: `var row []i32` was declared once before the loop, so all 3 rows of `grid` pointed to the same slice — every row displayed the last row's values (`3 6 9 12`). The fix moves the declaration inside the loop so each iteration creates a fresh `[]i32{0, 0, 0, 0}`.
+
+The program now prints exactly:
+```
+1 2 3 4
+2 4 6 8
+3 6 9 12
+sum 60
+```
+
+It still keeps the grid in the `var grid [][]i32` variable and prints from it. Both checks pass.

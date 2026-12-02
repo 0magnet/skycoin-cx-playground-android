@@ -1,0 +1,7 @@
+
+
+Fixed. The function now initializes `max = values[0]` instead of `max = 0`, so it works for any non-empty list. Output is now:
+```
+11
+-2
+```

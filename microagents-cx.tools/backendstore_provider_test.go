@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -259,5 +260,36 @@ func TestServeCacheMarksOnlyTheUpstreamCopy(t *testing.T) {
 	})
 	if string(stored) != providerTestRequest {
 		t.Fatalf("the store holds %s, want the port's request", stored)
+	}
+}
+
+func TestRequestLimitsSet(t *testing.T) {
+	body := []byte(`{"model":"m","max_tokens":4096,"messages":[]}`)
+	reasoning, err := ReasoningJSON("off")
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := requestLimitsSet(body, 16384, reasoning)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		MaxTokens int `json:"max_tokens"`
+		Reasoning struct {
+			Effort string `json:"effort"`
+		} `json:"reasoning"`
+	}
+	if err := json.Unmarshal(out, &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.MaxTokens != 16384 || got.Reasoning.Effort != "none" {
+		t.Fatalf("got %s", out)
+	}
+	openAI, err := OpenAIRequestFromAnthropic(out)
+	if err != nil || !strings.Contains(string(openAI), `"reasoning":{"effort":"none"}`) {
+		t.Fatalf("openai request %s, %v", openAI, err)
+	}
+	if _, err := ReasoningJSON("loud"); err == nil {
+		t.Fatal("unknown setting accepted")
 	}
 }

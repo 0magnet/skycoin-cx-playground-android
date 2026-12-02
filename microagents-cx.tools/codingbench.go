@@ -1,7 +1,7 @@
 // codingbench runs the micro agents on small coding tasks that they solve
 // with their file tools, through the memoizing model backend.
 //
-//	codingbench -mode record -run NAME [-scripted | -upstream URL] [-provider anthropic|openai|openrouter] [-model M] [-memo=false] [-repeats R] [-passes N] [-agents femtoclaw,mimiclaw,pi] [-pi DIR] [-api-key-file F]
+//	codingbench -mode record -run NAME [-scripted | -upstream URL] [-provider anthropic|openai|openrouter] [-model M] [-memo=false] [-repeats R] [-passes N] [-agents femtoclaw,mimiclaw,pi] [-pi DIR] [-api-key-file F] [-max-reply-tokens N] [-reasoning off|low|default]
 //	codingbench -mode replay -run NAME [-status FILE]
 //	codingbench -mode agents -run NAME
 //
@@ -76,38 +76,40 @@ type task struct {
 }
 
 type config struct {
-	root          string
-	runs          string
-	run           string
-	beforeDir     string
-	cx            string
-	backendstore  string
-	upstream      string
-	apiKeyEnv     string
-	apiKeyFile    string
-	provider      string
-	model         string
-	memo          bool
-	cache         bool
-	maxCostUSD    float64
-	scripted      bool
-	repeats       int
-	passes        int
-	status        string
-	taskNames     []string
-	tasksGiven    bool
-	tasks         []task
-	agents        []string
-	harness       string
-	metricsOut    string
-	metricsInputs []string
-	compareRuns   []string
-	browser       string
-	agentsGiven   bool
-	piDir         string
-	priceList     string
-	bwrap         string
-	codeTools     []string
+	root           string
+	runs           string
+	run            string
+	beforeDir      string
+	cx             string
+	backendstore   string
+	upstream       string
+	apiKeyEnv      string
+	apiKeyFile     string
+	provider       string
+	model          string
+	memo           bool
+	cache          bool
+	maxCostUSD     float64
+	maxReplyTokens int
+	reasoning      string
+	scripted       bool
+	repeats        int
+	passes         int
+	status         string
+	taskNames      []string
+	tasksGiven     bool
+	tasks          []task
+	agents         []string
+	harness        string
+	metricsOut     string
+	metricsInputs  []string
+	compareRuns    []string
+	browser        string
+	agentsGiven    bool
+	piDir          string
+	priceList      string
+	bwrap          string
+	codeTools      []string
 	// conditionVary names what -mode conditions lets differ besides the
 	// labeled condition: "" for nothing, or "model".
 	conditionVary string
@@ -145,6 +147,8 @@ func codingbenchMain() {
 	flag.BoolVar(&c.memo, "memo", true, "keep the replies in the backend store; false passes every request through, the tapes still record them")
 	flag.BoolVar(&c.cache, "cache", true, "record with -upstream: serve marks the system prompt for prompt caching (anthropic only); the tapes keep the request unmarked")
 	flag.Float64Var(&c.maxCostUSD, "max-cost-usd", 5, "record with -upstream: stop the run once the replies have cost more than this many US dollars, 0 for no limit")
+	flag.IntVar(&c.maxReplyTokens, "max-reply-tokens", defaultMaxReplyTokens, "record: max_tokens of every model request, the agents send 4096; another value is set by serve on the forwarded copy, and the tapes keep the agents' request")
+	flag.StringVar(&c.reasoning, "reasoning", "default", "record with -provider openrouter: off or low turns the model's reasoning off or down in every request, default leaves it as the model has it")
 	flag.BoolVar(&c.scripted, "scripted", false, "record against the stub with each task's solution.json")
 	flag.IntVar(&c.repeats, "repeats", 1, "record: runs of each agent on each task")
 	flag.IntVar(&c.passes, "passes", 0, "record: runs out of -repeats that must solve a task for it to count as solved, default all of them")
@@ -301,6 +305,12 @@ func (c *config) runSettingsWrite() error {
 	if len(c.codeTools) > 0 {
 		text += "code-tools\t" + strings.Join(c.codeTools, ",") + "\n"
 	}
+	if c.maxReplyTokens != defaultMaxReplyTokens {
+		text += fmt.Sprintf("max-reply-tokens\t%d\n", c.maxReplyTokens)
+	}
+	if c.reasoning != "" && c.reasoning != "default" {
+		text += "reasoning\t" + c.reasoning + "\n"
+	}
 	text += "tasks\t" + strings.Join(c.taskNames, ",") + "\n"
 	return os.WriteFile(filepath.Join(c.runs, c.run+".run.txt"), []byte(text), 0o644)
 }
@@ -331,6 +341,10 @@ func (c *config) runSettingsRead() error {
 			if !c.agentsGiven {
 				c.agents = strings.Split(value, ",")
 			}
+		case "max-reply-tokens":
+			c.maxReplyTokens, err = strconv.Atoi(value)
+		case "reasoning":
+			c.reasoning = value
 		case "code-tools":
 			c.codeTools, err = codeToolsParse(value)
 		default:
@@ -526,6 +540,12 @@ func (c *config) backendStart(work string, extra []string) (*server, *server, er
 		upstream = stub.url + "/v1/messages"
 	}
 	serveArgs := []string{"serve", "-provider", c.provider, "-model", c.model, "-cache=" + strconv.FormatBool(c.cache && !c.scripted), "-listen", "127.0.0.1:18080", "-upstream", upstream, "-api-key-env", c.apiKeyEnv}
+	if c.maxReplyTokens != defaultMaxReplyTokens {
+		serveArgs = append(serveArgs, "-max-tokens", strconv.Itoa(c.maxReplyTokens))
+	}
+	if c.reasoning != "" && c.reasoning != "default" {
+		serveArgs = append(serveArgs, "-reasoning", c.reasoning)
+	}
 	if c.memo {
 		serveArgs = append(serveArgs, "-store", "store.bolt", "-mode", "record")
 	} else {
@@ -1339,3 +1359,6 @@ func (c *config) tasksRecordedKeep(names []string) {
 	}
 	c.tasks = kept
 }
+
+// defaultMaxReplyTokens is the max_tokens the agents send themselves.
+const defaultMaxReplyTokens = 4096

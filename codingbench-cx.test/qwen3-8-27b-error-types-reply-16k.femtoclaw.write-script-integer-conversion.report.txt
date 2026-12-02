@@ -1,0 +1,9 @@
+
+
+Created /spiffs/usage.cx. It reads `usage.txt` (relative to the run folder), parses each line as an i64 (so values up to 9,000,000,000 are handled), and prints:
+
+- `lines N` — number of lines
+- `sum S` — sum of all values
+- `avg A` — sum ÷ lines floored, or `avg 0` for an empty file
+
+Verified against the provided usage.txt (1200, 800, 35): outputs `lines 3`, `sum 2035`, `avg 678`, and both task checks pass.

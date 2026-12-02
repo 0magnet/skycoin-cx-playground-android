@@ -1,0 +1,13 @@
+Done. All 9 checks pass.
+
+- `/spiffs/report/data.cx` — defines `priceList() (prices []i32)` returning `120, 45, 300`; prints nothing.
+- `/spiffs/report/main.cx` — iterates over `priceList()`, prints `item N: PRICE` per price (N from 1), accumulates the sum, then prints `total: 465` and `END`. Contains no literal numbers, so none of 120/45/300/465 appear in it.
+
+Output of `cx report/main.cx report/data.cx`:
+```
+item 1: 120
+item 2: 45
+item 3: 300
+total: 465
+END
+```

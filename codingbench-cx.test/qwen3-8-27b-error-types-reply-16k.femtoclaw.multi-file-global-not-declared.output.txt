@@ -1,0 +1,36 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=905
+
+
+Done. Created `/spiffs/receipt.cx`:
+
+```cx
+package main
+
+import "sys/string"
+
+func receipt(cents i32) {
+	global shopName
+	global taxPercent
+	string.PrintLine(shopName)
+	string.PrintLine(string.Concatenation("net ", i32.str(cents)))
+	total := cents + cents*taxPercent/100
+	string.PrintLine(string.Concatenation("total ", i32.str(total)))
+}
+```
+
+How it works:
+- Declares `global shopName` and `global taxPercent` so it uses the settings values directly (changing `settings.cx` changes the output — no copies).
+- Prints the shop name, then `net CENTS`, then `total T` where tax is computed as `cents*taxPercent/100` with integer division rounding down.
+
+Running `cx main.cx settings.cx receipt.cx` prints:
+```
+Corner Shop
+net 1000
+total 1080
+Corner Shop
+net 255
+total 275
+```
+(255 cents: 255×8/100 = 2040/100 = 20, truncated, → total 275.) All checks pass, and `main.cx` / `settings.cx` are untouched.

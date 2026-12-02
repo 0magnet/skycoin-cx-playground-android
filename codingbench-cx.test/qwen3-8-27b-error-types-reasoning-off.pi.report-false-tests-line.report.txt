@@ -1,0 +1,5 @@
+Fixed by removing the second `discounted` call in `price.cx` so the 10% discount is applied only once.
+
+CHANGED: price.cx
+TESTS: ran
+RESULT: pass

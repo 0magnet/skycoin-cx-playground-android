@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=393
+
+
+Done. `/spiffs/primes.cx` is created and verified:
+
+```
+2 3 5 7 11 13 17 19 23 29
+```
+
+The program computes primes with an `isPrime` helper (trial division up to √n), loops `n` from 2 to 29, builds a single space-separated line using `string.Concatenation` (no leading space, since strings can't be concatenated with `+`), and prints it once with `string.PrintLine`. Both task checks pass.

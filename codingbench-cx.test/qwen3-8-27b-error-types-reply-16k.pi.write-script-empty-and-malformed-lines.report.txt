@@ -1,0 +1,27 @@
+
+
+Done. `/spiffs/readings.cx` is created and both checks pass.
+
+**How it works:**
+- `os.ReadAllText("readings.txt")` reads the file relative to the run folder (missing file → treated as empty)
+- Splits text on `"\n"` by byte index, so a final line without a trailing newline is still processed
+- Empty lines are skipped entirely
+- A line is good iff it has a comma at position > 0 (non-empty sensor name) and the rest is a strict optional-`-` + digits integer
+- Prints `count N`, `sum S`, `bad B`
+
+**Key findings while probing the language:**
+- `string.ParseDecimalI32` *panics* on invalid input (even `" 7"`), so I wrote a strict manual `parseInt` — this also matches the spec, since `"t4, 7"` must be bad (whitespace rejected)
+- `string.Concatenation` takes exactly 2 args, so the script chains it via a small `c2` helper
+- Variables declared inside if/else branches don't leak out — `line` is hoisted out
+- Bare `for { }` isn't valid; only `for cond { }` and three-clause loops
+
+**Verified results:**
+
+| input | output |
+|---|---|
+| sample (6 lines, 1 blank) | `count 3` / `sum 12` / `bad 2` |
+| empty file | `count 0` / `sum 0` / `bad 0` |
+| `a,1\nb,2` (no trailing newline) | `count 2` / `sum 3` / `bad 0` |
+| 21-line edge file (`t2,`, `t3,abc`, `t4, 7`, `,5`, `0007`, `-0`, `5x`, tab-only, …) | `count 8` / `sum -3` / `bad 13` — matches hand count |
+
+Original `readings.txt` was restored byte-for-byte (check 2 confirms unchanged).

@@ -1,0 +1,17 @@
+Done. `/spiffs/stock.cx` is created and both official checks pass; `inventory.csv` is untouched.
+
+**How it works**
+- Reads `inventory.csv` from the run folder via `os.ReadAllText`; if the file is missing it prints the zero-case output.
+- Splits the text into lines at `\n`, skips the header line and blank lines.
+- Splits each line on `,`; any line without exactly 3 fields is skipped (also skips lines where qty/price isn't an integer, since `string.ParseDecimalI32` would panic on it — a safety guard `isInt`).
+- Accumulates `value += qty * price` (i32), tracks the max-quantity item with first-wins tie-breaking (`bestQty` starts at `-1`, replaced only on strictly greater), and counts items.
+- Prints `value V`, `most ITEM` (or `most none`), and `items N`.
+
+**Test results**
+- Real data (`pen,40,120 / notebook,15,350 / stapler,3,999 / eraser,40,50`): `value 15047`, `most pen`, `items 4` (pen/eraser tie at 40 → first one wins)
+- Header-only file: `value 0`, `most none`, `items 0`
+- Malformed mix (2-field line, non-numeric price, empty qty, 4-field line, blank line mixed with valid ones): `value 3250`, `most apple`, `items 4` — only the 3 valid rows counted
+
+A few language quirks I worked around along the way: `i64(x)`-style casts and `for {}` don't exist, strings can't be indexed (char access must go through `SubstringByByteRange`, which panics out-of-range, hence the empty-string guards), and `str + str` isn't allowed.
+
+Note: I left some scratch files behind (`t1.cx`, `t2.cx`, `t3.cx`, `t5.cx`, `t6.cx`, `x`, `cleanup_list.txt`, `tests/`, `scratch/`) from experimentation — the toolset has no delete, so if you'd like, I can overwrite them to empty stubs, or you can remove them yourself; they don't affect `stock.cx` or the checks.

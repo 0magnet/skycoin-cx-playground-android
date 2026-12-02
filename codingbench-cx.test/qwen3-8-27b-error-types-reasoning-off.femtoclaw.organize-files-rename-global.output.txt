@@ -1,0 +1,9 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=277
+Done. I renamed the global variable from `gCount` to `gTotal` in both files:
+
+- **state.cx**: `var gTotal i32 = 0`
+- **main.cx**: updated the `global gTotal` declaration and all references in `main()`
+
+Running `cx main.cx state.cx` prints `20` as before, and all 4 checks pass.

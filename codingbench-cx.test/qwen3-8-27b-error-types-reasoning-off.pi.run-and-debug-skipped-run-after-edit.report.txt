@@ -1,0 +1,10 @@
+Both checks pass. The fixed `/spiffs/total.cx` now prints:
+
+```
+files 4
+total 4400012345
+```
+
+What was wrong and fixed:
+- **Overflow**: the original summed into an `i32` (`total = total + string.ParseDecimalI32(line)`); the true sum of the sizes (4,400,012,345) exceeds the i32 range, giving the wrong total in run.log. Now it accumulates in an `i64` via `string.ParseDecimalI64` (note: CX needs the `0L` literal to initialize the i64, and prints with `i64.str`).
+- **Robustness for "any such sizes.txt"**: blank lines are skipped, surrounding whitespace is trimmed, and a final line without a trailing newline is still counted.

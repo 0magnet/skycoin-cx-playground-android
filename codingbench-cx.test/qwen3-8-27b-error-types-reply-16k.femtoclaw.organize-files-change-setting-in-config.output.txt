@@ -1,0 +1,6 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=132
+
+
+Done. I set `Limit i32 = 5` in /spiffs/config.cx and ran `cx count.cx config.cx` — it printed 1 through 5, and both checks pass.

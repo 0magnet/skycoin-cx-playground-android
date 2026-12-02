@@ -1,0 +1,1 @@
+Created /spiffs/hello.cx and verified it compiles and prints `hello`.

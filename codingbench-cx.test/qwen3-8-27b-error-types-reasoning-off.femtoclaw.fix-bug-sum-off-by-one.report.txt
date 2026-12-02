@@ -1,0 +1,1 @@
+Fixed. The loop condition `i < 5` only summed 1+2+3+4 = 10. Changed it to `i <= 5` so it now sums 1 through 5, correctly printing **15**.

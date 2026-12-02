@@ -1,0 +1,1 @@
+Done. `greeting` now lives in `/spiffs/util.cx`, and `main.cx` only keeps `main()`. Running `cx main.cx util.cx` prints `Welcome, Ana` — same as before.

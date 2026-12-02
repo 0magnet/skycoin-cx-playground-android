@@ -1,0 +1,7 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=307
+Fixed. The issue was that `max` was initialized to `0`, so all-negative lists would never update it. I changed it to initialize `max` to `values[0]` and start the loop from `i := 1`, which works correctly for any non-empty list:
+
+- `largest([]i32{4, 11, 7})` → `11`
+- `largest([]i32{-8, -2, -5})` → `-2`

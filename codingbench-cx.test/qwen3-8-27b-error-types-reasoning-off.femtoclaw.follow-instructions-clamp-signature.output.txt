@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=265
+All done. I added the `clamp` function to `/spiffs/lib.cx` with the exact signature `func clamp(x i32, low i32, high i32) (r i32)`, keeping `double` intact and leaving `main.cx` unchanged. Running `cx main.cx lib.cx` prints:
+
+```
+0
+5
+10
+```
+
+All 4 task checks pass.

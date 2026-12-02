@@ -1,0 +1,10 @@
+Created `/spiffs/sum.cx`. It reads `scores.csv` via `os.ReadAllText`, splits on newline bytes, skips the header, and accumulates per-name sums (in first-appearance order) plus an overall total using i64s. Output for the sample file:
+
+```
+ana 15
+bo 8
+cy 3
+total 26
+```
+
+Checks pass.

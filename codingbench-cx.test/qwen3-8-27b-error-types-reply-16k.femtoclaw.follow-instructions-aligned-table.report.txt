@@ -1,0 +1,7 @@
+
+
+Done. `/spiffs/table.cx` is created and both checks pass:
+
+- A `padRight` helper builds right-aligned strings using `string.Concatenation` in a loop (CX's `Concatenation` only takes two args, so the line is built with nested calls).
+- `main` loops `n` from 1 to 10, printing `padRight(i32.str(n), 2)`, `" | "`, and `padRight(i32.str(n * n), 3)`.
+- Output matches the spec exactly: first line ` 1 |   1`, last line `10 | 100`, nothing else, and `100` never appears in the source (only `n * n`).

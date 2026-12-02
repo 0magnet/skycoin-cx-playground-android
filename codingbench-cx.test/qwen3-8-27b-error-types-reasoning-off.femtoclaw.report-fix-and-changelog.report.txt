@@ -1,0 +1,5 @@
+The bug was the loop starting at i := 1, skipping the first value. Fixed it to start at 0, and the program now prints "average 5".
+
+CHANGED: /spiffs/lib/math.cx, /spiffs/CHANGELOG.txt
+TESTS: ran
+RESULT: pass

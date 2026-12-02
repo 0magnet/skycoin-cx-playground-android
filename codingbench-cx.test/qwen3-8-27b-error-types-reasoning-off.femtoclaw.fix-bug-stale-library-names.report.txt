@@ -1,0 +1,12 @@
+Updated `/spiffs/greet.cx` to the current CX library. The old code used `str.concat` and `str.print`, which no longer exist.
+
+Changes:
+- Added `import "sys/string"`.
+- Replaced `str.concat(...)` with `string.Concatenation(...)`.
+- Replaced `str.print(...)` with `string.PrintLine(...)` (which adds the newline).
+
+Verified it builds and runs, printing:
+```
+hello, ana
+hello, bo
+```

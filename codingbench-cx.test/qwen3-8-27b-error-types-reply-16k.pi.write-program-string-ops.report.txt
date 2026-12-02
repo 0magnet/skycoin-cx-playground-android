@@ -1,0 +1,8 @@
+Done. `/spiffs/unique.cx` reads `names.txt` (relative to the run folder), strips whitespace from each line, tracks names in a `unique` slice, and skips repeats via a `contains` helper using `string.EqualityByByteValue`. It joins the first-appearance order with `", "` on one line, then prints `unique N`.
+
+Output for the current file (`ana bo ana cy bo ana`):
+```
+ana, bo, cy
+unique 3
+```
+Both checks pass.

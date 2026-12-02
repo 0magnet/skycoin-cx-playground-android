@@ -1,0 +1,10 @@
+
+
+Done. All 4 checks pass. `/spiffs/wc.cx` ports the Go program:
+
+- **Reads** `words.txt` via `os.ReadAllText`; prints `no words` when the file is missing (matching `wc.go`'s error path).
+- **Tokenizes** byte-by-byte with a small `isSpaceByte` helper (space, newline, tab, CR), so runs of any whitespace count as one separator — same semantics as `strings.Fields`.
+- **Tracks** the word count and the first longest word (only replaces on strictly greater length, so ties keep the first).
+- **Prints** `words N` then `longest W` using `string.Concatenation` + `string.PrintLine`.
+
+Verified against the sample (`words 9` / `longest quick`), a tie/whitespace-run case (`  zz aa zz  bb\/cc` → `words 5` / `longest zz`), and the missing-file case. `wc.go` and `words.txt` are untouched.

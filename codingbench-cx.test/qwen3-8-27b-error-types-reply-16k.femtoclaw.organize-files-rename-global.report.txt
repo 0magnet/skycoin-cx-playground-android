@@ -1,0 +1,7 @@
+
+
+Done. Renamed `gCount` → `gTotal` in both files:
+- `/spiffs/state.cx`: `var gTotal i32 = 0`
+- `/spiffs/main.cx`: `global gTotal` and all uses updated
+
+Ran `cx main.cx state.cx` — prints `20` as before, and all 4 checks pass.

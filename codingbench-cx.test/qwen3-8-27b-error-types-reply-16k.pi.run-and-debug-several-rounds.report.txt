@@ -1,0 +1,17 @@
+
+
+Fixed. All checks pass. Three bugs in `grades.cx`:
+
+1. **Comparison operators** — `score > 90`, `> 80`, `> 70` made 90 a B and 80 a C. Changed to `>= 90`, `>= 80`, `>= 70` so 90+ → A, 80+ → B, 70+ → C.
+2. **Typo** — the call was `leter(scores[i])`, but the function is `letter`.
+3. **Off-by-one loop** — `i <= len(names)` reads one past the end and added a bogus element to the total; now `i < len(names)`.
+
+Scores left untouched, and the output is now exactly:
+
+```
+ana A
+bo B
+cy C
+dee A
+class average 84
+```

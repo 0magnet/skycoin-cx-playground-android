@@ -1,0 +1,11 @@
+
+
+Added `clamp` to /spiffs/lib.cx, keeping `double` and leaving main.cx untouched. Running `cx main.cx lib.cx` prints:
+
+```
+0
+5
+10
+```
+
+All 4 checks pass.

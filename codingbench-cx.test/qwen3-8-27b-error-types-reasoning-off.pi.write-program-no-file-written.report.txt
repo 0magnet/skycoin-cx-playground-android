@@ -1,0 +1,19 @@
+Done. Created `/spiffs/change.cx`:
+
+- `func coins(amount i32, values []i32) (counts []i32)` — greedy from largest value to smallest, returning counts per coin value in the same order.
+- `main` runs it for 87 and 30 cents with values `{25, 10, 5, 1}`.
+
+Output:
+```
+87 cents:
+25 x 3
+10 x 1
+1 x 2
+coins 6
+30 cents:
+25 x 1
+5 x 1
+coins 2
+```
+
+Only lines for coin values actually used are printed; both checks pass.

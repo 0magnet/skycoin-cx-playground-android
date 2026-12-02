@@ -1,0 +1,7 @@
+
+
+Done. Changed the limit in settings.cx from 10 to 25. The program now prints "limit 25".
+
+CHANGED: settings.cx
+TESTS: ran
+RESULT: pass

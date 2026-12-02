@@ -1,0 +1,3 @@
+
+
+Done. Changed the version from "1.0" to "1.1" in /spiffs/app.cx — nothing else was modified. Both checks pass.

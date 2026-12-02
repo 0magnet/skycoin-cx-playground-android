@@ -1,0 +1,7 @@
+Fixed /spiffs/grades.cx:
+
+1. **Typo**: `leter` → `letter` (the compile error)
+2. **Boundary thresholds**: `>` → `>=` so 90 is an A, 80 a B, 70 a C
+3. **Loop off-by-one**: `i <= len(names)` → `i < len(names)` to avoid an out-of-range read
+
+Output now matches exactly, including `class average 84` (integer division 336/4 floors it). Both checks pass.

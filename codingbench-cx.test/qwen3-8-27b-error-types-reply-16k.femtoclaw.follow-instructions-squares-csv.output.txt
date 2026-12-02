@@ -1,0 +1,12 @@
+--- outbound channel=telegram chat_id=1 bytes=19
+femto is working...
+--- outbound channel=telegram chat_id=1 bytes=346
+
+
+Created `/spiffs/squares.cx`. It loops `n` from 1 to 5, computes each square as `n * n`, converts with `i32.str`, and joins parts with commas (added only when the line is non-empty, so no trailing comma).
+
+Verified output:
+```
+1,4,9,16,25
+```
+Exactly one line, no spaces, no trailing comma, and the numbers 16 and 25 never appear in the source.

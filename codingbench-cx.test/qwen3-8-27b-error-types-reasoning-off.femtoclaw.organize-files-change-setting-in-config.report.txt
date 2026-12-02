@@ -1,0 +1,9 @@
+Done. I set `Limit` to 5 in `/spiffs/config.cx`, and running `cx count.cx config.cx` now prints:
+
+```
+1
+2
+3
+4
+5
+```

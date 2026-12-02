@@ -1,0 +1,11 @@
+
+
+All checks pass. 
+
+Created `/spiffs/usage.cx`:
+- Reads `usage.txt` with `os.ReadAllText` (relative to the run folder)
+- Splits on `"\n"`, counting only non-empty lines (so the trailing newline doesn't add a phantom line, and it also tolerates a missing final newline)
+- Uses i64 (`0L` literals, `string.ParseDecimalI64`, `i64.str`) so sums of 9,000,000,000-per-line fit
+- Prints `lines N`, `sum S`, and `avg A` via floor division (`avg 0` when no lines)
+
+Verified against: the original file (3/2035/678), a big-value file (sum 18,000,000,000), an empty file (0/0/0), and a file without a trailing newline.

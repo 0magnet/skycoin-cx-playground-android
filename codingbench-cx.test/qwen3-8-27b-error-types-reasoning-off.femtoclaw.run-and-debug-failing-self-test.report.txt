@@ -1,0 +1,6 @@
+All checks pass. The bug was in the `fahrenheit` function: the conversion formula was inverted.
+
+- **Before (buggy):** `f = celsius * 5 / 9 + 32`
+- **After (fixed):** `f = celsius * 9 / 5 + 32`
+
+Since CX uses integer arithmetic, `celsius * 9 / 5` works correctly for the test values (0→32, 100→212, −40→−40).

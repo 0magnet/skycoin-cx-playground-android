@@ -1,0 +1,7 @@
+Created `/spiffs/primes.cx`. It uses an `isPrime` helper (checks divisibility up to d*d for each n) to test each number 2–29, builds the output line with `string.Concatenation`, and prints it. Verified output:
+
+```
+2 3 5 7 11 13 17 19 23 29
+```
+
+All checks pass.

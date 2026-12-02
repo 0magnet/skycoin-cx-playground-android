@@ -1,0 +1,11 @@
+
+
+Fixed. The program was using `string.PrintLine` and `string.Concatenation` without importing the package. I added `import "sys/string"` at the top of `report.cx`.
+
+Now it runs cleanly and prints exactly:
+```
+items 3
+last pear
+```
+
+The check passes. ✅

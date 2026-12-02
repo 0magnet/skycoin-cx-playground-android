@@ -180,6 +180,7 @@ type anthropicTool struct {
 type anthropicRequest struct {
 	Model     string              `json:"model"`
 	MaxTokens int                 `json:"max_tokens,omitempty"`
+	Reasoning json.RawMessage     `json:"reasoning,omitempty"`
 	System    anthropicSystemText `json:"system,omitempty"`
 	Messages  []anthropicMessage  `json:"messages"`
 	Tools     []anthropicTool     `json:"tools,omitempty"`
@@ -253,6 +254,7 @@ type openAITool struct {
 type openAIRequest struct {
 	Model     string          `json:"model"`
 	MaxTokens int             `json:"max_tokens,omitempty"`
+	Reasoning json.RawMessage `json:"reasoning,omitempty"`
 	Messages  []openAIMessage `json:"messages"`
 	Tools     []openAITool    `json:"tools,omitempty"`
 }
@@ -315,7 +317,7 @@ func OpenAIRequestFromAnthropic(body []byte) ([]byte, error) {
 	if err := json.Unmarshal(body, &in); err != nil {
 		return nil, err
 	}
-	out := openAIRequest{Model: in.Model, MaxTokens: in.MaxTokens}
+	out := openAIRequest{Model: in.Model, MaxTokens: in.MaxTokens, Reasoning: in.Reasoning}
 	if in.System != "" {
 		out.Messages = append(out.Messages, openAIMessage{Role: "system", Content: stringPointer(string(in.System))})
 	}
@@ -533,4 +535,36 @@ func StubReplyInFormat(format string, body []byte) (int, []byte, error) {
 // completions.
 func providerOpenAIFormat(provider string) bool {
 	return provider == ProviderOpenAI || provider == ProviderOpenRouter
+}
+
+// ReasoningJSON is the OpenRouter reasoning request field of a -reasoning
+// setting, or nil for default. off is effort none, which turns reasoning
+// off, and low is effort low
+// (https://openrouter.ai/docs/use-cases/reasoning-tokens).
+func ReasoningJSON(setting string) (json.RawMessage, error) {
+	switch setting {
+	case "", "default":
+		return nil, nil
+	case "off":
+		return json.RawMessage(`{"effort":"none"}`), nil
+	case "low":
+		return json.RawMessage(`{"effort":"low"}`), nil
+	}
+	return nil, fmt.Errorf("unknown reasoning %q, want off, low or default", setting)
+}
+
+// requestLimitsSet returns the request with its max_tokens and reasoning
+// fields replaced when set, keeping the other fields as they are.
+func requestLimitsSet(body []byte, maxTokens int, reasoning json.RawMessage) ([]byte, error) {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(body, &fields); err != nil {
+		return nil, err
+	}
+	if maxTokens > 0 {
+		fields["max_tokens"], _ = json.Marshal(maxTokens)
+	}
+	if reasoning != nil {
+		fields["reasoning"] = reasoning
+	}
+	return json.Marshal(fields)
 }

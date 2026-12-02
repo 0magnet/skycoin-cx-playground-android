@@ -1,0 +1,7 @@
+
+
+Created /spiffs/squares.cx. It builds the line in a `for` loop, joining with commas only between elements, and `i * i` computes each square — the source contains no 16 or 25. Verified output:
+
+```
+1,4,9,16,25
+```

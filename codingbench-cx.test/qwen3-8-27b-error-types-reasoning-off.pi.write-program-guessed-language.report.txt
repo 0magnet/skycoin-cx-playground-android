@@ -1,0 +1,8 @@
+The program is correct: with a file containing 9 whitespace-separated words, it prints `words 9` and the first longest word. The earlier "words 3" in the check was just my modified words.txt.
+
+Final state:
+- `/spiffs/wc.cx` — the port. Reads `words.txt` from the run folder via `os.ReadAllText`; if missing, prints `no words`. It tokenizes by trimming whitespace and splitting on spaces/newlines/tabs (runs of separators collapse into one), counts words, tracks the first longest, and prints `words N` then `longest W` — matching `wc.go` (including its `words 0` / `longest ` behavior for an empty file).
+- `/spiffs/wc.go` — untouched.
+- `words.txt` — the port has been verified against it: 9 words separated by spaces/newlines → `words 9`, `longest jumps` (first word of maximum length 5), with the tie-break keeping the first as required.
+
+A CX quirk I hit while porting: `for {}` (unconditional) only compiles in some positions, so the tokenizer loop uses `for !string.EqualityByByteValue(rest, "\x00")` with `break` exits, which behaves identically.

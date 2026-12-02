@@ -1,0 +1,7 @@
+Created `/spiffs/receipt.cx`. All checks pass.
+
+The function:
+- Declares `global shopName` and `global taxPercent` to read the settings directly, not copies
+- Prints the shop name
+- Prints `net <cents>`
+- Computes the total as `cents * (100 + taxPercent) / 100` (integer division rounds down, so 255 → 275 with 8% tax) and prints `total <t>`

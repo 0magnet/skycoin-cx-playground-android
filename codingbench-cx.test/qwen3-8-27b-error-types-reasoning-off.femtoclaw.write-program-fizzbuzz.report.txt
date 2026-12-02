@@ -1,0 +1,27 @@
+Done! I've created `/spiffs/fizzbuzz.cx` which correctly prints 1 to 15 with FizzBuzz logic:
+
+```
+1
+2
+Fizz
+4
+Buzz
+Fizz
+7
+8
+Fizz
+Buzz
+11
+Fizz
+13
+14
+FizzBuzz
+```
+
+The program works by:
+- Looping from 1 to 15
+- Building each line by concatenating "Fizz" if divisible by 3 and "Buzz" if divisible by 5
+- If the line is empty (neither applies), it prints the number instead
+- Using `string.ByteLength(line) == 0` to check for empty string (since CX doesn't allow `==` on strings)
+
+The check passes successfully.

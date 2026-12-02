@@ -1,0 +1,11 @@
+Done. `/spiffs/unique.cx` reads `names.txt` from its working directory, prints unique names in first-seen order joined by ", ", then "unique N" with the count:
+
+```
+ana, bo, cy
+unique 3
+```
+
+Implementation notes:
+- Splits the text on `\n` manually (CX has no slicing syntax, only byte-range substrings), skipping blank/whitespace-only lines
+- Trims surrounding whitespace per line and checks membership in a `[]str` before appending
+- Builds the joined line via nested `string.Concatenation` calls
