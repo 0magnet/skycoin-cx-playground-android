@@ -701,7 +701,7 @@ and requires the same bytes, also with `#lz` envelopes, at 128-byte
 packets and through a link that drops a fifth of the packets each way. It
 also checks that a pinned signer and an unknown program are refused, that
 the loaded program runs, and the four signer cases of D27 in
-`TestLoaderSignerTrust`. `tests/program-loader-in-emulator` runs the
+`TestIntegrationLoaderSignerTrust`. `tests/program-loader-in-emulator` runs the
 loader app on the phone against `programblocks serve` in the rig.
 
 ### Signer trust (D27)
@@ -735,7 +735,7 @@ no key and is refused, or recovers another key, which no one holds and
 which is not trusted, so the user is asked (D110).
 
 Tests: `tests/program-signer-trust` for the Go client,
-`TestLoaderSignerTrust` for the CX loader, and
+`TestIntegrationLoaderSignerTrust` for the CX loader, and
 `tests/program-signer-question-run-in-emulator` and
 `tests/program-signer-question-refuse-in-emulator` for the question on
 the phone.

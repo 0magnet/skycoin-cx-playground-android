@@ -86,7 +86,7 @@ func addresses(l *programnetwork.PeerList) map[string]programnetwork.PeerEntry {
 	return out
 }
 
-func TestPrivatePeersNeverLeave(t *testing.T) {
+func TestIntegrationPrivatePeersNeverLeave(t *testing.T) {
 	c := &clock{now: start}
 	a := startNode(t, c, list(t,
 		entry(t, "10.1.0.1:7010", start, 0),
@@ -147,7 +147,7 @@ func TestPrivatePeersNeverLeave(t *testing.T) {
 	}
 }
 
-func TestPublicPeersSpreadAndGoStale(t *testing.T) {
+func TestIntegrationPublicPeersSpreadAndGoStale(t *testing.T) {
 	c := &clock{now: start}
 	seed := startNode(t, c, list(t,
 		entry(t, "203.0.113.5:7010", start, programnetwork.PeerShareable),
@@ -190,7 +190,7 @@ func TestPublicPeersSpreadAndGoStale(t *testing.T) {
 	}
 }
 
-func TestLimits(t *testing.T) {
+func TestIntegrationLimits(t *testing.T) {
 	c := &clock{now: start}
 	l := &programnetwork.PeerList{}
 	for i := range 100 {

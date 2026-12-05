@@ -14,7 +14,7 @@ import (
 	"testing"
 )
 
-func TestNoEncodingJSONImports(t *testing.T) {
+func TestFunctionalNoEncodingJSONImports(t *testing.T) {
 	root := "../.."
 	skip := map[string]bool{"vendor": true, "microagents-cx.tools": true, "modelbackend": true, "build": true, ".git": true}
 	files := 0

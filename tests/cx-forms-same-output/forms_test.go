@@ -24,7 +24,7 @@ var programs = []struct {
 	{"../cx-source-primes/expected/stdout.txt", []string{"CX source: primes", "CX IR: primes"}},
 }
 
-func TestFormsPrintTheSame(t *testing.T) {
+func TestFunctionalFormsPrintTheSame(t *testing.T) {
 	src := store.FSSource{FS: os.DirFS("../../cmd/cxplayground/bundle")}
 	apps, errs, err := store.List(src)
 	if err != nil || len(errs) > 0 {
@@ -63,7 +63,7 @@ func TestFormsPrintTheSame(t *testing.T) {
 
 // TestFibIsTheCxirExample checks that the CX source of the fib apps is the
 // program of the cx-forth example whose IR the forth app translates.
-func TestFibIsTheCxirExample(t *testing.T) {
+func TestFunctionalFibIsTheCxirExample(t *testing.T) {
 	src, err := os.ReadFile("../cx-source-fib15/app/main.cx")
 	if err != nil {
 		t.Fatal(err)

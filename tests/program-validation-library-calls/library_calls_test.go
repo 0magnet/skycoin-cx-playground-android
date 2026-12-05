@@ -25,7 +25,7 @@ func check(t *testing.T, name string, p programcheck.Policy) *programcheck.Repor
 	return r
 }
 
-func TestOneProgramPerLibrary(t *testing.T) {
+func TestFunctionalOneProgramPerLibrary(t *testing.T) {
 	for _, c := range []struct {
 		program  string
 		library  string

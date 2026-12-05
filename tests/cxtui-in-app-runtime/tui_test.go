@@ -67,7 +67,7 @@ func runApp(t *testing.T, name, input string) string {
 	return out.String()
 }
 
-func TestTUIAgentTurnsAndProgramRun(t *testing.T) {
+func TestIntegrationTUIAgentTurnsAndProgramRun(t *testing.T) {
 	for _, name := range []string{"Femtoclaw TUI", "Mimiclaw TUI", "Zclaw TUI"} {
 		t.Run(name, func(t *testing.T) {
 			out := runApp(t, name, "What time is it?\n/run squares.cx.txt\n/quit\n")
@@ -91,7 +91,7 @@ func TestTUIAgentTurnsAndProgramRun(t *testing.T) {
 	}
 }
 
-func TestTUIRunsTypedProgram(t *testing.T) {
+func TestIntegrationTUIRunsTypedProgram(t *testing.T) {
 	out := runApp(t, "Femtoclaw TUI", "/cx\npackage main\nfunc main() {\n\tprintf(\"typed %d\\n\", 6 * 7)\n}\n.\n/quit\n")
 	if !strings.Contains(out, "typed 42") || !strings.Contains(out, "typed.cx ended with code 0") {
 		t.Fatalf("output\n%s", out)
@@ -101,7 +101,7 @@ func TestTUIRunsTypedProgram(t *testing.T) {
 // TestTUIAppsRunOneAfterAnother runs the zclaw build, which has the most
 // source files, before the femtoclaw build in one process, as the app does
 // when the user opens one after the other.
-func TestTUIAppsRunOneAfterAnother(t *testing.T) {
+func TestIntegrationTUIAppsRunOneAfterAnother(t *testing.T) {
 	runApp(t, "Zclaw TUI", "/run squares.cx.txt\n/quit\n")
 	if out := runApp(t, "Femtoclaw TUI", "/quit\n"); !strings.Contains(out, "session ended after 0 turns") {
 		t.Fatalf("output\n%s", out)

@@ -363,7 +363,7 @@ func fetchBlocks(c *programblocks.Client, f *fixture) error {
 	return err
 }
 
-func TestPacketSizeSweep(t *testing.T) {
+func TestIntegrationPacketSizeSweep(t *testing.T) {
 	f := newFixture(t)
 	var table strings.Builder
 	table.WriteString("| Operation |")

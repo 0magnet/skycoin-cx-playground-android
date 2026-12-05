@@ -55,7 +55,7 @@ func runTestApp(t *testing.T, name string, keys string) (*keyHost, string) {
 	return h, out.String()
 }
 
-func TestGridText(t *testing.T) {
+func TestFunctionalGridText(t *testing.T) {
 	h, out := runTestApp(t, "forth-grid-text", "\n")
 	want := []string{"  hello from cx-forth", "  6 x 7 = 42", "  grid 40 by 20", "bye"}
 	if strings.Join(h.texts, "|") != strings.Join(want, "|") {
@@ -66,7 +66,7 @@ func TestGridText(t *testing.T) {
 	}
 }
 
-func TestKeyEcho(t *testing.T) {
+func TestFunctionalKeyEcho(t *testing.T) {
 	h, out := runTestApp(t, "forth-key-echo", "hi\nabc\n\n")
 	want := "> hi\nlength 2 \n> abc\nlength 3 \n> done\n"
 	if out != want {

@@ -40,7 +40,7 @@ func index(t *testing.T, n int) *programstore.Store {
 	return s
 }
 
-func TestListerReadsNPrograms(t *testing.T) {
+func TestFunctionalListerReadsNPrograms(t *testing.T) {
 	var allocs []float64
 	for _, n := range []int{10, 1000} {
 		s := index(t, n)

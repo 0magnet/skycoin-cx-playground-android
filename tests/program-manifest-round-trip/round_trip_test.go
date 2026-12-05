@@ -43,7 +43,7 @@ func build(t *testing.T) (*programblocks.Manifest, []byte, map[string][]byte) {
 	return m, pack, files
 }
 
-func TestRoundTrip(t *testing.T) {
+func TestFunctionalRoundTrip(t *testing.T) {
 	m, pack, files := build(t)
 	if *update {
 		if err := os.WriteFile("manifest.txt", m.Encode(), 0o644); err != nil {
@@ -97,7 +97,7 @@ func TestRoundTrip(t *testing.T) {
 
 // TestCompressedRoundTrip checks the #lz envelope: it decodes to the same
 // manifest, and its address is the hash of the LZ4 bytes, not of the text.
-func TestCompressedRoundTrip(t *testing.T) {
+func TestFunctionalCompressedRoundTrip(t *testing.T) {
 	m, _, _ := build(t)
 	plain := m.Address()
 	m.Compressed = true

@@ -58,7 +58,7 @@ func fetch(t *testing.T, addr string, pinned ...cipher.PubKey) (*programblocks.F
 	return c.FetchProgram("fib-and-primes")
 }
 
-func TestSignerTrust(t *testing.T) {
+func TestIntegrationSignerTrust(t *testing.T) {
 	pub, addr := serve(t, func(c net.PacketConn) net.PacketConn { return c })
 	_, badAddr := serve(t, func(c net.PacketConn) net.PacketConn { return badSignatureConn{c} })
 	other, _ := cipher.MustGenerateDeterministicKeyPair([]byte("someone else"))

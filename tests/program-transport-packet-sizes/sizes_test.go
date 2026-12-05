@@ -42,7 +42,7 @@ func catalog(t *testing.T) (*programblocks.Catalog, cipher.PubKey) {
 	return c, pub
 }
 
-func TestEveryReplyFits(t *testing.T) {
+func TestFunctionalEveryReplyFits(t *testing.T) {
 	c, _ := catalog(t)
 	for _, size := range []int{programblocks.DefaultPacketSize, programblocks.SmallPacketSize} {
 		for _, addr := range c.Addresses() {
@@ -78,7 +78,7 @@ func TestEveryReplyFits(t *testing.T) {
 	}
 }
 
-func TestWirePacketsFit(t *testing.T) {
+func TestIntegrationWirePacketsFit(t *testing.T) {
 	c, pub := catalog(t)
 	for _, size := range []int{programblocks.DefaultPacketSize, programblocks.SmallPacketSize} {
 		pc, err := net.ListenPacket("udp", "127.0.0.1:0")

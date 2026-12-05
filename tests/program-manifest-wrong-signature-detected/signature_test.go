@@ -51,7 +51,7 @@ func changed(b []byte, line, i int) []byte {
 	return out
 }
 
-func TestWrongSignatureDetected(t *testing.T) {
+func TestFunctionalWrongSignatureDetected(t *testing.T) {
 	good := signed(t, "signer one").Encode()
 	if _, _, err := programblocks.Decode(good, programblocks.Hash{}); err != nil {
 		t.Fatal(err)
@@ -86,7 +86,7 @@ func TestWrongSignatureDetected(t *testing.T) {
 
 // TestOtherSignerMatches checks D27: a signature by any key matches, and
 // the key it recovers to is reported for a caller that checks who signed.
-func TestOtherSignerMatches(t *testing.T) {
+func TestFunctionalOtherSignerMatches(t *testing.T) {
 	one, two := signed(t, "signer one"), signed(t, "signer two")
 	if one.Address() != two.Address() {
 		t.Fatal("the signer changed the address")

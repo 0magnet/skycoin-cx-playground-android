@@ -102,7 +102,7 @@ func heldIndexes(n *programnetwork.Node, addrs []programblocks.Hash) []int {
 	return out
 }
 
-func TestMixedNodeTypes(t *testing.T) {
+func TestIntegrationMixedNodeTypes(t *testing.T) {
 	pub, secret := cipher.MustGenerateDeterministicKeyPair([]byte("program network node types"))
 	progs := readPrograms(t)
 	addrs := make([]programblocks.Hash, len(progs))

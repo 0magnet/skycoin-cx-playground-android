@@ -83,7 +83,7 @@ func diskBytes(t *testing.T, dir string) int64 {
 	return total
 }
 
-func TestSuperStopsWhenFull(t *testing.T) {
+func TestIntegrationSuperStopsWhenFull(t *testing.T) {
 	pub, secret := cipher.MustGenerateDeterministicKeyPair([]byte("program network super full"))
 	var progs []map[string][]byte
 	var addrs []programblocks.Hash

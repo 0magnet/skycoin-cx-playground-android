@@ -8,25 +8,23 @@ import (
 	"testing"
 )
 
-func TestStrictJSONCheck(t *testing.T) {
+// TestFunctionalTapeJSONIsStrict checks StrictJSONCheck on valid and invalid
+// text, then every model request, model reply and session
+// line of every committed agent tape with StrictJSONCheck. A reply may fail
+// only when a [[raw ...]] directive in the inbound messages asked for it. A
+// request may hold bytes that are not UTF-8 only where C copies them in and
+// the port reported it.
+func TestFunctionalTapeJSONIsStrict(t *testing.T) {
 	for _, valid := range []string{`{}`, ` [1,-0,0.5,1e5,1E-2,"é😀",true,null] `, `"x"`} {
 		if err := StrictJSONCheck(valid); err != nil {
 			t.Errorf("%s: %v", valid, err)
 		}
 	}
-	for _, invalid := range []string{`{"a":1,}`, `[01]`, `[1.]`, `["\x"]`, `["\ud83d"]`, "[\"\x01\"]", "[\"\xff\"]", `{} x`, string([]byte{0xEF, 0xBB, 0xBF}) + "{}", `[.5]`, `{"a" 1}`} {
+	for _, invalid := range []string{`{"a":1,}`, `[01]`, `[1.]`, `["\x"]`, `["\ud83d"]`, `["\ude00"]`, `["\ud83dx"]`, `["\ud83d\u0041"]`, "[\"\x01\"]", "[\"\xff\"]", `{} x`, string([]byte{0xEF, 0xBB, 0xBF}) + "{}", `[.5]`, `{"a" 1}`} {
 		if StrictJSONCheck(invalid) == nil {
 			t.Errorf("%q passed", invalid)
 		}
 	}
-}
-
-// TestTapeJSONIsStrict checks every model request, model reply and session
-// line of every committed agent tape with StrictJSONCheck. A reply may fail
-// only when a [[raw ...]] directive in the inbound messages asked for it. A
-// request may hold bytes that are not UTF-8 only where C copies them in and
-// the port reported it.
-func TestTapeJSONIsStrict(t *testing.T) {
 	tapes, err := filepath.Glob("../*-cx.test/*.tape.txt")
 	if err != nil || len(tapes) == 0 {
 		t.Fatal("no tapes", err)
@@ -85,11 +83,11 @@ var jsonLayerFiles = []string{"hex-digit.cx", "utf8-encode.cx", "json-kind-value
 var dateLayerFiles = []string{"date-int32.cx", "date-days-from-civil.cx", "date-civil.cx", "date-two-digits.cx",
 	"date-format.cx", "date-format-timestamp.cx", "date-parse-http.cx"}
 
-func TestJSONLayerIsShared(t *testing.T) {
+func TestFunctionalJSONLayerIsShared(t *testing.T) {
 	layerSharedCheck(t, "JSON", jsonLayerFiles)
 }
 
-func TestDateLayerIsShared(t *testing.T) {
+func TestFunctionalDateLayerIsShared(t *testing.T) {
 	layerSharedCheck(t, "date", dateLayerFiles)
 }
 

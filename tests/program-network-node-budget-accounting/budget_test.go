@@ -83,7 +83,7 @@ func diskBytes(t *testing.T, dir string) int64 {
 	return total
 }
 
-func TestMediumBudgetAccounting(t *testing.T) {
+func TestIntegrationMediumBudgetAccounting(t *testing.T) {
 	pub, secret := cipher.MustGenerateDeterministicKeyPair([]byte("program network budget"))
 	apps := []string{"bench-fib", "bench-loops", "bench-alloc", "bench-classic", "triangles", "benchmarks"}
 	var progs []map[string][]byte

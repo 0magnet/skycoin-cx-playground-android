@@ -14,7 +14,7 @@ func gridText(g *terminalGrid, cols, rows int) string {
 	return strings.Join(lines, "|")
 }
 
-func TestTerminalGridCodesAndWrap(t *testing.T) {
+func TestFunctionalTerminalGridCodesAndWrap(t *testing.T) {
 	g := newTerminalGrid()
 	var traced []string
 	g.traceLine = func(line string) { traced = append(traced, line) }
@@ -50,7 +50,7 @@ func TestTerminalGridCodesAndWrap(t *testing.T) {
 	}
 }
 
-func TestTerminalWarningFilter(t *testing.T) {
+func TestFunctionalTerminalWarningFilter(t *testing.T) {
 	var out strings.Builder
 	f := &terminalWarningFilter{out: &out}
 	f.Write([]byte("warning: object model grew\nerror: main.cx:1 bad"))

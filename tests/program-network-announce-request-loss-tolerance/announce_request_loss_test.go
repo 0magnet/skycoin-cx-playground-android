@@ -64,7 +64,7 @@ func (c *lossyConn) WriteTo(b []byte, addr net.Addr) (int, error) {
 	return c.PacketConn.WriteTo(b, addr)
 }
 
-func TestAnnounceAndRequestSurvivesLoss(t *testing.T) {
+func TestIntegrationAnnounceAndRequestSurvivesLoss(t *testing.T) {
 	pub, secret := cipher.MustGenerateDeterministicKeyPair([]byte("program network loss"))
 	var progs []map[string][]byte
 	for _, app := range []string{"benchmarks", "bench-fib"} {

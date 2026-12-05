@@ -27,7 +27,7 @@ year modulo 100, so 1969 is `69` and 2026 is `26`.
 The C changes are in `NAME-c/main-date_format.h`, one header the same in
 all three agents, and in the files that call it. The CX ports hold the
 same layer as the `date-` files, the same in each port, which the go test
-`TestDateLayerIsShared` checks.
+`TestFunctionalDateLayerIsShared` checks.
 
 ## int32 time, before 1970 and past 2038
 

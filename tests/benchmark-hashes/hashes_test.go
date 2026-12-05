@@ -23,7 +23,7 @@ var skycoinCxSizes = map[string]benchsuite.Sizes{
 	"bash": {CountN: 300000, FibN: 22, ArrayRounds: 4, StructRounds: 800, MemN: 16384, MemWalk: 1024, SieveN: 200000, MillerN: 30000, LucasRounds: 1},
 }
 
-func TestExpectedHashMatchesSkycoinCx(t *testing.T) {
+func TestFunctionalExpectedHashMatchesSkycoinCx(t *testing.T) {
 	for scale, hashes := range skycoinCxExpected {
 		for name, want := range hashes {
 			got, err := benchsuite.ExpectedHash(name, skycoinCxSizes[scale])
@@ -55,7 +55,7 @@ func bundledSuiteFiles(t *testing.T) map[string][]byte {
 	return nil
 }
 
-func TestSuiteHashesFromMath(t *testing.T) {
+func TestFunctionalSuiteHashesFromMath(t *testing.T) {
 	suite, err := benchsuite.ParseSuiteDefinition(bundledSuiteFiles(t)[benchsuite.SuiteFile])
 	if err != nil {
 		t.Fatal(err)
@@ -74,7 +74,7 @@ func TestSuiteHashesFromMath(t *testing.T) {
 	}
 }
 
-func TestSuiteRunsAndPasses(t *testing.T) {
+func TestFunctionalSuiteRunsAndPasses(t *testing.T) {
 	doc, err := benchsuite.RunSuite(bundledSuiteFiles(t), 1, testLogWriter{t})
 	if err != nil {
 		t.Fatal(err)

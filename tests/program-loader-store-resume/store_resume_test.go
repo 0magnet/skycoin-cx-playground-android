@@ -73,7 +73,7 @@ func client(t *testing.T, addr string) *programblocks.Client {
 	return c
 }
 
-func TestResumeAfterStoppedDownload(t *testing.T) {
+func TestIntegrationResumeAfterStoppedDownload(t *testing.T) {
 	pub, addr, programs := serve(t, "program loader store")
 	dir := filepath.Join(t.TempDir(), "programs")
 	s, err := programstore.Open(dir)

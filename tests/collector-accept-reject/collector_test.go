@@ -50,7 +50,7 @@ func get(t *testing.T, url string) string {
 	return string(b)
 }
 
-func TestCollectorAcceptsAndRejects(t *testing.T) {
+func TestIntegrationCollectorAcceptsAndRejects(t *testing.T) {
 	runs, err := benchcollector.OpenRunStore(filepath.Join(t.TempDir(), "runs.db"))
 	if err != nil {
 		t.Fatal(err)

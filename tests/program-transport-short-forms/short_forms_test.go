@@ -22,7 +22,7 @@ import (
 
 var date = time.Date(2026, 11, 24, 0, 0, 0, 0, time.UTC)
 
-func TestPacketLengths(t *testing.T) {
+func TestFunctionalPacketLengths(t *testing.T) {
 	addr := programblocks.Sum([]byte("manifest"))
 	block := programblocks.Sum([]byte("block"))
 	for _, c := range []struct {
@@ -134,7 +134,7 @@ func (s server) ask(t *testing.T, r programblocks.Request, size int) programbloc
 	return rep
 }
 
-func TestBlockByPrefix(t *testing.T) {
+func TestFunctionalBlockByPrefix(t *testing.T) {
 	first, second := collidingBlocks(t)
 	main := bytes.Repeat([]byte("0123456789abcdef"), 40)
 	s := newServer(t, map[string][]byte{"a.txt": first, "b.txt": second, "c.txt": first, "main.cx": main})
@@ -186,7 +186,7 @@ func TestBlockByPrefix(t *testing.T) {
 // servers of other packet sizes. The short forms work with every pair. The
 // full forms work only when both sides hold a whole block, and otherwise
 // fail with error 6 naming the forms flag (D37).
-func TestMismatchedPacketSizes(t *testing.T) {
+func TestIntegrationMismatchedPacketSizes(t *testing.T) {
 	files, err := programblocks.ReadProgramDirectory("../../apps/benchmarks")
 	if err != nil {
 		t.Fatal(err)

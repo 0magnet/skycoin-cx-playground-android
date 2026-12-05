@@ -15,7 +15,7 @@ func inner(l, r programblocks.Hash) programblocks.Hash {
 	return blake3.Sum256(append(append([]byte{1}, l[:]...), r[:]...))
 }
 
-func TestMerkleHash(t *testing.T) {
+func TestFunctionalMerkleHash(t *testing.T) {
 	var h [5]programblocks.Hash
 	for i := range h {
 		h[i] = blake3.Sum256([]byte{byte(i)})
@@ -45,7 +45,7 @@ func TestMerkleHash(t *testing.T) {
 // Sum is BLAKE3-256. The vectors are the hash mode vectors of BLAKE3, the
 // first 32 bytes of each output, of the repeating sequence 0, 1, ..., 250,
 // https://github.com/BLAKE3-team/BLAKE3/blob/master/test_vectors/test_vectors.json
-func TestSumVectors(t *testing.T) {
+func TestFunctionalSumVectors(t *testing.T) {
 	vectors := []struct {
 		length int
 		digest string

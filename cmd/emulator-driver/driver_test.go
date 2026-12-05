@@ -103,7 +103,7 @@ func TestDifferingFraction(t *testing.T) {
 
 // TestFolders checks that every emulator test folder of the repository
 // parses, and that the go test folders are told apart.
-func TestFolders(t *testing.T) {
+func TestFunctionalFolders(t *testing.T) {
 	dirs, _ := filepath.Glob("../../tests/*")
 	emulator := 0
 	for _, d := range dirs {
@@ -184,7 +184,7 @@ func TestParseSettings(t *testing.T) {
 	}
 }
 
-func TestPublishedFile(t *testing.T) {
+func TestIntegrationPublishedFile(t *testing.T) {
 	w := &logWatch{update: make(chan struct{}), done: make(chan struct{})}
 	data := []byte("hello published file")
 	sum := sha256.Sum256(data)

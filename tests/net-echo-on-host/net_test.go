@@ -32,7 +32,7 @@ func source(t *testing.T, path, addr string) map[string][]byte {
 	return map[string][]byte{"main.cx": src}
 }
 
-func TestNetPrograms(t *testing.T) {
+func TestIntegrationNetPrograms(t *testing.T) {
 	s, err := netecho.Listen("127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
@@ -56,7 +56,7 @@ func TestNetPrograms(t *testing.T) {
 // TestNetReplay records a live run of app.Net* and of sys/net programs,
 // stops the server, and replays the record: the replay opens no socket and
 // prints what the live run printed (skycoin-cx#508).
-func TestNetReplay(t *testing.T) {
+func TestIntegrationNetReplay(t *testing.T) {
 	for _, c := range []struct {
 		program   string
 		libraries []string
@@ -97,7 +97,7 @@ func TestNetReplay(t *testing.T) {
 // TestNetRecvTimeoutReplays checks that the timeout of app.NetRecv is an
 // entry of a batch: a peer that never answers gives the same timeouts live
 // and in the replay, and an EOF from a peer that closed repeats.
-func TestNetRecvTimeoutReplays(t *testing.T) {
+func TestIntegrationNetRecvTimeoutReplays(t *testing.T) {
 	silent, err := net.ListenPacket("udp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)

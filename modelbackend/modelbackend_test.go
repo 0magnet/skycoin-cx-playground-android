@@ -32,7 +32,7 @@ func testServer(t *testing.T, reply string, seen *seenRequest) *httptest.Server 
 	return server
 }
 
-func TestRequestBackendKeepsTheRequest(t *testing.T) {
+func TestFunctionalRequestBackendKeepsTheRequest(t *testing.T) {
 	var seen seenRequest
 	server := testServer(t, `{"content":[]}`, &seen)
 	status, reply, err := Request(context.Background(), Settings{Provider: ProviderBackend, URL: server.URL}, []byte(testRequest))
@@ -44,7 +44,7 @@ func TestRequestBackendKeepsTheRequest(t *testing.T) {
 	}
 }
 
-func TestRequestAnthropicSetsKeyAndModel(t *testing.T) {
+func TestFunctionalRequestAnthropicSetsKeyAndModel(t *testing.T) {
 	var seen seenRequest
 	server := testServer(t, `{"content":[]}`, &seen)
 	s := Settings{Provider: ProviderAnthropic, URL: server.URL + "/v1/messages", Key: "test-key"}
@@ -56,7 +56,7 @@ func TestRequestAnthropicSetsKeyAndModel(t *testing.T) {
 	}
 }
 
-func TestRequestOpenRouterTranslates(t *testing.T) {
+func TestFunctionalRequestOpenRouterTranslates(t *testing.T) {
 	var seen seenRequest
 	server := testServer(t, `{"id":"x","model":"m","choices":[{"message":{"role":"assistant","content":"hello"},"finish_reason":"stop"}]}`, &seen)
 	s := Settings{Provider: ProviderOpenRouter, URL: server.URL + "/api/v1/chat/completions", Key: "test-key"}
@@ -76,7 +76,7 @@ func TestRequestOpenRouterTranslates(t *testing.T) {
 	}
 }
 
-func TestSettingsRoundTripIsPrivate(t *testing.T) {
+func TestFunctionalSettingsRoundTripIsPrivate(t *testing.T) {
 	dir := t.TempDir()
 	if s, err := SettingsRead(dir); err != nil || s.Provider != ProviderBackend {
 		t.Fatalf("no settings gave %+v %v", s, err)

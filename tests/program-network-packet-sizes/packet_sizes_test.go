@@ -18,7 +18,7 @@ import (
 	"github.com/skycoin/skycoin-cx-playground-android/programstore"
 )
 
-func TestFixedPackets(t *testing.T) {
+func TestFunctionalFixedPackets(t *testing.T) {
 	h := programnetwork.Have{Address: programblocks.Sum([]byte("x")), ManifestLength: 2472, PackLength: 1 << 40}
 	b := programnetwork.EncodeHave(7, h)
 	if len(b) != 50 {
@@ -70,7 +70,7 @@ func entries(n int, v6 bool) []programnetwork.PeerEntry {
 
 var seen = time.Unix(1795478400, 0).UTC()
 
-func TestPeerEntries(t *testing.T) {
+func TestFunctionalPeerEntries(t *testing.T) {
 	for _, c := range []struct {
 		v6     bool
 		length int
@@ -92,7 +92,7 @@ func TestPeerEntries(t *testing.T) {
 	}
 }
 
-func TestGetPeersReplyFitsOnePacket(t *testing.T) {
+func TestFunctionalGetPeersReplyFitsOnePacket(t *testing.T) {
 	all := entries(40, true)
 	for _, c := range []struct{ size, want int }{
 		{programblocks.DefaultPacketSize, programnetwork.MaxPeersPerReply},
@@ -129,7 +129,7 @@ func (c *recordingConn) WriteTo(b []byte, addr net.Addr) (int, error) {
 	return c.PacketConn.WriteTo(b, addr)
 }
 
-func TestGetPeersOverANode(t *testing.T) {
+func TestIntegrationGetPeersOverANode(t *testing.T) {
 	list := &programnetwork.PeerList{}
 	for _, e := range entries(60, true) {
 		if err := list.SetPeer(e); err != nil {

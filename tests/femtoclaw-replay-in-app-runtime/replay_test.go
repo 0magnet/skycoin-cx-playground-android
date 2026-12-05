@@ -14,7 +14,7 @@ import (
 
 const expectedOutput = "../../femtoclaw-cx.test/replay-determinism.expected-output.txt"
 
-func TestBundledReplayMatchesHostReplay(t *testing.T) {
+func TestIntegrationBundledReplayMatchesHostReplay(t *testing.T) {
 	want, err := os.ReadFile(expectedOutput)
 	if err != nil {
 		t.Fatal(err)

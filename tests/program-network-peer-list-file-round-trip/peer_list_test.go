@@ -17,7 +17,7 @@ import (
 	"github.com/skycoin/skycoin-cx-playground-android/programnetwork"
 )
 
-func TestPeerCommandRoundTrip(t *testing.T) {
+func TestIntegrationPeerCommandRoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	bin := filepath.Join(dir, "programnetwork")
 	build := exec.Command("go", "build", "-o", bin, "../../cmd/programnetwork")

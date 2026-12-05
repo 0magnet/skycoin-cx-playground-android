@@ -74,7 +74,7 @@ func readFile(t *testing.T, path string) string {
 	return string(b)
 }
 
-func TestRestartKeepsProgramsAndSubscriptions(t *testing.T) {
+func TestIntegrationRestartKeepsProgramsAndSubscriptions(t *testing.T) {
 	pub, secret := cipher.MustGenerateDeterministicKeyPair([]byte("program network restart"))
 	var progs []map[string][]byte
 	var addrs []programblocks.Hash

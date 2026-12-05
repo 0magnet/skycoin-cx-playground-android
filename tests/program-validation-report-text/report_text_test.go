@@ -14,7 +14,7 @@ import (
 
 var update = flag.Bool("update", false, "write the expected reports")
 
-func TestReportText(t *testing.T) {
+func TestFunctionalReportText(t *testing.T) {
 	for _, c := range []struct{ program, expected string }{
 		{filepath.Join("..", "net-udp-echo", "app", "main.cx"), "udp-echo.txt"},
 		{filepath.Join("..", "program-validation-library-calls", "programs", "file.cx"), "reads-a-file.txt"},

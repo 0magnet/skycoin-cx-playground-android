@@ -12,7 +12,7 @@ import (
 	"github.com/skycoin/skycoin-cx-playground-android/programblocks"
 )
 
-func TestTruncatedManifestRejected(t *testing.T) {
+func TestFunctionalTruncatedManifestRejected(t *testing.T) {
 	envelope, err := os.ReadFile("../program-manifest-round-trip/manifest.txt")
 	if err != nil {
 		t.Fatal(err)

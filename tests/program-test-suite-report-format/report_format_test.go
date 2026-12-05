@@ -18,7 +18,7 @@ import (
 	"github.com/skycoin/skycoin-cx-playground-android/testreport"
 )
 
-func TestRoundTrip(t *testing.T) {
+func TestFunctionalRoundTrip(t *testing.T) {
 	for _, line := range []string{
 		"HashSha256Known true 703 43 1422.185 block=64B vectors=4",
 		"StorageDirectBlockRead1024 false 38936 38936 25.682 block=1024B blocks=64 failures=0 mismatches=7",
@@ -47,7 +47,7 @@ func TestRoundTrip(t *testing.T) {
 	}
 }
 
-func TestMalformed(t *testing.T) {
+func TestFunctionalMalformed(t *testing.T) {
 	for _, line := range []string{
 		"hashSha256Known true 1 2 3",
 		"Hash-Sha256 true 1 2 3",
@@ -92,7 +92,7 @@ func runBundled(t *testing.T, name string) string {
 	return out.String()
 }
 
-func TestBundledProgramsReport(t *testing.T) {
+func TestFunctionalBundledProgramsReport(t *testing.T) {
 	for _, c := range []struct {
 		app   string
 		names []string

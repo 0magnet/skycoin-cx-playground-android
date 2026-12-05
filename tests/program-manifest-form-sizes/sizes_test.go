@@ -57,7 +57,7 @@ func program64KB() map[string][]byte {
 	return map[string][]byte{"cxapp.txt": []byte("[app]\nname = 64 KB program\nform = ir\nentry = main.cxir\n"), "main.cxir": b}
 }
 
-func TestFormSizes(t *testing.T) {
+func TestFunctionalFormSizes(t *testing.T) {
 	for _, c := range []struct {
 		name  string
 		files map[string][]byte

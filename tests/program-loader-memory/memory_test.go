@@ -19,7 +19,7 @@ import (
 	"github.com/skycoin/skycoin-cx-playground-android/programstore"
 )
 
-func TestLoadUnloadReload(t *testing.T) {
+func TestIntegrationLoadUnloadReload(t *testing.T) {
 	programs := map[string]map[string][]byte{}
 	for name, dir := range map[string]string{"fib-and-primes": "../program-manifest-round-trip/program", "benchmarks": "../../apps/benchmarks"} {
 		files, err := programblocks.ReadProgramDirectory(dir)

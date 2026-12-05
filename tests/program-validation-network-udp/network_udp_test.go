@@ -25,7 +25,7 @@ func check(t *testing.T, path string) *programcheck.Report {
 	return r
 }
 
-func TestNetworkUse(t *testing.T) {
+func TestFunctionalNetworkUse(t *testing.T) {
 	for _, c := range []struct {
 		path string
 		line string

@@ -17,7 +17,7 @@ import (
 	vm "github.com/skycoin/skycoin-cx/t3-cx-runtime-vm"
 )
 
-func TestSuiteOperationCounts(t *testing.T) {
+func TestFunctionalSuiteOperationCounts(t *testing.T) {
 	dir := "../../apps/benchmarks"
 	b, err := os.ReadFile(filepath.Join(dir, benchsuite.SuiteFile))
 	if err != nil {

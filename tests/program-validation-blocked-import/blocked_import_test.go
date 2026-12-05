@@ -13,7 +13,7 @@ import (
 	"github.com/skycoin/skycoin-cx-playground-android/programcheck"
 )
 
-func TestBlockedImportRefused(t *testing.T) {
+func TestFunctionalBlockedImportRefused(t *testing.T) {
 	src, err := os.ReadFile(filepath.Join("programs", "exits.cx"))
 	if err != nil {
 		t.Fatal(err)

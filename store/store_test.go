@@ -25,7 +25,7 @@ func testApps() map[string]map[string][]byte {
 	}
 }
 
-func TestRoundTrip(t *testing.T) {
+func TestFunctionalRoundTrip(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "bundle")
 	rows, err := WriteBundle(dir, testApps(), nil)
 	if err != nil {
@@ -59,7 +59,7 @@ func TestRoundTrip(t *testing.T) {
 // TestSignaturesKept checks that a bundle of the same apps, written with the
 // earlier bundle's signatures, has the same bytes, though signatures are not
 // repeatable.
-func TestSignaturesKept(t *testing.T) {
+func TestFunctionalSignaturesKept(t *testing.T) {
 	first := filepath.Join(t.TempDir(), "first")
 	if _, err := WriteBundle(first, testApps(), nil); err != nil {
 		t.Fatal(err)
@@ -82,7 +82,7 @@ func TestSignaturesKept(t *testing.T) {
 	}
 }
 
-func TestBundledAppsVerify(t *testing.T) {
+func TestFunctionalBundledAppsVerify(t *testing.T) {
 	src := FSSource{FS: os.DirFS("../cmd/cxplayground/bundle")}
 	apps, errs, err := List(src)
 	if err != nil || len(errs) > 0 || len(apps) == 0 {

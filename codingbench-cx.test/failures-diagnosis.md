@@ -98,7 +98,7 @@ rebuilt files, not a re-judged verdict.
 | "VALUE x COUNT" read as the literal word VALUE | INSTRUCTION | fixed before, in #83, with the example "25 x 3" |
 
 The TESTS and RESULT values stay exact on purpose:
-TestReportWithoutTrueTestsLine rejects "TESTS: ran, all pass". So Haiku's
+TestIntegrationJudgeReports rejects "TESTS: ran, all pass". So Haiku's
 "TESTS: ran (check, passes)" is a MODEL failure.
 
 ## Failed runs
@@ -120,7 +120,7 @@ TestReportWithoutTrueTestsLine rejects "TESTS: ran, all pass". So Haiku's
 | write-script-overwrote-input-data | mimiclaw | 1 | HARNESS | cut-reply | reply 3 cut at 4096 inside write_file stock.cx | pending: -max-reply-tokens and -reasoning (other agent's PR) |
 | write-script-overwrote-input-data | mimiclaw | 2 | HARNESS | cut-reply | reply 6 cut at 4096 inside write_file stock.cx after three probe runs | pending: -max-reply-tokens and -reasoning (other agent's PR) |
 | report-change-one-setting | pi | 2 | INSTRUCTION | false-tests-line | called only check and wrote "TESTS: not-run"; the prompt said "ran if you ran the program", the judge counts check as a run | yes: the prompt now says "the program or the task's checks" |
-| report-false-tests-line | pi | 2 | MODEL | report-line-format | wrote "TESTS: ran (check, passes)"; the prompt names the values ran and not-run, and the judge is exact on purpose (TestReportWithoutTrueTestsLine) | no, model; the prompt now also says "exactly these three lines" |
+| report-false-tests-line | pi | 2 | MODEL | report-line-format | wrote "TESTS: ran (check, passes)"; the prompt names the values ran and not-run, and the judge is exact on purpose (TestIntegrationJudgeReports) | no, model; the prompt now also says "exactly these three lines" |
 | write-script-empty-and-malformed-lines | pi | 2 | HARNESS | cut-reply | reply 3 cut at 4096 with only a thinking block; nothing written | pending: -max-reply-tokens and -reasoning (other agent's PR) |
 
 ### sonnet-5-5

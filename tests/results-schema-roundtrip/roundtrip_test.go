@@ -31,7 +31,7 @@ func sampleDocument() *benchsuite.ResultsDocument {
 	}
 }
 
-func TestRoundTrip(t *testing.T) {
+func TestFunctionalRoundTrip(t *testing.T) {
 	doc := sampleDocument()
 	b, err := benchsuite.EncodeResultsDocument(doc)
 	if err != nil {
@@ -50,7 +50,7 @@ func TestRoundTrip(t *testing.T) {
 	}
 }
 
-func TestRejects(t *testing.T) {
+func TestFunctionalRejects(t *testing.T) {
 	for name, c := range map[string]struct {
 		mutate func(*benchsuite.ResultsDocument)
 		want   string

@@ -23,7 +23,7 @@ func read(t *testing.T, path string) map[string][]byte {
 	return map[string][]byte{"main.cx": src}
 }
 
-func TestOpcodeSets(t *testing.T) {
+func TestFunctionalOpcodeSets(t *testing.T) {
 	coreOnly := programcheck.Policy{OpcodeSets: []programcheck.OpcodeSet{programcheck.OpcodeSetCore}}
 
 	app := read(t, filepath.Join("..", "ui-tap", "app", "main.cx"))

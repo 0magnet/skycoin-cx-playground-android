@@ -55,7 +55,7 @@ func loadWith(opts cxrun.Options, args ...string) (map[string][]byte, string, er
 	return files, out.String(), err
 }
 
-func TestLoaderMatchesGoClient(t *testing.T) {
+func TestIntegrationLoaderMatchesGoClient(t *testing.T) {
 	all := programs(t)
 	pub, secret := cipher.MustGenerateDeterministicKeyPair(seed)
 	catalog, err := programblocks.NewCatalog(all, secret, time.Now())
@@ -104,7 +104,7 @@ func TestLoaderMatchesGoClient(t *testing.T) {
 	}
 }
 
-func TestLoaderRefuses(t *testing.T) {
+func TestIntegrationLoaderRefuses(t *testing.T) {
 	_, secret := cipher.MustGenerateDeterministicKeyPair(seed)
 	catalog, err := programblocks.NewCatalog(programs(t), secret, time.Now())
 	if err != nil {
@@ -169,7 +169,7 @@ func (c *lossyConn) WriteTo(b []byte, addr net.Addr) (int, error) {
 
 // TestLoaderForms loads with #lz envelopes, at 128-byte packets and through
 // a link that drops a fifth of the packets each way.
-func TestLoaderForms(t *testing.T) {
+func TestIntegrationLoaderForms(t *testing.T) {
 	all := programs(t)
 	pub, secret := cipher.MustGenerateDeterministicKeyPair(seed)
 	plain, err := programblocks.NewCatalog(all, secret, time.Now())
@@ -222,7 +222,7 @@ func (c badSignatureConn) WriteTo(b []byte, addr net.Addr) (int, error) {
 // TestLoaderSignerTrust checks the four cases of D27 in the CX loader: an
 // invalid signature is refused, a trusted key runs without a question, and
 // any other valid key runs only when the runner confirms it.
-func TestLoaderSignerTrust(t *testing.T) {
+func TestIntegrationLoaderSignerTrust(t *testing.T) {
 	pub, secret := cipher.MustGenerateDeterministicKeyPair(seed)
 	catalog, err := programblocks.NewCatalog(programs(t), secret, time.Now())
 	if err != nil {

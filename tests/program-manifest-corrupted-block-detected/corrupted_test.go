@@ -11,7 +11,7 @@ import (
 	"github.com/skycoin/skycoin-cx-playground-android/programblocks"
 )
 
-func TestCorruptedBlockDetected(t *testing.T) {
+func TestFunctionalCorruptedBlockDetected(t *testing.T) {
 	files, err := programblocks.ReadProgramDirectory("../program-manifest-round-trip/program")
 	if err != nil {
 		t.Fatal(err)
@@ -44,7 +44,7 @@ func TestCorruptedBlockDetected(t *testing.T) {
 
 // TestPartialRangeIgnored checks that a range ending inside a block stores
 // only the whole blocks before it.
-func TestPartialRangeIgnored(t *testing.T) {
+func TestFunctionalPartialRangeIgnored(t *testing.T) {
 	files, _ := programblocks.ReadProgramDirectory("../program-manifest-round-trip/program")
 	m, pack, _ := programblocks.Build(files, programblocks.DefaultBlockSize, time.Unix(0, 0))
 	a := programblocks.NewAssembly(m)

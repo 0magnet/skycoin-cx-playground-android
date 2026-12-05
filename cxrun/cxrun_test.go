@@ -60,7 +60,7 @@ func readApp(t *testing.T, dir string) map[string][]byte {
 
 // TestApps runs every bundled app with a main.cx, and every test folder app,
 // twice in one process.
-func TestApps(t *testing.T) {
+func TestFunctionalApps(t *testing.T) {
 	dirs, _ := filepath.Glob("../apps/*")
 	testApps, _ := filepath.Glob("../tests/*/app")
 	dirs = append(dirs, testApps...)
@@ -111,7 +111,7 @@ func TestApps(t *testing.T) {
 
 // TestErrors checks that compile and runtime errors reach the output and that
 // the next program still runs.
-func TestErrors(t *testing.T) {
+func TestFunctionalErrors(t *testing.T) {
 	for _, c := range []struct{ src, want string }{
 		{"package main\nfunc main() {\n\tundefinedFn()\n}\n", "main.cx:3:2"},
 		{"package main\nfunc main() {\n\tvar a []i32\n\ti32.print(a[5])\n}\n", "CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE"},
@@ -127,7 +127,7 @@ func TestErrors(t *testing.T) {
 
 // TestExitArgsDir checks that os.Exit ends only the program, and that the
 // program sees its arguments and its sandbox directory.
-func TestExitArgsDir(t *testing.T) {
+func TestFunctionalExitArgsDir(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "data.txt"), []byte("from the sandbox directory"), 0o644); err != nil {
 		t.Fatal(err)
@@ -158,7 +158,7 @@ func main() { global os.Args
 }
 
 // TestCellSize checks that app.CellSize returns the host's cell.
-func TestCellSize(t *testing.T) {
+func TestFunctionalCellSize(t *testing.T) {
 	src := "package main\nimport \"sys/app\"\nfunc main() {\n\tvar w f32\n\tvar h f32\n\tw, h = app.CellSize()\n\tprintf(\"%d %d\\n\", f32.i32(w), f32.i32(h))\n}\n"
 	var out bytes.Buffer
 	if err := Run(map[string][]byte{"main.cx": []byte(src)}, "main.cx", &fakeHost{}, &out); err != nil || out.String() != "17 37\n" {
@@ -168,7 +168,7 @@ func TestCellSize(t *testing.T) {
 
 // TestLibraryDisabled checks that a program calls a system library only
 // when the run enables it.
-func TestLibraryDisabled(t *testing.T) {
+func TestFunctionalLibraryDisabled(t *testing.T) {
 	src := "package main\nimport \"sys/os\"\nfunc main() {\n\ttext, found := os.ReadAllText(\"x\")\n\tprintf(\"%s %v\\n\", text, found)\n}\n"
 	var out bytes.Buffer
 	opts := Options{Dir: t.TempDir()}

@@ -8,7 +8,7 @@ import (
 
 // TestIRMatchesSource runs programs from source on the old executor and from
 // their serialized form on every executor, and wants the same output.
-func TestIRMatchesSource(t *testing.T) {
+func TestFunctionalIRMatchesSource(t *testing.T) {
 	for _, file := range []string{"fib.cx", "primes.cx", "struct.cx", "count.cx"} {
 		t.Run(file, func(t *testing.T) {
 			files := map[string][]byte{"main.cx": readApp(t, filepath.Join("..", "apps", "benchmarks"))[file]}
@@ -40,7 +40,7 @@ func TestIRMatchesSource(t *testing.T) {
 // TestIRAppPackage runs a program that uses the app package from its
 // serialized form. The app opcodes are outside the vm, so auto takes the old
 // executor.
-func TestIRAppPackage(t *testing.T) {
+func TestFunctionalIRAppPackage(t *testing.T) {
 	files := readApp(t, filepath.Join("..", "tests", "ui-key-input", "app"))
 	program, err := Serialize(files, "main.cx")
 	if err != nil {

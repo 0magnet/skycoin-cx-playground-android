@@ -29,7 +29,7 @@ func main() {
 // TestModelRequestAndStdin runs a program that reads its input line by line
 // and makes one model request per line, and checks that its output arrives
 // while it waits for the next line.
-func TestModelRequestAndStdin(t *testing.T) {
+func TestFunctionalModelRequestAndStdin(t *testing.T) {
 	input, inputWriter := io.Pipe()
 	output := &lockedBuffer{}
 	var bodies []string

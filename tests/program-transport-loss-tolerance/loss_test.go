@@ -65,7 +65,7 @@ func (c *faultyConn) WriteTo(b []byte, addr net.Addr) (int, error) {
 	return c.PacketConn.WriteTo(b, addr)
 }
 
-func TestFetchSurvivesLoss(t *testing.T) {
+func TestIntegrationFetchSurvivesLoss(t *testing.T) {
 	files, err := programblocks.ReadProgramDirectory("../../apps/benchmarks")
 	if err != nil {
 		t.Fatal(err)

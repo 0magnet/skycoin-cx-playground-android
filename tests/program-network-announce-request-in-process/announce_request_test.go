@@ -171,7 +171,7 @@ func checkSpread(t *testing.T, nodes []*programnetwork.Node, secret cipher.SecKe
 	}
 }
 
-func TestAnnounceAndRequestAcrossNodes(t *testing.T) {
+func TestIntegrationAnnounceAndRequestAcrossNodes(t *testing.T) {
 	pub, secret := cipher.MustGenerateDeterministicKeyPair([]byte("program network announce"))
 	for _, count := range []int{3, 8, 16} {
 		t.Run(fmt.Sprintf("%d-nodes", count), func(t *testing.T) {
@@ -181,7 +181,7 @@ func TestAnnounceAndRequestAcrossNodes(t *testing.T) {
 	}
 }
 
-func TestUntrustedProgramIsNotForwarded(t *testing.T) {
+func TestIntegrationUntrustedProgramIsNotForwarded(t *testing.T) {
 	pub, _ := cipher.MustGenerateDeterministicKeyPair([]byte("program network announce"))
 	roguePub, rogueSecret := cipher.MustGenerateDeterministicKeyPair([]byte("not a trusted signer"))
 	nodes := startNodes(t, 4, pub, roguePub)
@@ -245,7 +245,7 @@ func startNode(t *testing.T, trusted cipher.PubKey, settings programnetwork.Sett
 // TestHaveNeverStartsADownload checks that a have only goes in the have
 // queue: nothing is requested until the program reads the queue, and a
 // medium node that reads a have it does not keep requests nothing.
-func TestHaveNeverStartsADownload(t *testing.T) {
+func TestIntegrationHaveNeverStartsADownload(t *testing.T) {
 	pub, secret := cipher.MustGenerateDeterministicKeyPair([]byte("program network announce"))
 	publisher := startNode(t, pub, programnetwork.Settings{Type: programnetwork.TypeSuper})
 	super := startNode(t, pub, programnetwork.Settings{Type: programnetwork.TypeSuper})
@@ -290,5 +290,95 @@ func TestHaveNeverStartsADownload(t *testing.T) {
 	time.Sleep(300 * time.Millisecond)
 	if s := medium.Stats(); s.HavesRead != 1 || s.Requests != 0 || s.Downloads != 0 || medium.Holds(addr) {
 		t.Errorf("medium without pins or budget: %+v, want the have read and nothing requested", s)
+	}
+}
+
+// TestIntegrationHaveBatchesBySender announces programs from two nodes in
+// turn to a node that reads its have queue by hand, and checks that nothing
+// is visible before an update, a batch holds the haves in order of sender
+// and in the order of announcing for one sender, a have that arrives after
+// an update waits for the next, and an update with no haves waits.
+func TestIntegrationHaveBatchesBySender(t *testing.T) {
+	pub, secret := cipher.MustGenerateDeterministicKeyPair([]byte("program network have batches"))
+	senders := []*programnetwork.Node{
+		startNode(t, pub, programnetwork.Settings{Type: programnetwork.TypeSuper}),
+		startNode(t, pub, programnetwork.Settings{Type: programnetwork.TypeSuper}),
+	}
+	reader := startNode(t, pub, programnetwork.Settings{Type: programnetwork.TypeMedium})
+	for _, sender := range senders {
+		if err := reader.Subscribe(sender.Addr().String()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	waitSubscribed(t, senders, 2, 5*time.Second)
+
+	progs := programs(t)
+	announce := func(index int, files map[string][]byte, pending int) programblocks.Hash {
+		t.Helper()
+		varied := map[string][]byte{"variant.txt": []byte(fmt.Sprint(pending))}
+		for name, data := range files {
+			varied[name] = data
+		}
+		addr, err := senders[index].Publish(varied, secret, time.Now())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for deadline := time.Now().Add(5 * time.Second); reader.Haves().Pending() != pending; time.Sleep(5 * time.Millisecond) {
+			if time.Now().After(deadline) {
+				t.Fatalf("%d haves queued, want %d", reader.Haves().Pending(), pending)
+			}
+		}
+		return addr
+	}
+	// Arrival order alternates between the senders, with enough haves that a
+	// sort that is not stable would move some of one sender's.
+	const batch = 20
+	var arrived []programblocks.Hash
+	for i := 0; i < batch; i++ {
+		arrived = append(arrived, announce(i%2, progs[i%3], i+1))
+	}
+	if reader.Haves().ReadyCount() != 0 {
+		t.Fatalf("%d haves ready before an update, want 0", reader.Haves().ReadyCount())
+	}
+	if count := reader.Update(0); count != batch {
+		t.Fatalf("update has %d haves, want %d", count, batch)
+	}
+	late := announce(0, progs[1], 1)
+	var byFirst, bySecond []programblocks.Hash
+	for i, addr := range arrived {
+		if i%2 == 0 {
+			byFirst = append(byFirst, addr)
+		} else {
+			bySecond = append(bySecond, addr)
+		}
+	}
+	want := append(append([]programblocks.Hash{}, byFirst...), bySecond...)
+	if senders[1].Addr().String() < senders[0].Addr().String() {
+		want = append(append([]programblocks.Hash{}, bySecond...), byFirst...)
+	}
+	var got []programblocks.Hash
+	for have, ok := reader.Haves().ReadyNext(); ok; have, ok = reader.Haves().ReadyNext() {
+		got = append(got, have.Address)
+	}
+	if fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Fatalf("batch order %v, want %v", got, want)
+	}
+	if reader.Haves().Pending() != 1 || reader.Haves().ReadyCount() != 0 {
+		t.Fatalf("after reading: pending %d, ready %d, want 1 and 0", reader.Haves().Pending(), reader.Haves().ReadyCount())
+	}
+	if count := reader.Update(time.Second); count != 1 {
+		t.Fatalf("second update has %d haves, want 1", count)
+	}
+	if have, _ := reader.Haves().ReadyNext(); have.Address != late {
+		t.Fatalf("second batch holds %v, want %v", have.Address, late)
+	}
+	// The first empty update may wake early on the signal of the have before.
+	reader.Update(50 * time.Millisecond)
+	start := time.Now()
+	if reader.Update(50*time.Millisecond) != 0 || time.Since(start) < 50*time.Millisecond {
+		t.Fatalf("an empty update did not wait")
+	}
+	if reader.Haves().Clock() < 50 {
+		t.Fatalf("clock %d ms after waiting 50 ms", reader.Haves().Clock())
 	}
 }
